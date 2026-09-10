@@ -18,7 +18,7 @@ object WebViewPrewarmer {
      * Triggers asynchronous initialization of the Android System WebView runtime
      * to eliminate cold-start lag when rendering syntax highlighted code blocks.
      */
-    @Suppress("DEPRECATION")
+    @Suppress("DEPRECATION", "UnsafeOptInUsageError")
     fun prewarm(context: Context) {
         try {
             val executor = Executors.newSingleThreadExecutor()
