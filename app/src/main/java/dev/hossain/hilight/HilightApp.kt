@@ -2,6 +2,7 @@ package dev.hossain.hilight
 
 import android.app.Application
 import androidx.work.Configuration
+import dev.hossain.hilight.core.highlight.prewarm.WebViewPrewarmer
 import dev.hossain.hilight.di.AppGraph
 import dev.zacsweers.metro.createGraphFactory
 
@@ -32,4 +33,9 @@ class HilightApp :
 
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder().setWorkerFactory(appGraph.workerFactory).build()
+
+    override fun onCreate() {
+        super.onCreate()
+        WebViewPrewarmer.prewarm(this)
+    }
 }

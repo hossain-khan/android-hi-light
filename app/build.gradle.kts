@@ -33,6 +33,12 @@ android {
 
 dependencies {
     implementation(project(":core:screens"))
+    implementation(project(":core:designsystem"))
+    implementation(project(":core:highlight"))
+    implementation(project(":core:data"))
+    implementation(project(":core:database"))
+    implementation(project(":core:datastore"))
+    implementation(project(":core:model"))
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)
@@ -58,6 +64,7 @@ dependencies {
 
     implementation(libs.javax.inject)
 
+    implementation(libs.room.runtime)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.work)
 

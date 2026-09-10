@@ -19,6 +19,7 @@ roborazzi {
 
 dependencies {
     api(libs.compose.highlight)
+    api(libs.androidx.webkit)
     implementation(project(":core:model"))
     implementation(project(":core:designsystem"))
 

@@ -17,6 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.painterResource
+import androidx.lifecycle.lifecycleScope
 import com.slack.circuit.foundation.Circuit
 import com.slack.circuit.foundation.CircuitCompositionLocals
 import com.slack.circuit.foundation.NavigableCircuitContent
@@ -28,17 +29,20 @@ import com.slack.circuit.retained.ExperimentalCircuitRetainedApi
 import com.slack.circuit.runtime.screen.Screen
 import com.slack.circuit.sharedelements.SharedElementTransitionLayout
 import com.slack.circuitx.gesturenavigation.GestureNavigationDecorationFactory
+import dev.hossain.hilight.core.data.SettingsRepository
+import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
+import dev.hossain.hilight.core.highlight.provider.HiLightHighlightProvider
+import dev.hossain.hilight.core.model.AppearanceSettings
+import dev.hossain.hilight.core.model.ThemeMode
 import dev.hossain.hilight.core.screens.ChatScreen
 import dev.hossain.hilight.core.screens.SettingsScreen
 import dev.hossain.hilight.core.screens.ShowcaseScreen
 import dev.hossain.hilight.core.screens.SnippetListScreen
-import dev.hossain.hilight.data.preferences.ThemeMode
-import dev.hossain.hilight.data.preferences.UserPreferencesRepository
 import dev.hossain.hilight.di.ActivityKey
-import dev.hossain.hilight.ui.theme.HilightAppTheme
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.binding
+import kotlinx.coroutines.launch
 
 /**
  * Main activity for the application, demonstrating Metro constructor injection for Activities.
@@ -48,7 +52,7 @@ import dev.zacsweers.metro.binding
 class MainActivity
     constructor(
         private val circuit: Circuit,
-        private val userPreferencesRepository: UserPreferencesRepository,
+        private val settingsRepository: SettingsRepository,
     ) : ComponentActivity() {
         @OptIn(ExperimentalSharedTransitionApi::class, ExperimentalCircuitRetainedApi::class)
         override fun onCreate(savedInstanceState: Bundle?) {
@@ -57,98 +61,112 @@ class MainActivity
             super.onCreate(savedInstanceState)
 
             setContent {
-                val themeMode by userPreferencesRepository.themeMode.collectAsState(initial = ThemeMode.SYSTEM)
+                val settings by settingsRepository.settings.collectAsState(initial = AppearanceSettings.Default)
                 val darkTheme =
-                    when (themeMode) {
+                    when (settings.themeMode) {
                         ThemeMode.LIGHT -> false
                         ThemeMode.DARK -> true
                         ThemeMode.SYSTEM -> isSystemInDarkTheme()
                     }
 
-                HilightAppTheme(darkTheme = darkTheme) {
-                    CircuitCompositionLocals(circuit) {
-                        val navStack = rememberSaveableNavStack(root = SnippetListScreen)
-                        val navigator = rememberCircuitNavigator(navStack)
-                        var currentDestination: Screen by rememberSaveable { mutableStateOf(SnippetListScreen) }
+                HiLightTheme(darkTheme = darkTheme) {
+                    HiLightHighlightProvider(
+                        appearanceSettings = settings,
+                        darkTheme = darkTheme,
+                        onResetStoredThemeId = { isDark, fallbackId ->
+                            lifecycleScope.launch {
+                                if (isDark) {
+                                    settingsRepository.setDarkThemeId(fallbackId)
+                                } else {
+                                    settingsRepository.setLightThemeId(fallbackId)
+                                }
+                            }
+                        },
+                    ) {
+                        CircuitCompositionLocals(circuit) {
+                            val navStack = rememberSaveableNavStack(root = SnippetListScreen)
+                            val navigator = rememberCircuitNavigator(navStack)
+                            var currentDestination: Screen by rememberSaveable { mutableStateOf(SnippetListScreen) }
 
-                        SharedElementTransitionLayout {
-                            ContentWithOverlays {
-                                NavigationSuiteScaffold(
-                                    navigationSuiteItems = {
-                                        item(
-                                            selected = currentDestination == SnippetListScreen,
-                                            onClick = {
-                                                if (currentDestination != SnippetListScreen) {
-                                                    currentDestination = SnippetListScreen
-                                                    navigator.resetRoot(SnippetListScreen)
-                                                }
-                                            },
-                                            icon = {
-                                                Icon(
-                                                    painter = painterResource(R.drawable.baseline_info_24),
-                                                    contentDescription = "Snippets",
-                                                )
-                                            },
-                                            label = { Text("Snippets") },
+                            SharedElementTransitionLayout {
+                                ContentWithOverlays {
+                                    NavigationSuiteScaffold(
+                                        navigationSuiteItems = {
+                                            item(
+                                                selected = currentDestination == SnippetListScreen,
+                                                onClick = {
+                                                    if (currentDestination != SnippetListScreen) {
+                                                        currentDestination = SnippetListScreen
+                                                        navigator.resetRoot(SnippetListScreen)
+                                                    }
+                                                },
+                                                icon = {
+                                                    Icon(
+                                                        painter = painterResource(R.drawable.baseline_info_24),
+                                                        contentDescription = "Snippets",
+                                                    )
+                                                },
+                                                label = { Text("Snippets") },
+                                            )
+                                            item(
+                                                selected = currentDestination == ChatScreen,
+                                                onClick = {
+                                                    if (currentDestination != ChatScreen) {
+                                                        currentDestination = ChatScreen
+                                                        navigator.resetRoot(ChatScreen)
+                                                    }
+                                                },
+                                                icon = {
+                                                    Icon(
+                                                        painter = painterResource(R.drawable.add_24dp),
+                                                        contentDescription = "Chat",
+                                                    )
+                                                },
+                                                label = { Text("Chat") },
+                                            )
+                                            item(
+                                                selected = currentDestination == ShowcaseScreen,
+                                                onClick = {
+                                                    if (currentDestination != ShowcaseScreen) {
+                                                        currentDestination = ShowcaseScreen
+                                                        navigator.resetRoot(ShowcaseScreen)
+                                                    }
+                                                },
+                                                icon = {
+                                                    Icon(
+                                                        painter = painterResource(R.drawable.search_24dp),
+                                                        contentDescription = "Showcase",
+                                                    )
+                                                },
+                                                label = { Text("Showcase") },
+                                            )
+                                            item(
+                                                selected = currentDestination == SettingsScreen,
+                                                onClick = {
+                                                    if (currentDestination != SettingsScreen) {
+                                                        currentDestination = SettingsScreen
+                                                        navigator.resetRoot(SettingsScreen)
+                                                    }
+                                                },
+                                                icon = {
+                                                    Icon(
+                                                        painter = painterResource(R.drawable.edit_24dp),
+                                                        contentDescription = "Settings",
+                                                    )
+                                                },
+                                                label = { Text("Settings") },
+                                            )
+                                        },
+                                    ) {
+                                        NavigableCircuitContent(
+                                            navigator = navigator,
+                                            navStack = navStack,
+                                            decoratorFactory =
+                                                remember {
+                                                    GestureNavigationDecorationFactory()
+                                                },
                                         )
-                                        item(
-                                            selected = currentDestination == ChatScreen,
-                                            onClick = {
-                                                if (currentDestination != ChatScreen) {
-                                                    currentDestination = ChatScreen
-                                                    navigator.resetRoot(ChatScreen)
-                                                }
-                                            },
-                                            icon = {
-                                                Icon(
-                                                    painter = painterResource(R.drawable.add_24dp),
-                                                    contentDescription = "Chat",
-                                                )
-                                            },
-                                            label = { Text("Chat") },
-                                        )
-                                        item(
-                                            selected = currentDestination == ShowcaseScreen,
-                                            onClick = {
-                                                if (currentDestination != ShowcaseScreen) {
-                                                    currentDestination = ShowcaseScreen
-                                                    navigator.resetRoot(ShowcaseScreen)
-                                                }
-                                            },
-                                            icon = {
-                                                Icon(
-                                                    painter = painterResource(R.drawable.search_24dp),
-                                                    contentDescription = "Showcase",
-                                                )
-                                            },
-                                            label = { Text("Showcase") },
-                                        )
-                                        item(
-                                            selected = currentDestination == SettingsScreen,
-                                            onClick = {
-                                                if (currentDestination != SettingsScreen) {
-                                                    currentDestination = SettingsScreen
-                                                    navigator.resetRoot(SettingsScreen)
-                                                }
-                                            },
-                                            icon = {
-                                                Icon(
-                                                    painter = painterResource(R.drawable.edit_24dp),
-                                                    contentDescription = "Settings",
-                                                )
-                                            },
-                                            label = { Text("Settings") },
-                                        )
-                                    },
-                                ) {
-                                    NavigableCircuitContent(
-                                        navigator = navigator,
-                                        navStack = navStack,
-                                        decoratorFactory =
-                                            remember {
-                                                GestureNavigationDecorationFactory()
-                                            },
-                                    )
+                                    }
                                 }
                             }
                         }

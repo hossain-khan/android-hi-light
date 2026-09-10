@@ -33,7 +33,7 @@ implementer is authorised to make alone. Ambiguity is a defect; deferral is a de
 | --- | --- | --- | --- | --- |
 | [M0](M0-bootstrap.md) | 0 | none | Repo, `build-logic`, 17-module graph, CI, walking skeleton, Play draft | Complete |
 | [M1](M1-data-foundation.md) | 1 | none | `:core:model`, `:core:database`, `:core:datastore`, `:core:data` | Complete |
-| [M2](M2-presentation-foundation.md) | 1 | none | `:core:designsystem`, `:core:highlight`, themed shell, Roborazzi harness | Not started |
+| [M2](M2-presentation-foundation.md) | 1 | none | `:core:designsystem`, `:core:highlight`, themed shell, Roborazzi harness | Complete |
 | [M3](M3-utility-loop.md) | 1 | **Internal testing** | Snippet list / detail / editor / settings, intent routing | Not started |
 | M4 | 2 | Closed testing | Chat, streaming, privacy policy, Data Safety | Not planned |
 | M5 | 3 | Open testing | Export-as-image, URL import | Not planned |
@@ -188,6 +188,15 @@ the things that would have changed the plan had we known them.
 - **FTS4 external content table:** Configured with `@Fts4(contentEntity = SnippetEntity::class)`. Room automatically registers SQLite triggers (`BEFORE_UPDATE`, `BEFORE_DELETE`, `AFTER_UPDATE`, `AFTER_INSERT`) ensuring zero manual index maintenance.
 - **`IntentParser`:** Primitives-only signature (`action`, `mimeType`, `text`, `fileName`, `subject`) successfully extracted drafts without importing `android.content.Intent`, keeping `:core:model` strictly JVM.
 - **Test fixtures in `:core:testing`:** Provides `FakeSnippetDao`, `FakeSettingsRepository`, and `sampleSnippets` (`sampleKotlinSnippet`, `samplePythonSnippet`, `sampleJavaScriptSnippet`, `sampleRustSnippet`) ready for M2 and M3 consumers.
+
+### M2 · Presentation foundation
+- **Robolectric DefaultSdkPicker with `compileSdk = 37`:** Robolectric 4.16.1 fails with `IllegalArgumentException: DefaultSdkPicker` when running against compileSdk 37 unless explicitly configured. Applied `@Config(sdk = [35], qualifiers = RobolectricDeviceQualifiers.Pixel7)` across all Robolectric test fixtures.
+- **Roborazzi unit test manifest:** Android library modules running Compose tests under Robolectric must include `debugImplementation(libs.androidx.ui.test.manifest)` to supply `ComponentActivity`.
+- **`WebViewStartUpConfig` constructor in `androidx.webkit:1.17.0`:** The builder constructor requires an `Executor` parameter (`WebViewStartUpConfig.Builder(executor).build()`).
+- **Strict library isolation:** `compose-highlight` is strictly isolated to `:core:highlight` via `api(libs.compose.highlight)`. Zero leakage across `:app`, `:core:*`, or `:feature:*`.
+- **Theme registry:** Built `HiLightThemeRegistry` supporting 8 stable theme IDs (`"tomorrow"`, `"tomorrow-night"`, `"atom-one-dark"`, `"atom-one-light"`, `"github-light"`, `"github-dark"`, `"dracula-dark"`, `"alucard-light"`), resolving to `Tomorrow` / `Tomorrow Night` fallbacks on unknown IDs and triggering persisted setting reset.
+- **Language detection threshold:** Constant `CONFIDENCE_THRESHOLD = 0.50f` accurately discriminates unambiguous code samples while allowing degraded fallback to language picker on ambiguous or short text.
+- **Degraded mode verification:** `CodeBlock` cleanly renders an inline dismissible warning banner and plain monospace code when WebView is unavailable or encounters parsing exceptions. Verified both through Roborazzi screenshot test (`code_block_degraded.png`) and on running Pixel AVD.
 
 ---
 
