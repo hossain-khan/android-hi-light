@@ -2,6 +2,8 @@ package dev.hossain.hilight.core.testing
 
 import dev.hossain.hilight.core.data.SettingsRepository
 import dev.hossain.hilight.core.model.AppearanceSettings
+import dev.hossain.hilight.core.model.ChatProvider
+import dev.hossain.hilight.core.model.ChatSettings
 import dev.hossain.hilight.core.model.ThemeMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -9,9 +11,13 @@ import kotlinx.coroutines.flow.asStateFlow
 
 class FakeSettingsRepository(
     initialSettings: AppearanceSettings = AppearanceSettings.Default,
+    initialChatSettings: ChatSettings = ChatSettings.Default,
 ) : SettingsRepository {
     private val _settings = MutableStateFlow(initialSettings)
     override val settings: Flow<AppearanceSettings> = _settings.asStateFlow()
+
+    private val _chatSettings = MutableStateFlow(initialChatSettings)
+    override val chatSettings: Flow<ChatSettings> = _chatSettings.asStateFlow()
 
     override suspend fun setThemeMode(mode: ThemeMode) {
         _settings.value = _settings.value.copy(themeMode = mode)
@@ -43,5 +49,25 @@ class FakeSettingsRepository(
 
     override suspend fun updateSettings(settings: AppearanceSettings) {
         _settings.value = settings
+    }
+
+    override suspend fun setChatProvider(provider: ChatProvider) {
+        _chatSettings.value = _chatSettings.value.copy(provider = provider)
+    }
+
+    override suspend fun setChatApiKey(apiKey: String) {
+        _chatSettings.value = _chatSettings.value.copy(apiKey = apiKey)
+    }
+
+    override suspend fun setChatCustomModel(model: String) {
+        _chatSettings.value = _chatSettings.value.copy(customModel = model)
+    }
+
+    override suspend fun setChatCustomEndpoint(endpoint: String) {
+        _chatSettings.value = _chatSettings.value.copy(customEndpointUrl = endpoint)
+    }
+
+    override suspend fun updateChatSettings(settings: ChatSettings) {
+        _chatSettings.value = settings
     }
 }

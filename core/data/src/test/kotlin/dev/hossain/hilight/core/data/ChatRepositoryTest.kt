@@ -49,6 +49,8 @@ class ChatRepositoryTest {
 
     private var lastCloudflareRequest: CloudflareChatRequest? = null
     private var lastOpenRouterRequest: OpenRouterChatRequest? = null
+    private var lastOpenRouterApiKey: String? = null
+    private var lastOpenRouterEndpoint: String? = null
 
     private val fakeStreamingClient =
         object : ChatStreamingClient {
@@ -66,6 +68,8 @@ class ChatRepositoryTest {
                 endpointUrl: String,
             ): Flow<String> {
                 lastOpenRouterRequest = request
+                lastOpenRouterApiKey = apiKey
+                lastOpenRouterEndpoint = endpointUrl
                 return flowOf("Open", "Router")
             }
         }
@@ -76,6 +80,8 @@ class ChatRepositoryTest {
     fun setup() {
         lastCloudflareRequest = null
         lastOpenRouterRequest = null
+        lastOpenRouterApiKey = null
+        lastOpenRouterEndpoint = null
         settingsFlow.value = ChatSettings.Default
         repository =
             ChatRepositoryImpl(
@@ -134,9 +140,62 @@ class ChatRepositoryTest {
 
             assertThat(lastOpenRouterRequest).isNotNull()
             assertThat(lastOpenRouterRequest?.model).isEqualTo("model-1")
+            assertThat(lastOpenRouterApiKey).isEqualTo("sk-test-key")
+            assertThat(lastOpenRouterEndpoint).isEqualTo(ChatStreamingClient.DEFAULT_OPENROUTER_URL)
             // System message + user message
             assertThat(lastOpenRouterRequest?.messages).hasSize(2)
             assertThat(lastOpenRouterRequest?.messages?.first()?.role).isEqualTo("system")
             assertThat(lastOpenRouterRequest?.messages?.last()?.content).isEqualTo("Explain generics")
+        }
+
+    @Test
+    fun sendPrompt_opencodeByok_routesToOpenCodeEndpoint() =
+        runTest(testDispatcher) {
+            settingsFlow.value =
+                ChatSettings(
+                    provider = ChatProvider.OPENCODE_BYOK,
+                    apiKey = "opencode-key-123",
+                    customModel = "",
+                )
+
+            repository
+                .sendPrompt(
+                    prompt = "Explain async in Kotlin",
+                    language = "kotlin",
+                ).test {
+                    assertThat(awaitItem()).isEqualTo("Open")
+                    assertThat(awaitItem()).isEqualTo("OpenRouter")
+                    awaitComplete()
+                }
+
+            assertThat(lastOpenRouterRequest).isNotNull()
+            assertThat(lastOpenRouterRequest?.model).isEqualTo(ChatSettings.DEFAULT_OPENCODE_MODEL)
+            assertThat(lastOpenRouterApiKey).isEqualTo("opencode-key-123")
+            assertThat(lastOpenRouterEndpoint).isEqualTo(ChatStreamingClient.DEFAULT_OPENCODE_URL)
+        }
+
+    @Test
+    fun sendPrompt_customEndpoint_usesProvidedEndpoint() =
+        runTest(testDispatcher) {
+            settingsFlow.value =
+                ChatSettings(
+                    provider = ChatProvider.CUSTOM,
+                    apiKey = "custom-key",
+                    customModel = "llama3.2",
+                    customEndpointUrl = "http://localhost:11434/v1/chat/completions",
+                )
+
+            repository
+                .sendPrompt(
+                    prompt = "Hello custom",
+                ).test {
+                    assertThat(awaitItem()).isEqualTo("Open")
+                    assertThat(awaitItem()).isEqualTo("OpenRouter")
+                    awaitComplete()
+                }
+
+            assertThat(lastOpenRouterRequest?.model).isEqualTo("llama3.2")
+            assertThat(lastOpenRouterApiKey).isEqualTo("custom-key")
+            assertThat(lastOpenRouterEndpoint).isEqualTo("http://localhost:11434/v1/chat/completions")
         }
 }

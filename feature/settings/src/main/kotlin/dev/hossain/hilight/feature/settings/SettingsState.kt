@@ -3,6 +3,8 @@ package dev.hossain.hilight.feature.settings
 import com.slack.circuit.runtime.CircuitUiEvent
 import com.slack.circuit.runtime.CircuitUiState
 import dev.hossain.hilight.core.model.AppearanceSettings
+import dev.hossain.hilight.core.model.ChatProvider
+import dev.hossain.hilight.core.model.ChatSettings
 import dev.hossain.hilight.core.model.ThemeMode
 
 sealed interface SettingsEvent : CircuitUiEvent {
@@ -34,11 +36,28 @@ sealed interface SettingsEvent : CircuitUiEvent {
         val softWrap: Boolean,
     ) : SettingsEvent
 
+    data class SetChatProvider(
+        val provider: ChatProvider,
+    ) : SettingsEvent
+
+    data class SetChatApiKey(
+        val apiKey: String,
+    ) : SettingsEvent
+
+    data class SetChatCustomModel(
+        val model: String,
+    ) : SettingsEvent
+
+    data class SetChatCustomEndpoint(
+        val endpoint: String,
+    ) : SettingsEvent
+
     data object OpenOssLicenses : SettingsEvent
 }
 
 data class SettingsState(
     val settings: AppearanceSettings = AppearanceSettings.Default,
+    val chatSettings: ChatSettings = ChatSettings.Default,
     val appVersion: String = "0.1.0",
     val eventSink: (SettingsEvent) -> Unit = {},
 ) : CircuitUiState

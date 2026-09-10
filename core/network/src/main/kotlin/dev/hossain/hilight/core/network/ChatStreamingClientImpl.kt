@@ -69,17 +69,23 @@ class ChatStreamingClientImpl(
     ): Flow<String> =
         flow {
             val jsonBody = json.encodeToString(request)
-            val httpRequest =
+            val requestBuilder =
                 Request
                     .Builder()
                     .url(endpointUrl)
                     .post(jsonBody.toRequestBody(JSON_MEDIA_TYPE))
                     .addHeader("Content-Type", "application/json")
                     .addHeader("Accept", "text/event-stream")
-                    .addHeader("Authorization", "Bearer $apiKey")
-                    .addHeader("HTTP-Referer", "https://github.com/hossain-khan/android-hi-light")
-                    .addHeader("X-Title", "HiLight")
-                    .build()
+
+            if (apiKey.isNotBlank()) {
+                requestBuilder.addHeader("Authorization", "Bearer $apiKey")
+            }
+            if (endpointUrl.contains("openrouter.ai")) {
+                requestBuilder.addHeader("HTTP-Referer", "https://github.com/hossain-khan/android-hi-light")
+                requestBuilder.addHeader("X-Title", "HiLight")
+            }
+
+            val httpRequest = requestBuilder.build()
 
             executeStreamingRequest(httpRequest) { token ->
                 emit(token)

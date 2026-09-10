@@ -125,4 +125,64 @@ class SettingsPresenterTest {
                 assertThat(navigator.awaitNextScreen()).isEqualTo(OssLicensesScreen)
             }
         }
+
+    @Test
+    fun `setting chat provider to OpenRouter updates provider and sets default model`() =
+        runTest {
+            val repository = FakeSettingsRepository()
+            val navigator = FakeNavigator(root = SettingsScreen)
+
+            presenterTestOf({ SettingsPresenter(navigator, repository) }) {
+                val initial = awaitItem()
+                assertThat(initial.chatSettings.provider).isEqualTo(dev.hossain.hilight.core.model.ChatProvider.CLOUDFLARE_DEMO)
+
+                initial.eventSink(SettingsEvent.SetChatProvider(dev.hossain.hilight.core.model.ChatProvider.OPENROUTER_BYOK))
+                val updated = awaitItem()
+                assertThat(updated.chatSettings.provider).isEqualTo(dev.hossain.hilight.core.model.ChatProvider.OPENROUTER_BYOK)
+                assertThat(updated.chatSettings.customModel).isEqualTo(dev.hossain.hilight.core.model.ChatSettings.DEFAULT_OPENROUTER_MODEL)
+            }
+        }
+
+    @Test
+    fun `setting chat provider to OpenCode updates provider and sets default model`() =
+        runTest {
+            val repository = FakeSettingsRepository()
+            val navigator = FakeNavigator(root = SettingsScreen)
+
+            presenterTestOf({ SettingsPresenter(navigator, repository) }) {
+                val initial = awaitItem()
+
+                initial.eventSink(SettingsEvent.SetChatProvider(dev.hossain.hilight.core.model.ChatProvider.OPENCODE_BYOK))
+                // Provider update will be followed by default model update
+                var latest = awaitItem()
+                if (latest.chatSettings.customModel != dev.hossain.hilight.core.model.ChatSettings.DEFAULT_OPENCODE_MODEL) {
+                    latest = awaitItem()
+                }
+                assertThat(latest.chatSettings.provider).isEqualTo(dev.hossain.hilight.core.model.ChatProvider.OPENCODE_BYOK)
+                assertThat(latest.chatSettings.customModel).isEqualTo(dev.hossain.hilight.core.model.ChatSettings.DEFAULT_OPENCODE_MODEL)
+            }
+        }
+
+    @Test
+    fun `setting chat api key, custom model, and endpoint updates repository`() =
+        runTest {
+            val repository = FakeSettingsRepository()
+            val navigator = FakeNavigator(root = SettingsScreen)
+
+            presenterTestOf({ SettingsPresenter(navigator, repository) }) {
+                val initial = awaitItem()
+
+                initial.eventSink(SettingsEvent.SetChatApiKey("test-key-123"))
+                val afterApiKey = awaitItem()
+                assertThat(afterApiKey.chatSettings.apiKey).isEqualTo("test-key-123")
+
+                afterApiKey.eventSink(SettingsEvent.SetChatCustomModel("my-custom-model"))
+                val afterModel = awaitItem()
+                assertThat(afterModel.chatSettings.customModel).isEqualTo("my-custom-model")
+
+                afterModel.eventSink(SettingsEvent.SetChatCustomEndpoint("https://example.com/v1"))
+                val afterEndpoint = awaitItem()
+                assertThat(afterEndpoint.chatSettings.customEndpointUrl).isEqualTo("https://example.com/v1")
+            }
+        }
 }

@@ -3,7 +3,10 @@ package dev.hossain.hilight.core.data
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import dev.hossain.hilight.core.datastore.AppearanceSettingsRepository
+import dev.hossain.hilight.core.datastore.ChatSettingsRepository
 import dev.hossain.hilight.core.model.AppearanceSettings
+import dev.hossain.hilight.core.model.ChatProvider
+import dev.hossain.hilight.core.model.ChatSettings
 import dev.hossain.hilight.core.model.ThemeMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -12,13 +15,15 @@ import org.junit.Before
 import org.junit.Test
 
 class SettingsRepositoryTest {
-    private lateinit var fakeDatastoreRepo: FakeAppearanceSettingsRepo
+    private lateinit var fakeAppearanceRepo: FakeAppearanceSettingsRepo
+    private lateinit var fakeChatSettingsRepo: FakeChatSettingsRepo
     private lateinit var settingsRepository: SettingsRepository
 
     @Before
     fun setup() {
-        fakeDatastoreRepo = FakeAppearanceSettingsRepo()
-        settingsRepository = SettingsRepositoryImpl(fakeDatastoreRepo)
+        fakeAppearanceRepo = FakeAppearanceSettingsRepo()
+        fakeChatSettingsRepo = FakeChatSettingsRepo()
+        settingsRepository = SettingsRepositoryImpl(fakeAppearanceRepo, fakeChatSettingsRepo)
     }
 
     @Test
@@ -38,6 +43,30 @@ class SettingsRepositoryTest {
                 settingsRepository.setFontSize(18)
                 val withFont = awaitItem()
                 assertThat(withFont.fontSize).isEqualTo(18)
+            }
+        }
+
+    @Test
+    fun delegatesToChatSettingsRepository() =
+        runTest {
+            settingsRepository.chatSettings.test {
+                assertThat(awaitItem()).isEqualTo(ChatSettings.Default)
+
+                settingsRepository.setChatProvider(ChatProvider.OPENCODE_BYOK)
+                val updatedProvider = awaitItem()
+                assertThat(updatedProvider.provider).isEqualTo(ChatProvider.OPENCODE_BYOK)
+
+                settingsRepository.setChatApiKey("sk-sample")
+                val updatedKey = awaitItem()
+                assertThat(updatedKey.apiKey).isEqualTo("sk-sample")
+
+                settingsRepository.setChatCustomModel("my-model")
+                val updatedModel = awaitItem()
+                assertThat(updatedModel.customModel).isEqualTo("my-model")
+
+                settingsRepository.setChatCustomEndpoint("https://my-endpoint.com")
+                val updatedEndpoint = awaitItem()
+                assertThat(updatedEndpoint.customEndpointUrl).isEqualTo("https://my-endpoint.com")
             }
         }
 
@@ -74,6 +103,31 @@ class SettingsRepositoryTest {
         }
 
         override suspend fun updateSettings(settings: AppearanceSettings) {
+            state.value = settings
+        }
+    }
+
+    private class FakeChatSettingsRepo : ChatSettingsRepository {
+        private val state = MutableStateFlow(ChatSettings.Default)
+        override val settings: Flow<ChatSettings> = state
+
+        override suspend fun setProvider(provider: ChatProvider) {
+            state.value = state.value.copy(provider = provider)
+        }
+
+        override suspend fun setApiKey(apiKey: String) {
+            state.value = state.value.copy(apiKey = apiKey)
+        }
+
+        override suspend fun setCustomModel(model: String) {
+            state.value = state.value.copy(customModel = model)
+        }
+
+        override suspend fun setCustomEndpointUrl(url: String) {
+            state.value = state.value.copy(customEndpointUrl = url)
+        }
+
+        override suspend fun updateSettings(settings: ChatSettings) {
             state.value = settings
         }
     }

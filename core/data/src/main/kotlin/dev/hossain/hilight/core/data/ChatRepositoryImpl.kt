@@ -84,7 +84,40 @@ class ChatRepositoryImpl(
                                 stream = true,
                                 messages = orMessages,
                             )
-                        chatStreamingClient.streamOpenRouterChat(request, currentSettings.apiKey)
+                        val endpoint =
+                            currentSettings.customEndpointUrl.ifBlank {
+                                ChatStreamingClient.DEFAULT_OPENROUTER_URL
+                            }
+                        chatStreamingClient.streamOpenRouterChat(request, currentSettings.apiKey, endpoint)
+                    }
+
+                    ChatProvider.OPENCODE_BYOK -> {
+                        val orMessages = mutableListOf<ChatMessageDto>()
+                        val sysPrompt =
+                            if (language != null) {
+                                "You are an expert coding tutor. Answer programming questions concisely and provide idiomatic code examples in $language."
+                            } else {
+                                "You are an expert coding tutor. Answer programming questions concisely with clear code examples."
+                            }
+                        orMessages.add(ChatMessageDto(role = "system", content = sysPrompt))
+                        orMessages.addAll(conversationHistory.map { it.toDto() })
+                        orMessages.add(ChatMessageDto(role = "user", content = prompt))
+
+                        val model =
+                            currentSettings.customModel.ifBlank {
+                                ChatSettings.DEFAULT_OPENCODE_MODEL
+                            }
+                        val request =
+                            OpenRouterChatRequest(
+                                model = model,
+                                stream = true,
+                                messages = orMessages,
+                            )
+                        val endpoint =
+                            currentSettings.customEndpointUrl.ifBlank {
+                                ChatStreamingClient.DEFAULT_OPENCODE_URL
+                            }
+                        chatStreamingClient.streamOpenRouterChat(request, currentSettings.apiKey, endpoint)
                     }
 
                     ChatProvider.CUSTOM -> {

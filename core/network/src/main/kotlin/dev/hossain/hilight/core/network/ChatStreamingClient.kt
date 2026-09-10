@@ -35,8 +35,9 @@ interface ChatStreamingClient {
     ): Flow<String>
 
     companion object {
-        const val DEFAULT_CLOUDFLARE_URL = "https://hossain.dev/api/ai-code-chat"
-        const val DEFAULT_OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
+        const val DEFAULT_CLOUDFLARE_URL = dev.hossain.hilight.core.model.ChatSettings.DEFAULT_CLOUDFLARE_URL
+        const val DEFAULT_OPENROUTER_URL = dev.hossain.hilight.core.model.ChatSettings.DEFAULT_OPENROUTER_URL
+        const val DEFAULT_OPENCODE_URL = dev.hossain.hilight.core.model.ChatSettings.DEFAULT_OPENCODE_URL
     }
 }
 

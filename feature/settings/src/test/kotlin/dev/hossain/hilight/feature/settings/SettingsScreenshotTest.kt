@@ -12,6 +12,8 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
 import dev.hossain.hilight.core.highlight.provider.HiLightHighlightProvider
 import dev.hossain.hilight.core.model.AppearanceSettings
+import dev.hossain.hilight.core.model.ChatProvider
+import dev.hossain.hilight.core.model.ChatSettings
 import dev.hossain.hilight.core.model.ThemeMode
 import dev.hossain.hilight.feature.settings.licenses.OSS_LICENSES_DATA
 import dev.hossain.hilight.feature.settings.licenses.OssLicensesState
@@ -96,6 +98,33 @@ class SettingsScreenshotTest {
             }
         }
         composeTestRule.onRoot().captureRoboImage("src/test/screenshots/settings_dark.png")
+    }
+
+    @Test
+    fun settings_byok_openrouter() {
+        val byokChatSettings =
+            ChatSettings(
+                provider = ChatProvider.OPENROUTER_BYOK,
+                apiKey = "sk-or-v1-sample-api-key-12345",
+                customModel = ChatSettings.DEFAULT_OPENROUTER_MODEL,
+            )
+        composeTestRule.setContent {
+            HiLightTheme(darkTheme = false, dynamicColor = false) {
+                HiLightHighlightProvider(appearanceSettings = AppearanceSettings.Default, darkTheme = false) {
+                    SettingsContent(
+                        state =
+                            SettingsState(
+                                settings = AppearanceSettings.Default,
+                                chatSettings = byokChatSettings,
+                                appVersion = "0.1.0",
+                                eventSink = {},
+                            ),
+                        prebuiltHighlightSeam = sampleHighlight,
+                    )
+                }
+            }
+        }
+        composeTestRule.onRoot().captureRoboImage("src/test/screenshots/settings_byok_openrouter.png")
     }
 
     @Test

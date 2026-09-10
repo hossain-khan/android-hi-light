@@ -25,19 +25,27 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.slack.circuit.codegen.annotations.CircuitInject
@@ -47,6 +55,8 @@ import dev.hossain.hilight.core.designsystem.theme.ThemePreviews
 import dev.hossain.hilight.core.highlight.theme.HiLightThemeRegistry
 import dev.hossain.hilight.core.highlight.ui.CodeBlock
 import dev.hossain.hilight.core.model.AppearanceSettings
+import dev.hossain.hilight.core.model.ChatProvider
+import dev.hossain.hilight.core.model.ChatSettings
 import dev.hossain.hilight.core.model.ThemeMode
 import dev.hossain.hilight.core.screens.SettingsScreen
 import dev.zacsweers.metro.AppScope
@@ -112,6 +122,13 @@ fun SettingsContent(
                 settings = state.settings,
                 eventSink = state.eventSink,
                 prebuiltHighlightSeam = prebuiltHighlightSeam,
+            )
+
+            // AI Coding Tutor (BYOK) Section
+            AiTutorSection(
+                chatSettings = state.chatSettings,
+                eventSink = state.eventSink,
+                onOpenUrl = { url -> uriHandler.openUri(url) },
             )
 
             // About Section
@@ -518,6 +535,447 @@ private fun AboutSection(
     }
 }
 
+@Composable
+private fun AiTutorSection(
+    chatSettings: ChatSettings,
+    eventSink: (SettingsEvent) -> Unit,
+    onOpenUrl: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var showApiKey by remember { mutableStateOf(false) }
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Text(
+            text = "AI Coding Tutor (BYOK)",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.primary,
+        )
+
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.medium,
+            colors =
+                CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                ),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                // Provider Selection
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        text = "Provider",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text =
+                            "Choose between free built-in Cloudflare AI, Bring Your Own Key " +
+                                "(BYOK) providers, or a custom OpenAI-compatible endpoint.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Row(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        ChatProvider.entries.forEach { provider ->
+                            val isSelected = chatSettings.provider == provider
+                            FilterChip(
+                                selected = isSelected,
+                                onClick = { eventSink(SettingsEvent.SetChatProvider(provider)) },
+                                label = {
+                                    Text(
+                                        when (provider) {
+                                            ChatProvider.CLOUDFLARE_DEMO -> "Cloudflare (Free)"
+                                            ChatProvider.OPENROUTER_BYOK -> "OpenRouter"
+                                            ChatProvider.OPENCODE_BYOK -> "OpenCode"
+                                            ChatProvider.CUSTOM -> "Custom"
+                                        },
+                                    )
+                                },
+                                colors =
+                                    FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    ),
+                            )
+                        }
+                    }
+                }
+
+                // Provider specific content
+                when (chatSettings.provider) {
+                    ChatProvider.CLOUDFLARE_DEMO -> {
+                        CloudflareProviderContent()
+                    }
+
+                    ChatProvider.OPENROUTER_BYOK -> {
+                        OpenRouterProviderContent(
+                            chatSettings = chatSettings,
+                            showApiKey = showApiKey,
+                            onToggleShowApiKey = { showApiKey = !showApiKey },
+                            eventSink = eventSink,
+                            onOpenUrl = onOpenUrl,
+                        )
+                    }
+
+                    ChatProvider.OPENCODE_BYOK -> {
+                        OpenCodeProviderContent(
+                            chatSettings = chatSettings,
+                            showApiKey = showApiKey,
+                            onToggleShowApiKey = { showApiKey = !showApiKey },
+                            eventSink = eventSink,
+                            onOpenUrl = onOpenUrl,
+                        )
+                    }
+
+                    ChatProvider.CUSTOM -> {
+                        CustomEndpointProviderContent(
+                            chatSettings = chatSettings,
+                            showApiKey = showApiKey,
+                            onToggleShowApiKey = { showApiKey = !showApiKey },
+                            eventSink = eventSink,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CloudflareProviderContent(modifier: Modifier = Modifier) {
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.small,
+        colors =
+            CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            ),
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    text = "Cloudflare AI Tutor",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = "Zero Setup",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+            Text(
+                text =
+                    "Specialized coding tutor hosted serverless on Cloudflare Workers. " +
+                        "Completely free to use with no account or API key required.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun OpenRouterProviderContent(
+    chatSettings: ChatSettings,
+    showApiKey: Boolean,
+    onToggleShowApiKey: () -> Unit,
+    eventSink: (SettingsEvent) -> Unit,
+    onOpenUrl: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = "OpenRouter (openrouter.ai)",
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            TextButton(
+                onClick = { onOpenUrl("https://openrouter.ai/keys") },
+                contentPadding = PaddingValues(0.dp),
+            ) {
+                Text("Get API Key ↗", style = MaterialTheme.typography.labelMedium)
+            }
+        }
+
+        OutlinedTextField(
+            value = chatSettings.apiKey,
+            onValueChange = { eventSink(SettingsEvent.SetChatApiKey(it.trim())) },
+            label = { Text("OpenRouter API Key") },
+            placeholder = { Text("sk-or-v1-...") },
+            singleLine = true,
+            visualTransformation =
+                if (showApiKey) VisualTransformation.None else PasswordVisualTransformation(),
+            trailingIcon = {
+                TextButton(onClick = onToggleShowApiKey) {
+                    Text(
+                        text = if (showApiKey) "Hide" else "Show",
+                        style = MaterialTheme.typography.labelSmall,
+                    )
+                }
+            },
+            supportingText = {
+                Text("Stored securely on device in DataStore")
+            },
+            modifier = Modifier.fillMaxWidth(),
+        )
+
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            OutlinedTextField(
+                value = chatSettings.customModel,
+                onValueChange = { eventSink(SettingsEvent.SetChatCustomModel(it.trim())) },
+                label = { Text("Model Identifier") },
+                placeholder = { Text(ChatSettings.DEFAULT_OPENROUTER_MODEL) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            Text(
+                text = "Suggested models:",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                SuggestionChip(
+                    onClick = {
+                        eventSink(SettingsEvent.SetChatCustomModel("meta-llama/llama-3.1-8b-instruct:free"))
+                    },
+                    label = { Text("Llama 3.1 8B (Free)") },
+                )
+                SuggestionChip(
+                    onClick = {
+                        eventSink(SettingsEvent.SetChatCustomModel("anthropic/claude-3.5-sonnet"))
+                    },
+                    label = { Text("Claude 3.5 Sonnet") },
+                )
+                SuggestionChip(
+                    onClick = {
+                        eventSink(SettingsEvent.SetChatCustomModel("deepseek/deepseek-chat"))
+                    },
+                    label = { Text("DeepSeek V3") },
+                )
+            }
+        }
+
+        OutlinedTextField(
+            value = chatSettings.customEndpointUrl,
+            onValueChange = { eventSink(SettingsEvent.SetChatCustomEndpoint(it.trim())) },
+            label = { Text("Endpoint URL (Optional override)") },
+            placeholder = { Text(ChatSettings.DEFAULT_OPENROUTER_URL) },
+            singleLine = true,
+            supportingText = {
+                Text("Leave blank to use default OpenRouter endpoint")
+            },
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
+@Composable
+private fun OpenCodeProviderContent(
+    chatSettings: ChatSettings,
+    showApiKey: Boolean,
+    onToggleShowApiKey: () -> Unit,
+    eventSink: (SettingsEvent) -> Unit,
+    onOpenUrl: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = "OpenCode (opencode.ai)",
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            TextButton(
+                onClick = { onOpenUrl("https://opencode.ai") },
+                contentPadding = PaddingValues(0.dp),
+            ) {
+                Text("Get API Key ↗", style = MaterialTheme.typography.labelMedium)
+            }
+        }
+
+        OutlinedTextField(
+            value = chatSettings.apiKey,
+            onValueChange = { eventSink(SettingsEvent.SetChatApiKey(it.trim())) },
+            label = { Text("OpenCode API Key") },
+            placeholder = { Text("opencode-...") },
+            singleLine = true,
+            visualTransformation =
+                if (showApiKey) VisualTransformation.None else PasswordVisualTransformation(),
+            trailingIcon = {
+                TextButton(onClick = onToggleShowApiKey) {
+                    Text(
+                        text = if (showApiKey) "Hide" else "Show",
+                        style = MaterialTheme.typography.labelSmall,
+                    )
+                }
+            },
+            supportingText = {
+                Text("Stored securely on device in DataStore")
+            },
+            modifier = Modifier.fillMaxWidth(),
+        )
+
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            OutlinedTextField(
+                value = chatSettings.customModel,
+                onValueChange = { eventSink(SettingsEvent.SetChatCustomModel(it.trim())) },
+                label = { Text("Model Identifier") },
+                placeholder = { Text(ChatSettings.DEFAULT_OPENCODE_MODEL) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            Text(
+                text = "Suggested models:",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                SuggestionChip(
+                    onClick = {
+                        eventSink(SettingsEvent.SetChatCustomModel("opencode-go/kimi-k3"))
+                    },
+                    label = { Text("Kimi K3") },
+                )
+                SuggestionChip(
+                    onClick = {
+                        eventSink(SettingsEvent.SetChatCustomModel("opencode-go/deepseek-r1"))
+                    },
+                    label = { Text("DeepSeek R1") },
+                )
+            }
+        }
+
+        OutlinedTextField(
+            value = chatSettings.customEndpointUrl,
+            onValueChange = { eventSink(SettingsEvent.SetChatCustomEndpoint(it.trim())) },
+            label = { Text("Endpoint URL (Optional override)") },
+            placeholder = { Text(ChatSettings.DEFAULT_OPENCODE_URL) },
+            singleLine = true,
+            supportingText = {
+                Text("Leave blank to use default OpenCode endpoint")
+            },
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
+@Composable
+private fun CustomEndpointProviderContent(
+    chatSettings: ChatSettings,
+    showApiKey: Boolean,
+    onToggleShowApiKey: () -> Unit,
+    eventSink: (SettingsEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(
+            text = "Custom OpenAI-Compatible API",
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+
+        OutlinedTextField(
+            value = chatSettings.customEndpointUrl,
+            onValueChange = { eventSink(SettingsEvent.SetChatCustomEndpoint(it.trim())) },
+            label = { Text("Endpoint URL") },
+            placeholder = { Text("http://10.0.2.2:11434/v1/chat/completions") },
+            singleLine = true,
+            supportingText = {
+                Text("Full completions URL supporting SSE streaming")
+            },
+            modifier = Modifier.fillMaxWidth(),
+        )
+
+        OutlinedTextField(
+            value = chatSettings.customModel,
+            onValueChange = { eventSink(SettingsEvent.SetChatCustomModel(it.trim())) },
+            label = { Text("Model Identifier") },
+            placeholder = { Text("codellama") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+
+        OutlinedTextField(
+            value = chatSettings.apiKey,
+            onValueChange = { eventSink(SettingsEvent.SetChatApiKey(it.trim())) },
+            label = { Text("API Key (Optional)") },
+            placeholder = { Text("Optional authorization bearer token") },
+            singleLine = true,
+            visualTransformation =
+                if (showApiKey) VisualTransformation.None else PasswordVisualTransformation(),
+            trailingIcon = {
+                TextButton(onClick = onToggleShowApiKey) {
+                    Text(
+                        text = if (showApiKey) "Hide" else "Show",
+                        style = MaterialTheme.typography.labelSmall,
+                    )
+                }
+            },
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
 @ThemePreviews
 @DevicePreviews
 @Composable
@@ -527,6 +985,27 @@ private fun SettingsUiPreview() {
             state =
                 SettingsState(
                     settings = AppearanceSettings.Default,
+                    chatSettings = ChatSettings.Default,
+                    appVersion = "0.1.0",
+                ),
+        )
+    }
+}
+
+@ThemePreviews
+@Composable
+private fun SettingsUiByokPreview() {
+    HiLightTheme {
+        SettingsContent(
+            state =
+                SettingsState(
+                    settings = AppearanceSettings.Default,
+                    chatSettings =
+                        ChatSettings(
+                            provider = ChatProvider.OPENROUTER_BYOK,
+                            apiKey = "sk-or-v1-sample-api-key",
+                            customModel = ChatSettings.DEFAULT_OPENROUTER_MODEL,
+                        ),
                     appVersion = "0.1.0",
                 ),
         )
