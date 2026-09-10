@@ -198,6 +198,12 @@ the things that would have changed the plan had we known them.
 - **Language detection threshold:** Constant `CONFIDENCE_THRESHOLD = 0.50f` accurately discriminates unambiguous code samples while allowing degraded fallback to language picker on ambiguous or short text.
 - **Degraded mode verification:** `CodeBlock` cleanly renders an inline dismissible warning banner and plain monospace code when WebView is unavailable or encounters parsing exceptions. Verified both through Roborazzi screenshot test (`code_block_degraded.png`) and on running Pixel AVD.
 
+### M3 · Utility loop
+- **Intent handling & stream reading cap:** Added a 1MB stream size cap (`MAX_FILE_BYTES = 1_048_576L`) in `IntentHandler` when reading `ACTION_VIEW` streams via `ContentResolver` to prevent memory exhaustion and handle non-UTF-8 files gracefully.
+- **Computed `isDirty` in SnippetEditor:** Maintained `isDirty` as a computed state rather than an async mutable state to eliminate race conditions between initial seed code propagation and user typing.
+- **Instant appearance reactivity:** Integrated `SettingsRepository` directly with `MainActivity` root `HiLightHighlightProvider` and Compose `HiLightTheme` — all theme mode changes (`SYSTEM`, `LIGHT`, `DARK`), palette selections, font sizing, line numbering, and soft wrap reflect instantly with zero restarts.
+- **OSS licenses attribution:** Surfaced full legal attributions on a dedicated `OssLicensesScreen` with Highlight.js BSD-3 licence text and Apache 2.0 attributions for compose-highlight, Compose, Circuit, Metro, Retrofit, OkHttp, and Room.
+
 ---
 
 ## Feedback owed to `compose-highlight`
