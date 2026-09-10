@@ -33,6 +33,9 @@ plugins {
     // Applies the Kotlin Code Coverage (Kover) plugin.
     // Project: https://github.com/Kotlin/kotlinx-kover
     alias(libs.plugins.kotlinx.kover) apply false
+
+    // Applies Roborazzi for screenshot testing
+    alias(libs.plugins.roborazzi) apply false
 }
 
 tasks.register("checkModuleBoundaries") {
@@ -69,3 +72,25 @@ subprojects {
         dependsOn(rootProject.tasks.named("checkModuleBoundaries"))
     }
 }
+
+val recordRoborazziDebugTask =
+    tasks.register("recordRoborazziDebug") {
+        group = "verification"
+        description = "Records Roborazzi screenshots across all modules."
+    }
+
+val verifyRoborazziDebugTask =
+    tasks.register("verifyRoborazziDebug") {
+        group = "verification"
+        description = "Verifies Roborazzi screenshots across all modules."
+    }
+
+subprojects {
+    tasks.matching { it.name == "recordRoborazziDebug" }.configureEach {
+        recordRoborazziDebugTask.configure { dependsOn(this@configureEach) }
+    }
+    tasks.matching { it.name == "verifyRoborazziDebug" }.configureEach {
+        verifyRoborazziDebugTask.configure { dependsOn(this@configureEach) }
+    }
+}
+

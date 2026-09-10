@@ -32,6 +32,7 @@ class AndroidLibraryComposeConventionPlugin : Plugin<Project> {
                 add("implementation", libs.findLibrary("androidx-ui-graphics").get())
                 add("implementation", libs.findLibrary("androidx-ui-tooling-preview").get())
                 add("debugImplementation", libs.findLibrary("androidx-ui-tooling").get())
+                add("debugImplementation", libs.findLibrary("androidx-ui-test-manifest").get())
             }
         }
     }
