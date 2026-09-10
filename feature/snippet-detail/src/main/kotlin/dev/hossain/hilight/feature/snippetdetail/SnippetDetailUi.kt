@@ -1,0 +1,334 @@
+package dev.hossain.hilight.feature.snippetdetail
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SuggestionChip
+import androidx.compose.material3.SuggestionChipDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.slack.circuit.codegen.annotations.CircuitInject
+import dev.hossain.hilight.core.designsystem.component.LanguageChip
+import dev.hossain.hilight.core.designsystem.theme.DevicePreviews
+import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
+import dev.hossain.hilight.core.designsystem.theme.ThemePreviews
+import dev.hossain.hilight.core.highlight.ui.CodeBlock
+import dev.hossain.hilight.core.model.AppearanceSettings
+import dev.hossain.hilight.core.model.Snippet
+import dev.hossain.hilight.core.model.SnippetSource
+import dev.hossain.hilight.core.model.Tag
+import dev.hossain.hilight.core.screens.SnippetDetailScreen
+import dev.zacsweers.metro.AppScope
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+@CircuitInject(SnippetDetailScreen::class, AppScope::class)
+@Composable
+fun SnippetDetail(
+    state: SnippetDetailState,
+    modifier: Modifier = Modifier,
+) {
+    SnippetDetailContent(
+        state = state,
+        modifier = modifier,
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+fun SnippetDetailContent(
+    state: SnippetDetailState,
+    modifier: Modifier = Modifier,
+) {
+    val snippet = state.snippet
+
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text(
+                        text = snippet?.title ?: "Snippet",
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                },
+                navigationIcon = {
+                    IconButton(onClick = { state.eventSink(SnippetDetailEvent.NavigateBack) }) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back",
+                        )
+                    }
+                },
+                actions = {
+                    if (snippet != null) {
+                        IconButton(onClick = { state.eventSink(SnippetDetailEvent.ToggleSaved) }) {
+                            Icon(
+                                imageVector = if (snippet.isSaved) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                                contentDescription = if (snippet.isSaved) "Remove from saved" else "Save snippet",
+                                tint =
+                                    if (snippet.isSaved) {
+                                        MaterialTheme.colorScheme.primary
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    },
+                            )
+                        }
+                        IconButton(onClick = { state.eventSink(SnippetDetailEvent.EditSnippet) }) {
+                            Icon(
+                                imageVector = Icons.Default.Edit,
+                                contentDescription = "Edit snippet",
+                            )
+                        }
+                        IconButton(onClick = { state.eventSink(SnippetDetailEvent.RequestDelete) }) {
+                            Icon(
+                                imageVector = Icons.Default.Delete,
+                                contentDescription = "Delete snippet",
+                                tint = MaterialTheme.colorScheme.error,
+                            )
+                        }
+                    }
+                },
+                colors =
+                    TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                    ),
+            )
+        },
+    ) { innerPadding ->
+        when {
+            state.isLoading -> {
+                Box(
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .padding(innerPadding),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    CircularProgressIndicator(modifier = Modifier.size(36.dp))
+                }
+            }
+
+            snippet == null -> {
+                Box(
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .padding(innerPadding),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = "Snippet not found",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+
+            else -> {
+                Column(
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .padding(innerPadding)
+                            .verticalScroll(rememberScrollState())
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                ) {
+                    // Header title
+                    Text(
+                        text = snippet.title,
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    val effectiveLanguage = snippet.language ?: snippet.detectedLanguage ?: "plaintext"
+
+                    // Metadata row
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        LanguageChip(language = effectiveLanguage)
+
+                        Text(
+                            text = formatDate(snippet.updatedAt),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+
+                        if (snippet.source != SnippetSource.AUTHORED) {
+                            val sourceLabel =
+                                when (snippet.source) {
+                                    SnippetSource.SHARED -> "Shared"
+                                    SnippetSource.FILE -> "Imported"
+                                    SnippetSource.CHAT -> "AI"
+                                    SnippetSource.URL -> "Web"
+                                    SnippetSource.AUTHORED -> ""
+                                }
+                            SuggestionChip(
+                                onClick = {},
+                                label = { Text(sourceLabel, style = MaterialTheme.typography.labelSmall) },
+                                colors =
+                                    SuggestionChipDefaults.suggestionChipColors(
+                                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                    ),
+                                border = null,
+                            )
+                        }
+                    }
+
+                    if (snippet.tags.isNotEmpty()) {
+                        Spacer(modifier = Modifier.height(10.dp))
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            snippet.tags.forEach { tag ->
+                                SuggestionChip(
+                                    onClick = {},
+                                    label = { Text("#${tag.name}", style = MaterialTheme.typography.labelSmall) },
+                                    colors =
+                                        SuggestionChipDefaults.suggestionChipColors(
+                                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                                            labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        ),
+                                    border = null,
+                                )
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    // Main Code Block
+                    CodeBlock(
+                        code = snippet.code,
+                        language = effectiveLanguage,
+                        appearanceSettings = state.appearanceSettings,
+                    )
+
+                    Spacer(modifier = Modifier.height(32.dp))
+                }
+            }
+        }
+    }
+
+    if (state.showDeleteConfirmation && snippet != null) {
+        AlertDialog(
+            onDismissRequest = { state.eventSink(SnippetDetailEvent.DismissDeleteDialog) },
+            title = { Text("Delete snippet?") },
+            text = {
+                Text(
+                    "Are you sure you want to delete \"${snippet.title}\"? This action cannot be undone.",
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = { state.eventSink(SnippetDetailEvent.ConfirmDelete) },
+                ) {
+                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { state.eventSink(SnippetDetailEvent.DismissDeleteDialog) },
+                ) {
+                    Text("Cancel")
+                }
+            },
+        )
+    }
+}
+
+private fun formatDate(epochMs: Long): String {
+    val formatter = SimpleDateFormat("MMM d, yyyy", Locale.getDefault())
+    return formatter.format(Date(epochMs))
+}
+
+@ThemePreviews
+@Composable
+private fun SnippetDetailPreview() {
+    val sampleSnippet =
+        Snippet(
+            id = 1L,
+            title = "Binary Search in Kotlin",
+            code =
+                """
+                fun binarySearch(arr: IntArray, target: Int): Int {
+                    var low = 0
+                    var high = arr.size - 1
+                    while (low <= high) {
+                        val mid = (low + high) ushr 1
+                        val midVal = arr[mid]
+                        if (midVal < target) low = mid + 1
+                        else if (midVal > target) high = mid - 1
+                        else return mid
+                    }
+                    return -1
+                }
+                """.trimIndent(),
+            language = "kotlin",
+            tags = listOf(Tag(name = "algorithms"), Tag(name = "search")),
+            isSaved = true,
+            createdAt = 1700000000000L,
+            updatedAt = 1700000000000L,
+            lastViewedAt = 1700000000000L,
+        )
+
+    HiLightTheme {
+        SnippetDetailContent(
+            state =
+                SnippetDetailState(
+                    snippet = sampleSnippet,
+                ),
+        )
+    }
+}
+
+@DevicePreviews
+@Composable
+private fun SnippetDetailDevicePreview() {
+    SnippetDetailPreview()
+}

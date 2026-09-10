@@ -1,0 +1,95 @@
+package dev.hossain.hilight.feature.snippetdetail
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import com.slack.circuit.codegen.annotations.CircuitInject
+import com.slack.circuit.runtime.Navigator
+import com.slack.circuit.runtime.presenter.Presenter
+import dev.hossain.hilight.core.data.SettingsRepository
+import dev.hossain.hilight.core.data.SnippetRepository
+import dev.hossain.hilight.core.model.AppearanceSettings
+import dev.hossain.hilight.core.screens.SnippetDetailScreen
+import dev.hossain.hilight.core.screens.SnippetEditorScreen
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
+import kotlinx.coroutines.launch
+
+@AssistedInject
+class SnippetDetailPresenter(
+    @Assisted private val screen: SnippetDetailScreen,
+    @Assisted private val navigator: Navigator,
+    private val snippetRepository: SnippetRepository,
+    private val settingsRepository: SettingsRepository,
+) : Presenter<SnippetDetailState> {
+    @CircuitInject(SnippetDetailScreen::class, AppScope::class)
+    @AssistedFactory
+    fun interface Factory {
+        fun create(
+            screen: SnippetDetailScreen,
+            navigator: Navigator,
+        ): SnippetDetailPresenter
+    }
+
+    @Composable
+    override fun present(): SnippetDetailState {
+        val scope = rememberCoroutineScope()
+        var showDeleteConfirmation by remember { mutableStateOf(false) }
+
+        LaunchedEffect(screen.id) {
+            snippetRepository.markViewed(screen.id)
+        }
+
+        val snippet by snippetRepository.getSnippet(screen.id).collectAsState(initial = null)
+        val settings by settingsRepository.settings.collectAsState(initial = AppearanceSettings.Default)
+
+        return SnippetDetailState(
+            snippet = snippet,
+            isLoading = snippet == null,
+            appearanceSettings = settings,
+            showDeleteConfirmation = showDeleteConfirmation,
+            eventSink = { event ->
+                when (event) {
+                    SnippetDetailEvent.ToggleSaved -> {
+                        scope.launch {
+                            snippet?.let {
+                                snippetRepository.setSaved(it.id, !it.isSaved)
+                            }
+                        }
+                    }
+
+                    SnippetDetailEvent.EditSnippet -> {
+                        navigator.goTo(SnippetEditorScreen(id = screen.id))
+                    }
+
+                    SnippetDetailEvent.RequestDelete -> {
+                        showDeleteConfirmation = true
+                    }
+
+                    SnippetDetailEvent.DismissDeleteDialog -> {
+                        showDeleteConfirmation = false
+                    }
+
+                    SnippetDetailEvent.ConfirmDelete -> {
+                        showDeleteConfirmation = false
+                        scope.launch {
+                            snippetRepository.deleteSnippet(screen.id)
+                            navigator.pop()
+                        }
+                    }
+
+                    SnippetDetailEvent.NavigateBack -> {
+                        navigator.pop()
+                    }
+                }
+            },
+        )
+    }
+}

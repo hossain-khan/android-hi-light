@@ -40,6 +40,7 @@ dependencies {
     implementation(project(":core:datastore"))
     implementation(project(":core:model"))
     implementation(project(":feature:snippet-list"))
+    implementation(project(":feature:snippet-detail"))
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)
@@ -83,6 +84,8 @@ dependencies {
     androidTestImplementation(platform(libs.androidx.compose.bom))
     debugImplementation(libs.androidx.ui.test.manifest)
     debugImplementation(libs.androidx.ui.tooling)
+    testImplementation(project(":core:testing"))
+    testImplementation(libs.robolectric)
     testImplementation(libs.junit)
     // Circuit test utilities: presenterTestOf(), Presenter.test(), FakeNavigator, TestEventSink
     // See https://slackhq.github.io/circuit/testing/

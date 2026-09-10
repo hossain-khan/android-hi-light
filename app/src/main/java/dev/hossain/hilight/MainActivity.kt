@@ -1,7 +1,9 @@
 package dev.hossain.hilight
 
 import android.app.Activity
+import android.content.Intent
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -10,6 +12,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,6 +33,7 @@ import com.slack.circuit.runtime.screen.Screen
 import com.slack.circuit.sharedelements.SharedElementTransitionLayout
 import com.slack.circuitx.gesturenavigation.GestureNavigationDecorationFactory
 import dev.hossain.hilight.core.data.SettingsRepository
+import dev.hossain.hilight.core.data.SnippetRepository
 import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
 import dev.hossain.hilight.core.highlight.provider.HiLightHighlightProvider
 import dev.hossain.hilight.core.model.AppearanceSettings
@@ -37,11 +41,14 @@ import dev.hossain.hilight.core.model.ThemeMode
 import dev.hossain.hilight.core.screens.ChatScreen
 import dev.hossain.hilight.core.screens.SettingsScreen
 import dev.hossain.hilight.core.screens.ShowcaseScreen
+import dev.hossain.hilight.core.screens.SnippetDetailScreen
 import dev.hossain.hilight.core.screens.SnippetListScreen
 import dev.hossain.hilight.di.ActivityKey
+import dev.hossain.hilight.intent.IntentHandler
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.binding
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
 /**
@@ -53,14 +60,19 @@ class MainActivity
     constructor(
         private val circuit: Circuit,
         private val settingsRepository: SettingsRepository,
+        private val snippetRepository: SnippetRepository,
     ) : ComponentActivity() {
+        private val pendingSnippetIdFlow = MutableStateFlow<Long?>(null)
+
         @OptIn(ExperimentalSharedTransitionApi::class, ExperimentalCircuitRetainedApi::class)
         override fun onCreate(savedInstanceState: Bundle?) {
             CircuitRetainedSettings.useFirstParty = true
             enableEdgeToEdge()
             super.onCreate(savedInstanceState)
+            processIntent(intent)
 
             setContent {
+                val pendingSnippetId by pendingSnippetIdFlow.collectAsState()
                 val settings by settingsRepository.settings.collectAsState(initial = AppearanceSettings.Default)
                 val darkTheme =
                     when (settings.themeMode) {
@@ -87,6 +99,14 @@ class MainActivity
                             val navStack = rememberSaveableNavStack(root = SnippetListScreen)
                             val navigator = rememberCircuitNavigator(navStack)
                             var currentDestination: Screen by rememberSaveable { mutableStateOf(SnippetListScreen) }
+
+                            LaunchedEffect(pendingSnippetId) {
+                                pendingSnippetId?.let { id ->
+                                    currentDestination = SnippetListScreen
+                                    navigator.goTo(SnippetDetailScreen(id))
+                                    pendingSnippetIdFlow.value = null
+                                }
+                            }
 
                             SharedElementTransitionLayout {
                                 ContentWithOverlays {
@@ -170,6 +190,31 @@ class MainActivity
                                 }
                             }
                         }
+                    }
+                }
+            }
+        }
+
+        override fun onNewIntent(intent: Intent) {
+            super.onNewIntent(intent)
+            setIntent(intent)
+            processIntent(intent)
+        }
+
+        private fun processIntent(intent: Intent?) {
+            if (intent == null) return
+            lifecycleScope.launch {
+                when (val result = IntentHandler.handleIntent(intent, contentResolver, snippetRepository)) {
+                    is IntentHandler.IntentResult.Success -> {
+                        pendingSnippetIdFlow.value = result.snippetId
+                    }
+
+                    is IntentHandler.IntentResult.Failure -> {
+                        Toast.makeText(this@MainActivity, result.message, Toast.LENGTH_LONG).show()
+                    }
+
+                    is IntentHandler.IntentResult.Ignored -> {
+                        // No-op
                     }
                 }
             }
