@@ -41,6 +41,7 @@ dependencies {
     implementation(project(":core:model"))
     implementation(project(":feature:snippet-list"))
     implementation(project(":feature:snippet-detail"))
+    implementation(project(":feature:snippet-editor"))
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)

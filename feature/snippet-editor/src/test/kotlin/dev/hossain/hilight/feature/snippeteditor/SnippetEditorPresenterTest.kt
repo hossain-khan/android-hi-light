@@ -1,0 +1,303 @@
+package dev.hossain.hilight.feature.snippeteditor
+
+import com.slack.circuit.test.FakeNavigator
+import com.slack.circuit.test.presenterTestOf
+import dev.hossain.hilight.core.highlight.detection.DetectionResult
+import dev.hossain.hilight.core.model.Snippet
+import dev.hossain.hilight.core.model.Tag
+import dev.hossain.hilight.core.screens.SnippetEditorScreen
+import dev.hossain.hilight.core.testing.FakeSnippetRepository
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class SnippetEditorPresenterTest {
+    private val testSnippet =
+        Snippet(
+            id = 42L,
+            title = "Existing Algorithm",
+            code = "fun solve() = 42",
+            language = "kotlin",
+            tags = listOf(Tag(name = "math"), Tag(name = "puzzle")),
+            isSaved = true,
+            createdAt = 1000L,
+            updatedAt = 1000L,
+            lastViewedAt = 1000L,
+        )
+
+    private val stubDetector =
+        CodeLanguageDetector {
+            DetectionResult(language = null, confidence = 0.0f)
+        }
+
+    @Test
+    fun editor_opened_on_existing_snippet_starts_clean_and_loads_content() =
+        runTest {
+            val navigator = FakeNavigator(SnippetEditorScreen(id = 42L))
+            val snippetRepo = FakeSnippetRepository(listOf(testSnippet))
+            val presenter =
+                SnippetEditorPresenter(
+                    screen = SnippetEditorScreen(id = 42L),
+                    navigator = navigator,
+                    snippetRepository = snippetRepo,
+                    languageDetector = stubDetector,
+                )
+
+            presenterTestOf({ presenter.present() }) {
+                // Initial state before load
+                val initial = awaitItem()
+                assertTrue(initial.isLoading)
+
+                // Loaded state
+                val loaded = awaitItem()
+                assertFalse(loaded.isLoading)
+                assertEquals("Existing Algorithm", loaded.title)
+                assertEquals("fun solve() = 42", loaded.code)
+                assertEquals("kotlin", loaded.language)
+                assertEquals(listOf("math", "puzzle"), loaded.tags)
+                assertFalse("Editor opened on existing snippet must start clean", loaded.isDirty)
+            }
+        }
+
+    @Test
+    fun editor_with_seed_code_starts_dirty() =
+        runTest {
+            val seed = "val x = 123"
+            val navigator = FakeNavigator(SnippetEditorScreen(seedCode = seed))
+            val snippetRepo = FakeSnippetRepository()
+            val presenter =
+                SnippetEditorPresenter(
+                    screen = SnippetEditorScreen(seedCode = seed),
+                    navigator = navigator,
+                    snippetRepository = snippetRepo,
+                    languageDetector = stubDetector,
+                )
+
+            presenterTestOf({ presenter.present() }) {
+                val state = awaitItem()
+                assertEquals(seed, state.code)
+                assertTrue("Editor with seedCode must start dirty", state.isDirty)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun low_confidence_language_detection_surfaces_picker_instead_of_committing_guess() =
+        runTest {
+            val seed = "ambiguous = code"
+            val lowConfidenceDetector =
+                CodeLanguageDetector {
+                    DetectionResult(language = null, confidence = 0.25f)
+                }
+            val navigator = FakeNavigator(SnippetEditorScreen(seedCode = seed))
+            val snippetRepo = FakeSnippetRepository()
+            val presenter =
+                SnippetEditorPresenter(
+                    screen = SnippetEditorScreen(seedCode = seed),
+                    navigator = navigator,
+                    snippetRepository = snippetRepo,
+                    languageDetector = lowConfidenceDetector,
+                )
+
+            presenterTestOf({ presenter.present() }) {
+                // Initial state before LaunchedEffect completes
+                awaitItem()
+
+                // Detection completes with low confidence
+                val detectedState = awaitItem()
+                assertTrue("Low confidence detection must surface language picker", detectedState.showLanguagePicker)
+                assertEquals("plaintext", detectedState.language)
+            }
+        }
+
+    @Test
+    fun high_confidence_language_detection_commits_language_without_surfacing_picker() =
+        runTest {
+            val seed = "fun main() = println(\"Hello\")"
+            val highConfidenceDetector =
+                CodeLanguageDetector {
+                    DetectionResult(language = "kotlin", confidence = 0.85f)
+                }
+            val navigator = FakeNavigator(SnippetEditorScreen(seedCode = seed))
+            val snippetRepo = FakeSnippetRepository()
+            val presenter =
+                SnippetEditorPresenter(
+                    screen = SnippetEditorScreen(seedCode = seed),
+                    navigator = navigator,
+                    snippetRepository = snippetRepo,
+                    languageDetector = highConfidenceDetector,
+                )
+
+            presenterTestOf({ presenter.present() }) {
+                awaitItem()
+
+                val detectedState = awaitItem()
+                assertFalse("High confidence must not surface language picker", detectedState.showLanguagePicker)
+                assertEquals("kotlin", detectedState.language)
+            }
+        }
+
+    @Test
+    fun save_on_existing_snippet_updates_repository_and_pops() =
+        runTest {
+            val navigator = FakeNavigator(SnippetEditorScreen(id = 42L))
+            val snippetRepo = FakeSnippetRepository(listOf(testSnippet))
+            val presenter =
+                SnippetEditorPresenter(
+                    screen = SnippetEditorScreen(id = 42L),
+                    navigator = navigator,
+                    snippetRepository = snippetRepo,
+                    languageDetector = stubDetector,
+                )
+
+            presenterTestOf({ presenter.present() }) {
+                awaitItem() // Loading
+                val loaded = awaitItem()
+
+                loaded.eventSink(SnippetEditorEvent.TitleChanged("Updated Title"))
+                val stateWithTitle = awaitItem()
+                assertEquals("Updated Title", stateWithTitle.title)
+                assertTrue(stateWithTitle.isDirty)
+
+                stateWithTitle.eventSink(SnippetEditorEvent.SaveSnippet)
+                awaitItem() // Saving state
+
+                navigator.awaitPop()
+                val updated = snippetRepo.getSnippetSync(42L)
+                assertNotNull(updated)
+                assertEquals("Updated Title", updated?.title)
+            }
+        }
+
+    @Test
+    fun save_on_new_snippet_persists_draft_and_pops() =
+        runTest {
+            val navigator = FakeNavigator(SnippetEditorScreen())
+            val snippetRepo = FakeSnippetRepository()
+            val presenter =
+                SnippetEditorPresenter(
+                    screen = SnippetEditorScreen(),
+                    navigator = navigator,
+                    snippetRepository = snippetRepo,
+                    languageDetector = stubDetector,
+                )
+
+            presenterTestOf({ presenter.present() }) {
+                val initial = awaitItem()
+                assertFalse(initial.isDirty)
+
+                initial.eventSink(SnippetEditorEvent.TitleChanged("My New Snippet"))
+                val afterTitle = awaitItem()
+                assertTrue(afterTitle.isDirty)
+
+                afterTitle.eventSink(SnippetEditorEvent.CodeChanged("console.log('hi');"))
+                val afterCode = awaitItem()
+
+                afterCode.eventSink(SnippetEditorEvent.LanguageSelected("javascript"))
+                val afterLang = awaitItem()
+
+                afterLang.eventSink(SnippetEditorEvent.AddTag("web"))
+                val afterTag = awaitItem()
+
+                afterTag.eventSink(SnippetEditorEvent.SaveSnippet)
+                awaitItem() // Saving
+
+                navigator.awaitPop()
+            }
+        }
+
+    @Test
+    fun navigate_back_when_dirty_shows_discard_dialog() =
+        runTest {
+            val navigator = FakeNavigator(SnippetEditorScreen())
+            val snippetRepo = FakeSnippetRepository()
+            val presenter =
+                SnippetEditorPresenter(
+                    screen = SnippetEditorScreen(),
+                    navigator = navigator,
+                    snippetRepository = snippetRepo,
+                    languageDetector = stubDetector,
+                )
+
+            presenterTestOf({ presenter.present() }) {
+                val initial = awaitItem()
+                initial.eventSink(SnippetEditorEvent.CodeChanged("some changes"))
+                val dirtyState = awaitItem()
+                assertTrue(dirtyState.isDirty)
+
+                dirtyState.eventSink(SnippetEditorEvent.NavigateBack)
+                val dialogState = awaitItem()
+                assertTrue(dialogState.showDiscardDialog)
+
+                // Dismissing dialog
+                dialogState.eventSink(SnippetEditorEvent.DismissDiscardDialog)
+                val dismissedState = awaitItem()
+                assertFalse(dismissedState.showDiscardDialog)
+
+                // Navigate back again to show dialog, then confirm discard
+                dismissedState.eventSink(SnippetEditorEvent.NavigateBack)
+                val dialogStateAgain = awaitItem()
+                assertTrue(dialogStateAgain.showDiscardDialog)
+
+                dialogStateAgain.eventSink(SnippetEditorEvent.ConfirmDiscard)
+                val confirmedState = awaitItem()
+                assertFalse(confirmedState.showDiscardDialog)
+                navigator.awaitPop()
+            }
+        }
+
+    @Test
+    fun navigate_back_when_clean_immediately_pops() =
+        runTest {
+            val navigator = FakeNavigator(SnippetEditorScreen())
+            val snippetRepo = FakeSnippetRepository()
+            val presenter =
+                SnippetEditorPresenter(
+                    screen = SnippetEditorScreen(),
+                    navigator = navigator,
+                    snippetRepository = snippetRepo,
+                    languageDetector = stubDetector,
+                )
+
+            presenterTestOf({ presenter.present() }) {
+                val initial = awaitItem()
+                assertFalse(initial.isDirty)
+
+                initial.eventSink(SnippetEditorEvent.NavigateBack)
+                navigator.awaitPop()
+            }
+        }
+
+    @Test
+    fun tag_management_adds_and_removes_tags() =
+        runTest {
+            val navigator = FakeNavigator(SnippetEditorScreen())
+            val snippetRepo = FakeSnippetRepository()
+            val presenter =
+                SnippetEditorPresenter(
+                    screen = SnippetEditorScreen(),
+                    navigator = navigator,
+                    snippetRepository = snippetRepo,
+                    languageDetector = stubDetector,
+                )
+
+            presenterTestOf({ presenter.present() }) {
+                val initial = awaitItem()
+
+                initial.eventSink(SnippetEditorEvent.AddTag("compose"))
+                val withOne = awaitItem()
+                assertEquals(listOf("compose"), withOne.tags)
+
+                withOne.eventSink(SnippetEditorEvent.AddTag("kotlin"))
+                val withTwo = awaitItem()
+                assertEquals(listOf("compose", "kotlin"), withTwo.tags)
+
+                withTwo.eventSink(SnippetEditorEvent.RemoveTag("compose"))
+                val afterRemove = awaitItem()
+                assertEquals(listOf("kotlin"), afterRemove.tags)
+            }
+        }
+}

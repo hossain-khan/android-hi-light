@@ -1,0 +1,213 @@
+package dev.hossain.hilight.feature.snippeteditor
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import com.slack.circuit.codegen.annotations.CircuitInject
+import com.slack.circuit.runtime.Navigator
+import com.slack.circuit.runtime.presenter.Presenter
+import dev.hossain.hilight.core.data.SnippetRepository
+import dev.hossain.hilight.core.highlight.detection.LanguageDetector
+import dev.hossain.hilight.core.model.Snippet
+import dev.hossain.hilight.core.model.SnippetDraft
+import dev.hossain.hilight.core.model.SnippetSource
+import dev.hossain.hilight.core.model.Tag
+import dev.hossain.hilight.core.screens.SnippetEditorScreen
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
+import kotlinx.coroutines.launch
+
+@AssistedInject
+class SnippetEditorPresenter(
+    @Assisted private val screen: SnippetEditorScreen,
+    @Assisted private val navigator: Navigator,
+    private val snippetRepository: SnippetRepository,
+    private val languageDetector: CodeLanguageDetector,
+) : Presenter<SnippetEditorState> {
+    @CircuitInject(SnippetEditorScreen::class, AppScope::class)
+    @AssistedFactory
+    fun interface Factory {
+        fun create(
+            screen: SnippetEditorScreen,
+            navigator: Navigator,
+        ): SnippetEditorPresenter
+    }
+
+    @Composable
+    override fun present(): SnippetEditorState {
+        val scope = rememberCoroutineScope()
+        var isLoaded by remember { mutableStateOf(screen.id == null) }
+        var initialSnippet by remember { mutableStateOf<Snippet?>(null) }
+
+        var title by remember { mutableStateOf("") }
+        var code by remember { mutableStateOf(screen.seedCode.orEmpty()) }
+        var language by remember {
+            mutableStateOf(if (screen.id == null && screen.seedCode == null) "plaintext" else "")
+        }
+        var tags by remember { mutableStateOf(emptyList<String>()) }
+        var isSaving by remember { mutableStateOf(false) }
+        var showDiscardDialog by remember { mutableStateOf(false) }
+        var showLanguagePicker by remember { mutableStateOf(false) }
+
+        val screenId = screen.id
+        val seedCode = screen.seedCode
+
+        // When editing existing snippet, load it once
+        LaunchedEffect(screenId) {
+            if (screenId != null && initialSnippet == null) {
+                val loaded = snippetRepository.getSnippetSync(screenId)
+                if (loaded != null) {
+                    initialSnippet = loaded
+                    title = loaded.title
+                    code = loaded.code
+                    language = loaded.language ?: loaded.detectedLanguage ?: "plaintext"
+                    tags = loaded.tags.map { it.name }
+                    isLoaded = true
+                }
+            }
+        }
+
+        // When seeded with code, auto-detect language
+        LaunchedEffect(seedCode) {
+            if (seedCode != null) {
+                val result = languageDetector.detect(seedCode)
+                if (result.confidence >= LanguageDetector.CONFIDENCE_THRESHOLD && result.language != null) {
+                    language = result.language ?: "plaintext"
+                    showLanguagePicker = false
+                } else {
+                    language = "plaintext"
+                    showLanguagePicker = true
+                }
+            }
+        }
+
+        val isDirty =
+            when {
+                seedCode != null -> {
+                    true
+                }
+
+                screenId != null -> {
+                    val initial = initialSnippet
+                    initial != null && (
+                        title != initial.title ||
+                            code != initial.code ||
+                            language != (initial.language ?: initial.detectedLanguage ?: "plaintext") ||
+                            tags != initial.tags.map { it.name }
+                    )
+                }
+
+                else -> {
+                    title.isNotBlank() || code.isNotBlank() || tags.isNotEmpty()
+                }
+            }
+
+        return SnippetEditorState(
+            id = screen.id,
+            title = title,
+            code = code,
+            language = language,
+            tags = tags,
+            isDirty = isDirty,
+            isSaving = isSaving,
+            isLoading = !isLoaded,
+            showDiscardDialog = showDiscardDialog,
+            showLanguagePicker = showLanguagePicker,
+            eventSink = { event ->
+                when (event) {
+                    is SnippetEditorEvent.TitleChanged -> {
+                        title = event.title
+                    }
+
+                    is SnippetEditorEvent.CodeChanged -> {
+                        code = event.code
+                    }
+
+                    is SnippetEditorEvent.LanguageSelected -> {
+                        language = event.language
+                        showLanguagePicker = false
+                    }
+
+                    SnippetEditorEvent.OpenLanguagePicker -> {
+                        showLanguagePicker = true
+                    }
+
+                    SnippetEditorEvent.DismissLanguagePicker -> {
+                        showLanguagePicker = false
+                    }
+
+                    is SnippetEditorEvent.AddTag -> {
+                        val normalized = event.tag.trim()
+                        if (normalized.isNotBlank() && !tags.contains(normalized)) {
+                            tags = tags + normalized
+                        }
+                    }
+
+                    is SnippetEditorEvent.RemoveTag -> {
+                        tags = tags - event.tag
+                    }
+
+                    SnippetEditorEvent.SaveSnippet -> {
+                        if (!isSaving) {
+                            isSaving = true
+                            scope.launch {
+                                val effectiveTitle = title.trim().ifBlank { "Untitled" }
+                                val effectiveLanguage = language.ifBlank { null }
+                                if (screenId != null) {
+                                    val existing = initialSnippet ?: snippetRepository.getSnippetSync(screenId)
+                                    if (existing != null) {
+                                        val updated =
+                                            existing.copy(
+                                                title = effectiveTitle,
+                                                code = code,
+                                                language = effectiveLanguage,
+                                                tags = tags.map { Tag(name = it) },
+                                            )
+                                        snippetRepository.updateSnippet(updated)
+                                    }
+                                } else {
+                                    val draft =
+                                        SnippetDraft(
+                                            code = code,
+                                            title = effectiveTitle,
+                                            language = effectiveLanguage,
+                                            source = SnippetSource.AUTHORED,
+                                        )
+                                    snippetRepository.saveSnippet(
+                                        draft = draft,
+                                        tags = tags,
+                                        isSaved = true,
+                                    )
+                                }
+                                navigator.pop()
+                            }
+                        }
+                    }
+
+                    SnippetEditorEvent.NavigateBack -> {
+                        if (isDirty) {
+                            showDiscardDialog = true
+                        } else {
+                            navigator.pop()
+                        }
+                    }
+
+                    SnippetEditorEvent.DismissDiscardDialog -> {
+                        showDiscardDialog = false
+                    }
+
+                    SnippetEditorEvent.ConfirmDiscard -> {
+                        showDiscardDialog = false
+                        navigator.pop()
+                    }
+                }
+            },
+        )
+    }
+}

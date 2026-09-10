@@ -1,0 +1,372 @@
+package dev.hossain.hilight.feature.snippeteditor
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.InputChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.unit.dp
+import com.slack.circuit.codegen.annotations.CircuitInject
+import dev.hossain.hilight.core.designsystem.component.LanguagePickerSheet
+import dev.hossain.hilight.core.designsystem.theme.DevicePreviews
+import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
+import dev.hossain.hilight.core.designsystem.theme.ThemePreviews
+import dev.hossain.hilight.core.highlight.catalog.LanguageCatalog
+import dev.hossain.hilight.core.highlight.ui.CodeEditor
+import dev.hossain.hilight.core.screens.SnippetEditorScreen
+import dev.zacsweers.metro.AppScope
+
+@CircuitInject(SnippetEditorScreen::class, AppScope::class)
+@Composable
+fun SnippetEditor(
+    state: SnippetEditorState,
+    modifier: Modifier = Modifier,
+) {
+    SnippetEditorContent(
+        state = state,
+        modifier = modifier,
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+fun SnippetEditorContent(
+    state: SnippetEditorState,
+    modifier: Modifier = Modifier,
+) {
+    BackHandler(enabled = true) {
+        state.eventSink(SnippetEditorEvent.NavigateBack)
+    }
+
+    var isAddingTag by remember { mutableStateOf(false) }
+    var newTagText by remember { mutableStateOf("") }
+
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text(
+                        text = if (state.id != null) "Edit Snippet" else "New Snippet",
+                        style = MaterialTheme.typography.titleLarge,
+                    )
+                },
+                navigationIcon = {
+                    IconButton(onClick = { state.eventSink(SnippetEditorEvent.NavigateBack) }) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Navigate back",
+                        )
+                    }
+                },
+                actions = {
+                    if (state.isSaving) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(24.dp).padding(end = 8.dp),
+                            strokeWidth = 2.dp,
+                        )
+                    } else {
+                        TextButton(
+                            onClick = { state.eventSink(SnippetEditorEvent.SaveSnippet) },
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Check,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("Save")
+                        }
+                    }
+                },
+                colors =
+                    TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                    ),
+            )
+        },
+    ) { paddingValues ->
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+                    .padding(horizontal = 16.dp),
+        ) {
+            OutlinedTextField(
+                value = state.title,
+                onValueChange = { state.eventSink(SnippetEditorEvent.TitleChanged(it)) },
+                placeholder = { Text("Snippet title") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                shape = MaterialTheme.shapes.medium,
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // Metadata row: Language selector and Tag chips
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                AssistChip(
+                    onClick = { state.eventSink(SnippetEditorEvent.OpenLanguagePicker) },
+                    label = {
+                        Text(
+                            text = state.language.ifBlank { "Select Language" },
+                            style = MaterialTheme.typography.labelMedium,
+                        )
+                    },
+                    trailingIcon = {
+                        Icon(
+                            imageVector = Icons.Default.ArrowDropDown,
+                            contentDescription = "Select language",
+                            modifier = Modifier.size(18.dp),
+                        )
+                    },
+                )
+
+                if (!isAddingTag) {
+                    AssistChip(
+                        onClick = { isAddingTag = true },
+                        label = { Text("Tag") },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Default.Add,
+                                contentDescription = "Add tag",
+                                modifier = Modifier.size(16.dp),
+                            )
+                        },
+                    )
+                }
+            }
+
+            // Inline Tag Creator or Tag flow row
+            if (isAddingTag) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    OutlinedTextField(
+                        value = newTagText,
+                        onValueChange = { newTagText = it },
+                        placeholder = { Text("Enter tag...") },
+                        singleLine = true,
+                        modifier = Modifier.weight(1f),
+                        shape = MaterialTheme.shapes.small,
+                    )
+                    IconButton(
+                        onClick = {
+                            if (newTagText.isNotBlank()) {
+                                state.eventSink(SnippetEditorEvent.AddTag(newTagText.trim()))
+                                newTagText = ""
+                            }
+                            isAddingTag = false
+                        },
+                    ) {
+                        Icon(Icons.Default.Check, contentDescription = "Confirm tag")
+                    }
+                    IconButton(
+                        onClick = {
+                            newTagText = ""
+                            isAddingTag = false
+                        },
+                    ) {
+                        Icon(Icons.Default.Close, contentDescription = "Cancel tag")
+                    }
+                }
+            }
+
+            if (state.tags.isNotEmpty()) {
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    state.tags.forEach { tag ->
+                        InputChip(
+                            selected = false,
+                            onClick = { },
+                            label = { Text(tag) },
+                            trailingIcon = {
+                                Icon(
+                                    imageVector = Icons.Default.Close,
+                                    contentDescription = "Remove tag $tag",
+                                    modifier = Modifier.size(14.dp),
+                                )
+                            },
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // Recessed Code Editor container
+            Surface(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                        .padding(bottom = 16.dp),
+                shape = MaterialTheme.shapes.large,
+                color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                border =
+                    BorderStroke(
+                        width = 1.dp,
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
+                    ),
+            ) {
+                var textFieldValue by remember(state.code) {
+                    mutableStateOf(
+                        TextFieldValue(
+                            text = state.code,
+                            selection = TextRange(state.code.length),
+                        ),
+                    )
+                }
+
+                CodeEditor(
+                    value = textFieldValue,
+                    onValueChange = { newValue ->
+                        textFieldValue = newValue
+                        state.eventSink(SnippetEditorEvent.CodeChanged(newValue.text))
+                    },
+                    language = state.language.ifBlank { "plaintext" },
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+        }
+    }
+
+    if (state.showDiscardDialog) {
+        AlertDialog(
+            onDismissRequest = { state.eventSink(SnippetEditorEvent.DismissDiscardDialog) },
+            title = { Text("Discard changes?") },
+            text = { Text("You have unsaved changes. Are you sure you want to discard them?") },
+            confirmButton = {
+                TextButton(
+                    onClick = { state.eventSink(SnippetEditorEvent.ConfirmDiscard) },
+                ) {
+                    Text("Discard")
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { state.eventSink(SnippetEditorEvent.DismissDiscardDialog) },
+                ) {
+                    Text("Keep editing")
+                }
+            },
+        )
+    }
+
+    if (state.showLanguagePicker) {
+        LanguagePickerSheet(
+            languages = LanguageCatalog.allLanguages,
+            selectedLanguage = state.language,
+            onLanguageSelected = { state.eventSink(SnippetEditorEvent.LanguageSelected(it)) },
+            onDismiss = { state.eventSink(SnippetEditorEvent.DismissLanguagePicker) },
+        )
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Previews
+// ---------------------------------------------------------------------------
+
+@ThemePreviews
+@Composable
+private fun SnippetEditorEmptyPreview() {
+    HiLightTheme {
+        SnippetEditorContent(
+            state =
+                SnippetEditorState(
+                    title = "",
+                    code = "",
+                    language = "kotlin",
+                    tags = emptyList(),
+                    isDirty = false,
+                    eventSink = {},
+                ),
+        )
+    }
+}
+
+@ThemePreviews
+@DevicePreviews
+@Composable
+private fun SnippetEditorPopulatedPreview() {
+    HiLightTheme {
+        SnippetEditorContent(
+            state =
+                SnippetEditorState(
+                    id = 1L,
+                    title = "Binary Search in Kotlin",
+                    code = "fun binarySearch(arr: IntArray, target: Int): Int {\n    return -1\n}",
+                    language = "kotlin",
+                    tags = listOf("algorithm", "search"),
+                    isDirty = true,
+                    eventSink = {},
+                ),
+        )
+    }
+}
+
+@ThemePreviews
+@Composable
+private fun SnippetEditorDiscardDialogPreview() {
+    HiLightTheme {
+        SnippetEditorContent(
+            state =
+                SnippetEditorState(
+                    title = "Unsaved draft",
+                    code = "val foo = 1",
+                    language = "kotlin",
+                    showDiscardDialog = true,
+                    eventSink = {},
+                ),
+        )
+    }
+}
