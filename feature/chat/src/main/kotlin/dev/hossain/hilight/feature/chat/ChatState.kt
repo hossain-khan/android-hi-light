@@ -1,0 +1,70 @@
+package dev.hossain.hilight.feature.chat
+
+import com.slack.circuit.runtime.CircuitUiEvent
+import com.slack.circuit.runtime.CircuitUiState
+import dev.hossain.hilight.core.model.ChatSegment
+
+/**
+ * UI representation of a chat message.
+ */
+data class ChatUiMessage(
+    val id: String,
+    val isUser: Boolean,
+    val rawText: String,
+    val segments: List<ChatSegment>,
+    val isStreaming: Boolean = false,
+)
+
+/**
+ * State for the Chat screen.
+ */
+data class ChatState(
+    val messages: List<ChatUiMessage>,
+    val currentInput: String,
+    val selectedLanguage: String?,
+    val isStreaming: Boolean,
+    val errorMessage: String?,
+    val snackbarMessage: String?,
+    val eventSink: (ChatEvent) -> Unit,
+) : CircuitUiState
+
+/**
+ * Events from the Chat screen.
+ */
+sealed interface ChatEvent : CircuitUiEvent {
+    data class UpdateInput(
+        val input: String,
+    ) : ChatEvent
+
+    data class SelectLanguage(
+        val language: String?,
+    ) : ChatEvent
+
+    data object SendMessage : ChatEvent
+
+    data object StopStreaming : ChatEvent
+
+    data object ClearConversation : ChatEvent
+
+    data object DismissError : ChatEvent
+
+    data object DismissSnackbar : ChatEvent
+
+    data class ShowSnackbar(
+        val message: String,
+    ) : ChatEvent
+
+    data class SuggestionClicked(
+        val prompt: String,
+        val language: String? = null,
+    ) : ChatEvent
+
+    data class SaveToNotebook(
+        val code: String,
+        val language: String?,
+    ) : ChatEvent
+
+    data class OpenInEditor(
+        val code: String,
+    ) : ChatEvent
+}

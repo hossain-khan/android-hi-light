@@ -36,7 +36,7 @@ implementer is authorised to make alone. Ambiguity is a defect; deferral is a de
 | [M2](M2-presentation-foundation.md) | 1 | none | `:core:designsystem`, `:core:highlight`, themed shell, Roborazzi harness | Complete |
 | [M3](M3-utility-loop.md) | 1 | **Internal testing** | Snippet list / detail / editor / settings, intent routing | Complete |
 | [M4](M4-showcase.md) | 4 (pulled forward) | **Internal testing** | Showcase gallery, theme switcher, language matrix, streaming replay | Complete |
-| M5 | 2 | Closed testing | Chat, streaming, privacy policy, Data Safety (deferred while backend URL is prepared) | Not planned |
+| [M5](M5-chat-and-streaming.md) | 2 | Closed testing | Chat, streaming, Cloudflare API, OpenRouter BYOK, segment rendering | Complete |
 | M6 | 3 | Open testing | Export-as-image, URL import, shared elements, `:benchmark`, baseline profile | Not planned |
 
 **Ordering is strictly sequential.** Each milestone's preconditions name the milestones that must be

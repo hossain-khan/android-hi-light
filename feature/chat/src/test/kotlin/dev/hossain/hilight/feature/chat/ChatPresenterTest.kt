@@ -1,0 +1,234 @@
+package dev.hossain.hilight.feature.chat
+
+import com.google.common.truth.Truth.assertThat
+import com.slack.circuit.test.FakeNavigator
+import com.slack.circuit.test.presenterTestOf
+import dev.hossain.hilight.core.data.ChatRepository
+import dev.hossain.hilight.core.model.ChatMessage
+import dev.hossain.hilight.core.model.ChatSegment
+import dev.hossain.hilight.core.model.ChatSettings
+import dev.hossain.hilight.core.screens.ChatScreen
+import dev.hossain.hilight.core.screens.SnippetEditorScreen
+import dev.hossain.hilight.core.testing.FakeSnippetRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.test.runTest
+import org.junit.Test
+
+class ChatPresenterTest {
+    private class FakeChatRepository : ChatRepository {
+        val settingsFlow = MutableStateFlow(ChatSettings.Default)
+        override val chatSettings: Flow<ChatSettings> = settingsFlow
+
+        var simulatedTokens: List<String> = listOf("Hello", " from", " AI")
+        var shouldFail: Boolean = false
+        var failureMessage: String = "Inference failed"
+        var lastPrompt: String? = null
+        var lastLanguage: String? = null
+
+        override suspend fun updateChatSettings(settings: ChatSettings) {
+            settingsFlow.value = settings
+        }
+
+        override fun sendPrompt(
+            prompt: String,
+            language: String?,
+            conversationHistory: List<ChatMessage>,
+            sessionId: String?,
+        ): Flow<String> {
+            lastPrompt = prompt
+            lastLanguage = language
+            if (shouldFail) {
+                return flow { throw RuntimeException(failureMessage) }
+            }
+            return flow {
+                val acc = StringBuilder()
+                for (token in simulatedTokens) {
+                    acc.append(token)
+                    emit(acc.toString())
+                }
+            }
+        }
+    }
+
+    @Test
+    fun initial_state_defaults() =
+        runTest {
+            val navigator = FakeNavigator(root = ChatScreen)
+            val chatRepo = FakeChatRepository()
+            val snippetRepo = FakeSnippetRepository()
+
+            presenterTestOf({ ChatPresenter(navigator, chatRepo, snippetRepo) }) {
+                val state = awaitItem()
+                assertThat(state.messages).isEmpty()
+                assertThat(state.currentInput).isEmpty()
+                assertThat(state.selectedLanguage).isEqualTo("kotlin")
+                assertThat(state.isStreaming).isFalse()
+                assertThat(state.errorMessage).isNull()
+            }
+        }
+
+    @Test
+    fun updateInput_updatesCurrentInput() =
+        runTest {
+            val navigator = FakeNavigator(root = ChatScreen)
+            val chatRepo = FakeChatRepository()
+            val snippetRepo = FakeSnippetRepository()
+
+            presenterTestOf({ ChatPresenter(navigator, chatRepo, snippetRepo) }) {
+                val initial = awaitItem()
+                initial.eventSink(ChatEvent.UpdateInput("What is a Flow?"))
+
+                val updated = awaitItem()
+                assertThat(updated.currentInput).isEqualTo("What is a Flow?")
+            }
+        }
+
+    @Test
+    fun selectLanguage_updatesLanguage() =
+        runTest {
+            val navigator = FakeNavigator(root = ChatScreen)
+            val chatRepo = FakeChatRepository()
+            val snippetRepo = FakeSnippetRepository()
+
+            presenterTestOf({ ChatPresenter(navigator, chatRepo, snippetRepo) }) {
+                val initial = awaitItem()
+                initial.eventSink(ChatEvent.SelectLanguage("rust"))
+
+                val updated = awaitItem()
+                assertThat(updated.selectedLanguage).isEqualTo("rust")
+            }
+        }
+
+    @Test
+    fun sendMessage_streamsResponseAndSegments() =
+        runTest {
+            val navigator = FakeNavigator(root = ChatScreen)
+            val chatRepo =
+                FakeChatRepository().apply {
+                    simulatedTokens =
+                        listOf(
+                            "Code:\n```kotlin\n",
+                            "val x = 1\n",
+                            "```\nDone!",
+                        )
+                }
+            val snippetRepo = FakeSnippetRepository()
+
+            presenterTestOf({ ChatPresenter(navigator, chatRepo, snippetRepo) }) {
+                val initial = awaitItem()
+                initial.eventSink(ChatEvent.UpdateInput("Give me code"))
+
+                val typingState = awaitItem()
+                typingState.eventSink(ChatEvent.SendMessage)
+
+                // Collect items until messages has size 2 and streaming has finished
+                var state = awaitItem()
+                while (state.messages.size < 2 || state.isStreaming || state.messages.any { it.isStreaming }) {
+                    state = awaitItem()
+                }
+
+                assertThat(state.isStreaming).isFalse()
+                assertThat(state.messages).hasSize(2)
+                val userMsg = state.messages[0]
+                val assistantMsg = state.messages[1]
+
+                assertThat(userMsg.isUser).isTrue()
+                assertThat(userMsg.rawText).isEqualTo("Give me code")
+
+                assertThat(assistantMsg.isUser).isFalse()
+                assertThat(assistantMsg.isStreaming).isFalse()
+                assertThat(assistantMsg.segments).isNotEmpty()
+                val codeSegment = assistantMsg.segments.filterIsInstance<ChatSegment.Code>().firstOrNull()
+                assertThat(codeSegment).isNotNull()
+                assertThat(codeSegment?.language).isEqualTo("kotlin")
+                assertThat(codeSegment?.isComplete).isTrue()
+            }
+        }
+
+    @Test
+    fun clearConversation_resetsMessages() =
+        runTest {
+            val navigator = FakeNavigator(root = ChatScreen)
+            val chatRepo = FakeChatRepository()
+            val snippetRepo = FakeSnippetRepository()
+
+            presenterTestOf({ ChatPresenter(navigator, chatRepo, snippetRepo) }) {
+                val initial = awaitItem()
+                initial.eventSink(ChatEvent.UpdateInput("Question"))
+                val updated = awaitItem()
+                updated.eventSink(ChatEvent.SendMessage)
+
+                var state = awaitItem()
+                while (state.messages.size < 2 || state.isStreaming || state.messages.any { it.isStreaming }) {
+                    state = awaitItem()
+                }
+
+                assertThat(state.messages).isNotEmpty()
+
+                state.eventSink(ChatEvent.ClearConversation)
+                val cleared = awaitItem()
+                assertThat(cleared.messages).isEmpty()
+            }
+        }
+
+    @Test
+    fun saveToNotebook_savesSnippetToRepository() =
+        runTest {
+            val navigator = FakeNavigator(root = ChatScreen)
+            val chatRepo = FakeChatRepository()
+            val snippetRepo = FakeSnippetRepository()
+
+            presenterTestOf({ ChatPresenter(navigator, chatRepo, snippetRepo) }) {
+                val initial = awaitItem()
+                initial.eventSink(ChatEvent.SaveToNotebook("val x = 42", "kotlin"))
+
+                val updated = awaitItem()
+                assertThat(updated.snackbarMessage).isEqualTo("Saved to Notebook")
+            }
+        }
+
+    @Test
+    fun openInEditor_navigatesToSnippetEditorScreen() =
+        runTest {
+            val navigator = FakeNavigator(root = ChatScreen)
+            val chatRepo = FakeChatRepository()
+            val snippetRepo = FakeSnippetRepository()
+
+            presenterTestOf({ ChatPresenter(navigator, chatRepo, snippetRepo) }) {
+                val initial = awaitItem()
+                initial.eventSink(ChatEvent.OpenInEditor("fun hello() {}"))
+
+                val goToScreen = navigator.awaitNextScreen()
+                assertThat(goToScreen).isEqualTo(SnippetEditorScreen(seedCode = "fun hello() {}"))
+            }
+        }
+
+    @Test
+    fun errorHandling_surfacesErrorMessage() =
+        runTest {
+            val navigator = FakeNavigator(root = ChatScreen)
+            val chatRepo =
+                FakeChatRepository().apply {
+                    shouldFail = true
+                    failureMessage = "Daily learning limit reached. Please try again tomorrow."
+                }
+            val snippetRepo = FakeSnippetRepository()
+
+            presenterTestOf({ ChatPresenter(navigator, chatRepo, snippetRepo) }) {
+                val initial = awaitItem()
+                initial.eventSink(ChatEvent.UpdateInput("Fail prompt"))
+                val typing = awaitItem()
+                typing.eventSink(ChatEvent.SendMessage)
+
+                var state = awaitItem()
+                while (state.errorMessage == null || state.isStreaming) {
+                    state = awaitItem()
+                }
+
+                assertThat(state.isStreaming).isFalse()
+                assertThat(state.errorMessage).contains("Daily learning limit reached")
+            }
+        }
+}

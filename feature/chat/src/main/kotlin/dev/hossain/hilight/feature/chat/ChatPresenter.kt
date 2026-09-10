@@ -1,0 +1,214 @@
+package dev.hossain.hilight.feature.chat
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import com.slack.circuit.codegen.annotations.CircuitInject
+import com.slack.circuit.runtime.Navigator
+import dev.hossain.hilight.core.data.ChatRepository
+import dev.hossain.hilight.core.data.SnippetRepository
+import dev.hossain.hilight.core.model.ChatMessage
+import dev.hossain.hilight.core.model.ChatRole
+import dev.hossain.hilight.core.model.ChatSegment
+import dev.hossain.hilight.core.model.MarkdownStreamSegmenter
+import dev.hossain.hilight.core.model.SnippetDraft
+import dev.hossain.hilight.core.model.SnippetSource
+import dev.hossain.hilight.core.screens.ChatScreen
+import dev.hossain.hilight.core.screens.SnippetEditorScreen
+import dev.zacsweers.metro.AppScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.launch
+import java.util.UUID
+
+@CircuitInject(ChatScreen::class, AppScope::class)
+@Composable
+fun ChatPresenter(
+    navigator: Navigator,
+    chatRepository: ChatRepository,
+    snippetRepository: SnippetRepository,
+): ChatState {
+    val coroutineScope = rememberCoroutineScope()
+
+    var messages by remember { mutableStateOf(emptyList<ChatUiMessage>()) }
+    var currentInput by remember { mutableStateOf("") }
+    var selectedLanguage by remember { mutableStateOf<String?>("kotlin") }
+    var isStreaming by remember { mutableStateOf(false) }
+    var errorMessage by remember { mutableStateOf<String?>(null) }
+    var snackbarMessage by remember { mutableStateOf<String?>(null) }
+    var activeJob by remember { mutableStateOf<Job?>(null) }
+
+    fun startStreamingPrompt(
+        prompt: String,
+        languageOverride: String? = null,
+    ) {
+        val trimmedPrompt = prompt.trim()
+        if (trimmedPrompt.isEmpty() || isStreaming) return
+
+        val lang = languageOverride ?: selectedLanguage
+        val userMsg =
+            ChatUiMessage(
+                id = UUID.randomUUID().toString(),
+                isUser = true,
+                rawText = trimmedPrompt,
+                segments = listOf(ChatSegment.Prose(trimmedPrompt)),
+                isStreaming = false,
+            )
+
+        val assistantId = UUID.randomUUID().toString()
+        val assistantMsg =
+            ChatUiMessage(
+                id = assistantId,
+                isUser = false,
+                rawText = "",
+                segments = emptyList(),
+                isStreaming = true,
+            )
+
+        val priorHistory =
+            messages
+                .filter { it.rawText.isNotBlank() }
+                .map {
+                    ChatMessage(
+                        id = it.id,
+                        role = if (it.isUser) ChatRole.USER else ChatRole.ASSISTANT,
+                        content = it.rawText,
+                    )
+                }
+
+        messages = messages + userMsg + assistantMsg
+        currentInput = ""
+        errorMessage = null
+        isStreaming = true
+
+        activeJob =
+            coroutineScope.launch {
+                chatRepository
+                    .sendPrompt(
+                        prompt = trimmedPrompt,
+                        language = lang,
+                        conversationHistory = priorHistory,
+                    ).catch { throwable ->
+                        isStreaming = false
+                        errorMessage = throwable.message ?: "Failed to connect to AI tutor"
+                        messages =
+                            messages.map { msg ->
+                                if (msg.id == assistantId) {
+                                    msg.copy(isStreaming = false)
+                                } else {
+                                    msg
+                                }
+                            }
+                    }.collect { accumulatedText ->
+                        val segments = MarkdownStreamSegmenter.parse(accumulatedText)
+                        messages =
+                            messages.map { msg ->
+                                if (msg.id == assistantId) {
+                                    msg.copy(
+                                        rawText = accumulatedText,
+                                        segments = segments,
+                                        isStreaming = true,
+                                    )
+                                } else {
+                                    msg
+                                }
+                            }
+                    }
+
+                messages =
+                    messages.map { msg ->
+                        if (msg.id == assistantId) {
+                            msg.copy(isStreaming = false)
+                        } else {
+                            msg
+                        }
+                    }
+                isStreaming = false
+            }
+    }
+
+    return ChatState(
+        messages = messages,
+        currentInput = currentInput,
+        selectedLanguage = selectedLanguage,
+        isStreaming = isStreaming,
+        errorMessage = errorMessage,
+        snackbarMessage = snackbarMessage,
+    ) { event ->
+        when (event) {
+            is ChatEvent.UpdateInput -> {
+                currentInput = event.input
+            }
+
+            is ChatEvent.SelectLanguage -> {
+                selectedLanguage = event.language
+            }
+
+            ChatEvent.SendMessage -> {
+                startStreamingPrompt(currentInput)
+            }
+
+            ChatEvent.StopStreaming -> {
+                activeJob?.cancel()
+                isStreaming = false
+                messages =
+                    messages.map { msg ->
+                        if (msg.isStreaming) msg.copy(isStreaming = false) else msg
+                    }
+            }
+
+            ChatEvent.ClearConversation -> {
+                activeJob?.cancel()
+                isStreaming = false
+                messages = emptyList()
+                errorMessage = null
+            }
+
+            ChatEvent.DismissError -> {
+                errorMessage = null
+            }
+
+            ChatEvent.DismissSnackbar -> {
+                snackbarMessage = null
+            }
+
+            is ChatEvent.ShowSnackbar -> {
+                snackbarMessage = event.message
+            }
+
+            is ChatEvent.SuggestionClicked -> {
+                if (event.language != null) {
+                    selectedLanguage = event.language
+                }
+                startStreamingPrompt(event.prompt, event.language)
+            }
+
+            is ChatEvent.SaveToNotebook -> {
+                coroutineScope.launch {
+                    val langName = event.language ?: selectedLanguage ?: "kotlin"
+                    val lines = event.code.lines().filter { it.isNotBlank() }
+                    val title = lines.firstOrNull()?.trim()?.take(40) ?: "$langName Snippet"
+                    snippetRepository.saveSnippet(
+                        draft =
+                            SnippetDraft(
+                                code = event.code,
+                                title = title,
+                                language = langName,
+                                source = SnippetSource.CHAT,
+                            ),
+                        tags = listOf("ai-chat", langName),
+                        isSaved = true,
+                    )
+                    snackbarMessage = "Saved to Notebook"
+                }
+            }
+
+            is ChatEvent.OpenInEditor -> {
+                navigator.goTo(SnippetEditorScreen(seedCode = event.code))
+            }
+        }
+    }
+}

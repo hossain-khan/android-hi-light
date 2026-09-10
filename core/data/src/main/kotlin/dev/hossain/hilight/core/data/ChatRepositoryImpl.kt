@@ -1,0 +1,122 @@
+package dev.hossain.hilight.core.data
+
+import dev.hossain.hilight.core.datastore.ChatSettingsRepository
+import dev.hossain.hilight.core.model.ChatMessage
+import dev.hossain.hilight.core.model.ChatProvider
+import dev.hossain.hilight.core.model.ChatRole
+import dev.hossain.hilight.core.model.ChatSettings
+import dev.hossain.hilight.core.network.ChatStreamingClient
+import dev.hossain.hilight.core.network.model.ChatMessageDto
+import dev.hossain.hilight.core.network.model.CloudflareChatRequest
+import dev.hossain.hilight.core.network.model.OpenRouterChatRequest
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
+
+@Inject
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+class ChatRepositoryImpl(
+    private val chatSettingsRepository: ChatSettingsRepository,
+    private val chatStreamingClient: ChatStreamingClient,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+) : ChatRepository {
+    override val chatSettings: Flow<ChatSettings> = chatSettingsRepository.settings
+
+    override suspend fun updateChatSettings(settings: ChatSettings) {
+        chatSettingsRepository.updateSettings(settings)
+    }
+
+    override fun sendPrompt(
+        prompt: String,
+        language: String?,
+        conversationHistory: List<ChatMessage>,
+        sessionId: String?,
+    ): Flow<String> =
+        flow {
+            val currentSettings = chatSettingsRepository.settings.first()
+            val accumulated = StringBuilder()
+
+            val tokenFlow =
+                when (currentSettings.provider) {
+                    ChatProvider.CLOUDFLARE_DEMO -> {
+                        val cfHistory = conversationHistory.map { it.toDto() }
+                        val request =
+                            CloudflareChatRequest(
+                                prompt = prompt,
+                                language = language,
+                                conversationHistory = cfHistory.ifEmpty { null },
+                                sessionId = sessionId,
+                            )
+                        val url =
+                            currentSettings.customEndpointUrl.ifBlank {
+                                ChatStreamingClient.DEFAULT_CLOUDFLARE_URL
+                            }
+                        chatStreamingClient.streamCloudflareChat(request, url)
+                    }
+
+                    ChatProvider.OPENROUTER_BYOK -> {
+                        val orMessages = mutableListOf<ChatMessageDto>()
+                        val sysPrompt =
+                            if (language != null) {
+                                "You are an expert coding tutor. Answer programming questions concisely and provide idiomatic code examples in $language."
+                            } else {
+                                "You are an expert coding tutor. Answer programming questions concisely with clear code examples."
+                            }
+                        orMessages.add(ChatMessageDto(role = "system", content = sysPrompt))
+                        orMessages.addAll(conversationHistory.map { it.toDto() })
+                        orMessages.add(ChatMessageDto(role = "user", content = prompt))
+
+                        val model =
+                            currentSettings.customModel.ifBlank {
+                                ChatSettings.DEFAULT_OPENROUTER_MODEL
+                            }
+                        val request =
+                            OpenRouterChatRequest(
+                                model = model,
+                                stream = true,
+                                messages = orMessages,
+                            )
+                        chatStreamingClient.streamOpenRouterChat(request, currentSettings.apiKey)
+                    }
+
+                    ChatProvider.CUSTOM -> {
+                        val messages = conversationHistory.map { it.toDto() } + ChatMessageDto("user", prompt)
+                        val model = currentSettings.customModel.ifBlank { "default" }
+                        val request =
+                            OpenRouterChatRequest(
+                                model = model,
+                                stream = true,
+                                messages = messages,
+                            )
+                        val endpoint =
+                            currentSettings.customEndpointUrl.ifBlank {
+                                ChatStreamingClient.DEFAULT_OPENROUTER_URL
+                            }
+                        chatStreamingClient.streamOpenRouterChat(request, currentSettings.apiKey, endpoint)
+                    }
+                }
+
+            tokenFlow.collect { token ->
+                accumulated.append(token)
+                emit(accumulated.toString())
+            }
+        }.flowOn(ioDispatcher)
+
+    private fun ChatMessage.toDto(): ChatMessageDto =
+        ChatMessageDto(
+            role =
+                when (role) {
+                    ChatRole.USER -> "user"
+                    ChatRole.ASSISTANT -> "assistant"
+                },
+            content = content,
+        )
+}
