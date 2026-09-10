@@ -67,15 +67,8 @@ object NetworkingGraph {
     ): Retrofit =
         Retrofit
             .Builder()
-            .baseUrl("https://email-demo.gohk.xyz/")
+            .baseUrl("https://api.hilight.invalid/")
             .client(okHttpClient)
             .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
             .build()
-
-    /**
-     * Provides the [EmailApiService] Retrofit implementation as a singleton.
-     */
-    @Provides
-    @SingleIn(AppScope::class)
-    fun provideEmailApiService(retrofit: Retrofit): EmailApiService = retrofit.create(EmailApiService::class.java)
 }

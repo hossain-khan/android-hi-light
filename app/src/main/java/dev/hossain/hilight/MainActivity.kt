@@ -7,9 +7,16 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.painterResource
 import com.slack.circuit.foundation.Circuit
 import com.slack.circuit.foundation.CircuitCompositionLocals
 import com.slack.circuit.foundation.NavigableCircuitContent
@@ -18,38 +25,23 @@ import com.slack.circuit.foundation.rememberCircuitNavigator
 import com.slack.circuit.overlay.ContentWithOverlays
 import com.slack.circuit.retained.CircuitRetainedSettings
 import com.slack.circuit.retained.ExperimentalCircuitRetainedApi
+import com.slack.circuit.runtime.screen.Screen
 import com.slack.circuit.sharedelements.SharedElementTransitionLayout
 import com.slack.circuitx.gesturenavigation.GestureNavigationDecorationFactory
-import dev.hossain.hilight.circuit.InboxScreen
+import dev.hossain.hilight.core.screens.ChatScreen
+import dev.hossain.hilight.core.screens.SettingsScreen
+import dev.hossain.hilight.core.screens.ShowcaseScreen
+import dev.hossain.hilight.core.screens.SnippetListScreen
 import dev.hossain.hilight.data.preferences.ThemeMode
 import dev.hossain.hilight.data.preferences.UserPreferencesRepository
 import dev.hossain.hilight.di.ActivityKey
 import dev.hossain.hilight.ui.theme.HilightAppTheme
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
-import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.binding
 
 /**
  * Main activity for the application, demonstrating Metro constructor injection for Activities.
- *
- * This Activity is injected via constructor using Metro DI, enabled by [ComposeAppComponentFactory].
- *
- * Key Metro features demonstrated:
- * - [ActivityKey]: Map key annotation for multibinding
- * - [ContributesIntoMap]: Contributes this Activity to the multibinding map
- * - [Inject]: Marks this class for constructor injection
- * - [binding]: Type-safe binding helper for specifying the bound type
- *
- * The Activity receives its dependencies ([Circuit]) through constructor injection,
- * which is more testable and type-safe than field injection.
- *
- * See https://zacsweers.github.io/metro/latest/injection-types/#constructor-injection for constructor injection.
- * See https://zacsweers.github.io/metro/latest/bindings/#multibindings for multibindings.
- * See https://zacsweers.github.io/metro/latest/aggregation/ for contribution.
- *
- * Note: [@Inject][Inject] is now implicit when using [@ContributesIntoMap][ContributesIntoMap]
- * as of Metro 0.10.0 with `contributesAsInject` enabled by default.
  */
 @ActivityKey(MainActivity::class)
 @ContributesIntoMap(AppScope::class, binding = binding<Activity>())
@@ -74,24 +66,90 @@ class MainActivity
                     }
 
                 HilightAppTheme(darkTheme = darkTheme) {
-                    // See https://slackhq.github.io/circuit/navigation/
-                    val navStack = rememberSaveableNavStack(root = InboxScreen)
+                    val navStack = rememberSaveableNavStack(root = SnippetListScreen)
                     val navigator = rememberCircuitNavigator(navStack)
+                    var currentDestination: Screen by rememberSaveable { mutableStateOf(SnippetListScreen) }
 
-                    // See https://slackhq.github.io/circuit/circuit-content/
                     CircuitCompositionLocals(circuit) {
-                        // See https://slackhq.github.io/circuit/shared-elements/
                         SharedElementTransitionLayout {
-                            // See https://slackhq.github.io/circuit/overlays/
                             ContentWithOverlays {
-                                NavigableCircuitContent(
-                                    navigator = navigator,
-                                    navStack = navStack,
-                                    decoratorFactory =
-                                        remember {
-                                            GestureNavigationDecorationFactory()
-                                        },
-                                )
+                                NavigationSuiteScaffold(
+                                    navigationSuiteItems = {
+                                        item(
+                                            selected = currentDestination == SnippetListScreen,
+                                            onClick = {
+                                                if (currentDestination != SnippetListScreen) {
+                                                    currentDestination = SnippetListScreen
+                                                    navigator.resetRoot(SnippetListScreen)
+                                                }
+                                            },
+                                            icon = {
+                                                Icon(
+                                                    painter = painterResource(R.drawable.baseline_info_24),
+                                                    contentDescription = "Snippets",
+                                                )
+                                            },
+                                            label = { Text("Snippets") },
+                                        )
+                                        item(
+                                            selected = currentDestination == ChatScreen,
+                                            onClick = {
+                                                if (currentDestination != ChatScreen) {
+                                                    currentDestination = ChatScreen
+                                                    navigator.resetRoot(ChatScreen)
+                                                }
+                                            },
+                                            icon = {
+                                                Icon(
+                                                    painter = painterResource(R.drawable.add_24dp),
+                                                    contentDescription = "Chat",
+                                                )
+                                            },
+                                            label = { Text("Chat") },
+                                        )
+                                        item(
+                                            selected = currentDestination == ShowcaseScreen,
+                                            onClick = {
+                                                if (currentDestination != ShowcaseScreen) {
+                                                    currentDestination = ShowcaseScreen
+                                                    navigator.resetRoot(ShowcaseScreen)
+                                                }
+                                            },
+                                            icon = {
+                                                Icon(
+                                                    painter = painterResource(R.drawable.search_24dp),
+                                                    contentDescription = "Showcase",
+                                                )
+                                            },
+                                            label = { Text("Showcase") },
+                                        )
+                                        item(
+                                            selected = currentDestination == SettingsScreen,
+                                            onClick = {
+                                                if (currentDestination != SettingsScreen) {
+                                                    currentDestination = SettingsScreen
+                                                    navigator.resetRoot(SettingsScreen)
+                                                }
+                                            },
+                                            icon = {
+                                                Icon(
+                                                    painter = painterResource(R.drawable.edit_24dp),
+                                                    contentDescription = "Settings",
+                                                )
+                                            },
+                                            label = { Text("Settings") },
+                                        )
+                                    },
+                                ) {
+                                    NavigableCircuitContent(
+                                        navigator = navigator,
+                                        navStack = navStack,
+                                        decoratorFactory =
+                                            remember {
+                                                GestureNavigationDecorationFactory()
+                                            },
+                                    )
+                                }
                             }
                         }
                     }

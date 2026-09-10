@@ -1,4 +1,5 @@
 pluginManagement {
+    includeBuild("build-logic")
     repositories {
         google {
             content {
@@ -19,5 +20,24 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Hilight"
-include(":app")
+rootProject.name = "HiLight"
+
+include(
+    ":app",
+    ":feature:snippet-list",
+    ":feature:snippet-detail",
+    ":feature:snippet-editor",
+    ":feature:chat",
+    ":feature:showcase",
+    ":feature:settings",
+    ":core:screens",
+    ":core:model",
+    ":core:data",
+    ":core:database",
+    ":core:datastore",
+    ":core:network",
+    ":core:highlight",
+    ":core:designsystem",
+    ":core:export",
+    ":core:testing",
+)

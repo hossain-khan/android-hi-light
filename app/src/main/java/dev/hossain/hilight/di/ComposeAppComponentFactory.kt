@@ -3,7 +3,9 @@ package dev.hossain.hilight.di
 import android.app.Activity
 import android.app.Application
 import android.content.Intent
+import android.os.Build
 import androidx.annotation.Keep
+import androidx.annotation.RequiresApi
 import androidx.core.app.AppComponentFactory
 import dev.hossain.hilight.HilightApp
 import kotlin.reflect.KClass
@@ -40,6 +42,7 @@ import kotlin.reflect.KClass
  * See https://zacsweers.github.io/metro/latest/injection-types/#constructor-injection for more on constructor injection.
  * See https://zacsweers.github.io/metro/latest/bindings/#multibindings for more on multibindings.
  */
+@RequiresApi(Build.VERSION_CODES.P)
 @Keep
 class ComposeAppComponentFactory : AppComponentFactory() {
     /**

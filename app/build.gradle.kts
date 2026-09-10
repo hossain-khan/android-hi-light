@@ -1,26 +1,21 @@
 import java.util.Properties
 
 plugins {
-    alias(libs.plugins.android.application)
+    alias(libs.plugins.hilight.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.parcelize)
     alias(libs.plugins.kotlin.serialization)
-    alias(libs.plugins.kotlinx.kover)
     alias(libs.plugins.ksp)
     alias(libs.plugins.metro)
-    alias(libs.plugins.kotlinter)
 }
 
 android {
     namespace = "dev.hossain.hilight"
-    compileSdk = libs.versions.compileSdk.get().toInt()
 
     defaultConfig {
         applicationId = "dev.hossain.hilight"
-        minSdk = libs.versions.minSdk.get().toInt()
-        targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 10
-        versionName = "1.8.0"
+        versionCode = 1
+        versionName = "0.1.0"
 
         // Read key or other properties from local.properties
         val localProperties =
@@ -29,144 +24,15 @@ android {
             }
         val apiKey = localProperties?.getProperty("SERVICE_API_KEY") ?: "MISSING-KEY"
         buildConfigField("String", "SERVICE_API_KEY", "\"$apiKey\"")
-
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-    }
-
-    signingConfigs {
-        getByName("debug") {
-            storeFile = file("../keystore/debug.keystore")
-            storePassword = "android"
-            keyAlias = "androiddebugkey"
-            keyPassword = "android"
-        }
-        create("release") {
-            // For CI/CD: Use keystore from environment variables (GitHub Actions)
-            // For local builds: Fall back to debug keystore
-            val keystoreFile = System.getenv("KEYSTORE_FILE")?.let { rootProject.file(it) }
-                ?: file("../keystore/debug.keystore")
-            val keystorePassword = System.getenv("KEYSTORE_PASSWORD") ?: "android"
-            val keyAliasValue = System.getenv("KEY_ALIAS") ?: "androiddebugkey"
-            // Note: Using the same password for both store and key is a common practice and required
-            // by the setup documented in RELEASE.md. If you need different passwords, add a KEY_PASSWORD
-            // environment variable: System.getenv("KEY_PASSWORD") ?: keystorePassword
-            val keyPasswordValue = keystorePassword
-
-            storeFile = keystoreFile
-            storePassword = keystorePassword
-            keyAlias = keyAliasValue
-            keyPassword = keyPasswordValue
-        }
-    }
-
-    buildTypes {
-        debug {
-            signingConfig = signingConfigs.getByName("debug")
-        }
-        release {
-            isMinifyEnabled = false
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro",
-            )
-            signingConfig = signingConfigs.getByName("release")
-        }
-    }
-
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
     }
 
     buildFeatures {
         compose = true
-        buildConfig = true
-    }
-
-    lint {
-        // Disable Instantiatable lint rule because we use a custom AppComponentFactory
-        // (ComposeAppComponentFactory) for dependency injection. Activities are injected
-        // via constructor parameters and instantiated by our DI framework (Metro) rather
-        // than the Android system's default no-arg constructor mechanism.
-        disable += "Instantiatable"
-    }
-
-    testOptions {
-        // Required for circuit-test when running presenter unit tests on the JVM.
-        // See https://slackhq.github.io/circuit/testing/#installation
-        unitTests.isReturnDefaultValues = true
-    }
-}
-
-kotlin {
-    // See https://kotlinlang.org/docs/gradle-compiler-options.html
-    compilerOptions {
-        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
-        // Treat all warnings as errors to catch issues like Compose UI usage in presenters.
-        // See https://slackhq.github.io/circuit/presenter/#no-compose-ui
-        allWarningsAsErrors.set(true)
-    }
-}
-
-// Kotlin Code Coverage - https://github.com/Kotlin/kotlinx-kover
-kover {
-    // Configure reports for the debug build variant
-    // Key tasks:
-    // - koverHtmlReportDebug - Generates HTML coverage report for 'debug' variant
-    // - koverXmlReportDebug - Generates XML coverage report for 'debug' variant
-    // - koverVerifyDebug - Verifies coverage rules for 'debug' variant
-    reports {
-        // filters for all report types of all build variants
-        filters {
-            excludes {
-                androidGeneratedClasses()
-                // Exclude generated code and UI boilerplate to focus coverage on business logic
-                classes(
-                    // Metro / DI generated factories and binders
-                    "*$$$*",
-                    "*_Factory*",
-                    "*Factory$*",
-                    // Moshi / Serialization generated adapters
-                    "*JsonAdapter*",
-                    "*Serializer*",
-                    // Circuit generated code
-                    "*Circuit*",
-                    // Compose UI Composables, screens, themes, and views
-                    "*.ui.theme.*",
-                    "*ScreenKt*",
-                    "*ViewKt*",
-                    "*ContentKt*",
-                    "*ComponentsKt*",
-                    "*BottomSheetKt*",
-                    "*PreviewKt*",
-                    "*ComposableSingletons*",
-                    // Android UI entry points
-                    "*Activity*",
-                    "*Application*",
-                )
-                annotatedBy(
-                    "androidx.compose.runtime.Composable",
-                    "androidx.compose.ui.tooling.preview.Preview",
-                    "*Composable",
-                    "*Parcelize",
-                    "*Preview",
-                    "javax.annotation.processing.Generated",
-                )
-            }
-        }
-
-        variant("release") {
-            // verification only for 'release' build variant
-            verify {
-                rule {
-                    minBound(50)
-                }
-            }
-        }
     }
 }
 
 dependencies {
+    implementation(project(":core:screens"))
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)

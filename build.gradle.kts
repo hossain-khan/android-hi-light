@@ -34,3 +34,38 @@ plugins {
     // Project: https://github.com/Kotlin/kotlinx-kover
     alias(libs.plugins.kotlinx.kover) apply false
 }
+
+tasks.register("checkModuleBoundaries") {
+    group = "verification"
+    description = "Enforces that feature modules cannot depend directly on other feature modules."
+
+    doLast {
+        val violations = mutableListOf<String>()
+        subprojects {
+            val currentProject = this
+            if (currentProject.path.startsWith(":feature:")) {
+                currentProject.configurations.configureEach {
+                    dependencies.withType<ProjectDependency>().configureEach {
+                        val targetPath = path
+                        if (targetPath.startsWith(":feature:") && targetPath != currentProject.path) {
+                            violations.add(
+                                "Module boundary violation: '${currentProject.path}' depends on '$targetPath'.\n" +
+                                "Feature modules cannot depend directly on other feature modules.\n" +
+                                "Per Decision D10, use ':core:screens' as the seam for cross-feature navigation."
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        if (violations.isNotEmpty()) {
+            throw GradleException(violations.distinct().joinToString("\n\n"))
+        }
+    }
+}
+
+subprojects {
+    tasks.matching { it.name == "check" }.configureEach {
+        dependsOn(rootProject.tasks.named("checkModuleBoundaries"))
+    }
+}

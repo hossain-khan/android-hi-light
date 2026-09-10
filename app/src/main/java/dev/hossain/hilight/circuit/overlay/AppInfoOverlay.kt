@@ -43,7 +43,6 @@ import dev.hossain.hilight.data.preferences.ThemeMode
 fun AppInfoOverlay(
     currentThemeMode: ThemeMode = ThemeMode.SYSTEM,
     onThemeModeSelected: (ThemeMode) -> Unit = {},
-    onResetDemoData: () -> Unit = {},
     onDismiss: () -> Unit = {},
 ): BottomSheetOverlay<Unit, Unit> =
     BottomSheetOverlay(
@@ -55,7 +54,6 @@ fun AppInfoOverlay(
         AppInfoContent(
             currentThemeMode = currentThemeMode,
             onThemeModeSelected = onThemeModeSelected,
-            onResetDemoData = onResetDemoData,
             onDismiss = { overlayNavigator.finish(Unit) },
         )
     }
@@ -64,7 +62,6 @@ fun AppInfoOverlay(
 private fun AppInfoContent(
     currentThemeMode: ThemeMode,
     onThemeModeSelected: (ThemeMode) -> Unit,
-    onResetDemoData: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -95,7 +92,7 @@ private fun AppInfoContent(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        InfoRow(label = "App Name", value = "Circuit App Template")
+        InfoRow(label = "App Name", value = "HiLight")
         InfoRow(label = "Version", value = BuildConfig.VERSION_NAME)
         InfoRow(label = "Package", value = BuildConfig.APPLICATION_ID)
         InfoRow(label = "Built Type", value = BuildConfig.BUILD_TYPE)
@@ -128,16 +125,6 @@ private fun AppInfoContent(
         }
 
         Spacer(modifier = Modifier.height(20.dp))
-
-        androidx.compose.material3.OutlinedButton(
-            onClick = {
-                onResetDemoData()
-                onDismiss()
-            },
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text("Reset Demo Emails")
-        }
 
         Spacer(modifier = Modifier.height(12.dp))
 
