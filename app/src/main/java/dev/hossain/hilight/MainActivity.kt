@@ -66,11 +66,11 @@ class MainActivity
                     }
 
                 HilightAppTheme(darkTheme = darkTheme) {
-                    val navStack = rememberSaveableNavStack(root = SnippetListScreen)
-                    val navigator = rememberCircuitNavigator(navStack)
-                    var currentDestination: Screen by rememberSaveable { mutableStateOf(SnippetListScreen) }
-
                     CircuitCompositionLocals(circuit) {
+                        val navStack = rememberSaveableNavStack(root = SnippetListScreen)
+                        val navigator = rememberCircuitNavigator(navStack)
+                        var currentDestination: Screen by rememberSaveable { mutableStateOf(SnippetListScreen) }
+
                         SharedElementTransitionLayout {
                             ContentWithOverlays {
                                 NavigationSuiteScaffold(

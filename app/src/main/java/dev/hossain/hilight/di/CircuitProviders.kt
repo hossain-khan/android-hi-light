@@ -75,12 +75,19 @@ interface CircuitProviders {
             presenterFactories: @JvmSuppressWildcards Set<Presenter.Factory>,
             uiFactories: @JvmSuppressWildcards Set<Ui.Factory>,
             serializerRegistrations: @JvmSuppressWildcards Set<CircuitSerializerRegistration>,
-        ): Circuit =
-            Circuit
+        ): Circuit {
+            val saver =
+                if (serializerRegistrations.isNotEmpty()) {
+                    SerializableCircuitSaver(serializerRegistrations)
+                } else {
+                    com.slack.circuit.runtime.screen.CircuitSaver.NoOp
+                }
+            return Circuit
                 .Builder()
                 .addPresenterFactories(presenterFactories)
                 .addUiFactories(uiFactories)
-                .setCircuitSaver(SerializableCircuitSaver(serializerRegistrations))
+                .setCircuitSaver(saver)
                 .build()
+        }
     }
 }
