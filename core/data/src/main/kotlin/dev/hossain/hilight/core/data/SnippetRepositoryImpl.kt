@@ -1,0 +1,154 @@
+package dev.hossain.hilight.core.data
+
+import dev.hossain.hilight.core.database.SnippetDao
+import dev.hossain.hilight.core.database.SnippetEntity
+import dev.hossain.hilight.core.model.Snippet
+import dev.hossain.hilight.core.model.SnippetDraft
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
+
+@Inject
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+class SnippetRepositoryImpl(
+    private val snippetDao: SnippetDao,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+) : SnippetRepository {
+    override val recents: Flow<List<Snippet>> =
+        snippetDao
+            .observeRecents()
+            .map { list -> list.map { it.toDomain() } }
+            .flowOn(ioDispatcher)
+
+    override val saved: Flow<List<Snippet>> =
+        snippetDao
+            .observeSaved()
+            .map { list -> list.map { it.toDomain() } }
+            .flowOn(ioDispatcher)
+
+    override fun getSnippet(id: Long): Flow<Snippet?> =
+        snippetDao
+            .observeSnippetById(id)
+            .map { it?.toDomain() }
+            .flowOn(ioDispatcher)
+
+    override suspend fun getSnippetSync(id: Long): Snippet? =
+        withContext(ioDispatcher) {
+            snippetDao.getSnippetById(id)?.toDomain()
+        }
+
+    override fun search(
+        query: String,
+        isSaved: Boolean,
+    ): Flow<List<Snippet>> =
+        snippetDao
+            .searchSnippets(query = formatFtsQuery(query), isSaved = isSaved)
+            .map { list -> list.map { it.toDomain() } }
+            .flowOn(ioDispatcher)
+
+    override fun searchAll(query: String): Flow<List<Snippet>> =
+        snippetDao
+            .searchAll(query = formatFtsQuery(query))
+            .map { list -> list.map { it.toDomain() } }
+            .flowOn(ioDispatcher)
+
+    override fun filterByLanguage(
+        language: String,
+        isSaved: Boolean,
+    ): Flow<List<Snippet>> =
+        snippetDao
+            .filterByLanguage(language = language, isSaved = isSaved)
+            .map { list -> list.map { it.toDomain() } }
+            .flowOn(ioDispatcher)
+
+    override fun filterByTag(
+        tagName: String,
+        isSaved: Boolean,
+    ): Flow<List<Snippet>> =
+        snippetDao
+            .filterByTag(tagName = tagName, isSaved = isSaved)
+            .map { list -> list.map { it.toDomain() } }
+            .flowOn(ioDispatcher)
+
+    override suspend fun saveSnippet(
+        draft: SnippetDraft,
+        tags: List<String>,
+        isSaved: Boolean,
+    ): Long =
+        withContext(ioDispatcher) {
+            val now = System.currentTimeMillis()
+            val entity =
+                SnippetEntity(
+                    id = 0L,
+                    title = draft.title.orEmpty(),
+                    code = draft.code,
+                    language = draft.language,
+                    detectedLanguage = null,
+                    source = draft.source,
+                    sourceUrl = draft.sourceUrl,
+                    isSaved = isSaved,
+                    createdAt = now,
+                    updatedAt = now,
+                    lastViewedAt = now,
+                )
+            val snippetId = snippetDao.upsertSnippetWithTags(entity, tags)
+            if (!isSaved) {
+                snippetDao.pruneRecents(keepCount = 50)
+            }
+            snippetId
+        }
+
+    override suspend fun updateSnippet(snippet: Snippet): Unit =
+        withContext(ioDispatcher) {
+            val now = System.currentTimeMillis()
+            val updated = snippet.copy(updatedAt = now)
+            snippetDao.upsertSnippetWithTags(
+                snippet = updated.toEntity(),
+                tagNames = updated.tags.map { it.name },
+            )
+        }
+
+    override suspend fun setSaved(
+        id: Long,
+        isSaved: Boolean,
+    ): Unit =
+        withContext(ioDispatcher) {
+            val now = System.currentTimeMillis()
+            snippetDao.updateSavedStatus(id = id, isSaved = isSaved, updatedAt = now)
+        }
+
+    override suspend fun markViewed(id: Long): Unit =
+        withContext(ioDispatcher) {
+            val now = System.currentTimeMillis()
+            snippetDao.updateLastViewedAt(id = id, lastViewedAt = now)
+        }
+
+    override suspend fun deleteSnippet(id: Long): Unit =
+        withContext(ioDispatcher) {
+            snippetDao.deleteSnippetById(id)
+        }
+
+    override suspend fun pruneRecents(keepCount: Int): Int =
+        withContext(ioDispatcher) {
+            snippetDao.pruneRecents(keepCount = keepCount)
+        }
+
+    private fun formatFtsQuery(rawQuery: String): String {
+        val trimmed = rawQuery.trim()
+        if (trimmed.isEmpty()) return ""
+        // Append wildcard if not already present and not quoted
+        return if (!trimmed.endsWith("*") && !trimmed.startsWith("\"")) {
+            "$trimmed*"
+        } else {
+            trimmed
+        }
+    }
+}

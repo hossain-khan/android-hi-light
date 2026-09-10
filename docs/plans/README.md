@@ -31,8 +31,8 @@ implementer is authorised to make alone. Ambiguity is a defect; deferral is a de
 
 | ID | Phase | Play track | Scope | Status |
 | --- | --- | --- | --- | --- |
-| [M0](M0-bootstrap.md) | 0 | none | Repo, `build-logic`, 17-module graph, CI, walking skeleton, Play draft | Not started |
-| [M1](M1-data-foundation.md) | 1 | none | `:core:model`, `:core:database`, `:core:datastore`, `:core:data` | Not started |
+| [M0](M0-bootstrap.md) | 0 | none | Repo, `build-logic`, 17-module graph, CI, walking skeleton, Play draft | Complete |
+| [M1](M1-data-foundation.md) | 1 | none | `:core:model`, `:core:database`, `:core:datastore`, `:core:data` | Complete |
 | [M2](M2-presentation-foundation.md) | 1 | none | `:core:designsystem`, `:core:highlight`, themed shell, Roborazzi harness | Not started |
 | [M3](M3-utility-loop.md) | 1 | **Internal testing** | Snippet list / detail / editor / settings, intent routing | Not started |
 | M4 | 2 | Closed testing | Chat, streaming, privacy policy, Data Safety | Not planned |
@@ -181,6 +181,13 @@ the things that would have changed the plan had we known them.
   - `namespace` is required on all Android libraries; the `hilight.android.library` convention plugin automatically sets a default namespace derived from the project path if null.
   - Kover variant verification must be enclosed in `afterEvaluate` so that Android variants exist prior to Kover's variant rule registration.
 - **Circuit 0.38.0 screen keys:** Because Circuit `Screen` extends `CircuitSaveable` rather than `android.os.Parcelable` directly, screen keys using `@Parcelize` must explicitly specify both: `data object MyScreen : Screen, Parcelable`.
+
+### M1 · Data foundation
+- **Room 2.7.0 required for KSP2:** Room 2.6.1 triggered `java.lang.IllegalStateException: unexpected jvm signature V` under KSP 2.3+ for `suspend` query methods returning `Unit`. Upgrading to Room 2.7.0 resolved this cleanly.
+- **Recents pruning trigger:** Runs deterministically on `SnippetRepository.saveSnippet()` when `isSaved = false`, deleting the oldest unsaved entries past the 50-row limit via `pruneRecents(50)`.
+- **FTS4 external content table:** Configured with `@Fts4(contentEntity = SnippetEntity::class)`. Room automatically registers SQLite triggers (`BEFORE_UPDATE`, `BEFORE_DELETE`, `AFTER_UPDATE`, `AFTER_INSERT`) ensuring zero manual index maintenance.
+- **`IntentParser`:** Primitives-only signature (`action`, `mimeType`, `text`, `fileName`, `subject`) successfully extracted drafts without importing `android.content.Intent`, keeping `:core:model` strictly JVM.
+- **Test fixtures in `:core:testing`:** Provides `FakeSnippetDao`, `FakeSettingsRepository`, and `sampleSnippets` (`sampleKotlinSnippet`, `samplePythonSnippet`, `sampleJavaScriptSnippet`, `sampleRustSnippet`) ready for M2 and M3 consumers.
 
 ---
 

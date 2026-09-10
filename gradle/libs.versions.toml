@@ -6,7 +6,7 @@ targetSdk = "37"
 minSdk = "24"
 
 composeHighlight = "0.36.0"
-room = "2.6.1"
+room = "2.7.0"
 truth = "1.4.5"
 turbine = "1.2.0"
 androidxTestRunner = "1.6.2"
@@ -87,7 +87,9 @@ androidx-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-man
 androidx-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
 androidx-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
-# https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-test/
+# https://kotlinlang.org/api/kotlinx.coroutines/
+kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "kotlinxCoroutines" }
+kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "kotlinxCoroutines" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "kotlinxCoroutines" }
 
 # Circuit - ⚡️A Compose-driven architecture for Kotlin and Android applications.
