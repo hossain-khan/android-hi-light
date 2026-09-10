@@ -28,3 +28,6 @@ data object ShowcaseScreen : Screen, Parcelable
 
 @Parcelize
 data object SettingsScreen : Screen, Parcelable
+
+@Parcelize
+data object OssLicensesScreen : Screen, Parcelable

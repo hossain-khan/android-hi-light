@@ -1,0 +1,132 @@
+package dev.hossain.hilight.feature.settings
+
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
+import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
+import com.github.takahirom.roborazzi.captureRoboImage
+import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
+import dev.hossain.hilight.core.highlight.provider.HiLightHighlightProvider
+import dev.hossain.hilight.core.model.AppearanceSettings
+import dev.hossain.hilight.core.model.ThemeMode
+import dev.hossain.hilight.feature.settings.licenses.OSS_LICENSES_DATA
+import dev.hossain.hilight.feature.settings.licenses.OssLicensesState
+import dev.hossain.hilight.feature.settings.licenses.OssLicensesUi
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = RobolectricDeviceQualifiers.Pixel7)
+class SettingsScreenshotTest {
+    @get:Rule
+    val composeTestRule = createComposeRule()
+
+    private val sampleHighlight =
+        buildAnnotatedString {
+            withStyle(SpanStyle(color = Color(0xFFC678DD), fontWeight = FontWeight.Bold)) {
+                append("fun ")
+            }
+            withStyle(SpanStyle(color = Color(0xFF61AFEF))) {
+                append("fibonacci")
+            }
+            append("(n: Int): Long {\n    ")
+            withStyle(SpanStyle(color = Color(0xFFC678DD), fontWeight = FontWeight.Bold)) {
+                append("if ")
+            }
+            append("(n <= 1) ")
+            withStyle(SpanStyle(color = Color(0xFFC678DD), fontWeight = FontWeight.Bold)) {
+                append("return ")
+            }
+            append("n.toLong()\n    ")
+            withStyle(SpanStyle(color = Color(0xFFC678DD), fontWeight = FontWeight.Bold)) {
+                append("return ")
+            }
+            append("fibonacci(n - 1) + fibonacci(n - 2)\n}")
+        }
+
+    @Test
+    fun settings_light() {
+        composeTestRule.setContent {
+            HiLightTheme(darkTheme = false, dynamicColor = false) {
+                HiLightHighlightProvider(appearanceSettings = AppearanceSettings.Default, darkTheme = false) {
+                    SettingsContent(
+                        state =
+                            SettingsState(
+                                settings = AppearanceSettings.Default,
+                                appVersion = "0.1.0",
+                                eventSink = {},
+                            ),
+                        prebuiltHighlightSeam = sampleHighlight,
+                    )
+                }
+            }
+        }
+        composeTestRule.onRoot().captureRoboImage("src/test/screenshots/settings_light.png")
+    }
+
+    @Test
+    fun settings_dark() {
+        val darkSettings =
+            AppearanceSettings.Default.copy(
+                themeMode = ThemeMode.DARK,
+                fontSize = 16,
+            )
+        composeTestRule.setContent {
+            HiLightTheme(darkTheme = true, dynamicColor = false) {
+                HiLightHighlightProvider(appearanceSettings = darkSettings, darkTheme = true) {
+                    SettingsContent(
+                        state =
+                            SettingsState(
+                                settings = darkSettings,
+                                appVersion = "0.1.0",
+                                eventSink = {},
+                            ),
+                        prebuiltHighlightSeam = sampleHighlight,
+                    )
+                }
+            }
+        }
+        composeTestRule.onRoot().captureRoboImage("src/test/screenshots/settings_dark.png")
+    }
+
+    @Test
+    fun oss_licenses_light() {
+        composeTestRule.setContent {
+            HiLightTheme(darkTheme = false, dynamicColor = false) {
+                OssLicensesUi(
+                    state =
+                        OssLicensesState(
+                            licenses = OSS_LICENSES_DATA,
+                            eventSink = {},
+                        ),
+                )
+            }
+        }
+        composeTestRule.onRoot().captureRoboImage("src/test/screenshots/oss_licenses_light.png")
+    }
+
+    @Test
+    fun oss_licenses_dark() {
+        composeTestRule.setContent {
+            HiLightTheme(darkTheme = true, dynamicColor = false) {
+                OssLicensesUi(
+                    state =
+                        OssLicensesState(
+                            licenses = OSS_LICENSES_DATA,
+                            eventSink = {},
+                        ),
+                )
+            }
+        }
+        composeTestRule.onRoot().captureRoboImage("src/test/screenshots/oss_licenses_dark.png")
+    }
+}
