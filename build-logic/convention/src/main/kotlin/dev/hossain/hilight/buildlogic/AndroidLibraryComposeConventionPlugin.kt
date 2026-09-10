@@ -27,6 +27,7 @@ class AndroidLibraryComposeConventionPlugin : Plugin<Project> {
                 val bom = libs.findLibrary("androidx-compose-bom").get()
                 add("implementation", platform(bom))
                 add("implementation", libs.findLibrary("androidx-material3").get())
+                add("implementation", libs.findLibrary("androidx-compose-material-icons-core").get())
                 add("implementation", libs.findLibrary("androidx-ui").get())
                 add("implementation", libs.findLibrary("androidx-ui-graphics").get())
                 add("implementation", libs.findLibrary("androidx-ui-tooling-preview").get())
