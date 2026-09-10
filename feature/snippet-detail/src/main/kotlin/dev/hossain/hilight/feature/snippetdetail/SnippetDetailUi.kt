@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -36,6 +37,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -46,6 +51,7 @@ import dev.hossain.hilight.core.designsystem.component.LanguageChip
 import dev.hossain.hilight.core.designsystem.theme.DevicePreviews
 import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
 import dev.hossain.hilight.core.designsystem.theme.ThemePreviews
+import dev.hossain.hilight.core.export.SnippetExportBottomSheet
 import dev.hossain.hilight.core.highlight.ui.CodeBlock
 import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.model.Snippet
@@ -76,6 +82,7 @@ fun SnippetDetailContent(
     modifier: Modifier = Modifier,
 ) {
     val snippet = state.snippet
+    var showExportSheet by remember { mutableStateOf(false) }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -100,6 +107,12 @@ fun SnippetDetailContent(
                 },
                 actions = {
                     if (snippet != null) {
+                        IconButton(onClick = { showExportSheet = true }) {
+                            Icon(
+                                imageVector = Icons.Default.Share,
+                                contentDescription = "Export snippet as image",
+                            )
+                        }
                         IconButton(onClick = { state.eventSink(SnippetDetailEvent.ToggleSaved) }) {
                             Icon(
                                 imageVector = if (snippet.isSaved) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
@@ -253,6 +266,17 @@ fun SnippetDetailContent(
                 }
             }
         }
+    }
+
+    if (showExportSheet && snippet != null) {
+        SnippetExportBottomSheet(
+            code = snippet.code,
+            language = snippet.language ?: "kotlin",
+            title = snippet.title,
+            initialThemeId = state.appearanceSettings.darkThemeId,
+            initialShowLineNumbers = state.appearanceSettings.showLineNumbers,
+            onDismissRequest = { showExportSheet = false },
+        )
     }
 
     if (state.showDeleteConfirmation && snippet != null) {

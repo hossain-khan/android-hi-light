@@ -20,6 +20,7 @@ roborazzi {
 dependencies {
     implementation(project(":core:data"))
     implementation(project(":core:highlight"))
+    implementation(project(":core:export"))
 
     testImplementation(project(":core:testing"))
     testImplementation(libs.circuit.test)

@@ -29,6 +29,7 @@ import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -69,6 +70,7 @@ import dev.hossain.hilight.core.designsystem.component.ambientRadialScrim
 import dev.hossain.hilight.core.designsystem.theme.DevicePreviews
 import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
 import dev.hossain.hilight.core.designsystem.theme.ThemePreviews
+import dev.hossain.hilight.core.export.SnippetExportBottomSheet
 import dev.hossain.hilight.core.highlight.ui.StreamingCodeBlock
 import dev.hossain.hilight.core.model.ChatSegment
 import dev.hossain.hilight.core.screens.ChatScreen
@@ -96,6 +98,7 @@ fun ChatContent(
 ) {
     val listState = rememberLazyListState()
     val snackbarHostState = remember { SnackbarHostState() }
+    var exportSegment by remember { mutableStateOf<Pair<String, String?>?>(null) }
 
     LaunchedEffect(state.snackbarMessage) {
         state.snackbarMessage?.let {
@@ -208,12 +211,24 @@ fun ChatContent(
                                 state.eventSink(ChatEvent.SaveToNotebook(code, lang))
                             },
                             onOpenInEditor = { state.eventSink(ChatEvent.OpenInEditor(it)) },
+                            onExportImage = { code, lang ->
+                                exportSegment = code to lang
+                            },
                             onShowSnackbar = { state.eventSink(ChatEvent.ShowSnackbar(it)) },
                         )
                     }
                 }
             }
         }
+    }
+
+    exportSegment?.let { (code, lang) ->
+        SnippetExportBottomSheet(
+            code = code,
+            language = lang ?: "kotlin",
+            title = "AI Snippet",
+            onDismissRequest = { exportSegment = null },
+        )
     }
 }
 
@@ -266,6 +281,7 @@ private fun ChatMessageItem(
     message: ChatUiMessage,
     onSaveToNotebook: (String, String?) -> Unit,
     onOpenInEditor: (String) -> Unit,
+    onExportImage: (String, String?) -> Unit,
     onShowSnackbar: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -399,6 +415,21 @@ private fun ChatMessageItem(
                                             Spacer(Modifier.width(4.dp))
                                             Text(
                                                 "Edit",
+                                                style = MaterialTheme.typography.labelSmall,
+                                            )
+                                        }
+                                        TextButton(
+                                            onClick = { onExportImage(segment.code, segment.language) },
+                                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Default.Share,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(14.dp),
+                                            )
+                                            Spacer(Modifier.width(4.dp))
+                                            Text(
+                                                "Export",
                                                 style = MaterialTheme.typography.labelSmall,
                                             )
                                         }

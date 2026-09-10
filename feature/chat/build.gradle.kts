@@ -20,6 +20,7 @@ roborazzi {
 dependencies {
     implementation(project(":core:data"))
     implementation(project(":core:highlight"))
+    implementation(project(":core:export"))
     implementation(libs.androidx.activity.compose)
 
     testImplementation(project(":core:testing"))
