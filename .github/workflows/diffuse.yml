@@ -8,6 +8,8 @@ on:
 
 jobs:
   diffuse:
+    # Disabled for now
+    if: false
     runs-on: ubuntu-latest
     permissions:
       contents: read

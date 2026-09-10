@@ -22,6 +22,8 @@ on:
 
 jobs:
   build-release:
+    # Disabled for now
+    if: false
     runs-on: ubuntu-latest
     permissions:
       contents: write  # Required to upload release assets
