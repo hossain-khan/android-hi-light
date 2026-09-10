@@ -12,11 +12,11 @@ plugins {
 }
 
 android {
-    namespace = "dev.hossain.compose.example"
+    namespace = "dev.hossain.hilight"
     compileSdk = libs.versions.compileSdk.get().toInt()
 
     defaultConfig {
-        applicationId = "dev.hossain.compose.example"
+        applicationId = "dev.hossain.hilight"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = 10
