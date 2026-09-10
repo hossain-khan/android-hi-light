@@ -43,6 +43,7 @@ dependencies {
     implementation(project(":feature:snippet-detail"))
     implementation(project(":feature:snippet-editor"))
     implementation(project(":feature:settings"))
+    implementation(project(":feature:showcase"))
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)

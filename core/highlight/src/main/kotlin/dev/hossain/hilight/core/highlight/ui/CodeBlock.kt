@@ -50,7 +50,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.hossain.highlight.engine.HighlightException
 import dev.hossain.highlight.engine.HighlightResult
+import dev.hossain.highlight.engine.HighlightTheme
 import dev.hossain.highlight.ui.CodeBlockStyle
+import dev.hossain.highlight.ui.LocalHighlightTheme
 import dev.hossain.highlight.ui.SyntaxHighlightedCode
 import dev.hossain.highlight.ui.SyntaxHighlightedCodeDefaults
 import dev.hossain.hilight.core.designsystem.component.LanguageChip
@@ -86,6 +88,7 @@ fun CodeBlock(
     language: String,
     modifier: Modifier = Modifier,
     appearanceSettings: AppearanceSettings = AppearanceSettings.Default,
+    highlightTheme: HighlightTheme? = null,
     prebuiltHighlight: AnnotatedString? = null,
     isDegradedOverride: Boolean = false,
     isLoadingOverride: Boolean = false,
@@ -301,6 +304,7 @@ fun CodeBlock(
         code = code,
         language = language,
         modifier = modifier.fillMaxWidth(),
+        theme = highlightTheme ?: LocalHighlightTheme.current,
         style = style,
         showLineNumbers = showLineNumbers,
         scrollState = scrollState,
