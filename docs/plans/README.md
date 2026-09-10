@@ -34,7 +34,7 @@ implementer is authorised to make alone. Ambiguity is a defect; deferral is a de
 | [M0](M0-bootstrap.md) | 0 | none | Repo, `build-logic`, 17-module graph, CI, walking skeleton, Play draft | Complete |
 | [M1](M1-data-foundation.md) | 1 | none | `:core:model`, `:core:database`, `:core:datastore`, `:core:data` | Complete |
 | [M2](M2-presentation-foundation.md) | 1 | none | `:core:designsystem`, `:core:highlight`, themed shell, Roborazzi harness | Complete |
-| [M3](M3-utility-loop.md) | 1 | **Internal testing** | Snippet list / detail / editor / settings, intent routing | Not started |
+| [M3](M3-utility-loop.md) | 1 | **Internal testing** | Snippet list / detail / editor / settings, intent routing | Complete |
 | M4 | 2 | Closed testing | Chat, streaming, privacy policy, Data Safety | Not planned |
 | M5 | 3 | Open testing | Export-as-image, URL import | Not planned |
 | M6 | 4 | Production | Showcase, shared elements, `:benchmark`, baseline profile | Not planned |
