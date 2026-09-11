@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Clear
@@ -233,25 +234,33 @@ fun SnippetList(
                     state.selectedTag != null
             when {
                 state.snippets.isEmpty() && hasActiveFilter -> {
-                    ExpressiveEmptyState(
-                        icon = Icons.Default.Search,
-                        title = "No matching snippets",
-                        description = "No snippets match your current search query or active filters.",
-                        actionLabel = "Clear filters",
-                        onAction = {
-                            state.eventSink(SnippetListEvent.UpdateSearchQuery(""))
-                            state.eventSink(SnippetListEvent.SelectLanguage(null))
-                            state.eventSink(SnippetListEvent.SelectTag(null))
-                        },
-                        modifier = Modifier.align(Alignment.Center),
-                    )
+                    Box(
+                        modifier =
+                            Modifier
+                                .fillMaxSize()
+                                .verticalScroll(rememberScrollState())
+                                .padding(24.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        ExpressiveEmptyState(
+                            icon = Icons.Default.Search,
+                            title = "No matching snippets",
+                            description = "No snippets match your current search query or active filters.",
+                            actionLabel = "Clear filters",
+                            onAction = {
+                                state.eventSink(SnippetListEvent.UpdateSearchQuery(""))
+                                state.eventSink(SnippetListEvent.SelectLanguage(null))
+                                state.eventSink(SnippetListEvent.SelectTag(null))
+                            },
+                        )
+                    }
                 }
 
                 state.snippets.isEmpty() -> {
                     FirstLaunchEmptyState(
                         section = state.selectedSection,
                         onPaste = { state.eventSink(SnippetListEvent.PasteSnippetClicked) },
-                        modifier = Modifier.align(Alignment.Center),
+                        modifier = Modifier.fillMaxSize(),
                     )
                 }
 
@@ -296,8 +305,8 @@ private fun FirstLaunchEmptyState(
     Column(
         modifier =
             modifier
-                .fillMaxWidth()
-                .padding(24.dp),
+                .verticalScroll(rememberScrollState())
+                .padding(start = 24.dp, top = 24.dp, end = 24.dp, bottom = 88.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
