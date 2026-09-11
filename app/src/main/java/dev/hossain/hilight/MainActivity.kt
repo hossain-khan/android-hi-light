@@ -123,7 +123,7 @@ class MainActivity
                                                 },
                                                 icon = {
                                                     Icon(
-                                                        painter = painterResource(R.drawable.baseline_info_24),
+                                                        painter = painterResource(R.drawable.code_24dp),
                                                         contentDescription = "Snippets",
                                                     )
                                                 },
@@ -139,7 +139,7 @@ class MainActivity
                                                 },
                                                 icon = {
                                                     Icon(
-                                                        painter = painterResource(R.drawable.add_24dp),
+                                                        painter = painterResource(R.drawable.chat_24dp),
                                                         contentDescription = "Chat",
                                                     )
                                                 },
@@ -155,7 +155,7 @@ class MainActivity
                                                 },
                                                 icon = {
                                                     Icon(
-                                                        painter = painterResource(R.drawable.search_24dp),
+                                                        painter = painterResource(R.drawable.palette_24dp),
                                                         contentDescription = "Showcase",
                                                     )
                                                 },
@@ -171,7 +171,7 @@ class MainActivity
                                                 },
                                                 icon = {
                                                     Icon(
-                                                        painter = painterResource(R.drawable.edit_24dp),
+                                                        painter = painterResource(R.drawable.settings_24dp),
                                                         contentDescription = "Settings",
                                                     )
                                                 },

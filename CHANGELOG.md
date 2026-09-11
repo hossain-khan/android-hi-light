@@ -7,7 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.2.0] - 2026-09-11
+### Changed
+- **Bottom Navigation Icons (`:app`)**:
+  - Replaced temporary placeholder icons across all 4 navigation tabs in `MainActivity` with dedicated Material Symbol vector drawables:
+    - **Snippets**: Updated to `code_24dp` (`</>`).
+    - **Chat**: Updated to `chat_24dp` (chat bubble).
+    - **Showcase**: Updated to `palette_24dp` (palette).
+    - **Settings**: Updated to `settings_24dp` (gear).
 
 ### Added
 - **Interactive Save/Unsave Toggle & Content Fingerprinting (`:core:model`, `:core:data`, `:core:highlight`, `:feature:chat`)**:
