@@ -41,6 +41,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -280,13 +281,34 @@ fun SnippetEditorContent(
                         color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
                     ),
             ) {
-                var textFieldValue by remember(state.code) {
+                var textFieldValue by rememberSaveable(state.id, stateSaver = TextFieldValue.Saver) {
                     mutableStateOf(
                         TextFieldValue(
                             text = state.code,
                             selection = TextRange(state.code.length),
                         ),
                     )
+                }
+
+                // Synchronize textFieldValue when external state updates code (e.g. async load from database),
+                // while preserving the user's cursor position during active typing.
+                LaunchedEffect(state.code) {
+                    if (state.code != textFieldValue.text) {
+                        val newSelection =
+                            if (textFieldValue.text.isEmpty()) {
+                                TextRange(state.code.length)
+                            } else {
+                                TextRange(
+                                    start = textFieldValue.selection.start.coerceAtMost(state.code.length),
+                                    end = textFieldValue.selection.end.coerceAtMost(state.code.length),
+                                )
+                            }
+                        textFieldValue =
+                            textFieldValue.copy(
+                                text = state.code,
+                                selection = newSelection,
+                            )
+                    }
                 }
 
                 CodeEditor(

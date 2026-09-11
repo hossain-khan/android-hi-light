@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-09-11
+
 ### Added
 - **Interactive Save/Unsave Toggle & Content Fingerprinting (`:core:model`, `:core:data`, `:core:highlight`, `:feature:chat`)**:
   - Added `snippetFingerprint(code: String)` in `:core:model` for normalized, content-addressable snippet identification across chat and notebook.
@@ -22,6 +24,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Documented Room schema designs, FTS4 search indexing, 50-row deterministic recents pruning vs saved notebook snippets, and cascading delete relationships.
 
 ### Fixed
+- **Snippet Editor Cursor Position Jump (`:feature:snippet-editor`)**:
+  - Fixed an issue where typing a single character into the code editor caused the cursor to snap to the end of the text.
+  - Replaced the destructive `remember(state.code)` key with `rememberSaveable(state.id, stateSaver = TextFieldValue.Saver)` and non-destructive external synchronization via `LaunchedEffect`.
 - **AI Chat Streaming Auto-Scroll (`:feature:chat`)**:
   - Fixed scroll position snapping to the middle/top of messages during active AI token streaming.
   - Implemented true bottom viewport edge detection so tall messages do not prematurely claim to be at the bottom.
