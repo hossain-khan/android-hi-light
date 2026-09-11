@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Metro DI Architecture Alignment**:
+  - Moved dependency bindings from `:app` shell into their respective owning modules (`:core:database`, `:core:datastore`, and `:core:network`) using `@ContributesTo(AppScope::class)` and `@BindingContainer`.
+  - Removed unused KSP compiler plugins from `:feature:*`, `:app`, `:core:data`, `:core:datastore`, and `:core:network`, leveraging Metro's native FIR compiler plugin and built-in Circuit codegen.
+  - Cleaned up `@ContributesBinding` across repositories by dropping redundant `@Inject` annotations.
+  - Removed legacy `@JvmSuppressWildcards` on Circuit factory multibindings in `CircuitProviders`.
+  - Removed unused template remnants from initial bootstrap.
+
 ## [0.1.0] - 2026-09-10
 
 ### Changed

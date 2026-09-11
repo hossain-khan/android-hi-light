@@ -1,9 +1,7 @@
-package dev.hossain.hilight.di
+package dev.hossain.hilight.core.database
 
-import android.content.Context
+import android.app.Application
 import androidx.room.Room
-import dev.hossain.hilight.core.database.HiLightDatabase
-import dev.hossain.hilight.core.database.SnippetDao
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
@@ -11,19 +9,17 @@ import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 
 /**
- * Metro binding module that provides Room database and DAOs for HiLight.
+ * Metro bindings for Room database and DAOs contributed to [AppScope].
  */
 @ContributesTo(AppScope::class)
 @BindingContainer
-object DatabaseModule {
+object DatabaseBindings {
     @Provides
     @SingleIn(AppScope::class)
-    fun provideDatabase(
-        @ApplicationContext context: Context,
-    ): HiLightDatabase =
+    fun provideDatabase(application: Application): HiLightDatabase =
         Room
             .databaseBuilder(
-                context,
+                application,
                 HiLightDatabase::class.java,
                 "hilight.db",
             ).build()

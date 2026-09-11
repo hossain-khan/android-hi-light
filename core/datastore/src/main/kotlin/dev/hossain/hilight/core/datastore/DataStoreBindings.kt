@@ -1,5 +1,6 @@
-package dev.hossain.hilight.di
+package dev.hossain.hilight.core.datastore
 
+import android.app.Application
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
@@ -19,10 +20,8 @@ private val Context.userPreferencesDataStore: DataStore<Preferences> by preferen
  */
 @ContributesTo(AppScope::class)
 @BindingContainer
-object DataStoreModule {
+object DataStoreBindings {
     @Provides
     @SingleIn(AppScope::class)
-    fun provideDataStore(
-        @ApplicationContext context: Context,
-    ): DataStore<Preferences> = context.userPreferencesDataStore
+    fun provideDataStore(application: Application): DataStore<Preferences> = application.userPreferencesDataStore
 }

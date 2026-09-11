@@ -57,7 +57,6 @@ interface SettingsRepository {
     ): Result<ProviderAccountInfo>
 }
 
-@Inject
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
 class SettingsRepositoryImpl(

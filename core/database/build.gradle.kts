@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.hilight.android.room)
+    alias(libs.plugins.metro)
 }
 
 android {

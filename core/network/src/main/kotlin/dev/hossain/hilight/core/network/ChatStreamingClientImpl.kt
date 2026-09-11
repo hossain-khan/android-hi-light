@@ -29,7 +29,6 @@ import okio.BufferedSource
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
-@Inject
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
 class ChatStreamingClientImpl(

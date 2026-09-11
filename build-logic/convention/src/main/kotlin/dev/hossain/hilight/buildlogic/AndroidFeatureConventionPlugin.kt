@@ -14,7 +14,6 @@ class AndroidFeatureConventionPlugin : Plugin<Project> {
             with(pluginManager) {
                 apply("hilight.android.library.compose")
                 apply("org.jetbrains.kotlin.plugin.parcelize")
-                apply("com.google.devtools.ksp")
                 apply("dev.zacsweers.metro")
             }
 

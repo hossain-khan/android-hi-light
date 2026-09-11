@@ -66,7 +66,7 @@ HiLight is built with a strictly decoupled **17-module architecture** enforcing 
 
 - **Circuit UDF**: UI logic is implemented as pure `Presenter` and `Ui` composables via [Slack Circuit](https://github.com/slackhq/circuit). Presenters emit immutable `State` and handle user events via `eventSink`.
 - **Navigation Seam (`:core:screens`)**: Screen keys live in `:core:screens`. Feature modules never depend directly on other feature modules; cross-feature navigation is completely decoupled and enforced at build time.
-- **Metro DI**: Dependency injection is wired at compile time using [Metro](https://zacsweers.github.io/metro/) (`@ContributesBinding`, `AppScope`), providing fast builds and clean graph validation.
+- **Metro DI**: Dependency injection is wired at compile time using [Metro](https://zacsweers.github.io/metro/) (`@ContributesBinding`, `@ContributesTo`, `AppScope`), with module-owned binding containers and native Kotlin FIR Circuit codegen for fast builds and clean graph validation.
 - **Isolated Highlighting (`:core:highlight`)**: `:core:highlight` is the **only** module declaring a direct dependency on `dev.hossain:compose-highlight`. All other modules consume high-level components (`CodeBlock`, `StreamingMarkdown`, `StreamingCodeBlock`) transitively.
 - **Streaming Markdown AST Integration**: Streaming LLM responses use `multiplatform-markdown-renderer` with state hoisting (`retainState = true`) and custom AST interception to parse in-flight unclosed code fences without layout jumping or blank flashes.
 
@@ -89,7 +89,7 @@ HiLight is built with a strictly decoupled **17-module architecture** enforcing 
 | `:core:data` | Repository implementations coordinating local and remote sources |
 | `:core:database` | Room database with SQLite FTS4 full-text search and migrations |
 | `:core:datastore` | User preferences and appearance settings persistence |
-| `:core:network` | Retrofit & OkHttp client for Server-Sent Events (SSE) AI streaming |
+| `:core:network` | OkHttp client for Server-Sent Events (SSE) AI streaming and network bindings |
 | `:core:designsystem` | Material 3 Expressive theme, typography, previews, and visual tokens |
 | `:core:export` | High-res snippet image rendering and Android `FileProvider` sharing |
 | `:core:testing` | Test doubles, fakes, and sample fixtures |

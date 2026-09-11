@@ -1,30 +1,25 @@
-package dev.hossain.hilight.data.network
+package dev.hossain.hilight.core.network
 
-import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import kotlinx.serialization.json.Json
-import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
-import retrofit2.Retrofit
 import java.util.concurrent.TimeUnit
 
 /**
  * Metro bindings for the networking layer contributed to [AppScope].
  *
- * Provides the [OkHttpClient], [Retrofit], and [EmailApiService] as singletons
- * using `@ContributesTo` so they are automatically aggregated into the app's
+ * Provides the shared [OkHttpClient] and [Json] instances as singletons
+ * using [ContributesTo] so they are automatically aggregated into the app's
  * dependency graph without requiring manual wiring.
- *
- * See https://zacsweers.github.io/metro/latest/aggregation/ for more on aggregation.
  */
 @ContributesTo(AppScope::class)
 @BindingContainer
-object NetworkingGraph {
+object NetworkBindings {
     /**
      * Provides a configured [OkHttpClient] with:
      * - HTTP request/response logging (body level)
@@ -55,21 +50,4 @@ object NetworkingGraph {
             isLenient = true
             encodeDefaults = true
         }
-
-    /**
-     * Provides a [Retrofit] instance configured with the email demo service base URL,
-     * the shared [OkHttpClient], and the kotlinx-serialization converter.
-     */
-    @Provides
-    @SingleIn(AppScope::class)
-    fun provideRetrofit(
-        okHttpClient: OkHttpClient,
-        json: Json,
-    ): Retrofit =
-        Retrofit
-            .Builder()
-            .baseUrl("https://api.hilight.invalid/")
-            .client(okHttpClient)
-            .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
-            .build()
 }

@@ -33,7 +33,7 @@ import androidx.compose.ui.unit.dp
 import com.slack.circuitx.overlays.BottomSheetOverlay
 import dev.hossain.hilight.BuildConfig
 import dev.hossain.hilight.R
-import dev.hossain.hilight.data.preferences.ThemeMode
+import dev.hossain.hilight.core.model.ThemeMode
 
 /**
  * App information overlay that shows as a bottom sheet.

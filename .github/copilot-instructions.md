@@ -26,6 +26,8 @@ For in-depth design guidelines and implementation plans:
 - **Circuit UDF:** Presenters annotate with `@CircuitInject`, emit immutable `State` with `eventSink`. `Ui` composables are pure without repository access.
 - **Metro DI:**
   - `@ContributesBinding` for interface implementations (implicit `@Inject`)
+  - `@ContributesTo(AppScope::class)` with `@BindingContainer` in core modules for module-owned dependencies
+  - Built-in Circuit codegen (`enableCircuitCodegen = true`) in Metro FIR compiler plugin; no KSP processors needed for DI or Circuit
   - Scopes: `AppScope`, `@ApplicationContext`, `@ActivityKey`, `@WorkerKey`
 - **Error Handling:** No bare `.getOrNull()` on `HighlightEngine` `Result`. Every call site renders degraded mode or surfaces feedback.
 

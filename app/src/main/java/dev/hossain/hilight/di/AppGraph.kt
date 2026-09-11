@@ -1,6 +1,7 @@
 package dev.hossain.hilight.di
 
 import android.app.Activity
+import android.app.Application
 import android.content.Context
 import androidx.work.WorkManager
 import com.slack.circuit.foundation.Circuit
@@ -54,22 +55,24 @@ interface AppGraph {
     val workerFactory: AppWorkerFactory
 
     @Provides
-    fun providesWorkManager(
-        @ApplicationContext context: Context,
-    ): WorkManager = WorkManager.getInstance(context)
+    fun providesWorkManager(application: Application): WorkManager = WorkManager.getInstance(application)
+
+    @Provides
+    @ApplicationContext
+    fun providesApplicationContext(application: Application): Context = application
 
     /**
      * Factory for creating the [AppGraph] with runtime inputs.
      *
-     * The [ApplicationContext] parameter is marked with [@Provides][Provides] which makes it
-     * available as a binding in the graph. This is analogous to Dagger's @BindsInstance.
+     * The [Application] parameter is marked with [@Provides][Provides] which makes it
+     * available as a binding in the graph.
      *
      * See https://zacsweers.github.io/metro/latest/dependency-graphs/#provides
      */
     @DependencyGraph.Factory
     interface Factory {
         fun create(
-            @ApplicationContext @Provides context: Context,
+            @Provides application: Application,
         ): AppGraph
     }
 }

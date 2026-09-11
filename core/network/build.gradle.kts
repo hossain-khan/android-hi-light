@@ -1,7 +1,6 @@
 plugins {
     alias(libs.plugins.hilight.android.library)
     alias(libs.plugins.kotlin.serialization)
-    alias(libs.plugins.ksp)
     alias(libs.plugins.metro)
 }
 
