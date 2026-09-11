@@ -499,7 +499,7 @@ private fun AboutSection(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     TextButton(
-                        onClick = { onOpenUrl("https://github.com/hossain-khan/compose-highlight") },
+                        onClick = { onOpenUrl("https://github.com/hossain-khan/android-compose-highlight") },
                         contentPadding = PaddingValues(0.dp),
                     ) {
                         Text("GitHub", style = MaterialTheme.typography.labelMedium)

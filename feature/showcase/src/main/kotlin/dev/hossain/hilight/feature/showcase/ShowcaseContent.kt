@@ -70,7 +70,7 @@ import dev.hossain.hilight.core.screens.ShowcaseScreen
 import dev.hossain.hilight.feature.showcase.model.ShowcaseSamples
 import dev.zacsweers.metro.AppScope
 
-private const val GITHUB_URL = "https://github.com/hossain-khan/compose-highlight"
+private const val GITHUB_URL = "https://github.com/hossain-khan/android-compose-highlight"
 private const val MAVEN_URL = "https://central.sonatype.com/artifact/dev.hossain/compose-highlight"
 private const val LIBRARY_VERSION = "0.36.0"
 

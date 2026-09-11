@@ -13,7 +13,7 @@
 - **Module:** `:feature:showcase` (replacing placeholder in `:app`).
 - **Showcase Header:**
   - Openly credits `dev.hossain:compose-highlight` with version badge (`v0.36.0`).
-  - Outbound link buttons for GitHub (`https://github.com/hossain-khan/compose-highlight`) and Maven Central (`https://central.sonatype.com/artifact/dev.hossain/compose-highlight`).
+  - Outbound link buttons for GitHub (`https://github.com/hossain-khan/android-compose-highlight`) and Maven Central (`https://central.sonatype.com/artifact/dev.hossain/compose-highlight`).
 - **Showcase Sections (Interactive Explorer):**
   1. **Theme Gallery:**
      - Interactive switcher for all 8 bundled themes (`Tomorrow`, `Tomorrow Night`, `Atom One Dark`, `Atom One Light`, `GitHub Light`, `GitHub Dark`, `Dracula`, `Alucard`).

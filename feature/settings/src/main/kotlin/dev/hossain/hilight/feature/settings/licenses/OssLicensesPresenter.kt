@@ -66,7 +66,7 @@ val OSS_LICENSES_DATA: List<OssLicenseItem> =
                 See the License for the specific language governing permissions and
                 limitations under the License.
                 """.trimIndent(),
-            url = "https://github.com/hossain-khan/compose-highlight",
+            url = "https://github.com/hossain-khan/android-compose-highlight",
         ),
         OssLicenseItem(
             name = "Jetpack Compose",

@@ -9,7 +9,7 @@
 [![Metro](https://img.shields.io/badge/DI-Metro-success.svg)](https://zacsweers.github.io/metro/)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**A personal code notebook for Android and the flagship showcase for [`compose-highlight`](https://github.com/hossain-khan/compose-highlight).**
+**A personal code notebook for Android and the flagship showcase for [`compose-highlight`](https://github.com/hossain-khan/android-compose-highlight).**
 
 </div>
 
@@ -19,14 +19,14 @@
 
 **HiLight** is an offline-first personal code notebook for Android. It ingests code from anywhere on your device — share sheets, clipboard, text files, URLs, or AI chat answers — renders it with genuine syntax highlighting, and lets you organize, search, and export it.
 
-HiLight is also the flagship production showcase for [`dev.hossain:compose-highlight`](https://github.com/hossain-khan/compose-highlight), exercising all of the library's capabilities across real-world workflows: static reading, live syntax-highlighted editing, and real-time token-by-token streaming code blocks.
+HiLight is also the flagship production showcase for [`dev.hossain:compose-highlight`](https://github.com/hossain-khan/android-compose-highlight), exercising all of the library's capabilities across real-world workflows: static reading, live syntax-highlighted editing, and real-time token-by-token streaming code blocks.
 
 ---
 
 ## ✨ Features
 
 - 📓 **Personal Code Notebook & Library**: Save, tag, organize, and search your snippets. Full-text search (FTS4) allows instant retrieval across your local code collection.
-- ⚡️ **Rich Syntax Highlighting**: Powered by [`dev.hossain:compose-highlight`](https://github.com/hossain-khan/compose-highlight) with support for dozens of languages and 8 bundled themes (Tomorrow, Dracula, GitHub Dark/Light, Atom One, and more).
+- ⚡️ **Rich Syntax Highlighting**: Powered by [`dev.hossain:compose-highlight`](https://github.com/hossain-khan/android-compose-highlight) with support for dozens of languages and 8 bundled themes (Tomorrow, Dracula, GitHub Dark/Light, Atom One, and more).
 - 💬 **AI Coding Assistant & Streaming Chat**: Chat with AI assistants (Bring Your Own Key support for **OpenRouter** and **OpenCode**, plus built-in tutor proxy) with dynamic model discovery. Responses stream smoothly with zero-flicker markdown rendering and live syntax-highlighted code fences.
 - 🛠️ **Syntax-Highlighted Code Editor**: Write and tweak code with real-time syntax highlighting, line numbers, automatic language detection, and custom tags.
 - 🖼️ **Styled Image Export**: Transform snippets into beautiful, shareable high-resolution code cards with custom themes, padding, and styling via Android's `FileProvider`.
