@@ -21,10 +21,12 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -43,10 +45,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.slack.circuit.codegen.annotations.CircuitInject
+import dev.hossain.hilight.core.designsystem.component.ExpressiveEmptyState
 import dev.hossain.hilight.core.designsystem.component.LanguageChip
 import dev.hossain.hilight.core.designsystem.theme.DevicePreviews
 import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
@@ -75,7 +79,11 @@ fun SnippetDetail(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(
+    ExperimentalMaterial3Api::class,
+    ExperimentalLayoutApi::class,
+    ExperimentalMaterial3ExpressiveApi::class,
+)
 @Composable
 fun SnippetDetailContent(
     state: SnippetDetailState,
@@ -83,9 +91,10 @@ fun SnippetDetailContent(
 ) {
     val snippet = state.snippet
     var showExportSheet by remember { mutableStateOf(false) }
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
     Scaffold(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             TopAppBar(
                 title = {
@@ -140,9 +149,10 @@ fun SnippetDetailContent(
                         }
                     }
                 },
+                scrollBehavior = scrollBehavior,
                 colors =
                     TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surface,
+                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
                     ),
             )
         },
@@ -156,7 +166,7 @@ fun SnippetDetailContent(
                             .padding(innerPadding),
                     contentAlignment = Alignment.Center,
                 ) {
-                    CircularProgressIndicator(modifier = Modifier.size(36.dp))
+                    CircularWavyProgressIndicator(modifier = Modifier.size(36.dp))
                 }
             }
 
@@ -168,10 +178,12 @@ fun SnippetDetailContent(
                             .padding(innerPadding),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(
-                        text = "Snippet not found",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    ExpressiveEmptyState(
+                        icon = Icons.Default.Info,
+                        title = "Snippet not found",
+                        description = "This snippet may have been deleted or the link is invalid.",
+                        actionLabel = "Back to snippets",
+                        onAction = { state.eventSink(SnippetDetailEvent.NavigateBack) },
                     )
                 }
             }

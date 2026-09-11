@@ -1,7 +1,13 @@
 package dev.hossain.hilight.feature.chat
 
 import android.content.ClipData
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,11 +39,13 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -54,6 +62,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -61,6 +70,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.text.font.FontWeight
@@ -90,13 +100,43 @@ private val SUPPORTED_LANGUAGES =
     )
 
 @CircuitInject(ChatScreen::class, AppScope::class)
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ChatContent(
     state: ChatState,
     modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyListState()
+    val isDragged by listState.interactionSource.collectIsDraggedAsState()
+    var userScrolledUp by remember { mutableStateOf(false) }
+    val coroutineScope = rememberCoroutineScope()
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+
+    val isAtBottom by remember {
+        derivedStateOf {
+            val layoutInfo = listState.layoutInfo
+            val totalItems = layoutInfo.totalItemsCount
+            if (totalItems == 0) {
+                true
+            } else {
+                val lastVisibleItem = layoutInfo.visibleItemsInfo.lastOrNull()
+                lastVisibleItem != null && lastVisibleItem.index >= totalItems - 1
+            }
+        }
+    }
+
+    LaunchedEffect(isAtBottom) {
+        if (isAtBottom) {
+            userScrolledUp = false
+        }
+    }
+
+    LaunchedEffect(isDragged) {
+        if (isDragged && !isAtBottom) {
+            userScrolledUp = true
+        }
+    }
+
     val snackbarHostState = remember { SnackbarHostState() }
     var exportSegment by remember { mutableStateOf<Pair<String, String?>?>(null) }
 
@@ -107,20 +147,20 @@ fun ChatContent(
         }
     }
 
-    // Auto-scroll to bottom as new content streams in
+    // Auto-scroll to bottom as new content streams in, unless user is reading history
     val lastItemLength =
         state.messages
             .lastOrNull()
             ?.rawText
             ?.length ?: 0
     LaunchedEffect(state.messages.size, lastItemLength) {
-        if (state.messages.isNotEmpty()) {
+        if (state.messages.isNotEmpty() && !userScrolledUp && !isDragged) {
             listState.animateScrollToItem(state.messages.size - 1)
         }
     }
 
     Scaffold(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
@@ -155,9 +195,10 @@ fun ChatContent(
                         }
                     }
                 },
+                scrollBehavior = scrollBehavior,
                 colors =
                     TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surface,
+                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
                     ),
             )
         },
@@ -171,52 +212,85 @@ fun ChatContent(
             )
         },
     ) { innerPadding ->
-        Column(
+        Box(
             modifier =
                 Modifier
                     .fillMaxSize()
                     .padding(innerPadding),
         ) {
-            if (state.errorMessage != null) {
-                ErrorBanner(
-                    message = state.errorMessage,
-                    onDismiss = { state.eventSink(ChatEvent.DismissError) },
-                )
+            Column(
+                modifier = Modifier.fillMaxSize(),
+            ) {
+                if (state.errorMessage != null) {
+                    ErrorBanner(
+                        message = state.errorMessage,
+                        onDismiss = { state.eventSink(ChatEvent.DismissError) },
+                    )
+                }
+
+                if (state.messages.isEmpty()) {
+                    EmptyStateView(
+                        onSuggestionClicked = { prompt, lang ->
+                            state.eventSink(ChatEvent.SuggestionClicked(prompt, lang))
+                        },
+                        modifier =
+                            Modifier
+                                .fillMaxSize()
+                                .padding(16.dp),
+                    )
+                } else {
+                    LazyColumn(
+                        state = listState,
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        items(
+                            items = state.messages,
+                            key = { it.id },
+                        ) { message ->
+                            ChatMessageItem(
+                                message = message,
+                                onSaveToNotebook = { code, lang ->
+                                    state.eventSink(ChatEvent.SaveToNotebook(code, lang))
+                                },
+                                onOpenInEditor = { state.eventSink(ChatEvent.OpenInEditor(it)) },
+                                onExportImage = { code, lang ->
+                                    exportSegment = code to lang
+                                },
+                                onShowSnackbar = { state.eventSink(ChatEvent.ShowSnackbar(it)) },
+                            )
+                        }
+                    }
+                }
             }
 
-            if (state.messages.isEmpty()) {
-                EmptyStateView(
-                    onSuggestionClicked = { prompt, lang ->
-                        state.eventSink(ChatEvent.SuggestionClicked(prompt, lang))
+            AnimatedVisibility(
+                visible = userScrolledUp && state.messages.isNotEmpty(),
+                enter = fadeIn() + slideInVertically { it },
+                exit = fadeOut() + slideOutVertically { it },
+                modifier =
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = 12.dp),
+            ) {
+                FilledTonalButton(
+                    onClick = {
+                        coroutineScope.launch {
+                            userScrolledUp = false
+                            listState.animateScrollToItem(state.messages.size - 1)
+                        }
                     },
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .padding(16.dp),
-                )
-            } else {
-                LazyColumn(
-                    state = listState,
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                    shape = RoundedCornerShape(20.dp),
                 ) {
-                    items(
-                        items = state.messages,
-                        key = { it.id },
-                    ) { message ->
-                        ChatMessageItem(
-                            message = message,
-                            onSaveToNotebook = { code, lang ->
-                                state.eventSink(ChatEvent.SaveToNotebook(code, lang))
-                            },
-                            onOpenInEditor = { state.eventSink(ChatEvent.OpenInEditor(it)) },
-                            onExportImage = { code, lang ->
-                                exportSegment = code to lang
-                            },
-                            onShowSnackbar = { state.eventSink(ChatEvent.ShowSnackbar(it)) },
-                        )
-                    }
+                    Icon(
+                        imageVector = Icons.Default.ArrowDropDown,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(Modifier.width(4.dp))
+                    Text("Jump to Bottom", style = MaterialTheme.typography.labelMedium)
                 }
             }
         }
@@ -276,6 +350,7 @@ private fun LanguageSelectorChip(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ChatMessageItem(
     message: ChatUiMessage,
@@ -295,7 +370,7 @@ private fun ChatMessageItem(
     ) {
         if (message.isUser) {
             Surface(
-                shape = RoundedCornerShape(16.dp, 16.dp, 4.dp, 16.dp),
+                shape = RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp, bottomStart = 18.dp, bottomEnd = 4.dp),
                 color = MaterialTheme.colorScheme.primaryContainer,
                 modifier = Modifier.widthIn(max = 300.dp),
             ) {
@@ -308,7 +383,7 @@ private fun ChatMessageItem(
             }
         } else {
             Card(
-                shape = RoundedCornerShape(16.dp, 16.dp, 16.dp, 4.dp),
+                shape = RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp, bottomStart = 4.dp, bottomEnd = 18.dp),
                 colors =
                     CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.surfaceContainer,
@@ -336,9 +411,8 @@ private fun ChatMessageItem(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             modifier = Modifier.padding(vertical = 4.dp),
                         ) {
-                            CircularProgressIndicator(
+                            CircularWavyProgressIndicator(
                                 modifier = Modifier.size(16.dp),
-                                strokeWidth = 2.dp,
                                 color = MaterialTheme.colorScheme.primary,
                             )
                             Text(

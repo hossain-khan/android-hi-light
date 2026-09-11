@@ -49,11 +49,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.slack.circuit.codegen.annotations.CircuitInject
 import dev.hossain.hilight.core.designsystem.component.ExpressiveEmptyState
 import dev.hossain.hilight.core.designsystem.component.SnippetCard
+import dev.hossain.hilight.core.designsystem.theme.DevicePreviews
 import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
 import dev.hossain.hilight.core.designsystem.theme.ThemePreviews
 import dev.hossain.hilight.core.highlight.ui.CodeBlock
@@ -74,8 +76,10 @@ fun SnippetList(
 ) {
     var isSearchActive by remember { mutableStateOf(false) }
 
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+
     Scaffold(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -88,6 +92,7 @@ fun SnippetList(
                             fontWeight = FontWeight.Bold,
                         )
                     },
+                    scrollBehavior = scrollBehavior,
                     actions = {
                         IconButton(onClick = {
                             isSearchActive = !isSearchActive
@@ -458,6 +463,7 @@ private fun formatTimestamp(timestamp: Long): String {
     }
 }
 
+@DevicePreviews
 @ThemePreviews
 @Composable
 private fun SnippetListEmptyPreview() {
@@ -468,6 +474,7 @@ private fun SnippetListEmptyPreview() {
     }
 }
 
+@DevicePreviews
 @ThemePreviews
 @Composable
 private fun SnippetListPopulatedPreview() {
