@@ -1,0 +1,463 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="100%" height="100%" shape-rendering="geometricPrecision" text-rendering="geometricPrecision">
+  <defs>
+    <!-- Glow Filters -->
+    <filter id="glow-beam-heavy" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="18" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+
+    <filter id="glow-beam-intense" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="10" result="blur1" />
+      <feGaussianBlur in="SourceGraphic" stdDeviation="4" result="blur2" />
+      <feMerge>
+        <feMergeNode in="blur1" />
+        <feMergeNode in="blur2" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+
+    <filter id="prism-flare" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="15" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+
+    <!-- Glass 3D Drop Shadow -->
+    <filter id="glass-3d-shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="2" dy="16" stdDeviation="18" flood-color="#020814" flood-opacity="0.45" />
+      <feDropShadow dx="-2" dy="6" stdDeviation="8" flood-color="#001428" flood-opacity="0.25" />
+    </filter>
+
+    <!-- ================= GRADIENTS ================= -->
+    <!-- Incident White Beam -->
+    <linearGradient id="grad-incident-core" x1="0%" y1="60%" x2="100%" y2="40%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.75" />
+      <stop offset="60%" stop-color="#ffffff" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="1.0" />
+    </linearGradient>
+    <linearGradient id="grad-incident-glow" x1="0%" y1="60%" x2="100%" y2="40%">
+      <stop offset="0%" stop-color="#caeeff" stop-opacity="0.2" />
+      <stop offset="60%" stop-color="#e1f5fe" stop-opacity="0.5" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.9" />
+    </linearGradient>
+
+    <!-- Dispersion Fan Mesh -->
+    <linearGradient id="grad-dispersion-fan" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9" />
+      <stop offset="25%" stop-color="#b3e5fc" stop-opacity="0.55" />
+      <stop offset="60%" stop-color="#80d8ff" stop-opacity="0.3" />
+      <stop offset="100%" stop-color="#00b0ff" stop-opacity="0.05" />
+    </linearGradient>
+
+    <linearGradient id="grad-dispersion-rainbow" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#00e5ff" stop-opacity="0.5" />
+      <stop offset="22%" stop-color="#ffeb3b" stop-opacity="0.4" />
+      <stop offset="48%" stop-color="#ff9800" stop-opacity="0.45" />
+      <stop offset="72%" stop-color="#e040fb" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#00e676" stop-opacity="0.5" />
+    </linearGradient>
+
+    <!-- Ray 1: Cyan / Electric Blue -->
+    <linearGradient id="grad-ray-cyan" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="15%" stop-color="#b2ebf2" />
+      <stop offset="40%" stop-color="#00e5ff" />
+      <stop offset="85%" stop-color="#00b0ff" />
+      <stop offset="100%" stop-color="#0091ea" />
+    </linearGradient>
+
+    <!-- Ray 2: Gold / Yellow -->
+    <linearGradient id="grad-ray-yellow" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="15%" stop-color="#fffde7" />
+      <stop offset="45%" stop-color="#ffd600" />
+      <stop offset="85%" stop-color="#ffab00" />
+      <stop offset="100%" stop-color="#ff9100" />
+    </linearGradient>
+
+    <!-- Ray 3: Warm Orange / Coral -->
+    <linearGradient id="grad-ray-orange" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="15%" stop-color="#fff3e0" />
+      <stop offset="45%" stop-color="#ff6d00" />
+      <stop offset="85%" stop-color="#ff3d00" />
+      <stop offset="100%" stop-color="#dd2c00" />
+    </linearGradient>
+
+    <!-- Ray 4: Purple / Magenta -->
+    <linearGradient id="grad-ray-purple" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="15%" stop-color="#f3e5f5" />
+      <stop offset="45%" stop-color="#e040fb" />
+      <stop offset="85%" stop-color="#d500f9" />
+      <stop offset="100%" stop-color="#aa00ff" />
+    </linearGradient>
+
+    <!-- Ray 5: Lime / Emerald Green -->
+    <linearGradient id="grad-ray-green" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="15%" stop-color="#e8f5e9" />
+      <stop offset="45%" stop-color="#00e676" />
+      <stop offset="85%" stop-color="#00c853" />
+      <stop offset="100%" stop-color="#00b248" />
+    </linearGradient>
+
+    <!-- Glass Shader Material Gradients -->
+    <!-- Front Faces -->
+    <linearGradient id="glass-face-front" x1="10%" y1="0%" x2="90%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.45" />
+      <stop offset="25%" stop-color="#dcf1fc" stop-opacity="0.2" />
+      <stop offset="60%" stop-color="#98d2f5" stop-opacity="0.12" />
+      <stop offset="85%" stop-color="#56a8e3" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#2d7fc7" stop-opacity="0.38" />
+    </linearGradient>
+
+    <!-- Bevel Highlights (Specular rim on light-facing edges) -->
+    <linearGradient id="glass-bevel-rim-light" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95" />
+      <stop offset="35%" stop-color="#e3f4fd" stop-opacity="0.8" />
+      <stop offset="70%" stop-color="#70b9ec" stop-opacity="0.5" />
+      <stop offset="100%" stop-color="#348bcf" stop-opacity="0.8" />
+    </linearGradient>
+
+    <!-- Glass 3D Extrusion Depth (Back/Underside body) -->
+    <linearGradient id="glass-depth-body" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2c5d88" stop-opacity="0.35" />
+      <stop offset="50%" stop-color="#163958" stop-opacity="0.4" />
+      <stop offset="100%" stop-color="#0c2338" stop-opacity="0.55" />
+    </linearGradient>
+
+    <!-- Point Flare at Impact -->
+    <radialGradient id="impact-flare" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="1" />
+      <stop offset="20%" stop-color="#ffffff" stop-opacity="0.85" />
+      <stop offset="45%" stop-color="#80d8ff" stop-opacity="0.5" />
+      <stop offset="75%" stop-color="#00b0ff" stop-opacity="0.15" />
+      <stop offset="100%" stop-color="#0091ea" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <!-- ================= LAYER 1: INCIDENT WHITE LIGHT BEAM ================= -->
+  <g id="incident-light-beam">
+    <!-- Wide outer atmospheric haze -->
+    <line x1="-30" y1="565" x2="276" y2="480" stroke="url(#grad-incident-glow)" stroke-width="42" stroke-linecap="round" filter="url(#glow-beam-heavy)" />
+    <!-- Secondary bloom -->
+    <line x1="-30" y1="565" x2="276" y2="480" stroke="#ffffff" stroke-width="22" stroke-linecap="round" opacity="0.45" filter="url(#glow-beam-intense)" />
+    <!-- Bright beam core -->
+    <line x1="-30" y1="565" x2="276" y2="480" stroke="url(#grad-incident-core)" stroke-width="13" stroke-linecap="round" />
+    <!-- Needle intense center -->
+    <line x1="-30" y1="565" x2="276" y2="480" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round" />
+  </g>
+
+  <!-- ================= LAYER 2: SPECTRAL DISPERSION RAYS ================= -->
+  <g id="spectral-dispersion-rays">
+    <!-- Continuous Dispersion Fan Mist (Exit of '<' to '/' ) -->
+    <polygon points="276,480 522,410 458,542" fill="url(#grad-dispersion-fan)" opacity="0.65" />
+    <polygon points="276,480 522,410 458,542" fill="url(#grad-dispersion-rainbow)" opacity="0.4" />
+
+    <!-- Ray 1: Cyan / Electric Blue (Top) -->
+    <!-- (276,480) -> hits '/' at (522,410) -> hits '>' at (685,360) -> exits at (1050,195) -->
+    <line x1="276" y1="480" x2="1050" y2="195" stroke="#00e5ff" stroke-width="32" opacity="0.22" filter="url(#glow-beam-heavy)" />
+    <line x1="276" y1="480" x2="1050" y2="195" stroke="#00e5ff" stroke-width="16" opacity="0.55" filter="url(#glow-beam-intense)" />
+    <line x1="276" y1="480" x2="1050" y2="195" stroke="url(#grad-ray-cyan)" stroke-width="8.5" opacity="0.95" />
+    <line x1="276" y1="480" x2="1050" y2="195" stroke="#ffffff" stroke-width="3.2" opacity="0.9" />
+
+    <!-- Ray 2: Gold / Yellow -->
+    <!-- (276,480) -> hits '/' at (506,456) -> hits '>' at (725,416) -> exits at (1050,338) -->
+    <line x1="276" y1="480" x2="1050" y2="338" stroke="#ffd600" stroke-width="28" opacity="0.2" filter="url(#glow-beam-heavy)" />
+    <line x1="276" y1="480" x2="1050" y2="338" stroke="#ffd600" stroke-width="14" opacity="0.5" filter="url(#glow-beam-intense)" />
+    <line x1="276" y1="480" x2="1050" y2="338" stroke="url(#grad-ray-yellow)" stroke-width="7.5" opacity="0.95" />
+    <line x1="276" y1="480" x2="1050" y2="338" stroke="#ffffff" stroke-width="2.8" opacity="0.85" />
+
+    <!-- Ray 3: Warm Orange / Coral -->
+    <!-- (276,480) -> hits '/' at (490,480) -> hits '>' at (780,480) -> exits at (1050,480) -->
+    <line x1="276" y1="480" x2="1050" y2="480" stroke="#ff6d00" stroke-width="28" opacity="0.2" filter="url(#glow-beam-heavy)" />
+    <line x1="276" y1="480" x2="1050" y2="480" stroke="#ff6d00" stroke-width="14" opacity="0.5" filter="url(#glow-beam-intense)" />
+    <line x1="276" y1="480" x2="1050" y2="480" stroke="url(#grad-ray-orange)" stroke-width="7.5" opacity="0.95" />
+    <line x1="276" y1="480" x2="1050" y2="480" stroke="#ffffff" stroke-width="2.8" opacity="0.85" />
+
+    <!-- Ray 4: Purple / Magenta -->
+    <!-- (276,480) -> hits '/' at (474,510) -> hits '>' at (735,548) -> exits at (1050,612) -->
+    <line x1="276" y1="480" x2="1050" y2="612" stroke="#e040fb" stroke-width="30" opacity="0.22" filter="url(#glow-beam-heavy)" />
+    <line x1="276" y1="480" x2="1050" y2="612" stroke="#e040fb" stroke-width="15" opacity="0.55" filter="url(#glow-beam-intense)" />
+    <line x1="276" y1="480" x2="1050" y2="612" stroke="url(#grad-ray-purple)" stroke-width="8.5" opacity="0.95" />
+    <line x1="276" y1="480" x2="1050" y2="612" stroke="#ffffff" stroke-width="3.2" opacity="0.9" />
+
+    <!-- Ray 5: Lime / Emerald Green (Bottom) -->
+    <!-- (276,480) -> hits '/' at (458,542) -> shoots below '>' at (760,695) -> exits at (1050,765) -->
+    <line x1="276" y1="480" x2="1050" y2="765" stroke="#00e676" stroke-width="32" opacity="0.24" filter="url(#glow-beam-heavy)" />
+    <line x1="276" y1="480" x2="1050" y2="765" stroke="#00e676" stroke-width="16" opacity="0.55" filter="url(#glow-beam-intense)" />
+    <line x1="276" y1="480" x2="1050" y2="765" stroke="url(#grad-ray-green)" stroke-width="9.0" opacity="0.95" />
+    <line x1="276" y1="480" x2="1050" y2="765" stroke="#ffffff" stroke-width="3.2" opacity="0.9" />
+  </g>
+
+  <!-- ================= LAYER 3: 3D GLASS PRISM ELEMENTS (< / >) ================= -->
+  <g id="glass-elements-group" filter="url(#glass-3d-shadow)">
+
+    <!-- ========== 1. LEFT BRACKET PRISM '<' ========== -->
+    <g id="glass-left-bracket">
+      <!-- 3D Rear Bevel / Depth Layer -->
+      <path d="M 378,330 L 230,480 L 378,630" 
+            fill="none" 
+            stroke="url(#glass-depth-body)" 
+            stroke-width="58" 
+            stroke-linecap="round" 
+            stroke-linejoin="round" />
+
+      <!-- Inner Glass Volume Tint -->
+      <path d="M 374,334 L 234,480 L 374,626" 
+            fill="none" 
+            stroke="#7bc4f5" 
+            stroke-width="50" 
+            stroke-linecap="round" 
+            stroke-linejoin="round" 
+            opacity="0.22" />
+
+      <!-- Translucent Glass Front Face -->
+      <path d="M 372,336 L 238,480 L 372,624" 
+            fill="none" 
+            stroke="url(#glass-face-front)" 
+            stroke-width="46" 
+            stroke-linecap="round" 
+            stroke-linejoin="round" />
+
+      <!-- High-gloss Bevel Outer Rim -->
+      <path d="M 372,336 L 238,480 L 372,624" 
+            fill="none" 
+            stroke="url(#glass-bevel-rim-light)" 
+            stroke-width="46" 
+            stroke-linecap="round" 
+            stroke-linejoin="round"
+            opacity="0.85" />
+
+      <!-- Top Arm Razor-sharp Specular Ridge -->
+      <path d="M 370,314 L 222,474" 
+            fill="none" 
+            stroke="#ffffff" 
+            stroke-width="5" 
+            stroke-linecap="round" 
+            opacity="0.92" />
+      <path d="M 370,314 L 222,474" 
+            fill="none" 
+            stroke="#c8edff" 
+            stroke-width="9" 
+            stroke-linecap="round" 
+            opacity="0.4" />
+
+      <!-- Vertex Glint Facet -->
+      <path d="M 224,470 L 214,480 L 224,490" 
+            fill="none" 
+            stroke="#ffffff" 
+            stroke-width="5.5" 
+            stroke-linecap="round" 
+            opacity="0.98" />
+
+      <!-- Inner Chamfer Specular Edge -->
+      <path d="M 360,358 L 258,480 L 360,602" 
+            fill="none" 
+            stroke="#dcf4ff" 
+            stroke-width="2.8" 
+            stroke-linecap="round" 
+            stroke-linejoin="round" 
+            opacity="0.75" />
+
+      <!-- Bottom Arm Specular Edge -->
+      <path d="M 226,488 L 370,646" 
+            fill="none" 
+            stroke="#7bc4f5" 
+            stroke-width="3.5" 
+            stroke-linecap="round" 
+            opacity="0.7" />
+
+      <!-- Top and Bottom Bar End-Cap Facets -->
+      <ellipse cx="372" cy="336" rx="22" ry="12" transform="rotate(45 372 336)" fill="#ffffff" fill-opacity="0.55" stroke="#ffffff" stroke-width="2.5" />
+      <ellipse cx="372" cy="624" rx="22" ry="12" transform="rotate(-45 372 624)" fill="#58a4e0" fill-opacity="0.35" stroke="#b2e0fb" stroke-width="2.5" />
+    </g>
+
+
+    <!-- ========== 2. CENTER SLASH PRISM '/' ========== -->
+    <g id="glass-center-slash">
+      <!-- 3D Rear Depth Layer -->
+      <line x1="592" y1="262" x2="426" y2="728" 
+            stroke="url(#glass-depth-body)" 
+            stroke-width="66" 
+            stroke-linecap="round" />
+
+      <!-- Inner Glass Volume Tint -->
+      <line x1="588" y1="260" x2="430" y2="724" 
+            stroke="#7bc4f5" 
+            stroke-width="58" 
+            stroke-linecap="round" 
+            opacity="0.22" />
+
+      <!-- Translucent Glass Front Face -->
+      <line x1="586" y1="258" x2="434" y2="720" 
+            stroke="url(#glass-face-front)" 
+            stroke-width="52" 
+            stroke-linecap="round" />
+
+      <!-- High-gloss Bevel Outer Rim -->
+      <line x1="586" y1="258" x2="434" y2="720" 
+            stroke="url(#glass-bevel-rim-light)" 
+            stroke-width="52" 
+            stroke-linecap="round" 
+            opacity="0.85" />
+
+      <!-- Left-side Razor Specular Ridge -->
+      <line x1="558" y1="256" x2="406" y2="718" 
+            stroke="#ffffff" 
+            stroke-width="5" 
+            stroke-linecap="round" 
+            opacity="0.95" />
+      <line x1="558" y1="256" x2="406" y2="718" 
+            stroke="#d4f0ff" 
+            stroke-width="9" 
+            stroke-linecap="round" 
+            opacity="0.4" />
+
+      <!-- Right-side Secondary Ridge -->
+      <line x1="612" y1="260" x2="460" y2="722" 
+            stroke="#c0e5fa" 
+            stroke-width="3.5" 
+            stroke-linecap="round" 
+            opacity="0.75" />
+
+      <!-- Top End-Cap Facet -->
+      <ellipse cx="586" cy="258" rx="26" ry="14" transform="rotate(-18 586 258)" fill="#ffffff" fill-opacity="0.6" stroke="#ffffff" stroke-width="3" />
+
+      <!-- Bottom End-Cap Facet -->
+      <ellipse cx="434" cy="720" rx="26" ry="14" transform="rotate(-18 434 720)" fill="#4392d4" fill-opacity="0.4" stroke="#aee0fb" stroke-width="3" />
+    </g>
+
+
+    <!-- ========== 3. RIGHT BRACKET PRISM '>' ========== -->
+    <g id="glass-right-bracket">
+      <!-- 3D Rear Depth Layer -->
+      <path d="M 646,330 L 794,480 L 646,630" 
+            fill="none" 
+            stroke="url(#glass-depth-body)" 
+            stroke-width="58" 
+            stroke-linecap="round" 
+            stroke-linejoin="round" />
+
+      <!-- Inner Glass Volume Tint -->
+      <path d="M 650,334 L 790,480 L 650,626" 
+            fill="none" 
+            stroke="#7bc4f5" 
+            stroke-width="50" 
+            stroke-linecap="round" 
+            stroke-linejoin="round" 
+            opacity="0.22" />
+
+      <!-- Translucent Glass Front Face -->
+      <path d="M 652,336 L 786,480 L 652,624" 
+            fill="none" 
+            stroke="url(#glass-face-front)" 
+            stroke-width="46" 
+            stroke-linecap="round" 
+            stroke-linejoin="round" />
+
+      <!-- High-gloss Bevel Outer Rim -->
+      <path d="M 652,336 L 786,480 L 652,624" 
+            fill="none" 
+            stroke="url(#glass-bevel-rim-light)" 
+            stroke-width="46" 
+            stroke-linecap="round" 
+            stroke-linejoin="round" 
+            opacity="0.85" />
+
+      <!-- Top Arm Razor Specular Ridge -->
+      <path d="M 654,314 L 802,474" 
+            fill="none" 
+            stroke="#ffffff" 
+            stroke-width="5" 
+            stroke-linecap="round" 
+            opacity="0.92" />
+      <path d="M 654,314 L 802,474" 
+            fill="none" 
+            stroke="#c8edff" 
+            stroke-width="9" 
+            stroke-linecap="round" 
+            opacity="0.4" />
+
+      <!-- Vertex Glint Facet -->
+      <path d="M 800,470 L 810,480 L 800,490" 
+            fill="none" 
+            stroke="#ffffff" 
+            stroke-width="5.5" 
+            stroke-linecap="round" 
+            opacity="0.98" />
+
+      <!-- Inner Chamfer Specular Edge -->
+      <path d="M 664,358 L 766,480 L 664,602" 
+            fill="none" 
+            stroke="#dcf4ff" 
+            stroke-width="2.8" 
+            stroke-linecap="round" 
+            stroke-linejoin="round" 
+            opacity="0.75" />
+
+      <!-- Bottom Arm Specular Edge -->
+      <path d="M 798,488 L 654,646" 
+            fill="none" 
+            stroke="#7bc4f5" 
+            stroke-width="3.5" 
+            stroke-linecap="round" 
+            opacity="0.7" />
+
+      <!-- Top and Bottom Bar End-Cap Facets -->
+      <ellipse cx="652" cy="336" rx="22" ry="12" transform="rotate(-45 652 336)" fill="#ffffff" fill-opacity="0.55" stroke="#ffffff" stroke-width="2.5" />
+      <ellipse cx="652" cy="624" rx="22" ry="12" transform="rotate(45 652 624)" fill="#58a4e0" fill-opacity="0.35" stroke="#b2e0fb" stroke-width="2.5" />
+    </g>
+
+  </g>
+
+  <!-- ================= LAYER 4: GLASS REFRACTIONS & CAUSTIC GLINTS ================= -->
+  <g id="refractions-and-caustics">
+    <!-- 1. Incident Impact Flare on Vertex of '<' -->
+    <circle cx="276" cy="480" r="54" fill="url(#impact-flare)" opacity="0.85" filter="url(#prism-flare)" />
+    <circle cx="276" cy="480" r="22" fill="#ffffff" opacity="0.98" filter="url(#glow-beam-intense)" />
+    <circle cx="276" cy="480" r="9" fill="#ffffff" />
+    <!-- Impact Star Glints -->
+    <line x1="230" y1="480" x2="322" y2="480" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.95" />
+    <line x1="276" y1="434" x2="276" y2="526" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.95" />
+    <line x1="246" y1="450" x2="306" y2="510" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" opacity="0.7" />
+    <line x1="246" y1="510" x2="306" y2="450" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" opacity="0.7" />
+
+    <!-- 2. Internal Refraction Caustics inside Slash '/' -->
+    <!-- Cyan beam crossing: (522, 410) -->
+    <ellipse cx="522" cy="410" rx="24" ry="15" transform="rotate(-18 522 410)" fill="#00e5ff" fill-opacity="0.45" filter="url(#glow-beam-intense)" />
+    <ellipse cx="522" cy="410" rx="14" ry="8" transform="rotate(-18 522 410)" fill="#ffffff" fill-opacity="0.8" />
+
+    <!-- Yellow beam crossing: (506, 456) -->
+    <ellipse cx="506" cy="456" rx="22" ry="13" transform="rotate(-18 506 456)" fill="#ffd600" fill-opacity="0.4" filter="url(#glow-beam-intense)" />
+    <ellipse cx="506" cy="456" rx="13" ry="7" transform="rotate(-18 506 456)" fill="#ffffff" fill-opacity="0.75" />
+
+    <!-- Orange beam crossing: (490, 480) -->
+    <ellipse cx="490" cy="480" rx="22" ry="13" transform="rotate(-18 490 480)" fill="#ff6d00" fill-opacity="0.4" filter="url(#glow-beam-intense)" />
+    <ellipse cx="490" cy="480" rx="13" ry="7" transform="rotate(-18 490 480)" fill="#ffffff" fill-opacity="0.75" />
+
+    <!-- Purple beam crossing: (474, 510) -->
+    <ellipse cx="474" cy="510" rx="22" ry="13" transform="rotate(-18 474 510)" fill="#e040fb" fill-opacity="0.4" filter="url(#glow-beam-intense)" />
+    <ellipse cx="474" cy="510" rx="13" ry="7" transform="rotate(-18 474 510)" fill="#ffffff" fill-opacity="0.75" />
+
+    <!-- Green beam crossing: (458, 542) -->
+    <ellipse cx="458" cy="542" rx="24" ry="15" transform="rotate(-18 458 542)" fill="#00e676" fill-opacity="0.45" filter="url(#glow-beam-intense)" />
+    <ellipse cx="458" cy="542" rx="14" ry="8" transform="rotate(-18 458 542)" fill="#ffffff" fill-opacity="0.8" />
+
+    <!-- 3. Caustics on Right Bracket '>' -->
+    <!-- Cyan crossing on top arm: (685, 360) -->
+    <circle cx="685" cy="360" r="18" fill="#00e5ff" opacity="0.45" filter="url(#glow-beam-intense)" />
+    <circle cx="685" cy="360" r="9" fill="#ffffff" opacity="0.75" />
+
+    <!-- Purple crossing on bottom arm: (735, 548) -->
+    <circle cx="735" cy="548" r="18" fill="#e040fb" opacity="0.45" filter="url(#glow-beam-intense)" />
+    <circle cx="735" cy="548" r="9" fill="#ffffff" opacity="0.75" />
+  </g>
+
+</svg>

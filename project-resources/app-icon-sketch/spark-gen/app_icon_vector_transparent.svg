@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="100%" height="100%" shape-rendering="geometricPrecision" text-rendering="geometricPrecision">
+  <defs>
+    <!-- Soft Glow Filter -->
+    <filter id="soft-glow-wide" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="28" result="blurWide" />
+      <feGaussianBlur in="SourceGraphic" stdDeviation="12" result="blurMed" />
+      <feMerge>
+        <feMergeNode in="blurWide" />
+        <feMergeNode in="blurMed" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+
+    <filter id="laser-glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="16" result="glow" />
+      <feMerge>
+        <feMergeNode in="glow" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+
+    <filter id="flare-glow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="22" result="glow" />
+      <feMerge>
+        <feMergeNode in="glow" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+
+    <!-- Glass Rim Shading Gradients -->
+    <linearGradient id="glass-bracket-left" x1="20%" y1="20%" x2="80%" y2="80%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.85" />
+      <stop offset="40%" stop-color="#a5f3fc" stop-opacity="0.5" />
+      <stop offset="70%" stop-color="#38bdf8" stop-opacity="0.2" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.6" />
+    </linearGradient>
+
+    <linearGradient id="glass-slash" x1="70%" y1="0%" x2="30%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.85" />
+      <stop offset="25%" stop-color="#bae6fd" stop-opacity="0.4" />
+      <stop offset="75%" stop-color="#c084fc" stop-opacity="0.3" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.75" />
+    </linearGradient>
+
+    <linearGradient id="glass-bracket-right" x1="30%" y1="20%" x2="90%" y2="80%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.8" />
+      <stop offset="35%" stop-color="#fed7aa" stop-opacity="0.3" />
+      <stop offset="70%" stop-color="#f472b6" stop-opacity="0.4" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.75" />
+    </linearGradient>
+
+    <!-- Glass Body Subtle Frosted Tint -->
+    <linearGradient id="glass-fill-body" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.22" />
+      <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.10" />
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0.30" />
+    </linearGradient>
+
+    <!-- White Incident Ray Gradient -->
+    <linearGradient id="white-beam-grad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95" />
+      <stop offset="85%" stop-color="#ffffff" stop-opacity="1.0" />
+      <stop offset="100%" stop-color="#e0f2fe" stop-opacity="1.0" />
+    </linearGradient>
+
+    <!-- Dispersion Cone Multi-stop Gradient -->
+    <linearGradient id="dispersion-spectrum" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95" />
+      <stop offset="30%" stop-color="#e0f2fe" stop-opacity="0.85" />
+      <stop offset="60%" stop-color="#cbd5e1" stop-opacity="0.7" />
+      <stop offset="100%" stop-color="#94a3b8" stop-opacity="0.5" />
+    </linearGradient>
+
+    <linearGradient id="dispersion-vertical" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#00f0ff" stop-opacity="0.75" />
+      <stop offset="25%" stop-color="#fbbf24" stop-opacity="0.70" />
+      <stop offset="48%" stop-color="#fb923c" stop-opacity="0.70" />
+      <stop offset="72%" stop-color="#c084fc" stop-opacity="0.75" />
+      <stop offset="100%" stop-color="#4ade80" stop-opacity="0.80" />
+    </linearGradient>
+
+    <!-- 5 Spectral Rays Gradients -->
+    <!-- Ray 1: Cyan / Sky Blue -->
+    <linearGradient id="ray-cyan-grad" x1="0%" y1="60%" x2="100%" y2="40%">
+      <stop offset="0%" stop-color="#00e5ff" stop-opacity="0.8" />
+      <stop offset="30%" stop-color="#00f0ff" stop-opacity="1.0" />
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.95" />
+    </linearGradient>
+
+    <!-- Ray 2: Golden Amber -->
+    <linearGradient id="ray-amber-grad" x1="0%" y1="55%" x2="100%" y2="45%">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.8" />
+      <stop offset="35%" stop-color="#fbbf24" stop-opacity="1.0" />
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.95" />
+    </linearGradient>
+
+    <!-- Ray 3: Coral Orange -->
+    <linearGradient id="ray-orange-grad" x1="0%" y1="52%" x2="100%" y2="48%">
+      <stop offset="0%" stop-color="#ea580c" stop-opacity="0.8" />
+      <stop offset="35%" stop-color="#fb923c" stop-opacity="1.0" />
+      <stop offset="100%" stop-color="#f97316" stop-opacity="0.95" />
+    </linearGradient>
+
+    <!-- Ray 4: Radiant Violet -->
+    <linearGradient id="ray-violet-grad" x1="0%" y1="45%" x2="100%" y2="55%">
+      <stop offset="0%" stop-color="#9333ea" stop-opacity="0.8" />
+      <stop offset="35%" stop-color="#c084fc" stop-opacity="1.0" />
+      <stop offset="100%" stop-color="#a855f7" stop-opacity="0.95" />
+    </linearGradient>
+
+    <!-- Ray 5: Electric Lime Green -->
+    <linearGradient id="ray-green-grad" x1="0%" y1="40%" x2="100%" y2="60%">
+      <stop offset="0%" stop-color="#16a34a" stop-opacity="0.8" />
+      <stop offset="35%" stop-color="#4ade80" stop-opacity="1.0" />
+      <stop offset="100%" stop-color="#22c55e" stop-opacity="0.95" />
+    </linearGradient>
+
+    <!-- Impact Point Radial Flare -->
+    <radialGradient id="impact-flare" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="1.0" />
+      <stop offset="25%" stop-color="#e0f2fe" stop-opacity="0.85" />
+      <stop offset="55%" stop-color="#38bdf8" stop-opacity="0.4" />
+      <stop offset="100%" stop-color="#0284c7" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <!-- ==================== LAYER 1: DISPERSION CONE & SPECTRUM FAN ==================== -->
+  <g id="dispersion-fan-layer">
+    <!-- Prismatic fan between < and / -->
+    <polygon points="245,495 555,420 535,465 510,495 485,535 455,585" fill="url(#dispersion-vertical)" opacity="0.65" filter="url(#soft-glow-wide)" />
+    <polygon points="245,495 555,420 535,465 510,495 485,535 455,585" fill="url(#dispersion-spectrum)" opacity="0.45" />
+  </g>
+
+  <!-- ==================== LAYER 2: SPECTRAL LASER RAYS (BLOOM & CORES) ==================== -->
+  <g id="spectral-rays-layer">
+    <!-- Wide Ambient Glow Behind Glass -->
+    <g filter="url(#soft-glow-wide)" opacity="0.75">
+      <!-- Ray 1 Cyan Glow -->
+      <line x1="550" y1="422" x2="1024" y2="232" stroke="#00e5ff" stroke-width="32" stroke-linecap="round" />
+      <!-- Ray 2 Amber Glow -->
+      <line x1="530" y1="465" x2="1024" y2="362" stroke="#fbbf24" stroke-width="28" stroke-linecap="round" />
+      <!-- Ray 3 Orange Glow -->
+      <line x1="510" y1="495" x2="1024" y2="484" stroke="#fb923c" stroke-width="28" stroke-linecap="round" />
+      <!-- Ray 4 Violet Glow -->
+      <line x1="485" y1="532" x2="1024" y2="612" stroke="#c084fc" stroke-width="32" stroke-linecap="round" />
+      <!-- Ray 5 Green Glow -->
+      <line x1="455" y1="582" x2="1024" y2="742" stroke="#4ade80" stroke-width="34" stroke-linecap="round" />
+    </g>
+
+    <!-- Medium Vibrant Glow -->
+    <g filter="url(#laser-glow)">
+      <!-- Ray 1 Cyan -->
+      <line x1="550" y1="422" x2="1024" y2="232" stroke="url(#ray-cyan-grad)" stroke-width="14" stroke-linecap="round" />
+      <!-- Ray 2 Amber -->
+      <line x1="530" y1="465" x2="1024" y2="362" stroke="url(#ray-amber-grad)" stroke-width="12" stroke-linecap="round" />
+      <!-- Ray 3 Orange -->
+      <line x1="510" y1="495" x2="1024" y2="484" stroke="url(#ray-orange-grad)" stroke-width="12" stroke-linecap="round" />
+      <!-- Ray 4 Violet -->
+      <line x1="485" y1="532" x2="1024" y2="612" stroke="url(#ray-violet-grad)" stroke-width="13" stroke-linecap="round" />
+      <!-- Ray 5 Green -->
+      <line x1="455" y1="582" x2="1024" y2="742" stroke="url(#ray-green-grad)" stroke-width="14" stroke-linecap="round" />
+    </g>
+
+    <!-- High-Intensity Hot Core Beams -->
+    <g opacity="0.95">
+      <line x1="550" y1="422" x2="1024" y2="232" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" opacity="0.9" />
+      <line x1="530" y1="465" x2="1024" y2="362" stroke="#fffbeb" stroke-width="4" stroke-linecap="round" opacity="0.9" />
+      <line x1="510" y1="495" x2="1024" y2="484" stroke="#fff7ed" stroke-width="4" stroke-linecap="round" opacity="0.9" />
+      <line x1="485" y1="532" x2="1024" y2="612" stroke="#faf5ff" stroke-width="4.5" stroke-linecap="round" opacity="0.9" />
+      <line x1="455" y1="582" x2="1024" y2="742" stroke="#f0fdf4" stroke-width="4.5" stroke-linecap="round" opacity="0.9" />
+    </g>
+  </g>
+
+  <!-- ==================== LAYER 3: WHITE INCIDENT LASER BEAM ==================== -->
+  <g id="incident-beam-layer">
+    <!-- Wide Soft Ambient Glow -->
+    <line x1="-10" y1="555" x2="252" y2="495" stroke="#38bdf8" stroke-width="48" stroke-linecap="round" opacity="0.35" filter="url(#soft-glow-wide)" />
+    <!-- Medium Intense Glow -->
+    <line x1="-10" y1="555" x2="252" y2="495" stroke="#e0f2fe" stroke-width="22" stroke-linecap="round" opacity="0.75" filter="url(#laser-glow)" />
+    <!-- Pure White Solid Core -->
+    <line x1="-10" y1="555" x2="252" y2="495" stroke="#ffffff" stroke-width="11" stroke-linecap="round" opacity="1.0" />
+    <!-- Center Needle Core -->
+    <line x1="-10" y1="555" x2="252" y2="495" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity="1.0" />
+  </g>
+
+  <!-- ==================== LAYER 4: GLASS GLYPHS (<, /, >) ==================== -->
+  <g id="glass-glyphs-layer">
+    <!-- Base Glass Body (Translucent with subtle frosted interior) -->
+    <g stroke-linecap="round" stroke-linejoin="round" opacity="0.35">
+      <!-- Left Bracket '<' -->
+      <polyline points="370,340 245,495 370,645" stroke="#0f172a" stroke-width="56" fill="none" />
+      <!-- Middle Slash '/' -->
+      <line x1="575" y1="255" x2="435" y2="715" stroke="#0f172a" stroke-width="56" fill="none" />
+      <!-- Right Bracket '>' -->
+      <polyline points="650,340 775,495 650,645" stroke="#0f172a" stroke-width="56" fill="none" />
+    </g>
+
+    <!-- Translucent Frosted Glass Layer with Inner Volume -->
+    <g stroke-linecap="round" stroke-linejoin="round" opacity="0.45">
+      <polyline points="370,340 245,495 370,645" stroke="url(#glass-fill-body)" stroke-width="52" fill="none" />
+      <line x1="575" y1="255" x2="435" y2="715" stroke="url(#glass-fill-body)" stroke-width="52" fill="none" />
+      <polyline points="650,340 775,495 650,645" stroke="url(#glass-fill-body)" stroke-width="52" fill="none" />
+    </g>
+
+    <!-- Internal Beam Refraction on Glass Glyphs -->
+    <g stroke-linecap="round" stroke-linejoin="round" opacity="0.55" filter="url(#laser-glow)">
+      <!-- Slash Refraction Zones -->
+      <line x1="555" y1="400" x2="525" y2="495" stroke="#38bdf8" stroke-width="48" fill="none" opacity="0.4" />
+      <line x1="520" y1="480" x2="490" y2="555" stroke="#fb923c" stroke-width="48" fill="none" opacity="0.4" />
+      <line x1="485" y1="540" x2="455" y2="620" stroke="#4ade80" stroke-width="48" fill="none" opacity="0.4" />
+
+      <!-- Right Bracket Refraction Zones -->
+      <polyline points="675,370 775,495 675,615" stroke="#cbd5e1" stroke-width="48" fill="none" opacity="0.25" />
+    </g>
+
+    <!-- Luminous Glass Outer Rim Highlights (Crisp Specular Edge Bevel) -->
+    <g stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <!-- Left Bracket Bevel Outline -->
+      <polyline points="370,340 245,495 370,645" stroke="url(#glass-bracket-left)" stroke-width="54" stroke-opacity="0.2" />
+      <polyline points="370,340 245,495 370,645" stroke="#ffffff" stroke-width="6" stroke-opacity="0.85" />
+      <polyline points="368,342 247,495 368,643" stroke="#e0f2fe" stroke-width="2.5" stroke-opacity="0.95" />
+
+      <!-- Middle Slash Bevel Outline -->
+      <line x1="575" y1="255" x2="435" y2="715" stroke="url(#glass-slash)" stroke-width="54" stroke-opacity="0.2" />
+      <line x1="575" y1="255" x2="435" y2="715" stroke="#ffffff" stroke-width="6" stroke-opacity="0.85" />
+      <line x1="574" y1="257" x2="436" y2="713" stroke="#e0f2fe" stroke-width="2.5" stroke-opacity="0.95" />
+
+      <!-- Right Bracket Bevel Outline -->
+      <polyline points="650,340 775,495 650,645" stroke="url(#glass-bracket-right)" stroke-width="54" stroke-opacity="0.2" />
+      <polyline points="650,340 775,495 650,645" stroke="#ffffff" stroke-width="6" stroke-opacity="0.85" />
+      <polyline points="652,342 773,495 652,643" stroke="#e0f2fe" stroke-width="2.5" stroke-opacity="0.95" />
+    </g>
+
+    <!-- Internal Specular Glints at Curvature Points -->
+    <g opacity="0.9">
+      <!-- Slash Top Rounded Cap Glint -->
+      <circle cx="575" cy="255" r="18" fill="#ffffff" opacity="0.5" filter="url(#laser-glow)" />
+      <!-- Slash Bottom Cap Soft Glint -->
+      <circle cx="435" cy="715" r="16" fill="#ffffff" opacity="0.4" filter="url(#laser-glow)" />
+      <!-- Right Bracket Apex Glint -->
+      <circle cx="775" cy="495" r="18" fill="#ffffff" opacity="0.4" filter="url(#laser-glow)" />
+    </g>
+  </g>
+
+  <!-- ==================== LAYER 5: IMPACT FOCAL FLARE AT VERTEX ==================== -->
+  <g id="impact-flare-layer">
+    <!-- Wide Radial Aura -->
+    <circle cx="245" cy="495" r="85" fill="url(#impact-flare)" opacity="0.85" filter="url(#flare-glow)" />
+    <!-- Bright Optical Center -->
+    <circle cx="245" cy="495" r="28" fill="#ffffff" opacity="0.95" filter="url(#laser-glow)" />
+    <circle cx="245" cy="495" r="12" fill="#ffffff" opacity="1.0" />
+
+    <!-- Subtle Optical Lens Streak -->
+    <ellipse cx="245" cy="495" rx="65" ry="8" fill="#ffffff" transform="rotate(-15 245 495)" opacity="0.85" filter="url(#laser-glow)" />
+  </g>
+</svg>
