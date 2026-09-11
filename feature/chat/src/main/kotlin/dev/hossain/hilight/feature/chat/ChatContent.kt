@@ -116,24 +116,42 @@ fun ChatContent(
         derivedStateOf {
             val layoutInfo = listState.layoutInfo
             val totalItems = layoutInfo.totalItemsCount
-            if (totalItems == 0) {
-                true
-            } else {
-                val lastVisibleItem = layoutInfo.visibleItemsInfo.lastOrNull()
-                lastVisibleItem != null && lastVisibleItem.index >= totalItems - 1
-            }
+            if (totalItems == 0) return@derivedStateOf true
+            val visibleItems = layoutInfo.visibleItemsInfo
+            if (visibleItems.isEmpty()) return@derivedStateOf true
+            val lastVisibleItem = visibleItems.last()
+            val isLastItem = lastVisibleItem.index >= totalItems - 1
+            if (!isLastItem) return@derivedStateOf false
+
+            val viewportBottom = layoutInfo.viewportEndOffset - layoutInfo.afterContentPadding
+            val itemBottom = lastVisibleItem.offset + lastVisibleItem.size
+            // True if the item's bottom edge is within or at the bottom edge of the viewport
+            itemBottom <= viewportBottom + 48
         }
     }
 
-    LaunchedEffect(isAtBottom) {
-        if (isAtBottom) {
+    // Detach from follow mode immediately when user manually drags the list
+    LaunchedEffect(isDragged) {
+        if (isDragged) {
+            userScrolledUp = true
+        }
+    }
+
+    // Re-engage follow mode when user scrolls all the way to the bottom and releases
+    LaunchedEffect(isAtBottom, isDragged) {
+        if (isAtBottom && !isDragged) {
             userScrolledUp = false
         }
     }
 
-    LaunchedEffect(isDragged) {
-        if (isDragged && !isAtBottom) {
-            userScrolledUp = true
+    // When the user sends a message, re-engage follow mode immediately and scroll down
+    val lastMessage = state.messages.lastOrNull()
+    LaunchedEffect(state.messages.size) {
+        if (lastMessage?.isUser == true) {
+            userScrolledUp = false
+            if (state.messages.isNotEmpty()) {
+                listState.animateScrollToItem(state.messages.size - 1, scrollOffset = 100_000)
+            }
         }
     }
 
@@ -147,15 +165,17 @@ fun ChatContent(
         }
     }
 
-    // Auto-scroll to bottom as new content streams in, unless user is reading history
-    val lastItemLength =
-        state.messages
-            .lastOrNull()
-            ?.rawText
-            ?.length ?: 0
+    // Auto-scroll to bottom as new content streams in, unless user is reading history (detached mode)
+    val lastItemLength = lastMessage?.rawText?.length ?: 0
     LaunchedEffect(state.messages.size, lastItemLength) {
         if (state.messages.isNotEmpty() && !userScrolledUp && !isDragged) {
-            listState.animateScrollToItem(state.messages.size - 1)
+            val lastIndex = state.messages.size - 1
+            if (state.isStreaming) {
+                // Instant scroll anchors the bottom edge without launching jittery animations on each token
+                listState.scrollToItem(lastIndex, scrollOffset = 100_000)
+            } else {
+                listState.animateScrollToItem(lastIndex, scrollOffset = 100_000)
+            }
         }
     }
 
@@ -266,7 +286,7 @@ fun ChatContent(
             }
 
             AnimatedVisibility(
-                visible = userScrolledUp && state.messages.isNotEmpty(),
+                visible = userScrolledUp && state.messages.isNotEmpty() && !isAtBottom,
                 enter = fadeIn() + slideInVertically { it },
                 exit = fadeOut() + slideOutVertically { it },
                 modifier =
@@ -278,7 +298,7 @@ fun ChatContent(
                     onClick = {
                         coroutineScope.launch {
                             userScrolledUp = false
-                            listState.animateScrollToItem(state.messages.size - 1)
+                            listState.animateScrollToItem(state.messages.size - 1, scrollOffset = 100_000)
                         }
                     },
                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
@@ -290,7 +310,10 @@ fun ChatContent(
                         modifier = Modifier.size(18.dp),
                     )
                     Spacer(Modifier.width(4.dp))
-                    Text("Jump to Bottom", style = MaterialTheme.typography.labelMedium)
+                    Text(
+                        text = if (state.isStreaming) "New messages below" else "Jump to bottom",
+                        style = MaterialTheme.typography.labelMedium,
+                    )
                 }
             }
         }

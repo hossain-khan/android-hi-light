@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **AI Chat Streaming Auto-Scroll (`:feature:chat`)**:
+  - Fixed scroll position snapping to the middle/top of messages during active AI token streaming.
+  - Implemented true bottom viewport edge detection so tall messages do not prematurely claim to be at the bottom.
+  - Anchored incoming tokens to the bottom edge using zero-overhead instant scroll during streaming.
+  - Instant user takeover: manual dragging immediately pauses auto-scrolling to allow uninterrupted reading of earlier text.
+  - Enhanced "Jump to bottom" / "New messages below" floating action button to smoothly re-engage follow mode.
+
 ### Changed
 - **Metro DI Architecture Alignment**:
   - Moved dependency bindings from `:app` shell into their respective owning modules (`:core:database`, `:core:datastore`, and `:core:network`) using `@ContributesTo(AppScope::class)` and `@BindingContainer`.
