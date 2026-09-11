@@ -132,3 +132,22 @@ flowchart TD
 - Run `./gradlew checkModuleBoundaries`, `lintKotlin`, and `formatKotlin`.
 - Add Roborazzi screenshot tests in `ChatScreenshotTest`.
 - Install on Pixel emulator and test live conversation with `https://hossain.dev/api/ai-code-chat`.
+
+---
+
+## 4. Implementation Evolution & Enhancements
+
+Following the initial M5 baseline, three major enhancements were introduced to significantly elevate UX and production readiness:
+
+1. **Dynamic Model Discovery for BYOK Providers (`:core:network`, `:feature:settings`)**:
+   - Added `ModelListDto` and API endpoints for OpenRouter (`GET /api/v1/models`) and OpenCode (`GET /v1/models`).
+   - Added a dynamic model selection sheet in Settings so users can discover and pick from their plan's supported models (e.g. Claude 3.5 Sonnet, GPT-4o, DeepSeek, Llama 3) with real-time feedback.
+
+2. **Zero-Flicker Streaming Markdown Engine (`:core:highlight`, `:feature:chat`)**:
+   - Transitioned from manual regex chunking to `multiplatform-markdown-renderer` and `multiplatform-markdown-renderer-m3` (`v0.45.0`).
+   - **State Hoisting**: Implemented `rememberMarkdownState(content, retainState = true)` to prevent layout jumps and stroboscopic flashes between incoming tokens.
+   - **Defensive AST Interception**: Intercepts `codeFence` and `codeBlock` AST nodes via `markdownComponents(...)`. Implemented `extractCodeFenceInfo` to handle in-flight unclosed code fences seamlessly while streaming.
+   - **Rich Code Actions**: Integrated `StreamingCodeBlock` with Copy, Save to Notebook, Open in Editor, and Export Image actions.
+
+3. **Styled Code Image Export (`:core:export`)**:
+   - Built styled code card preview bottom sheet with customizable padding, themes, and Android `FileProvider` export.

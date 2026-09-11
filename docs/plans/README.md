@@ -36,8 +36,8 @@ implementer is authorised to make alone. Ambiguity is a defect; deferral is a de
 | [M2](M2-presentation-foundation.md) | 1 | none | `:core:designsystem`, `:core:highlight`, themed shell, Roborazzi harness | Complete |
 | [M3](M3-utility-loop.md) | 1 | **Internal testing** | Snippet list / detail / editor / settings, intent routing | Complete |
 | [M4](M4-showcase.md) | 4 (pulled forward) | **Internal testing** | Showcase gallery, theme switcher, language matrix, streaming replay | Complete |
-| [M5](M5-chat-and-streaming.md) | 2 | Closed testing | Chat, streaming, Cloudflare API, OpenRouter BYOK, segment rendering | Complete |
-| M6 | 3 | Open testing | Export-as-image, URL import, shared elements, `:benchmark`, baseline profile | Not planned |
+| [M5](M5-chat-and-streaming.md) | 2 | Closed testing | Chat, streaming, Cloudflare API, BYOK (OpenRouter & OpenCode), markdown renderer | Complete |
+| M6 | 3 | Open testing | Export-as-image (built in `:core:export`), URL import, shared elements, `:benchmark` | In Progress |
 
 **Ordering is strictly sequential.** Each milestone's preconditions name the milestones that must be
 merged first. Nothing in M0–M3 is parallelisable across milestones; work *within* a milestone is
@@ -203,6 +203,16 @@ the things that would have changed the plan had we known them.
 - **Computed `isDirty` in SnippetEditor:** Maintained `isDirty` as a computed state rather than an async mutable state to eliminate race conditions between initial seed code propagation and user typing.
 - **Instant appearance reactivity:** Integrated `SettingsRepository` directly with `MainActivity` root `HiLightHighlightProvider` and Compose `HiLightTheme` — all theme mode changes (`SYSTEM`, `LIGHT`, `DARK`), palette selections, font sizing, line numbering, and soft wrap reflect instantly with zero restarts.
 - **OSS licenses attribution:** Surfaced full legal attributions on a dedicated `OssLicensesScreen` with Highlight.js BSD-3 licence text and Apache 2.0 attributions for compose-highlight, Compose, Circuit, Metro, Retrofit, OkHttp, and Room.
+
+### M4 · Showcase
+- **Interactive theme & language matrix:** Allowed immediate live previews across all 8 bundled themes and over 190 Highlight.js supported languages without re-initializing the underlying WebView engine.
+- **Streaming simulation replay:** Built dynamic replay controls with adjustable character streaming speeds to showcase real-time token highlighting deterministically without relying on active network connections.
+
+### M5 · Chat, Streaming & Markdown
+- **Resilient SSE chunk ingestion:** Accommodated diverse streaming formats across Cloudflare Workers AI (`response`), OpenRouter (`choices[0].delta.content`), and OpenAI-compatible gateways with graceful error handling for 429 rate limits.
+- **BYOK dynamic model discovery:** Added live model fetching for OpenRouter (`/api/v1/models`) and OpenCode (`/v1/models`), allowing users to dynamically inspect and select available models for their accounts.
+- **Zero-flicker streaming markdown integration:** Upgraded from plain regex chunk segmentation to `multiplatform-markdown-renderer` (`v0.45.0`) with `rememberMarkdownState(retainState = true)`. Intercepts `codeFence` AST nodes to handle in-flight unclosed fences seamlessly during live LLM token streaming.
+- **Styled code export (`:core:export`):** Implemented high-resolution code card rendering with custom padding, theme selections, and secure sharing via Android's `FileProvider` without requesting external storage permissions.
 
 ---
 
