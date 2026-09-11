@@ -20,6 +20,8 @@ roborazzi {
 dependencies {
     api(libs.compose.highlight)
     api(libs.androidx.webkit)
+    api(libs.multiplatform.markdown.renderer)
+    api(libs.multiplatform.markdown.renderer.m3)
     implementation(project(":core:model"))
     implementation(project(":core:designsystem"))
 

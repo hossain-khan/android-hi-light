@@ -81,7 +81,7 @@ import dev.hossain.hilight.core.designsystem.theme.DevicePreviews
 import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
 import dev.hossain.hilight.core.designsystem.theme.ThemePreviews
 import dev.hossain.hilight.core.export.SnippetExportBottomSheet
-import dev.hossain.hilight.core.highlight.ui.StreamingCodeBlock
+import dev.hossain.hilight.core.highlight.ui.StreamingMarkdown
 import dev.hossain.hilight.core.model.ChatSegment
 import dev.hossain.hilight.core.screens.ChatScreen
 import dev.zacsweers.metro.AppScope
@@ -405,7 +405,7 @@ private fun ChatMessageItem(
                     modifier = Modifier.padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    if (message.isStreaming && message.segments.isEmpty()) {
+                    if (message.isStreaming && message.rawText.isEmpty()) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -421,96 +421,14 @@ private fun ChatMessageItem(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                    }
-
-                    message.segments.forEach { segment ->
-                        when (segment) {
-                            is ChatSegment.Prose -> {
-                                Text(
-                                    text = segment.text,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                )
-                            }
-
-                            is ChatSegment.Code -> {
-                                Column(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                                ) {
-                                    StreamingCodeBlock(
-                                        code = segment.code.ifEmpty { "// ..." },
-                                        language = segment.language ?: "text",
-                                    )
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.End,
-                                    ) {
-                                        TextButton(
-                                            onClick = {
-                                                coroutineScope.launch {
-                                                    clipboard.setClipEntry(
-                                                        ClipEntry(ClipData.newPlainText("Code", segment.code)),
-                                                    )
-                                                }
-                                                onShowSnackbar("Copied to clipboard")
-                                            },
-                                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                                        ) {
-                                            Text(
-                                                "Copy",
-                                                style = MaterialTheme.typography.labelSmall,
-                                            )
-                                        }
-                                        TextButton(
-                                            onClick = { onSaveToNotebook(segment.code, segment.language) },
-                                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                                        ) {
-                                            Icon(
-                                                imageVector = Icons.Default.Add,
-                                                contentDescription = null,
-                                                modifier = Modifier.size(14.dp),
-                                            )
-                                            Spacer(Modifier.width(4.dp))
-                                            Text(
-                                                "Save",
-                                                style = MaterialTheme.typography.labelSmall,
-                                            )
-                                        }
-                                        TextButton(
-                                            onClick = { onOpenInEditor(segment.code) },
-                                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                                        ) {
-                                            Icon(
-                                                imageVector = Icons.Default.Edit,
-                                                contentDescription = null,
-                                                modifier = Modifier.size(14.dp),
-                                            )
-                                            Spacer(Modifier.width(4.dp))
-                                            Text(
-                                                "Edit",
-                                                style = MaterialTheme.typography.labelSmall,
-                                            )
-                                        }
-                                        TextButton(
-                                            onClick = { onExportImage(segment.code, segment.language) },
-                                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                                        ) {
-                                            Icon(
-                                                imageVector = Icons.Default.Share,
-                                                contentDescription = null,
-                                                modifier = Modifier.size(14.dp),
-                                            )
-                                            Spacer(Modifier.width(4.dp))
-                                            Text(
-                                                "Export",
-                                                style = MaterialTheme.typography.labelSmall,
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
+                    } else {
+                        StreamingMarkdown(
+                            content = message.rawText,
+                            onSaveToNotebook = onSaveToNotebook,
+                            onOpenInEditor = onOpenInEditor,
+                            onExportImage = onExportImage,
+                            onShowSnackbar = onShowSnackbar,
+                        )
                     }
                 }
             }
