@@ -264,7 +264,47 @@ Every composable screen, component, or modular state variant MUST include compre
 
 ---
 
-## 8. AI Agent Implementation Checklist
+## 8. High-Fidelity Offscreen Image Capture (`GraphicsLayer` Pattern)
+
+When rendering dynamic user content (such as code snippets, receipts, or badges) to shareable bitmap images in Jetpack Compose:
+
+### The Viewport Clamping Trap
+Mobile screens have narrow viewports (typically 360dp–412dp in portrait). If an exportable card uses `Modifier.fillMaxWidth()` inside a modal sheet or preview dialog, the card layout is clamped to the phone's screen width. If the content contains elements that scroll horizontally (like code lines in `Modifier.horizontalScroll`), the scroll container clips drawing to its layout bounds. Capturing this layer with `GraphicsLayer` will produce a truncated bitmap with cut-off text.
+
+### The Decoupled Viewport & Capture Architecture
+
+To guarantee that exported images capture the full content without horizontal truncation:
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│ Outer Container (Modifier.fillMaxWidth().horizontalScroll)  │  <-- Phone Screen (360dp)
+│   ┌─────────────────────────────────────────────────────┐   │
+│   │ Inner Container (Modifier.width(naturalContentWidth)│   │  <-- Natural Width (e.g. 650dp)
+│   │   .drawWithContent { graphicsLayer.record { ... } } │   │  <-- Captured by GraphicsLayer
+│   │                                                     │   │
+│   │   ExportableCard(modifier = Modifier.fillMaxWidth())│   │
+│   └─────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────┘
+```
+
+1. **Calculate Natural Content Width**:
+   - Measure the longest content element using `rememberTextMeasurer()`.
+   - Sum gutter widths, internal padding, card borders, and outer canvas margins.
+   - Clamp the result between a minimum aesthetic width (e.g., 360dp) and an upper memory safety bound (e.g., 1200dp).
+   - In monospace environments, provide a fallback calculation (`fontSize * 0.62f * charCount`) to ensure deterministic behavior in headless unit tests (Robolectric).
+2. **Decouple Viewport from Capture Layer**:
+   - Wrap the preview card in an outer `Box(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()))`. This allows users on mobile phones to preview and pan across the entire card.
+   - Attach `rememberGraphicsLayer()` and `drawWithContent { graphicsLayer.record { ... } }` to an **inner Box** explicitly sized with `Modifier.width(naturalContentWidth)`.
+3. **Capture Full High-Resolution Bitmap**:
+   - Call `graphicsLayer.toImageBitmap().asAndroidBitmap()`.
+   - Because the inner Box was laid out at its full unconstrained natural width, the resulting bitmap captures every character and visual detail without clipping.
+4. **Permissionless Sharing**:
+   - Save the bitmap into internal `context.cacheDir/exports/` as PNG.
+   - Mint a `content://` URI via Android `FileProvider` (`FLAG_GRANT_READ_URI_PERMISSION`) and launch with `Intent.ACTION_SEND`. Never request external storage permissions.
+
+---
+
+## 9. AI Agent Implementation Checklist
 
 Before completing any UI/UX task or submitting a pull request, verify each item on this checklist:
 
@@ -274,4 +314,5 @@ Before completing any UI/UX task or submitting a pull request, verify each item 
 - [ ] **Progress Indicators**: Are indeterminate/streaming operations using wavy indicators and settled metrics using static indicators?
 - [ ] **Empty & Error States**: Are zero-data states and error scenarios handled with expressive visual feedback rather than blank screens?
 - [ ] **Compose Previews**: Are light/dark theme previews and realistic sample data provided for all new or modified composables?
+- [ ] **Offscreen Image Export**: If capturing views to bitmaps, are viewport constraints decoupled from capture layers to prevent horizontal clipping?
 - [ ] **Code Formatting & Linting**: Did you execute your project's formatting (`formatKotlin` / `ktlint`) and static analysis (`check` / `lint`) tasks?

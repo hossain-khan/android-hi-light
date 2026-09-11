@@ -104,6 +104,18 @@ fun SnippetExportBottomSheet(
             }
 
             // Live Preview Card (attached to graphicsLayer for export)
+            //
+            // ARCHITECTURAL PATTERN: Decoupling Viewport Constraints from Offscreen Capture
+            //
+            // 1. Natural Sizing: `cardWidth` calculates the unconstrained width needed to render
+            //    the longest code line without horizontal scrolling or clipping.
+            // 2. Outer Viewport: The outer Box uses `horizontalScroll(rememberScrollState())` inside
+            //    the phone's modal sheet. This allows users on mobile screens (~360dp–412dp) to
+            //    smoothly inspect wide cards (e.g. 600dp–800dp) before sharing.
+            // 3. Inner Capture Layer: The inner Box enforces `Modifier.width(cardWidth)`. Because
+            //    Compose's `GraphicsLayer.record` captures the full measured layout dimensions of
+            //    the composable it decorates, calling `graphicsLayer.toImageBitmap()` captures the
+            //    complete, high-resolution code card without truncating long lines.
             val cardWidth = rememberExportCardWidth(code = code, config = config)
             Box(
                 modifier =

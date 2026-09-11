@@ -46,8 +46,36 @@ private val DOT_YELLOW = Color(0xFFFFBD2E)
 private val DOT_GREEN = Color(0xFF27C93F)
 
 /**
- * Calculates the recommended width in [Dp] to comfortably contain the entire code snippet
- * without horizontal clipping of long lines.
+ * Calculates the natural layout width in [Dp] needed to comfortably display an entire code
+ * snippet without horizontal clipping or scroll-view truncation.
+ *
+ * ### The Horizontal Cut-off Problem in Offscreen Image Exports
+ * Under standard mobile Compose layout constraints, an export card placed inside a modal sheet
+ * or dialog receives a bounded `maxWidth` matching the physical phone screen (~360dp–412dp).
+ * Syntax-highlighting libraries (such as `compose-highlight`) render code inside a horizontally
+ * scrollable container (`Modifier.horizontalScroll(scrollState)`). While this allows interactive
+ * scrolling on-screen, Compose scroll views strictly clip child drawing commands to their parent's
+ * layout viewport.
+ *
+ * When an offscreen capture tool (such as [androidx.compose.ui.graphics.layer.GraphicsLayer])
+ * records the view, it only captures the visual viewport. Any code characters extending past the
+ * right edge of the card are clipped and excluded from the resulting exported bitmap.
+ *
+ * ### The Natural Width Solution
+ * This function calculates the unconstrained natural width of the card by:
+ * 1. Finding the longest line in the snippet.
+ * 2. Measuring its exact text width via Compose's [androidx.compose.ui.text.TextMeasurer].
+ * 3. Providing a deterministic monospace font metric fallback (`fontSize * 0.62f * charCount`)
+ *    for headless environments (like Robolectric unit tests) where native font rendering engines
+ *    are unavailable and report 0px width.
+ * 4. Summing all structural horizontal layout components:
+ *    - Line number gutter width (scaled to the number of digits in the line count)
+ *    - Code block internal padding (32dp)
+ *    - Card frame border margins (16dp)
+ *    - Outer gradient container padding (`config.paddingDp * 2`)
+ * 5. Clamping the result between [minWidth] (default 360dp, ensuring small snippets like
+ *    `val x = 1` retain aesthetic card proportions) and [maxWidth] (default 1200dp, preventing
+ *    excessive memory allocation or `OutOfMemoryError` on corrupted or minified one-line files).
  *
  * @param code The snippet source code.
  * @param config Configuration specifying padding and line numbers.
