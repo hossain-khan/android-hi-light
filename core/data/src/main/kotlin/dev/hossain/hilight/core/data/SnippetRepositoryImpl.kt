@@ -44,6 +44,11 @@ class SnippetRepositoryImpl(
             snippetDao.getSnippetById(id)?.toDomain()
         }
 
+    override suspend fun findSavedSnippetByCode(code: String): Snippet? =
+        withContext(ioDispatcher) {
+            snippetDao.getSavedSnippetByCode(code)?.toDomain()
+        }
+
     override fun search(
         query: String,
         isSaved: Boolean,

@@ -51,6 +51,14 @@ class FakeSnippetDao : SnippetDao {
 
     override suspend fun getSnippetById(id: Long): SnippetWithTags? = getSnippetsWithTags().find { it.snippet.id == id }
 
+    override suspend fun getSavedSnippetByCode(
+        code: String,
+        trimmedCode: String,
+    ): SnippetWithTags? =
+        getSnippetsWithTags().find {
+            it.snippet.isSaved && (it.snippet.code == code || it.snippet.code == trimmedCode || it.snippet.code.trim() == trimmedCode)
+        }
+
     override fun searchSnippets(
         query: String,
         isSaved: Boolean,

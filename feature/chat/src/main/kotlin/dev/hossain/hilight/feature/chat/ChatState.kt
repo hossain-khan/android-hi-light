@@ -26,6 +26,7 @@ data class ChatState(
     val errorMessage: String?,
     val snackbarMessage: String?,
     val providerSubtitle: String = "Gemma on Cloudflare AI",
+    val savedSnippetFingerprints: Set<String> = emptySet(),
     val eventSink: (ChatEvent) -> Unit,
 ) : CircuitUiState
 

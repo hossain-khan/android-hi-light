@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Icon
@@ -52,6 +53,7 @@ fun StreamingMarkdown(
     modifier: Modifier = Modifier,
     appearanceSettings: AppearanceSettings = AppearanceSettings.Default,
     fallbackLanguage: String? = null,
+    isSnippetSaved: ((code: String) -> Boolean)? = null,
     onSaveToNotebook: ((code: String, language: String?) -> Unit)? = null,
     onOpenInEditor: ((code: String) -> Unit)? = null,
     onExportImage: ((code: String, language: String?) -> Unit)? = null,
@@ -76,6 +78,7 @@ fun StreamingMarkdown(
                         code = code,
                         language = fallbackLanguage ?: "text",
                         appearanceSettings = appearanceSettings,
+                        isSnippetSaved = isSnippetSaved,
                         onSaveToNotebook = onSaveToNotebook,
                         onOpenInEditor = onOpenInEditor,
                         onExportImage = onExportImage,
@@ -89,6 +92,7 @@ fun StreamingMarkdown(
                         code = code,
                         language = resolvedLang,
                         appearanceSettings = appearanceSettings,
+                        isSnippetSaved = isSnippetSaved,
                         onSaveToNotebook = onSaveToNotebook,
                         onOpenInEditor = onOpenInEditor,
                         onExportImage = onExportImage,
@@ -104,6 +108,7 @@ private fun CodeBlockContainer(
     code: String,
     language: String,
     appearanceSettings: AppearanceSettings,
+    isSnippetSaved: ((code: String) -> Boolean)?,
     onSaveToNotebook: ((code: String, language: String?) -> Unit)?,
     onOpenInEditor: ((code: String) -> Unit)?,
     onExportImage: ((code: String, language: String?) -> Unit)?,
@@ -147,17 +152,23 @@ private fun CodeBlockContainer(
                 }
 
                 if (onSaveToNotebook != null) {
+                    val isSaved = isSnippetSaved?.invoke(code) == true
                     TextButton(
                         onClick = { onSaveToNotebook(code, language.ifBlank { null }) },
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Add,
-                            contentDescription = null,
+                            imageVector = if (isSaved) Icons.Default.Check else Icons.Default.Add,
+                            contentDescription = if (isSaved) "Saved to Notebook" else "Save to Notebook",
+                            tint = if (isSaved) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(14.dp),
                         )
                         Spacer(Modifier.width(4.dp))
-                        Text("Save", style = MaterialTheme.typography.labelSmall)
+                        Text(
+                            text = if (isSaved) "Saved" else "Save",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (isSaved) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
 

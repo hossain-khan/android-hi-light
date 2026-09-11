@@ -30,4 +30,28 @@ class LanguageCatalogTest {
     fun `unknown extension returns null`() {
         assertThat(LanguageCatalog.fromExtension("unknownext")).isNull()
     }
+
+    @Test
+    fun `allLanguages contains 190 or more languages`() {
+        assertThat(LanguageCatalog.allLanguages.size).isAtLeast(190)
+    }
+
+    @Test
+    fun `allLanguages is sorted alphabetically`() {
+        val sorted = LanguageCatalog.allLanguages.sorted()
+        assertThat(LanguageCatalog.allLanguages).isEqualTo(sorted)
+    }
+
+    @Test
+    fun `isSupported recognizes canonical languages and aliases case-insensitively`() {
+        assertThat(LanguageCatalog.isSupported("kotlin")).isTrue()
+        assertThat(LanguageCatalog.isSupported("Kotlin")).isTrue()
+        assertThat(LanguageCatalog.isSupported("KOTLIN")).isTrue()
+        assertThat(LanguageCatalog.isSupported("html")).isTrue()
+        assertThat(LanguageCatalog.isSupported("HTML")).isTrue()
+        assertThat(LanguageCatalog.isSupported("fortran")).isTrue()
+        assertThat(LanguageCatalog.isSupported("wasm")).isTrue()
+        assertThat(LanguageCatalog.isSupported("brainfuck")).isTrue()
+        assertThat(LanguageCatalog.isSupported("nonexistent_lang")).isFalse()
+    }
 }

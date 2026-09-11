@@ -14,6 +14,9 @@ import dev.zacsweers.metro.SingleIn
 @ContributesTo(AppScope::class)
 @BindingContainer
 object DatabaseBindings {
+    /**
+     * Builds and provides the singleton [HiLightDatabase] instance for the application.
+     */
     @Provides
     @SingleIn(AppScope::class)
     fun provideDatabase(application: Application): HiLightDatabase =
@@ -24,6 +27,9 @@ object DatabaseBindings {
                 "hilight.db",
             ).build()
 
+    /**
+     * Provides the [SnippetDao] instance from the [database].
+     */
     @Provides
     fun provideSnippetDao(database: HiLightDatabase): SnippetDao = database.snippetDao()
 }

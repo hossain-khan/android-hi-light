@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Interactive Save/Unsave Toggle & Content Fingerprinting (`:core:model`, `:core:data`, `:core:highlight`, `:feature:chat`)**:
+  - Added `snippetFingerprint(code: String)` in `:core:model` for normalized, content-addressable snippet identification across chat and notebook.
+  - Implemented `SnippetDao.getSavedSnippetByCode` and `SnippetRepository.findSavedSnippetByCode` for content-based snippet lookups.
+  - Updated `StreamingMarkdown` code block action bar to dynamically render a checkmark icon (`Icons.Default.Check`) and "Saved" label in primary theme color when a snippet is already in the notebook.
+  - Tapping "Saved" toggles the snippet status, removing it from the notebook and returning the action bar button to "Save" with confirmation snackbars.
+- **Full 190+ Language Support in Snippet Editor (`:core:highlight`, `:feature:snippet-editor`)**:
+  - Expanded `LanguageCatalog` to cover all 190+ languages bundled with `compose-highlight` and Highlight.js.
+  - Added `LanguageCatalog.supportedLanguages(engine: HighlightEngine)` leveraging `compose-highlight`'s official `engine.supportedLanguages()` API.
+  - Connected `SnippetEditorUi` to query `supportedLanguages` from the shared `HighlightEngine` and display the full 190+ language list in `LanguagePickerSheet`.
+- **Database & Domain Model KDoc Documentation (`:core:database`, `:core:model`)**:
+  - Comprehensive documentation added across all entities, DAOs, converters, and cross-references (`SnippetEntity`, `SnippetFts`, `TagEntity`, `SnippetTagCrossRef`, `SnippetWithTags`, `SnippetDao`, `Converters`, `DatabaseBindings`, `Snippet`, `Tag`, `SnippetSource`).
+  - Documented Room schema designs, FTS4 search indexing, 50-row deterministic recents pruning vs saved notebook snippets, and cascading delete relationships.
+
 ### Fixed
 - **AI Chat Streaming Auto-Scroll (`:feature:chat`)**:
   - Fixed scroll position snapping to the middle/top of messages during active AI token streaming.

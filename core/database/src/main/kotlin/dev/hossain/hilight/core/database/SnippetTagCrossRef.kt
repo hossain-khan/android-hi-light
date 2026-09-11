@@ -4,6 +4,16 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 
+/**
+ * Room junction entity representing the many-to-many relationship between [SnippetEntity] and [TagEntity].
+ *
+ * Configured with cascading deletes ([ForeignKey.CASCADE]):
+ * - Deleting a snippet automatically removes its associations from `snippet_tags`.
+ * - Deleting a tag automatically removes its associations from `snippet_tags`.
+ *
+ * @property snippetId Foreign key referencing [SnippetEntity.id].
+ * @property tagId Foreign key referencing [TagEntity.id].
+ */
 @Entity(
     tableName = "snippet_tags",
     primaryKeys = ["snippetId", "tagId"],

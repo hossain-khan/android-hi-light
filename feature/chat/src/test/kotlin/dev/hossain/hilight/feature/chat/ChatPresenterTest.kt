@@ -7,6 +7,7 @@ import dev.hossain.hilight.core.data.ChatRepository
 import dev.hossain.hilight.core.model.ChatMessage
 import dev.hossain.hilight.core.model.ChatSegment
 import dev.hossain.hilight.core.model.ChatSettings
+import dev.hossain.hilight.core.model.snippetFingerprint
 import dev.hossain.hilight.core.screens.ChatScreen
 import dev.hossain.hilight.core.screens.SnippetEditorScreen
 import dev.hossain.hilight.core.testing.FakeSnippetRepository
@@ -184,8 +185,42 @@ class ChatPresenterTest {
                 val initial = awaitItem()
                 initial.eventSink(ChatEvent.SaveToNotebook("val x = 42", "kotlin"))
 
-                val updated = awaitItem()
+                var updated = awaitItem()
+                while (updated.snackbarMessage == null) {
+                    updated = awaitItem()
+                }
                 assertThat(updated.snackbarMessage).isEqualTo("Saved to Notebook")
+                assertThat(updated.savedSnippetFingerprints).contains(snippetFingerprint("val x = 42"))
+            }
+        }
+
+    @Test
+    fun saveToNotebook_togglesSaveAndRemovalOnRepeatedTap() =
+        runTest {
+            val navigator = FakeNavigator(root = ChatScreen)
+            val chatRepo = FakeChatRepository()
+            val snippetRepo = FakeSnippetRepository()
+
+            presenterTestOf({ ChatPresenter(navigator, chatRepo, snippetRepo) }) {
+                val initial = awaitItem()
+                initial.eventSink(ChatEvent.SaveToNotebook("val x = 42", "kotlin"))
+
+                var updated = awaitItem()
+                while (updated.snackbarMessage == null) {
+                    updated = awaitItem()
+                }
+                assertThat(updated.snackbarMessage).isEqualTo("Saved to Notebook")
+                assertThat(updated.savedSnippetFingerprints).contains(snippetFingerprint("val x = 42"))
+
+                // Tap again to unsave / remove
+                updated.eventSink(ChatEvent.SaveToNotebook("val x = 42", "kotlin"))
+
+                var removed = awaitItem()
+                while (removed.snackbarMessage != "Removed from Notebook") {
+                    removed = awaitItem()
+                }
+                assertThat(removed.snackbarMessage).isEqualTo("Removed from Notebook")
+                assertThat(removed.savedSnippetFingerprints).doesNotContain(snippetFingerprint("val x = 42"))
             }
         }
 

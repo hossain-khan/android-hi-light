@@ -19,6 +19,7 @@ import dev.hossain.hilight.core.model.ChatSettings
 import dev.hossain.hilight.core.model.MarkdownStreamSegmenter
 import dev.hossain.hilight.core.model.SnippetDraft
 import dev.hossain.hilight.core.model.SnippetSource
+import dev.hossain.hilight.core.model.snippetFingerprint
 import dev.hossain.hilight.core.screens.ChatScreen
 import dev.hossain.hilight.core.screens.SnippetEditorScreen
 import dev.zacsweers.metro.AppScope
@@ -36,6 +37,11 @@ fun ChatPresenter(
 ): ChatState {
     val coroutineScope = rememberCoroutineScope()
     val chatSettings by chatRepository.chatSettings.collectAsState(initial = ChatSettings.Default)
+    val savedSnippets by snippetRepository.saved.collectAsState(initial = emptyList())
+    val savedSnippetFingerprints =
+        remember(savedSnippets) {
+            savedSnippets.map { snippetFingerprint(it.code) }.toSet()
+        }
 
     val providerSubtitle =
         when (chatSettings.provider) {
@@ -164,6 +170,7 @@ fun ChatPresenter(
         errorMessage = errorMessage,
         snackbarMessage = snackbarMessage,
         providerSubtitle = providerSubtitle,
+        savedSnippetFingerprints = savedSnippetFingerprints,
     ) { event ->
         when (event) {
             is ChatEvent.UpdateInput -> {
@@ -215,21 +222,31 @@ fun ChatPresenter(
 
             is ChatEvent.SaveToNotebook -> {
                 coroutineScope.launch {
-                    val langName = event.language ?: selectedLanguage ?: "kotlin"
-                    val lines = event.code.lines().filter { it.isNotBlank() }
-                    val title = lines.firstOrNull()?.trim()?.take(40) ?: "$langName Snippet"
-                    snippetRepository.saveSnippet(
-                        draft =
-                            SnippetDraft(
-                                code = event.code,
-                                title = title,
-                                language = langName,
-                                source = SnippetSource.CHAT,
-                            ),
-                        tags = listOf("ai-chat", langName),
-                        isSaved = true,
-                    )
-                    snackbarMessage = "Saved to Notebook"
+                    val fingerprint = snippetFingerprint(event.code)
+                    val existing =
+                        savedSnippets.firstOrNull { snippetFingerprint(it.code) == fingerprint }
+                            ?: snippetRepository.findSavedSnippetByCode(event.code)
+
+                    if (existing != null) {
+                        snippetRepository.deleteSnippet(existing.id)
+                        snackbarMessage = "Removed from Notebook"
+                    } else {
+                        val langName = event.language ?: selectedLanguage ?: "kotlin"
+                        val lines = event.code.lines().filter { it.isNotBlank() }
+                        val title = lines.firstOrNull()?.trim()?.take(40) ?: "$langName Snippet"
+                        snippetRepository.saveSnippet(
+                            draft =
+                                SnippetDraft(
+                                    code = event.code,
+                                    title = title,
+                                    language = langName,
+                                    source = SnippetSource.CHAT,
+                                ),
+                            tags = listOf("ai-chat", langName),
+                            isSaved = true,
+                        )
+                        snackbarMessage = "Saved to Notebook"
+                    }
                 }
             }
 

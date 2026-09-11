@@ -32,6 +32,11 @@ class FakeSnippetRepository(
 
     override suspend fun getSnippetSync(id: Long): Snippet? = snippetsFlow.value.find { it.id == id }
 
+    override suspend fun findSavedSnippetByCode(code: String): Snippet? {
+        val trimmed = code.trim()
+        return snippetsFlow.value.find { it.isSaved && (it.code == code || it.code.trim() == trimmed) }
+    }
+
     override fun search(
         query: String,
         isSaved: Boolean,

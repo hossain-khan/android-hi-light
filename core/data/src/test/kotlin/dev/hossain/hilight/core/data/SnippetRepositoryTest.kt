@@ -192,4 +192,26 @@ class SnippetRepositoryTest {
 
             assertThat(repository.getSnippetSync(snippetId)).isNull()
         }
+
+    @Test
+    fun findSavedSnippetByCode_findsMatchingSnippet() =
+        runTest(testDispatcher) {
+            val code = "fun compute() = 42"
+            val snippetId =
+                repository.saveSnippet(
+                    draft = SnippetDraft(code = code, title = "Compute"),
+                    isSaved = true,
+                )
+
+            val foundExact = repository.findSavedSnippetByCode(code)
+            assertThat(foundExact).isNotNull()
+            assertThat(foundExact?.id).isEqualTo(snippetId)
+
+            val foundTrimmed = repository.findSavedSnippetByCode("  $code\n  ")
+            assertThat(foundTrimmed).isNotNull()
+            assertThat(foundTrimmed?.id).isEqualTo(snippetId)
+
+            val foundNonExistent = repository.findSavedSnippetByCode("val other = 1")
+            assertThat(foundNonExistent).isNull()
+        }
 }

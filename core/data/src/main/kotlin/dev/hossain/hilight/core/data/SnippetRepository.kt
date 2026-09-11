@@ -26,6 +26,11 @@ interface SnippetRepository {
     suspend fun getSnippetSync(id: Long): Snippet?
 
     /**
+     * Finds an existing saved snippet whose code content matches the provided code.
+     */
+    suspend fun findSavedSnippetByCode(code: String): Snippet?
+
+    /**
      * Searches snippets matching the given query via FTS.
      * If isSaved is true, searches Saved; if false, searches Recents.
      */

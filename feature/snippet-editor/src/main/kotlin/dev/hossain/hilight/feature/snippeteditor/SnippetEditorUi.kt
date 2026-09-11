@@ -37,6 +37,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,10 +45,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import com.slack.circuit.codegen.annotations.CircuitInject
+import dev.hossain.highlight.ui.rememberHighlightEngine
 import dev.hossain.hilight.core.designsystem.component.LanguagePickerSheet
 import dev.hossain.hilight.core.designsystem.theme.DevicePreviews
 import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
@@ -81,6 +84,18 @@ fun SnippetEditorContent(
 ) {
     BackHandler(enabled = true) {
         state.eventSink(SnippetEditorEvent.NavigateBack)
+    }
+
+    val isInspection = LocalInspectionMode.current
+    var availableLanguages by remember { mutableStateOf(LanguageCatalog.allLanguages) }
+    if (!isInspection) {
+        val engine = rememberHighlightEngine()
+        LaunchedEffect(engine) {
+            val languages = LanguageCatalog.supportedLanguages(engine)
+            if (languages.isNotEmpty()) {
+                availableLanguages = languages
+            }
+        }
     }
 
     var isAddingTag by remember { mutableStateOf(false) }
@@ -311,7 +326,7 @@ fun SnippetEditorContent(
 
     if (state.showLanguagePicker) {
         LanguagePickerSheet(
-            languages = LanguageCatalog.allLanguages,
+            languages = availableLanguages,
             selectedLanguage = state.language,
             onLanguageSelected = { state.eventSink(SnippetEditorEvent.LanguageSelected(it)) },
             onDismiss = { state.eventSink(SnippetEditorEvent.DismissLanguagePicker) },
