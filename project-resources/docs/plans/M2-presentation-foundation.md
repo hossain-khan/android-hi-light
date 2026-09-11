@@ -1,8 +1,8 @@
 # M2 · Presentation foundation
 
 > **Phase 1** · Play track: none · Preconditions: **M0, M1 merged**
-> **Read first:** [`README.md`](README.md) global constraints · `docs/DESIGN_GUIDELINES.md` ·
-> [spec §5 root-provider decision](../../specs/2026-09-10-hilight-demo-app-design.md) · spec §8 Failure handling
+> **Read first:** [`README.md`](README.md) global constraints · [`../DESIGN_GUIDELINES.md`](../DESIGN_GUIDELINES.md) ·
+> [spec §5 root-provider decision](../specs/2026-09-10-hilight-demo-app-design.md) · spec §8 Failure handling
 
 **Goal:** Real syntax-highlighted code on screen, inside a real Material 3 Expressive theme, with a
 degraded mode that keeps the app usable when the engine is unavailable — and screenshot tests that make

@@ -25,7 +25,7 @@ HiLight is also the flagship production showcase for [`dev.hossain:compose-highl
 
 ## ✨ Features
 
-> 💡 **Complete Feature Tour:** For an in-depth, screen-by-screen inventory of all current capabilities, see [`docs/FEATURES.md`](docs/FEATURES.md).
+> 💡 **Complete Feature Tour:** For an in-depth, screen-by-screen inventory of all current capabilities, see [`project-resources/docs/FEATURES.md`](project-resources/docs/FEATURES.md).
 
 - 📓 **Personal Code Notebook & Library**: Save, tag, organize, and search your snippets. Full-text search (FTS4) allows instant retrieval across your local code collection.
 - ⚡️ **Rich Syntax Highlighting**: Powered by [`dev.hossain:compose-highlight`](https://github.com/hossain-khan/android-compose-highlight) with support for dozens of languages and 8 bundled themes (Tomorrow, Dracula, GitHub Dark/Light, Atom One, and more).

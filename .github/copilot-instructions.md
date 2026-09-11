@@ -3,10 +3,10 @@
 HiLight is a personal code notebook for Android that showcases `dev.hossain:compose-highlight` and ships to Google Play.
 
 For in-depth design guidelines and implementation plans:
-- **Features Inventory:** See [`docs/FEATURES.md`](docs/FEATURES.md)
-- **Design Guidelines:** See [`docs/DESIGN_GUIDELINES.md`](docs/DESIGN_GUIDELINES.md)
-- **Implementation Plans:** See [`docs/plans/README.md`](docs/plans/README.md)
-- **Design Spec:** See [`docs/specs/2026-09-10-hilight-demo-app-design.md`](docs/specs/2026-09-10-hilight-demo-app-design.md)
+- **Features Inventory:** See [`project-resources/docs/FEATURES.md`](project-resources/docs/FEATURES.md)
+- **Design Guidelines:** See [`project-resources/docs/DESIGN_GUIDELINES.md`](project-resources/docs/DESIGN_GUIDELINES.md)
+- **Implementation Plans:** See [`project-resources/docs/plans/README.md`](project-resources/docs/plans/README.md)
+- **Design Spec:** See [`project-resources/docs/specs/2026-09-10-hilight-demo-app-design.md`](project-resources/docs/specs/2026-09-10-hilight-demo-app-design.md)
 
 ## Global Constraints
 
@@ -33,7 +33,7 @@ For in-depth design guidelines and implementation plans:
 - **Error Handling:** No bare `.getOrNull()` on `HighlightEngine` `Result`. Every call site renders degraded mode or surfaces feedback.
 
 ### UI & Styling
-- Follow Material 3 Expressive and [`docs/DESIGN_GUIDELINES.md`](docs/DESIGN_GUIDELINES.md) strictly.
+- Follow Material 3 Expressive and [`project-resources/docs/DESIGN_GUIDELINES.md`](project-resources/docs/DESIGN_GUIDELINES.md) strictly.
 - Never hardcode colors; always use `MaterialTheme.colorScheme.*`.
 - Surface container tiers; `BorderStroke(1.dp, outlineVariant.copy(alpha = 0.35f))` instead of shadows.
 - Ambient radial scrims on inner containers.

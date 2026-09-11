@@ -8,7 +8,7 @@
 **Goal:** Ship HiLight, a personal code notebook for Android that showcases `dev.hossain:compose-highlight`,
 to Google Play.
 
-**Spec:** [`../../specs/2026-09-10-hilight-demo-app-design.md`](../../specs/2026-09-10-hilight-demo-app-design.md)
+**Spec:** [`../specs/2026-09-10-hilight-demo-app-design.md`](../specs/2026-09-10-hilight-demo-app-design.md)
 — the plan argues from the spec; read both.
 
 **Target repo:** `hossain-khan/hilight` (does not exist yet; M0 creates it)
@@ -31,13 +31,13 @@ implementer is authorised to make alone. Ambiguity is a defect; deferral is a de
 
 | ID | Phase | Play track | Scope | Status |
 | --- | --- | --- | --- | --- |
-| [M0](M0-bootstrap.md) | 0 | none | Repo, `build-logic`, 17-module graph, CI, walking skeleton, Play draft | Not started |
-| [M1](M1-data-foundation.md) | 1 | none | `:core:model`, `:core:database`, `:core:datastore`, `:core:data` | Not started |
-| [M2](M2-presentation-foundation.md) | 1 | none | `:core:designsystem`, `:core:highlight`, themed shell, Roborazzi harness | Not started |
-| [M3](M3-utility-loop.md) | 1 | **Internal testing** | Snippet list / detail / editor / settings, intent routing | Not started |
-| M4 | 2 | Closed testing | Chat, streaming, privacy policy, Data Safety | Not planned |
-| M5 | 3 | Open testing | Export-as-image, URL import | Not planned |
-| M6 | 4 | Production | Showcase, shared elements, `:benchmark`, baseline profile | Not planned |
+| [M0](M0-bootstrap.md) | 0 | none | Repo, `build-logic`, 17-module graph, CI, walking skeleton, Play draft | Complete |
+| [M1](M1-data-foundation.md) | 1 | none | `:core:model`, `:core:database`, `:core:datastore`, `:core:data` | Complete |
+| [M2](M2-presentation-foundation.md) | 1 | none | `:core:designsystem`, `:core:highlight`, themed shell, Roborazzi harness | Complete |
+| [M3](M3-utility-loop.md) | 1 | **Internal testing** | Snippet list / detail / editor / settings, intent routing | Complete |
+| [M4](M4-showcase.md) | 4 (pulled forward) | **Internal testing** | Showcase gallery, theme switcher, language matrix, streaming replay | Complete |
+| [M5](M5-chat-and-streaming.md) | 2 | Closed testing | Chat, streaming, Cloudflare API, BYOK (OpenRouter & OpenCode), markdown renderer | Complete |
+| M6 | 3 | Open testing | Export-as-image (built in `:core:export`), URL import, shared elements, `:benchmark` | In Progress |
 
 **Ordering is strictly sequential.** Each milestone's preconditions name the milestones that must be
 merged first. Nothing in M0–M3 is parallelisable across milestones; work *within* a milestone is
@@ -172,7 +172,47 @@ literal command and its expected result are.
 Append findings here as milestones land. This is the input to planning M4–M6 — not a changelog, but
 the things that would have changed the plan had we known them.
 
-Nothing yet — M0 has not started.
+### M0 · Bootstrap
+- **`minSdk = 24` was kept.** Requiring adaptive icon resources to be qualified in `mipmap-anydpi-v26/` (leaving legacy PNGs for API 24–25) and annotating `ComposeAppComponentFactory` with `@RequiresApi(Build.VERSION_CODES.P)`.
+- **`checkModuleBoundaries` implementation:** Implemented as a root Gradle verification task inspecting all `:feature:*` subprojects' `configurations` for `ProjectDependency` targeting another `:feature:*` module, wired into subproject `check` tasks. Proven to fail on violations with an explicit remediation hint pointing to `:core:screens` and D10.
+- **Worker multibinding:** Kept a lightweight `NoOpWorker` in `:app:work` satisfying Metro's assisted factory multibinding for `AppWorkerFactory` without scheduling unnecessary work.
+- **AGP 9.4 & Kover:**
+  - `com.android.build.api.dsl.CommonExtension` is non-generic in AGP 9.
+  - `namespace` is required on all Android libraries; the `hilight.android.library` convention plugin automatically sets a default namespace derived from the project path if null.
+  - Kover variant verification must be enclosed in `afterEvaluate` so that Android variants exist prior to Kover's variant rule registration.
+- **Circuit 0.38.0 screen keys:** Because Circuit `Screen` extends `CircuitSaveable` rather than `android.os.Parcelable` directly, screen keys using `@Parcelize` must explicitly specify both: `data object MyScreen : Screen, Parcelable`.
+
+### M1 · Data foundation
+- **Room 2.7.0 required for KSP2:** Room 2.6.1 triggered `java.lang.IllegalStateException: unexpected jvm signature V` under KSP 2.3+ for `suspend` query methods returning `Unit`. Upgrading to Room 2.7.0 resolved this cleanly.
+- **Recents pruning trigger:** Runs deterministically on `SnippetRepository.saveSnippet()` when `isSaved = false`, deleting the oldest unsaved entries past the 50-row limit via `pruneRecents(50)`.
+- **FTS4 external content table:** Configured with `@Fts4(contentEntity = SnippetEntity::class)`. Room automatically registers SQLite triggers (`BEFORE_UPDATE`, `BEFORE_DELETE`, `AFTER_UPDATE`, `AFTER_INSERT`) ensuring zero manual index maintenance.
+- **`IntentParser`:** Primitives-only signature (`action`, `mimeType`, `text`, `fileName`, `subject`) successfully extracted drafts without importing `android.content.Intent`, keeping `:core:model` strictly JVM.
+- **Test fixtures in `:core:testing`:** Provides `FakeSnippetDao`, `FakeSettingsRepository`, and `sampleSnippets` (`sampleKotlinSnippet`, `samplePythonSnippet`, `sampleJavaScriptSnippet`, `sampleRustSnippet`) ready for M2 and M3 consumers.
+
+### M2 · Presentation foundation
+- **Robolectric DefaultSdkPicker with `compileSdk = 37`:** Robolectric 4.16.1 fails with `IllegalArgumentException: DefaultSdkPicker` when running against compileSdk 37 unless explicitly configured. Applied `@Config(sdk = [35], qualifiers = RobolectricDeviceQualifiers.Pixel7)` across all Robolectric test fixtures.
+- **Roborazzi unit test manifest:** Android library modules running Compose tests under Robolectric must include `debugImplementation(libs.androidx.ui.test.manifest)` to supply `ComponentActivity`.
+- **`WebViewStartUpConfig` constructor in `androidx.webkit:1.17.0`:** The builder constructor requires an `Executor` parameter (`WebViewStartUpConfig.Builder(executor).build()`).
+- **Strict library isolation:** `compose-highlight` is strictly isolated to `:core:highlight` via `api(libs.compose.highlight)`. Zero leakage across `:app`, `:core:*`, or `:feature:*`.
+- **Theme registry:** Built `HiLightThemeRegistry` supporting 8 stable theme IDs (`"tomorrow"`, `"tomorrow-night"`, `"atom-one-dark"`, `"atom-one-light"`, `"github-light"`, `"github-dark"`, `"dracula-dark"`, `"alucard-light"`), resolving to `Tomorrow` / `Tomorrow Night` fallbacks on unknown IDs and triggering persisted setting reset.
+- **Language detection threshold:** Constant `CONFIDENCE_THRESHOLD = 0.50f` accurately discriminates unambiguous code samples while allowing degraded fallback to language picker on ambiguous or short text.
+- **Degraded mode verification:** `CodeBlock` cleanly renders an inline dismissible warning banner and plain monospace code when WebView is unavailable or encounters parsing exceptions. Verified both through Roborazzi screenshot test (`code_block_degraded.png`) and on running Pixel AVD.
+
+### M3 · Utility loop
+- **Intent handling & stream reading cap:** Added a 1MB stream size cap (`MAX_FILE_BYTES = 1_048_576L`) in `IntentHandler` when reading `ACTION_VIEW` streams via `ContentResolver` to prevent memory exhaustion and handle non-UTF-8 files gracefully.
+- **Computed `isDirty` in SnippetEditor:** Maintained `isDirty` as a computed state rather than an async mutable state to eliminate race conditions between initial seed code propagation and user typing.
+- **Instant appearance reactivity:** Integrated `SettingsRepository` directly with `MainActivity` root `HiLightHighlightProvider` and Compose `HiLightTheme` — all theme mode changes (`SYSTEM`, `LIGHT`, `DARK`), palette selections, font sizing, line numbering, and soft wrap reflect instantly with zero restarts.
+- **OSS licenses attribution:** Surfaced full legal attributions on a dedicated `OssLicensesScreen` with Highlight.js BSD-3 licence text and Apache 2.0 attributions for compose-highlight, Compose, Circuit, Metro, Retrofit, OkHttp, and Room.
+
+### M4 · Showcase
+- **Interactive theme & language matrix:** Allowed immediate live previews across all 8 bundled themes and over 190 Highlight.js supported languages without re-initializing the underlying WebView engine.
+- **Streaming simulation replay:** Built dynamic replay controls with adjustable character streaming speeds to showcase real-time token highlighting deterministically without relying on active network connections.
+
+### M5 · Chat, Streaming & Markdown
+- **Resilient SSE chunk ingestion:** Accommodated diverse streaming formats across Cloudflare Workers AI (`response`), OpenRouter (`choices[0].delta.content`), and OpenAI-compatible gateways with graceful error handling for 429 rate limits.
+- **BYOK dynamic model discovery:** Added live model fetching for OpenRouter (`/api/v1/models`) and OpenCode (`/v1/models`), allowing users to dynamically inspect and select available models for their accounts.
+- **Zero-flicker streaming markdown integration:** Upgraded from plain regex chunk segmentation to `multiplatform-markdown-renderer` (`v0.45.0`) with `rememberMarkdownState(retainState = true)`. Intercepts `codeFence` AST nodes to handle in-flight unclosed fences seamlessly during live LLM token streaming.
+- **Styled code export (`:core:export`):** Implemented high-resolution code card rendering with custom padding, theme selections, and secure sharing via Android's `FileProvider` without requesting external storage permissions.
 
 ---
 

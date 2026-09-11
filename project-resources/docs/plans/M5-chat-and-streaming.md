@@ -1,7 +1,7 @@
 # M5 — Chat & Streaming
 
 **Goal:** Implement the `:feature:chat` module as an interactive AI coding tutor powered by `https://hossain.dev/api/ai-code-chat` with optional BYOK (OpenRouter / OpenAI-compatible), showcasing `StreamingSyntaxHighlightedCode` with interleaved markdown prose and syntax-highlighted code blocks.
-**Parent:** [`README.md`](README.md) · **Spec:** [`../../specs/2026-09-10-hilight-demo-app-design.md`](../../specs/2026-09-10-hilight-demo-app-design.md) §4, §7
+**Parent:** [`README.md`](README.md) · **Spec:** [`../specs/2026-09-10-hilight-demo-app-design.md`](../specs/2026-09-10-hilight-demo-app-design.md) §4, §7
 **Status:** Complete (Merged to main)
 **Preconditions:** M4 merged.
 

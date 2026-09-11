@@ -1,7 +1,7 @@
 # M4 — Showcase
 
 **Goal:** Implement the `:feature:showcase` module as an interactive demonstration gallery for `dev.hossain:compose-highlight`.
-**Parent:** [`README.md`](README.md) · **Spec:** [`../../specs/2026-09-10-hilight-demo-app-design.md`](../../specs/2026-09-10-hilight-demo-app-design.md) §4, §7
+**Parent:** [`README.md`](README.md) · **Spec:** [`../specs/2026-09-10-hilight-demo-app-design.md`](../specs/2026-09-10-hilight-demo-app-design.md) §4, §7
 **Status:** Complete
 **Preconditions:** M3 merged. (Chat is deferred per user request while backend URL is being prepared).
 

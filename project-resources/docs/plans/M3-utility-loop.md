@@ -1,8 +1,8 @@
 # M3 · Utility loop
 
 > **Phase 1** · Play track: **Internal testing** · Preconditions: **M0, M1, M2 merged**
-> **Read first:** [`README.md`](README.md) global constraints · `docs/DESIGN_GUIDELINES.md` ·
-> [spec §4 Information architecture](../../specs/2026-09-10-hilight-demo-app-design.md) · spec §7, §9
+> **Read first:** [`README.md`](README.md) global constraints · [`../DESIGN_GUIDELINES.md`](../DESIGN_GUIDELINES.md) ·
+> [spec §4 Information architecture](../specs/2026-09-10-hilight-demo-app-design.md) · spec §7, §9
 
 **Goal:** A shippable offline code notebook. Share code from any app, read it highlighted, save it, tag
 it, search it, edit it, and control how it looks — with no AI surface and no network dependency.
