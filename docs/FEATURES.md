@@ -1,0 +1,168 @@
+# HiLight — Current Feature Tour & Inventory
+
+> **Version:** `0.3.0` (Development) / `0.2.0` (Current Release)  
+> **Last Verified:** September 2026  
+> This document details the **actual implemented and shipped features** currently present in the HiLight codebase.
+
+---
+
+## 📑 Table of Contents
+
+1. [Personal Code Notebook & Library](#1-personal-code-notebook--library)
+2. [Code Reader & Detail](#2-code-reader--detail)
+3. [Syntax-Highlighted Code Editor](#3-syntax-highlighted-code-editor)
+4. [AI Coding Assistant & Streaming Chat](#4-ai-coding-assistant--streaming-chat)
+5. [Styled Image Export (Carbon / Ray.so Style)](#5-styled-image-export-carbon--rayso-style)
+6. [System Ingestion & Android Intent Integration](#6-system-ingestion--android-intent-integration)
+7. [Showcase & Theme Gallery](#7-showcase--theme-gallery)
+8. [Settings, Appearance & AI Configuration](#8-settings-appearance--ai-configuration)
+9. [Architecture & Reliability Safeguards](#9-architecture--reliability-safeguards)
+
+---
+
+## 1. Personal Code Notebook & Library
+**Modules:** [`:feature:snippet-list`](file:///Users/hossain/dev/repos/android-apps/android-hi-light/feature/snippet-list), [`:core:database`](file:///Users/hossain/dev/repos/android-apps/android-hi-light/core/database), [`:core:data`](file:///Users/hossain/dev/repos/android-apps/android-hi-light/core/data)
+
+- **Two-Tier Storage Architecture**:
+  - **Saved Snippets (`isSaved = true`)**: The user's curated notebook. Persisted permanently in SQLite via Room.
+  - **Recents (`isSaved = false`)**: Automatically captured history from incoming shares, opened files, and transient views. Bounded by **deterministic 50-row pruning** (`SnippetDao.pruneRecents`) to avoid unbounded storage growth.
+- **SQLite FTS4 Full-Text Search**:
+  - Virtual table index ([`SnippetFts`](file:///Users/hossain/dev/repos/android-apps/android-hi-light/core/database/src/main/kotlin/dev/hossain/hilight/core/database/SnippetFts.kt)) indexing code snippets, titles, and notes.
+  - Instant token and prefix matching across saved snippets, recents, or the entire collection.
+- **Tagging & Filtering**:
+  - Many-to-many relationship ([`SnippetTagCrossRef`](file:///Users/hossain/dev/repos/android-apps/android-hi-light/core/database/src/main/kotlin/dev/hossain/hilight/core/database/SnippetTagCrossRef.kt)) with cascading deletes.
+  - Filter snippets by tag chip or programming language identifier.
+- **Material 3 Expressive UI**:
+  - Surface container tiers, formatted timestamps, language badges, and expressive empty states with direct entry points for creating new snippets.
+
+---
+
+## 2. Code Reader & Detail
+**Modules:** [`:feature:snippet-detail`](file:///Users/hossain/dev/repos/android-apps/android-hi-light/feature/snippet-detail), [`:core:highlight`](file:///Users/hossain/dev/repos/android-apps/android-hi-light/core/highlight)
+
+- **True Syntax Highlighting**:
+  - Rendered via [`compose-highlight`](https://github.com/hossain-khan/android-compose-highlight) with automatic light/dark theme adaptation.
+- **Customizable Typography**:
+  - Respects global appearance preferences: font size scaling (10sp–24sp), monospace font family, line numbering toggle, and soft-wrap toggle.
+- **Quick Action Bar**:
+  - **Edit**: Opens snippet in the syntax-highlighted editor.
+  - **Save/Unsave Toggle**: One-tap promotion from recents to saved notebook (or demotion back).
+  - **Copy**: Copies clean code to clipboard.
+  - **Share**: Shares raw text via Android's native share sheet.
+  - **Export Image**: Generates a high-res styled image card.
+  - **Delete**: Removes snippet with a confirmation alert dialog.
+
+---
+
+## 3. Syntax-Highlighted Code Editor
+**Modules:** [`:feature:snippet-editor`](file:///Users/hossain/dev/repos/android-apps/android-hi-light/feature/snippet-editor), [`:core:highlight`](file:///Users/hossain/dev/repos/android-apps/android-hi-light/core/highlight)
+
+- **Live Real-Time Syntax Highlighting**:
+  - Built on `SyntaxHighlightedTextEditor` with live highlighting debouncing as the user types.
+  - **Cursor Stability**: Uses `rememberSaveable` with `TextFieldValue.Saver` and non-destructive external state synchronization to ensure the cursor stays exactly where the user is typing.
+- **Full 190+ Language Catalog**:
+  - Bottom sheet picker ([`LanguagePickerSheet`](file:///Users/hossain/dev/repos/android-apps/android-hi-light/core/designsystem/src/main/kotlin/dev/hossain/hilight/core/designsystem/component/LanguagePickerSheet.kt)) dynamically queried from the engine's official `supportedLanguages` API.
+  - Searchable language list covering all 190+ languages bundled with Highlight.js.
+- **Language Detection**:
+  - Heuristic analyzer automatically guesses code language on import or seed code paste.
+- **Tag Management & Discard Safety**:
+  - Inline tag chips creation and deletion.
+  - Discard confirmation dialog when navigating back with uncommitted edits.
+
+---
+
+## 4. AI Coding Assistant & Streaming Chat
+**Modules:** [`:feature:chat`](file:///Users/hossain/dev/repos/android-apps/android-hi-light/feature/chat), [`:core:network`](file:///Users/hossain/dev/repos/android-apps/android-hi-light/core/network), [`:core:highlight`](file:///Users/hossain/dev/repos/android-apps/android-hi-light/core/highlight)
+
+- **SSE Token Streaming**:
+  - Real-time Server-Sent Events (SSE) streaming using OkHttp with zero-overhead token ingestion.
+- **Zero-Flicker Streaming Markdown**:
+  - Powered by `multiplatform-markdown-renderer` (`v0.45.0`) with state hoisting (`retainState = true`).
+  - **Defensive AST Interception**: Custom AST preprocessing safely handles in-flight unclosed code fences (```` ``` ````) during streaming, avoiding blank flashes or syntax tree layout thrashing.
+- **Interactive Code Block Action Bar**:
+  - **Content-Addressable Save/Unsave**: Computes normalized code fingerprints (`snippetFingerprint(code)`) to detect if generated code is already saved in the database.
+  - Renders a green/primary checkmark with "Saved" when preserved, allowing instant toggle to save or remove snippets directly from the chat feed.
+  - One-tap "Open in Editor", "Copy", and "Export Image".
+- **Intelligent Auto-Scroll with Instant User Takeover**:
+  - Follows active token generation to the true bottom edge of tall messages.
+  - User dragging/scrolling immediately disengages auto-follow so earlier text can be read without scroll fighting.
+  - Floating action button ("Jump to bottom" / "New messages below") smoothly snaps back to follow mode.
+- **Multi-Provider Support (BYOK)**:
+  - **Cloudflare AI Tutor Proxy**: Built-in default endpoint.
+  - **OpenRouter**: Full dynamic model discovery (`/v1/models`) and selection.
+  - **OpenCode**: Custom base URL and model configuration.
+
+---
+
+## 5. Styled Image Export (Carbon / Ray.so Style)
+**Modules:** [`:core:export`](file:///Users/hossain/dev/repos/android-apps/android-hi-light/core/export)
+
+- **High-Resolution Card Rendering**:
+  - Produces publication-quality code cards with macOS-style window controls (traffic light dots), language indicator, and subtle watermark.
+- **6 Designer Gradients**:
+  - *Midnight*, *Breeze*, *Sunset*, *Emerald*, *Obsidian*, and *Amethyst*.
+- **Auto-Fit Natural Width**:
+  - Uses Compose `TextMeasurer` to measure the longest code lines and dynamically scale card width, eliminating horizontal truncation on wide lines of code.
+- **Decoupled Architecture**:
+  - Horizontally scrollable preview viewport decoupled from the offscreen `GraphicsLayer` render capture for artifact-free image generation.
+- **Zero-Permission Android Sharing**:
+  - Renders bitmaps to app-internal `cacheDir/exports/` and shares using Android's secure `FileProvider`.
+
+---
+
+## 6. System Ingestion & Android Intent Integration
+**Modules:** [`:app`](file:///Users/hossain/dev/repos/android-apps/android-hi-light/app), [`:core:model`](file:///Users/hossain/dev/repos/android-apps/android-hi-light/core/model), [`:core:data`](file:///Users/hossain/dev/repos/android-apps/android-hi-light/core/data)
+
+- **Android System Share Target (`ACTION_SEND`, `text/plain`)**:
+  - App declares an intent filter to receive shared text from any application (Chrome, Slack, Gmail, Notes).
+  - Automatically captures code, extracts subjects, tags as `SnippetSource.SHARED`, and saves to recents while navigating directly to detail view.
+- **File Manager Opening (`ACTION_VIEW`, `text/*`, `content://`, `file://`)**:
+  - Opens local source code files from file managers.
+  - Reads up to 512 KB with strict UTF-8 validation to protect against OOMs.
+  - Infers programming language automatically from file extension (e.g. `.kt`, `.py`, `.rs`, `.go`, `.sql`, `.js`, etc.).
+
+---
+
+## 7. Showcase & Theme Gallery
+**Modules:** [`:feature:showcase`](file:///Users/hossain/dev/repos/android-apps/android-hi-light/feature/showcase), [`:core:highlight`](file:///Users/hossain/dev/repos/android-apps/android-hi-light/core/highlight)
+
+- **Theme Matrix**:
+  - Live interactive rendering of the 8 bundled syntax themes:
+    - *Tomorrow*, *Tomorrow Night*, *Dracula*, *GitHub Dark*, *GitHub Light*, *Atom One Dark*, *Atom One Light*, *Alucard Light*.
+- **Language Matrix**:
+  - Tests and validates syntax highlighting across 190+ languages.
+- **Streaming Simulation Replay**:
+  - Deterministic replay simulator that streams code blocks token-by-token with configurable playback speeds (Slow, Normal, Fast, Instant) without requiring network connectivity or API keys.
+
+---
+
+## 8. Settings, Appearance & AI Configuration
+**Modules:** [`:feature:settings`](file:///Users/hossain/dev/repos/android-apps/android-hi-light/feature/settings), [`:core:datastore`](file:///Users/hossain/dev/repos/android-apps/android-hi-light/core/datastore)
+
+- **Appearance Settings (DataStore Preferences)**:
+  - Theme mode: *System Default*, *Light*, *Dark*.
+  - Font size slider (10sp to 24sp).
+  - Monospace font family selection.
+  - Toggle line numbers on/off.
+  - Toggle code soft-wrap on/off.
+- **AI Assistant Settings**:
+  - Provider toggle: Built-in Tutor vs. OpenRouter vs. OpenCode.
+  - API Key input (persisted securely in DataStore).
+  - Custom model input with dynamic live model discovery for OpenRouter.
+  - Custom API endpoint base URL overrides.
+- **Attribution & Licenses**:
+  - Integrated open source license screen honoring Highlight.js BSD-3 and Apache 2.0 dependencies.
+
+---
+
+## 9. Architecture & Reliability Safeguards
+
+- **Strict 17-Module Decoupling**:
+  - Feature-to-feature dependencies are strictly forbidden and guarded by `./gradlew checkModuleBoundaries`.
+  - Circuit `Screen` navigation keys isolated in `:core:screens`.
+- **Metro Compile-Time DI**:
+  - Fast, pure Kotlin FIR compiler plugin dependency injection without runtime reflection.
+- **Resilient Degraded Mode (Decision D13)**:
+  - Error-safe syntax engine: if the WebView or JavaScript parser throws or is unavailable, code cleanly falls back to styled monospace text with user feedback rather than crashing the UI.
+- **Full Edge-to-Edge Support**:
+  - Adaptive `NavigationSuiteScaffold` supporting phones, foldables, and tablets with IME inset handling.

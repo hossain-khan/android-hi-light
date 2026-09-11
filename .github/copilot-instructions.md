@@ -3,6 +3,7 @@
 HiLight is a personal code notebook for Android that showcases `dev.hossain:compose-highlight` and ships to Google Play.
 
 For in-depth design guidelines and implementation plans:
+- **Features Inventory:** See [`docs/FEATURES.md`](docs/FEATURES.md)
 - **Design Guidelines:** See [`docs/DESIGN_GUIDELINES.md`](docs/DESIGN_GUIDELINES.md)
 - **Implementation Plans:** See [`docs/plans/README.md`](docs/plans/README.md)
 - **Design Spec:** See [`docs/specs/2026-09-10-hilight-demo-app-design.md`](docs/specs/2026-09-10-hilight-demo-app-design.md)
