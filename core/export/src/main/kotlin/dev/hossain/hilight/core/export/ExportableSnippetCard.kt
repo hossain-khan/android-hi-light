@@ -24,13 +24,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.hossain.hilight.core.designsystem.component.LanguageChip
+import dev.hossain.hilight.core.designsystem.theme.MonospaceCodeStyle
 import dev.hossain.hilight.core.highlight.theme.HiLightThemeRegistry
 import dev.hossain.hilight.core.highlight.ui.CodeBlock
 import dev.hossain.hilight.core.model.AppearanceSettings
@@ -39,6 +44,68 @@ import dev.hossain.hilight.core.model.AppearanceSettings
 private val DOT_RED = Color(0xFFFF5F56)
 private val DOT_YELLOW = Color(0xFFFFBD2E)
 private val DOT_GREEN = Color(0xFF27C93F)
+
+/**
+ * Calculates the recommended width in [Dp] to comfortably contain the entire code snippet
+ * without horizontal clipping of long lines.
+ *
+ * @param code The snippet source code.
+ * @param config Configuration specifying padding and line numbers.
+ * @param minWidth Minimum fallback width (default: 360.dp).
+ * @param maxWidth Upper safety bound to prevent memory exhaustion on extreme inputs (default: 1200.dp).
+ */
+@Composable
+fun rememberExportCardWidth(
+    code: String,
+    config: ExportConfig,
+    minWidth: Dp = 360.dp,
+    maxWidth: Dp = 1200.dp,
+): Dp {
+    val density = LocalDensity.current
+    val textMeasurer = rememberTextMeasurer()
+    val fontSize = 13.sp
+    val textStyle =
+        remember(fontSize) {
+            MonospaceCodeStyle.copy(fontSize = fontSize)
+        }
+
+    return remember(code, config.showLineNumbers, config.paddingDp, density) {
+        val lines = code.lines()
+        val longestLine = lines.maxByOrNull { it.length } ?: ""
+        val textLayoutResult =
+            textMeasurer.measure(
+                text = AnnotatedString(longestLine),
+                style = textStyle,
+            )
+        val measuredWidthDp = with(density) { textLayoutResult.size.width.toDp() }
+        // In monospace fonts, each character width is approximately 62% of font size.
+        // This ensures reliable sizing even in headless test environments (e.g. Robolectric)
+        // where native font metrics may measure to 0.
+        val charWidthDp = (fontSize.value * 0.62f).dp
+        val estimatedTextWidthDp = (longestLine.length * charWidthDp.value).dp
+        val textWidthDp = maxOf(measuredWidthDp, estimatedTextWidthDp)
+
+        val lineCount = lines.size
+        val digits = lineCount.toString().length.coerceAtLeast(2)
+        val lineNumberGutterDp =
+            if (config.showLineNumbers) {
+                // style.lineNumberWidth (digits * 9dp + 16dp) + 8dp gutter spacing
+                (digits * 9 + 24).dp
+            } else {
+                0.dp
+            }
+
+        // CodeBlock internal padding (16dp start + 16dp end = 32dp)
+        val codeBlockPaddingDp = 32.dp
+        // Card edge safety margin
+        val cardSafetyMarginDp = 16.dp
+        // Outer gradient background padding (e.g. 24dp * 2 = 48dp)
+        val outerPaddingDp = (config.paddingDp * 2).dp
+
+        val naturalWidth = textWidthDp + lineNumberGutterDp + codeBlockPaddingDp + cardSafetyMarginDp + outerPaddingDp
+        naturalWidth.coerceIn(minWidth, maxWidth)
+    }
+}
 
 /**
  * A styled, self-contained snippet card inspired by Carbon and Ray.so.
@@ -53,7 +120,9 @@ fun ExportableSnippetCard(
     config: ExportConfig,
     modifier: Modifier = Modifier,
     prebuiltHighlight: AnnotatedString? = null,
+    cardWidth: Dp? = null,
 ) {
+    val effectiveCardWidth = cardWidth ?: rememberExportCardWidth(code, config)
     val resolvedTheme =
         remember(config.themeId) {
             HiLightThemeRegistry.resolve(config.themeId)

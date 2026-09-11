@@ -104,24 +104,34 @@ fun SnippetExportBottomSheet(
             }
 
             // Live Preview Card (attached to graphicsLayer for export)
+            val cardWidth = rememberExportCardWidth(code = code, config = config)
             Box(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .drawWithContent {
-                            graphicsLayer.record {
-                                this@drawWithContent.drawContent()
-                            }
-                            drawLayer(graphicsLayer)
-                        },
+                        .horizontalScroll(rememberScrollState()),
+                contentAlignment = Alignment.Center,
             ) {
-                ExportableSnippetCard(
-                    code = code,
-                    language = language,
-                    title = title,
-                    config = config,
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                Box(
+                    modifier =
+                        Modifier
+                            .width(cardWidth)
+                            .drawWithContent {
+                                graphicsLayer.record {
+                                    this@drawWithContent.drawContent()
+                                }
+                                drawLayer(graphicsLayer)
+                            },
+                ) {
+                    ExportableSnippetCard(
+                        code = code,
+                        language = language,
+                        title = title,
+                        config = config,
+                        cardWidth = cardWidth,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
             }
 
             // Customization: Background Gradients
