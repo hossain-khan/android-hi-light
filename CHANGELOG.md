@@ -1,0 +1,52 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-09-10
+
+### Added
+- **Code Notebook & Library (`:feature:snippet-list`, `:core:data`, `:core:database`)**:
+  - Offline-first code snippet management with Room database and SQLite FTS4 full-text search.
+  - Automatic recents capture with 50-row deterministic pruning and curated saved snippets.
+  - Tag filtering, search bar, and expressive empty states with entry points.
+- **Syntax Highlighting Engine (`:core:highlight`)**:
+  - Wrapper around `dev.hossain:compose-highlight` as the single library dependency seam.
+  - `HiLightThemeRegistry` supporting 8 bundled themes (Tomorrow, Tomorrow Night, Dracula, GitHub Dark/Light, Atom One Dark/Light, Alucard Light).
+  - Resilient Degraded Mode (Decision D13) falling back to plain monospace text with user feedback if the WebView engine encounters exceptions.
+  - Language detection heuristics with confidence thresholds.
+- **AI Coding Assistant & Streaming Chat (`:feature:chat`, `:core:network`)**:
+  - Interactive coding tutor supporting Cloudflare AI tutor endpoint and Server-Sent Events (SSE) streaming.
+  - Bring Your Own Key (BYOK) support for OpenRouter and OpenCode with dynamic live model discovery and selection.
+  - Zero-flicker streaming markdown integration using `multiplatform-markdown-renderer` (`v0.45.0`) with `rememberMarkdownState(retainState = true)`.
+  - Defensive AST interception for `codeFence` handling in-flight unclosed code blocks during token streaming.
+  - Code block action bar for Copy, Save to Notebook, Open in Editor, and Export Image.
+- **Code Snippet Editor & Detail (`:feature:snippet-editor`, `:feature:snippet-detail`)**:
+  - Real-time syntax-highlighted code editor with line numbers, font sizing, and language picker.
+  - System intent routing for `ACTION_SEND` (text sharing) and `ACTION_VIEW` (opening code files up to 1MB).
+- **Styled Image Export (`:core:export`)**:
+  - Carbon/Ray.so-style high-resolution code card export with macOS window controls, watermark, and gradient backgrounds (Midnight, Breeze, Sunset, Emerald, Obsidian, Amethyst).
+  - Auto-fit natural width calculation (`rememberExportCardWidth`) measuring text with `TextMeasurer` to eliminate horizontal text truncation on long code lines.
+  - Decoupled preview viewport (`Modifier.horizontalScroll`) and capture layer (`GraphicsLayer`) for full-fidelity offscreen bitmap rendering.
+  - Permissionless sharing via internal `cacheDir/exports/` and Android `FileProvider`.
+- **Showcase Gallery (`:feature:showcase`)**:
+  - Interactive gallery demonstrating `compose-highlight` themes, language matrices (190+ languages), and deterministic streaming simulation replay with speed controls.
+- **Settings & Appearance (`:feature:settings`, `:core:datastore`)**:
+  - Theme mode (System, Light, Dark), font size, monospace font family, line numbering, and soft wrap toggles.
+  - Open source licenses attribution screen honoring Highlight.js BSD-3 and Apache 2.0 libraries.
+- **Architecture & Build Infrastructure**:
+  - Strictly enforced 17-module architecture prohibiting feature-to-feature dependencies via `./gradlew checkModuleBoundaries`.
+  - Circuit UDF (Unidirectional Data Flow) architecture with Metro compile-time dependency injection.
+  - Material 3 Expressive design system with surface container tiers, ambient radial scrims, and wavy progress indicators.
+  - Roborazzi screenshot test harness and pure JVM unit test suites across all modules.
+
+### Fixed
+- Fixed horizontal clipping in exported code snippet images by calculating natural card width from longest code lines.
+- Fixed non-scrollable empty states in snippet list on compact or landscape viewports.
+- Fixed UI styling compliance across components to align with Material 3 Expressive guidelines.
+- Suppressed `UnsafeOptInUsageError` on WebView startup pre-warming.
+- Fixed Circuit composition scope and saver fallback crash during process restoration.

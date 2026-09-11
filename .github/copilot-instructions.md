@@ -37,6 +37,7 @@ For in-depth design guidelines and implementation plans:
 - Every new composable gets `@ThemePreviews`; full-screen composables get `@DevicePreviews`.
 
 ### Development Workflow
+- **Changelog Maintenance:** Always update [`CHANGELOG.md`](CHANGELOG.md) under the `[Unreleased]` section for user-facing features, bug fixes, or notable architectural updates, adhering to [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Before Committing:**
   ```bash
   ./gradlew formatKotlin
