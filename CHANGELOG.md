@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Relicensed project under the MIT License and added root [`LICENSE`](LICENSE) file.
+- Updated [`README.md`](README.md) badges to reflect Kotlin 2.4 and MIT license.
+
 ## [0.1.0] - 2026-09-10
 
 ### Added

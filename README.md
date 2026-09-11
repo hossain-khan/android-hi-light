@@ -4,10 +4,10 @@
 
 [![Android Min SDK](https://img.shields.io/badge/minSdk-24-brightgreen.svg)](https://android-developers.googleblog.com/)
 [![Android Target SDK](https://img.shields.io/badge/targetSdk-37-blue.svg)](https://developer.android.com/)
-[![Kotlin](https://img.shields.io/badge/kotlin-2.1-orange.svg)](https://kotlinlang.org)
+[![Kotlin](https://img.shields.io/badge/kotlin-2.4-orange.svg)](https://kotlinlang.org)
 [![Circuit](https://img.shields.io/badge/architecture-Circuit_UDF-purple.svg)](https://github.com/slackhq/circuit)
 [![Metro](https://img.shields.io/badge/DI-Metro-success.svg)](https://zacsweers.github.io/metro/)
-[![License](https://img.shields.io/badge/license-Apache_2.0-blue.svg)](LICENSE)
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 **A personal code notebook for Android and the flagship showcase for [`compose-highlight`](https://github.com/hossain-khan/compose-highlight).**
 
@@ -153,17 +153,25 @@ The AI chat feature supports Bring Your Own Key (BYOK):
 ## 📄 License
 
 ```text
-Copyright 2026 Hossain Khan
+MIT License
 
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
+Copyright (c) 2026 Hossain Khan
 
-    http://www.apache.org/licenses/LICENSE-2.0
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 ```
