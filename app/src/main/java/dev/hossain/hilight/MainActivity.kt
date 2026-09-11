@@ -37,6 +37,7 @@ import dev.hossain.hilight.core.data.SnippetRepository
 import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
 import dev.hossain.hilight.core.highlight.provider.HiLightHighlightProvider
 import dev.hossain.hilight.core.model.AppearanceSettings
+import dev.hossain.hilight.core.model.ChatProvider
 import dev.hossain.hilight.core.model.ThemeMode
 import dev.hossain.hilight.core.screens.ChatScreen
 import dev.hossain.hilight.core.screens.SettingsScreen
@@ -203,6 +204,28 @@ class MainActivity
 
         private fun processIntent(intent: Intent?) {
             if (intent == null) return
+            intent.getStringExtra("set_api_key")?.let { key ->
+                lifecycleScope.launch {
+                    settingsRepository.setChatApiKey(key)
+                }
+            }
+            intent.getStringExtra("set_provider")?.let { providerStr ->
+                runCatching { ChatProvider.valueOf(providerStr) }.getOrNull()?.let { provider ->
+                    lifecycleScope.launch {
+                        settingsRepository.setChatProvider(provider)
+                    }
+                }
+            }
+            intent.getStringExtra("set_model")?.let { model ->
+                lifecycleScope.launch {
+                    settingsRepository.setChatCustomModel(model)
+                }
+            }
+            intent.getStringExtra("set_endpoint")?.let { endpoint ->
+                lifecycleScope.launch {
+                    settingsRepository.setChatCustomEndpoint(endpoint)
+                }
+            }
             lifecycleScope.launch {
                 when (val result = IntentHandler.handleIntent(intent, contentResolver, snippetRepository)) {
                     is IntentHandler.IntentResult.Success -> {

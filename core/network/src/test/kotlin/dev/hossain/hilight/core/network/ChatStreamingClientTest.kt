@@ -59,6 +59,23 @@ class ChatStreamingClientTest {
     }
 
     @Test
+    fun extractTokenFromChunk_errorObjectInChunk_throwsChatApiException() {
+        val jsonChunk = """{"error":{"message":"Model not found","code":404}}"""
+        val exception =
+            assertThrows(ChatApiException::class.java) {
+                client.extractTokenFromChunk(jsonChunk)
+            }
+        assertThat(exception.message).contains("Model not found")
+    }
+
+    @Test
+    fun extractTokenFromChunk_nonStreamingMessageChoice_extractsContent() {
+        val jsonChunk = """{"choices":[{"message":{"content":"Hello world","role":"assistant"},"finish_reason":"stop"}]}"""
+        val token = client.extractTokenFromChunk(jsonChunk)
+        assertThat(token).isEqualTo("Hello world")
+    }
+
+    @Test
     fun extractTokenFromChunk_invalidJson_returnsNull() {
         val token = client.extractTokenFromChunk("invalid json")
         assertThat(token).isNull()

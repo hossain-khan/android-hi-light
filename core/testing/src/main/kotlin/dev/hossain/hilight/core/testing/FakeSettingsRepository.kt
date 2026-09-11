@@ -70,4 +70,26 @@ class FakeSettingsRepository(
     override suspend fun updateChatSettings(settings: ChatSettings) {
         _chatSettings.value = settings
     }
+
+    var availableModelsResult: Result<List<dev.hossain.hilight.core.model.AiModelInfo>> =
+        Result.success(emptyList())
+
+    var validateKeyResult: Result<dev.hossain.hilight.core.model.ProviderAccountInfo> =
+        Result.success(
+            dev.hossain.hilight.core.model.ProviderAccountInfo(
+                isValid = true,
+                label = "Test Provider",
+            ),
+        )
+
+    override suspend fun fetchAvailableModels(
+        provider: ChatProvider,
+        apiKey: String,
+        endpointUrl: String,
+    ): Result<List<dev.hossain.hilight.core.model.AiModelInfo>> = availableModelsResult
+
+    override suspend fun validateKey(
+        provider: ChatProvider,
+        apiKey: String,
+    ): Result<dev.hossain.hilight.core.model.ProviderAccountInfo> = validateKeyResult
 }

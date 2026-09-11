@@ -4,12 +4,18 @@ import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import dev.hossain.hilight.core.datastore.AppearanceSettingsRepository
 import dev.hossain.hilight.core.datastore.ChatSettingsRepository
+import dev.hossain.hilight.core.model.AiModelInfo
 import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.model.ChatProvider
 import dev.hossain.hilight.core.model.ChatSettings
+import dev.hossain.hilight.core.model.ProviderAccountInfo
 import dev.hossain.hilight.core.model.ThemeMode
+import dev.hossain.hilight.core.network.ChatStreamingClient
+import dev.hossain.hilight.core.network.model.CloudflareChatRequest
+import dev.hossain.hilight.core.network.model.OpenRouterChatRequest
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Test
@@ -17,13 +23,37 @@ import org.junit.Test
 class SettingsRepositoryTest {
     private lateinit var fakeAppearanceRepo: FakeAppearanceSettingsRepo
     private lateinit var fakeChatSettingsRepo: FakeChatSettingsRepo
+    private lateinit var fakeStreamingClient: ChatStreamingClient
     private lateinit var settingsRepository: SettingsRepository
 
     @Before
     fun setup() {
         fakeAppearanceRepo = FakeAppearanceSettingsRepo()
         fakeChatSettingsRepo = FakeChatSettingsRepo()
-        settingsRepository = SettingsRepositoryImpl(fakeAppearanceRepo, fakeChatSettingsRepo)
+        fakeStreamingClient =
+            object : ChatStreamingClient {
+                override fun streamCloudflareChat(
+                    request: CloudflareChatRequest,
+                    endpointUrl: String,
+                ): Flow<String> = emptyFlow()
+
+                override fun streamOpenRouterChat(
+                    request: OpenRouterChatRequest,
+                    apiKey: String,
+                    endpointUrl: String,
+                ): Flow<String> = emptyFlow()
+
+                override suspend fun fetchOpenRouterModels(apiKey: String): List<AiModelInfo> = emptyList()
+
+                override suspend fun fetchOpenRouterKeyInfo(apiKey: String): ProviderAccountInfo =
+                    ProviderAccountInfo(isValid = true, label = "Test Key")
+
+                override suspend fun fetchOpenCodeModels(
+                    apiKey: String,
+                    endpointUrl: String,
+                ): List<AiModelInfo> = emptyList()
+            }
+        settingsRepository = SettingsRepositoryImpl(fakeAppearanceRepo, fakeChatSettingsRepo, fakeStreamingClient)
     }
 
     @Test

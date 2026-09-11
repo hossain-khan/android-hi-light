@@ -185,4 +185,84 @@ class SettingsPresenterTest {
                 assertThat(afterEndpoint.chatSettings.customEndpointUrl).isEqualTo("https://example.com/v1")
             }
         }
+
+    @Test
+    fun `fetching models without api key sets error message`() =
+        runTest {
+            val repository = FakeSettingsRepository()
+            val navigator = FakeNavigator(root = SettingsScreen)
+
+            presenterTestOf({ SettingsPresenter(navigator, repository) }) {
+                val initial = awaitItem()
+                initial.eventSink(SettingsEvent.FetchModels)
+
+                val errorState = awaitItem()
+                assertThat(errorState.modelsErrorMessage).isEqualTo("Please enter an API key first")
+            }
+        }
+
+    @Test
+    fun `fetching models with valid api key updates available models and account info`() =
+        runTest {
+            val repository =
+                FakeSettingsRepository(
+                    initialChatSettings =
+                        dev.hossain.hilight.core.model.ChatSettings(
+                            provider = dev.hossain.hilight.core.model.ChatProvider.OPENROUTER_BYOK,
+                            apiKey = "valid-test-key",
+                        ),
+                )
+            val testModels =
+                listOf(
+                    dev.hossain.hilight.core.model.AiModelInfo(
+                        id = "meta-llama/llama-3.1-8b-instruct:free",
+                        name = "Llama 3.1 8B",
+                        isFree = true,
+                    ),
+                    dev.hossain.hilight.core.model.AiModelInfo(
+                        id = "anthropic/claude-3.5-sonnet",
+                        name = "Claude 3.5 Sonnet",
+                        isFree = false,
+                    ),
+                )
+            val testAccountInfo =
+                dev.hossain.hilight.core.model.ProviderAccountInfo(
+                    isValid = true,
+                    label = "Test User Key",
+                    creditRemaining = 5.0,
+                )
+            repository.availableModelsResult = Result.success(testModels)
+            repository.validateKeyResult = Result.success(testAccountInfo)
+
+            val navigator = FakeNavigator(root = SettingsScreen)
+
+            presenterTestOf({ SettingsPresenter(navigator, repository) }) {
+                val initial = awaitItem()
+                initial.eventSink(SettingsEvent.FetchModels)
+
+                var state = awaitItem()
+                while (state.isLoadingModels || state.availableModels.isEmpty()) {
+                    state = awaitItem()
+                }
+
+                assertThat(state.availableModels).isEqualTo(testModels)
+                assertThat(state.accountInfo).isEqualTo(testAccountInfo)
+                assertThat(state.modelsErrorMessage).isNull()
+            }
+        }
+
+    @Test
+    fun `selecting model updates customModel in repository`() =
+        runTest {
+            val repository = FakeSettingsRepository()
+            val navigator = FakeNavigator(root = SettingsScreen)
+
+            presenterTestOf({ SettingsPresenter(navigator, repository) }) {
+                val initial = awaitItem()
+                initial.eventSink(SettingsEvent.SelectModel("deepseek/deepseek-chat"))
+
+                val updated = awaitItem()
+                assertThat(updated.chatSettings.customModel).isEqualTo("deepseek/deepseek-chat")
+            }
+        }
 }

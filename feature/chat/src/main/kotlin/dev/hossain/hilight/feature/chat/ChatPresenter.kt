@@ -1,6 +1,7 @@
 package dev.hossain.hilight.feature.chat
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -11,8 +12,10 @@ import com.slack.circuit.runtime.Navigator
 import dev.hossain.hilight.core.data.ChatRepository
 import dev.hossain.hilight.core.data.SnippetRepository
 import dev.hossain.hilight.core.model.ChatMessage
+import dev.hossain.hilight.core.model.ChatProvider
 import dev.hossain.hilight.core.model.ChatRole
 import dev.hossain.hilight.core.model.ChatSegment
+import dev.hossain.hilight.core.model.ChatSettings
 import dev.hossain.hilight.core.model.MarkdownStreamSegmenter
 import dev.hossain.hilight.core.model.SnippetDraft
 import dev.hossain.hilight.core.model.SnippetSource
@@ -32,6 +35,29 @@ fun ChatPresenter(
     snippetRepository: SnippetRepository,
 ): ChatState {
     val coroutineScope = rememberCoroutineScope()
+    val chatSettings by chatRepository.chatSettings.collectAsState(initial = ChatSettings.Default)
+
+    val providerSubtitle =
+        when (chatSettings.provider) {
+            ChatProvider.CLOUDFLARE_DEMO -> {
+                "Gemma on Cloudflare AI"
+            }
+
+            ChatProvider.OPENROUTER_BYOK -> {
+                val model = chatSettings.customModel.ifBlank { ChatSettings.DEFAULT_OPENROUTER_MODEL }
+                "OpenRouter • $model"
+            }
+
+            ChatProvider.OPENCODE_BYOK -> {
+                val model = chatSettings.customModel.ifBlank { ChatSettings.DEFAULT_OPENCODE_MODEL }
+                "OpenCode • $model"
+            }
+
+            ChatProvider.CUSTOM -> {
+                val model = chatSettings.customModel.ifBlank { "default" }
+                "Custom • $model"
+            }
+        }
 
     var messages by remember { mutableStateOf(emptyList<ChatUiMessage>()) }
     var currentInput by remember { mutableStateOf("") }
@@ -137,6 +163,7 @@ fun ChatPresenter(
         isStreaming = isStreaming,
         errorMessage = errorMessage,
         snackbarMessage = snackbarMessage,
+        providerSubtitle = providerSubtitle,
     ) { event ->
         when (event) {
             is ChatEvent.UpdateInput -> {

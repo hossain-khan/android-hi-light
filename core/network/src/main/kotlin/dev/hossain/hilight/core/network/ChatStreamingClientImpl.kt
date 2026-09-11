@@ -18,6 +18,9 @@ import kotlinx.coroutines.isActive
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -34,6 +37,12 @@ class ChatStreamingClientImpl(
     private val json: Json,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : ChatStreamingClient {
+    private val jsonWithDefaults by lazy {
+        Json(json) {
+            encodeDefaults = true
+        }
+    }
+
     private val streamingHttpClient by lazy {
         okHttpClient
             .newBuilder()
@@ -68,7 +77,7 @@ class ChatStreamingClientImpl(
         endpointUrl: String,
     ): Flow<String> =
         flow {
-            val jsonBody = json.encodeToString(request)
+            val jsonBody = jsonWithDefaults.encodeToString(request)
             val requestBuilder =
                 Request
                     .Builder()
@@ -84,6 +93,15 @@ class ChatStreamingClientImpl(
                 requestBuilder.addHeader("HTTP-Referer", "https://github.com/hossain-khan/android-hi-light")
                 requestBuilder.addHeader("X-Title", "HiLight")
             }
+            if (endpointUrl.contains("opencode.ai")) {
+                requestBuilder.addHeader(
+                    "x-opencode-session",
+                    "hilight-" +
+                        java.util.UUID
+                            .randomUUID()
+                            .toString(),
+                )
+            }
 
             val httpRequest = requestBuilder.build()
 
@@ -91,6 +109,128 @@ class ChatStreamingClientImpl(
                 emit(token)
             }
         }.flowOn(ioDispatcher)
+
+    override suspend fun fetchOpenRouterModels(apiKey: String): List<dev.hossain.hilight.core.model.AiModelInfo> =
+        kotlinx.coroutines.withContext(ioDispatcher) {
+            val requestBuilder =
+                Request
+                    .Builder()
+                    .url("https://openrouter.ai/api/v1/models")
+                    .get()
+                    .addHeader("Accept", "application/json")
+            if (apiKey.isNotBlank()) {
+                requestBuilder.addHeader("Authorization", "Bearer $apiKey")
+            }
+            val request = requestBuilder.build()
+            val response = streamingHttpClient.newCall(request).execute()
+            response.use { resp ->
+                if (!resp.isSuccessful) {
+                    val errorBody = resp.body.string()
+                    throw ChatApiException(parseErrorMessage(errorBody, resp.code), resp.code)
+                }
+                val body = resp.body.string()
+                val parsed = json.decodeFromString<dev.hossain.hilight.core.network.model.OpenRouterModelsResponseDto>(body)
+                parsed.data.map { dto ->
+                    val isFree =
+                        dto.id.endsWith(":free") ||
+                            (dto.pricing?.prompt == "0" && dto.pricing.completion == "0")
+                    dev.hossain.hilight.core.model.AiModelInfo(
+                        id = dto.id,
+                        name = dto.name ?: dto.id,
+                        isFree = isFree,
+                        contextLength = dto.contextLength,
+                        description = dto.description,
+                    )
+                }
+            }
+        }
+
+    override suspend fun fetchOpenRouterKeyInfo(apiKey: String): dev.hossain.hilight.core.model.ProviderAccountInfo =
+        kotlinx.coroutines.withContext(ioDispatcher) {
+            if (apiKey.isBlank()) {
+                return@withContext dev.hossain.hilight.core.model.ProviderAccountInfo(
+                    isValid = false,
+                    message = "API key is required",
+                )
+            }
+            val request =
+                Request
+                    .Builder()
+                    .url("https://openrouter.ai/api/v1/auth/key")
+                    .get()
+                    .addHeader("Authorization", "Bearer $apiKey")
+                    .addHeader("Accept", "application/json")
+                    .build()
+            try {
+                val response = streamingHttpClient.newCall(request).execute()
+                response.use { resp ->
+                    if (!resp.isSuccessful) {
+                        val errorBody = resp.body.string()
+                        return@withContext dev.hossain.hilight.core.model.ProviderAccountInfo(
+                            isValid = false,
+                            message = parseErrorMessage(errorBody, resp.code),
+                        )
+                    }
+                    val body = resp.body.string()
+                    val parsed = json.decodeFromString<dev.hossain.hilight.core.network.model.OpenRouterAuthKeyResponseDto>(body)
+                    val data = parsed.data
+                    dev.hossain.hilight.core.model.ProviderAccountInfo(
+                        isValid = true,
+                        label = data?.label,
+                        creditRemaining = data?.limitRemaining,
+                        isFreeTier = data?.isFreeTier ?: false,
+                    )
+                }
+            } catch (e: Exception) {
+                dev.hossain.hilight.core.model.ProviderAccountInfo(
+                    isValid = false,
+                    message = e.message ?: "Failed to validate key",
+                )
+            }
+        }
+
+    override suspend fun fetchOpenCodeModels(
+        apiKey: String,
+        endpointUrl: String,
+    ): List<dev.hossain.hilight.core.model.AiModelInfo> =
+        kotlinx.coroutines.withContext(ioDispatcher) {
+            val modelsUrl =
+                if (endpointUrl.endsWith("/chat/completions")) {
+                    endpointUrl.removeSuffix("/chat/completions") + "/models"
+                } else if (endpointUrl.endsWith("/models")) {
+                    endpointUrl
+                } else {
+                    endpointUrl.trimEnd('/') + "/models"
+                }
+
+            val requestBuilder =
+                Request
+                    .Builder()
+                    .url(modelsUrl)
+                    .get()
+                    .addHeader("Accept", "application/json")
+            if (apiKey.isNotBlank()) {
+                requestBuilder.addHeader("Authorization", "Bearer $apiKey")
+            }
+            val request = requestBuilder.build()
+            val response = streamingHttpClient.newCall(request).execute()
+            response.use { resp ->
+                if (!resp.isSuccessful) {
+                    val errorBody = resp.body.string()
+                    throw ChatApiException(parseErrorMessage(errorBody, resp.code), resp.code)
+                }
+                val body = resp.body.string()
+                val parsed = json.decodeFromString<dev.hossain.hilight.core.network.model.OpenCodeModelsResponseDto>(body)
+                parsed.data.map { dto ->
+                    dev.hossain.hilight.core.model.AiModelInfo(
+                        id = dto.id,
+                        name = dto.id,
+                        isFree = false,
+                        description = "Provided by ${dto.ownedBy ?: "OpenCode"}",
+                    )
+                }
+            }
+        }
 
     private suspend fun executeStreamingRequest(
         request: Request,
@@ -106,8 +246,17 @@ class ChatStreamingClientImpl(
                     throw ChatApiException(errorMessage, resp.code)
                 }
 
-                val body = resp.body
-                parseSseStream(body.source(), onToken)
+                val contentType = resp.header("Content-Type")
+                if (contentType != null && !contentType.contains("text/event-stream")) {
+                    val bodyString = resp.body.string()
+                    val token = extractTokenFromChunk(bodyString)
+                    if (!token.isNullOrEmpty()) {
+                        onToken(token)
+                    }
+                } else {
+                    val body = resp.body
+                    parseSseStream(body.source(), onToken)
+                }
             }
         } catch (e: IOException) {
             throw ChatApiException("Network connection error: ${e.message ?: "Unknown error"}", cause = e)
@@ -140,13 +289,24 @@ class ChatStreamingClientImpl(
     internal fun extractTokenFromChunk(data: String): String? =
         try {
             val chunk = json.decodeFromString<ChatStreamChunkDto>(data)
-            if (chunk.error != null) {
-                throw ChatApiException(chunk.error)
+            chunk.error?.let { err ->
+                val errorMsg =
+                    when (err) {
+                        is JsonPrimitive -> err.content
+                        is JsonObject -> err["message"]?.let { if (it is JsonPrimitive) it.content else it.toString() } ?: err.toString()
+                        else -> err.toString()
+                    }
+                throw ChatApiException(errorMsg)
             }
             chunk.choices
                 ?.firstOrNull()
                 ?.delta
-                ?.content ?: chunk.response
+                ?.content
+                ?: chunk.choices
+                    ?.firstOrNull()
+                    ?.message
+                    ?.content
+                ?: chunk.response
         } catch (e: SerializationException) {
             null
         }

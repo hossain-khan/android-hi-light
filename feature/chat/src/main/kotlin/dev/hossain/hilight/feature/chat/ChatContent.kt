@@ -132,7 +132,7 @@ fun ChatContent(
                             fontWeight = FontWeight.Bold,
                         )
                         Text(
-                            text = "Gemma on Cloudflare AI",
+                            text = state.providerSubtitle,
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

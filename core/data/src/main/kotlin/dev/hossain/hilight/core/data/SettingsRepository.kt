@@ -2,10 +2,13 @@ package dev.hossain.hilight.core.data
 
 import dev.hossain.hilight.core.datastore.AppearanceSettingsRepository
 import dev.hossain.hilight.core.datastore.ChatSettingsRepository
+import dev.hossain.hilight.core.model.AiModelInfo
 import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.model.ChatProvider
 import dev.hossain.hilight.core.model.ChatSettings
+import dev.hossain.hilight.core.model.ProviderAccountInfo
 import dev.hossain.hilight.core.model.ThemeMode
+import dev.hossain.hilight.core.network.ChatStreamingClient
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
@@ -41,6 +44,17 @@ interface SettingsRepository {
     suspend fun setChatCustomEndpoint(endpoint: String)
 
     suspend fun updateChatSettings(settings: ChatSettings)
+
+    suspend fun fetchAvailableModels(
+        provider: ChatProvider,
+        apiKey: String,
+        endpointUrl: String = "",
+    ): Result<List<AiModelInfo>>
+
+    suspend fun validateKey(
+        provider: ChatProvider,
+        apiKey: String,
+    ): Result<ProviderAccountInfo>
 }
 
 @Inject
@@ -49,6 +63,7 @@ interface SettingsRepository {
 class SettingsRepositoryImpl(
     private val appearanceSettingsRepository: AppearanceSettingsRepository,
     private val chatSettingsRepository: ChatSettingsRepository,
+    private val chatStreamingClient: ChatStreamingClient,
 ) : SettingsRepository {
     override val settings: Flow<AppearanceSettings> = appearanceSettingsRepository.settings
     override val chatSettings: Flow<ChatSettings> = chatSettingsRepository.settings
@@ -104,4 +119,68 @@ class SettingsRepositoryImpl(
     override suspend fun updateChatSettings(settings: ChatSettings) {
         chatSettingsRepository.updateSettings(settings)
     }
+
+    override suspend fun fetchAvailableModels(
+        provider: ChatProvider,
+        apiKey: String,
+        endpointUrl: String,
+    ): Result<List<AiModelInfo>> =
+        runCatching {
+            when (provider) {
+                ChatProvider.OPENROUTER_BYOK -> {
+                    chatStreamingClient.fetchOpenRouterModels(apiKey)
+                }
+
+                ChatProvider.OPENCODE_BYOK -> {
+                    chatStreamingClient.fetchOpenCodeModels(
+                        apiKey = apiKey,
+                        endpointUrl = endpointUrl.ifBlank { ChatSettings.DEFAULT_OPENCODE_URL },
+                    )
+                }
+
+                ChatProvider.CLOUDFLARE_DEMO, ChatProvider.CUSTOM -> {
+                    emptyList()
+                }
+            }
+        }
+
+    override suspend fun validateKey(
+        provider: ChatProvider,
+        apiKey: String,
+    ): Result<ProviderAccountInfo> =
+        runCatching {
+            when (provider) {
+                ChatProvider.OPENROUTER_BYOK -> {
+                    chatStreamingClient.fetchOpenRouterKeyInfo(apiKey)
+                }
+
+                ChatProvider.OPENCODE_BYOK -> {
+                    // OpenCode verifies via models catalog fetch
+                    chatStreamingClient.fetchOpenCodeModels(
+                        apiKey = apiKey,
+                        endpointUrl = ChatSettings.DEFAULT_OPENCODE_URL,
+                    )
+                    ProviderAccountInfo(
+                        isValid = true,
+                        label = "OpenCode Zen Active",
+                        creditRemaining = null,
+                        isFreeTier = false,
+                    )
+                }
+
+                ChatProvider.CLOUDFLARE_DEMO -> {
+                    ProviderAccountInfo(
+                        isValid = true,
+                        label = "Cloudflare AI Tutor (Free)",
+                    )
+                }
+
+                ChatProvider.CUSTOM -> {
+                    ProviderAccountInfo(
+                        isValid = true,
+                        label = "Custom Provider",
+                    )
+                }
+            }
+        }
 }

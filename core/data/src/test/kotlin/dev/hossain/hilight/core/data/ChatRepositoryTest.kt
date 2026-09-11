@@ -3,10 +3,12 @@ package dev.hossain.hilight.core.data
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import dev.hossain.hilight.core.datastore.ChatSettingsRepository
+import dev.hossain.hilight.core.model.AiModelInfo
 import dev.hossain.hilight.core.model.ChatMessage
 import dev.hossain.hilight.core.model.ChatProvider
 import dev.hossain.hilight.core.model.ChatRole
 import dev.hossain.hilight.core.model.ChatSettings
+import dev.hossain.hilight.core.model.ProviderAccountInfo
 import dev.hossain.hilight.core.network.ChatStreamingClient
 import dev.hossain.hilight.core.network.model.CloudflareChatRequest
 import dev.hossain.hilight.core.network.model.OpenRouterChatRequest
@@ -72,6 +74,16 @@ class ChatRepositoryTest {
                 lastOpenRouterEndpoint = endpointUrl
                 return flowOf("Open", "Router")
             }
+
+            override suspend fun fetchOpenRouterModels(apiKey: String): List<AiModelInfo> = emptyList()
+
+            override suspend fun fetchOpenRouterKeyInfo(apiKey: String): ProviderAccountInfo =
+                ProviderAccountInfo(isValid = true, label = "Test Key")
+
+            override suspend fun fetchOpenCodeModels(
+                apiKey: String,
+                endpointUrl: String,
+            ): List<AiModelInfo> = emptyList()
         }
 
     private lateinit var repository: ChatRepositoryImpl

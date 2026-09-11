@@ -25,6 +25,7 @@ data class ChatState(
     val isStreaming: Boolean,
     val errorMessage: String?,
     val snackbarMessage: String?,
+    val providerSubtitle: String = "Gemma on Cloudflare AI",
     val eventSink: (ChatEvent) -> Unit,
 ) : CircuitUiState
 

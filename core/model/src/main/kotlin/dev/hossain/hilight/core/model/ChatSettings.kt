@@ -19,7 +19,7 @@ data class ChatSettings(
         const val DEFAULT_OPENCODE_URL = "https://opencode.ai/zen/go/v1/chat/completions"
 
         const val DEFAULT_OPENROUTER_MODEL = "meta-llama/llama-3.1-8b-instruct:free"
-        const val DEFAULT_OPENCODE_MODEL = "opencode-go/kimi-k3"
+        const val DEFAULT_OPENCODE_MODEL = "kimi-k3"
         val Default = ChatSettings()
     }
 }

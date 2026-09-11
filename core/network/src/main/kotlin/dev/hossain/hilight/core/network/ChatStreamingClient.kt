@@ -1,11 +1,14 @@
 package dev.hossain.hilight.core.network
 
+import dev.hossain.hilight.core.model.AiModelInfo
+import dev.hossain.hilight.core.model.ProviderAccountInfo
 import dev.hossain.hilight.core.network.model.CloudflareChatRequest
 import dev.hossain.hilight.core.network.model.OpenRouterChatRequest
 import kotlinx.coroutines.flow.Flow
 
 /**
- * Streaming client for AI chat completions via Server-Sent Events (SSE).
+ * Streaming client for AI chat completions via Server-Sent Events (SSE)
+ * and provider model discovery.
  */
 interface ChatStreamingClient {
     /**
@@ -33,6 +36,24 @@ interface ChatStreamingClient {
         apiKey: String,
         endpointUrl: String = DEFAULT_OPENROUTER_URL,
     ): Flow<String>
+
+    /**
+     * Fetches models available from OpenRouter.
+     */
+    suspend fun fetchOpenRouterModels(apiKey: String = ""): List<AiModelInfo>
+
+    /**
+     * Fetches key metadata and credit limits from OpenRouter.
+     */
+    suspend fun fetchOpenRouterKeyInfo(apiKey: String): ProviderAccountInfo
+
+    /**
+     * Fetches models available from OpenCode or an OpenAI-compatible endpoint.
+     */
+    suspend fun fetchOpenCodeModels(
+        apiKey: String,
+        endpointUrl: String = DEFAULT_OPENCODE_URL,
+    ): List<AiModelInfo>
 
     companion object {
         const val DEFAULT_CLOUDFLARE_URL = dev.hossain.hilight.core.model.ChatSettings.DEFAULT_CLOUDFLARE_URL
