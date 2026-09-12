@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **GitHub Gist Foundation & Data Architecture (`:core:model`, `:core:network`, `:core:datastore`, `:core:database`, `:core:data`)**:
+  - Added pure JVM domain models for GitHub Gists: `Gist`, `GistFile`, `GistOwner`, `GitHubUser`, `GitHubAuthState`, `CreateGistRequest`, `UpdateGistRequest`, and `GistFileUpdate` in `:core:model`.
+  - Added Retrofit `GitHubGistApi` interface and DTOs in `:core:network` supporting `GET /user`, `GET /gists`, `GET /gists/{gist_id}`, `POST /gists`, `PATCH /gists/{gist_id}`, and `DELETE /gists/{gist_id}` with GitHub REST headers.
+  - Implemented `GitHubAuthRepository` and `GitHubAuthRepositoryImpl` in `:core:datastore` for persisting GitHub PAT tokens and account profiles.
+  - Added Room schema version 2 migration (`HiLightDatabase.MIGRATION_1_2`) in `:core:database` with `GistEntity`, `GistFileEntity`, `GistWithFiles`, and `GistDao`.
+  - Implemented `GistRepository` and `GistRepositoryImpl` in `:core:data` with token validation, cache synchronization, full CRUD operations, and 1-tap bidirectional import/export between local snippets and GitHub Gists.
+  - Added unit test suites in `GitHubGistDtoTest`, `GitHubAuthRepositoryTest`, and `GistRepositoryTest`.
+
 ## [0.3.0] - 2026-09-11
 
 ### Added
