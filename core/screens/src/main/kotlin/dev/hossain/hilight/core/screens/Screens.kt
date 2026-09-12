@@ -4,15 +4,65 @@ import android.os.Parcelable
 import com.slack.circuit.runtime.screen.Screen
 import kotlinx.parcelize.Parcelize
 
+/*
+ * Centralized Circuit Screen Registry
+ *
+ * This file serves as the single source of truth for all Circuit Screen destinations
+ * across the HiLight application.
+ *
+ * Architectural Rationale:
+ * 1. Feature Decoupling & Module Boundaries:
+ *    In HiLight's multi-module architecture, feature modules (`:feature:*`) depend strictly on `:core:*`
+ *    modules. Feature-to-feature dependencies are strictly forbidden and enforced by Gradle boundary checks
+ *    (`./gradlew checkModuleBoundaries`).
+ * 2. Type-Safe Cross-Feature Navigation:
+ *    Because features cannot depend on each other directly, navigating between features (e.g. from
+ *    `:feature:snippet-list` to `:feature:snippet-detail`, or from `:feature:chat` to `:feature:snippet-editor`)
+ *    requires that navigation screen keys are defined in a shared core module (`:core:screens`).
+ * 3. Circuit UDF Flow:
+ *    Every feature depends on `:core:screens`. Presenters and UIs bind to these screens using `@CircuitInject`,
+ *    and presenters dispatch navigation calls using Circuit's `Navigator.goTo(Screen)` with full compile-time
+ *    type safety, zero reflection, and zero coupling between feature implementations.
+ */
+
+/**
+ * Navigation destination for the personal code snippet notebook list screen.
+ *
+ * Serves as the primary landing destination in the app navigation suite. Displays saved snippets,
+ * tag filters, search capabilities, and provides entry points to snippet details and the editor.
+ *
+ * Owned and rendered by `:feature:snippet-list`.
+ */
 @Parcelize
 data object SnippetListScreen : Screen, Parcelable
 
+/**
+ * Navigation destination for viewing a single code snippet in full detail.
+ *
+ * Displays the complete syntax-highlighted code block, title, language metadata, creation/update
+ * timestamps, associated tags, delete/edit actions, and the offscreen image export sheet.
+ *
+ * Owned and rendered by `:feature:snippet-detail`.
+ *
+ * @property id The database primary key identifier of the [dev.hossain.hilight.core.model.Snippet] to load.
+ */
 @Parcelize
 data class SnippetDetailScreen(
     val id: Long,
 ) : Screen,
     Parcelable
 
+/**
+ * Navigation destination for creating a new code snippet or editing an existing one.
+ *
+ * Supports live syntax highlighting during typing, manual and auto-detected language selection,
+ * tag management, and external content ingestion (such as system share intents or saved chat blocks).
+ *
+ * Owned and rendered by `:feature:snippet-editor`.
+ *
+ * @property id The database primary key identifier of an existing snippet to edit, or `null` to create a new snippet.
+ * @property seedCode Optional initial source code to pre-populate into the editor (e.g. from shared text or chat actions).
+ */
 @Parcelize
 data class SnippetEditorScreen(
     val id: Long? = null,
@@ -20,14 +70,45 @@ data class SnippetEditorScreen(
 ) : Screen,
     Parcelable
 
+/**
+ * Navigation destination for the interactive AI coding assistant chat screen.
+ *
+ * Provides live token streaming via OpenRouter, markdown rendering, syntax-highlighted code blocks,
+ * and one-tap saving of assistant-generated snippets directly into the notebook.
+ *
+ * Owned and rendered by `:feature:chat`.
+ */
 @Parcelize
 data object ChatScreen : Screen, Parcelable
 
+/**
+ * Navigation destination for the interactive `compose-highlight` feature showcase.
+ *
+ * Demonstrates syntax highlighting capabilities, all 190+ supported languages, bundled highlighting
+ * themes (light and dark), streaming debouncing benchmarks, and edge-case rendering scenarios.
+ *
+ * Owned and rendered by `:feature:showcase`.
+ */
 @Parcelize
 data object ShowcaseScreen : Screen, Parcelable
 
+/**
+ * Navigation destination for the application settings and preferences screen.
+ *
+ * Allows configuring editor appearance (theme, font size, line numbers, soft wrap), AI chat model
+ * preferences, OpenRouter API keys, cache clearance, and legal disclosures.
+ *
+ * Owned and rendered by `:feature:settings`.
+ */
 @Parcelize
 data object SettingsScreen : Screen, Parcelable
 
+/**
+ * Navigation destination for open-source software license notices and legal disclosures.
+ *
+ * Renders third-party library licenses and attribution notices.
+ *
+ * Owned and rendered by `:feature:settings`.
+ */
 @Parcelize
 data object OssLicensesScreen : Screen, Parcelable

@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Implemented containerless export: when both Title Bar and Branding/Footer are disabled, the outer window `Card` container is automatically eliminated, rendering a clean, minimal code block directly on the gradient background canvas.
   - Added `showLanguage` and `showCopyButton` support to `CodeBlock` to allow suppressing top bar elements on static snippet exports.
   - Added Roborazzi screenshot tests for containerless exports (`exportCard_containerless_minimal`, `exportCard_containerless_emerald_python`).
+- **Centralized Circuit Screens Documentation & Architecture Rationale (`:core:screens`)**:
+  - Added architectural rationale header in `Screens.kt` documenting why all Circuit `Screen` keys reside in `:core:screens` (strict feature decoupling, prevention of feature-to-feature dependencies, and compile-time type-safe cross-feature navigation).
+  - Added comprehensive KDoc for each screen destination (`SnippetListScreen`, `SnippetDetailScreen`, `SnippetEditorScreen`, `ChatScreen`, `ShowcaseScreen`, `SettingsScreen`, `OssLicensesScreen`) detailing ownership, parameters, and navigation flows.
 
 ### Changed
 - **Bottom Navigation Icons (`:app`)**:
