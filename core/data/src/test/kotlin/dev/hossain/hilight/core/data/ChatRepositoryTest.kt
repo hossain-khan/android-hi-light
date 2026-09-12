@@ -131,6 +131,26 @@ class ChatRepositoryTest {
         }
 
     @Test
+    fun sendPrompt_cloudflareDemo_withEmptyHistory_sendsEmptyList() =
+        runTest(testDispatcher) {
+            repository
+                .sendPrompt(
+                    prompt = "Hello AI",
+                    language = "rust",
+                    conversationHistory = emptyList(),
+                ).test {
+                    assertThat(awaitItem()).isEqualTo("Hello")
+                    assertThat(awaitItem()).isEqualTo("Hello ")
+                    assertThat(awaitItem()).isEqualTo("Hello World")
+                    awaitComplete()
+                }
+
+            assertThat(lastCloudflareRequest).isNotNull()
+            assertThat(lastCloudflareRequest?.conversationHistory).isNotNull()
+            assertThat(lastCloudflareRequest?.conversationHistory).isEmpty()
+        }
+
+    @Test
     fun sendPrompt_openRouterByok_accumulatesTokens() =
         runTest(testDispatcher) {
             settingsFlow.value =

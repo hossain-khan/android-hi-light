@@ -24,7 +24,7 @@ data class CloudflareChatRequest(
     @SerialName("language")
     val language: String? = null,
     @SerialName("conversationHistory")
-    val conversationHistory: List<ChatMessageDto>? = null,
+    val conversationHistory: List<ChatMessageDto> = emptyList(),
     @SerialName("sessionId")
     val sessionId: String? = null,
 )

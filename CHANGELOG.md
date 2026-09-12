@@ -26,7 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Documented `WebViewPrewarmer` Decision D11 background WebView pre-warming to eliminate cold-start latency.
   - Documented `SnippetImageExporter` zero-storage-permission cache directory and `FileProvider` sharing architecture.
   - Documented `AndroidFeatureConventionPlugin` feature isolation boundaries, automatic core wiring, and KSP-free Metro Circuit codegen.
-
+### Changed
 - **Top-Level Navigation Simplification (`:app`)**:
   - Removed the top-level Showcase tab from `NavigationSuiteScaffold`, streamlining navigation to 3 core tabs: Snippets, Chat, and Settings.
   - Reselecting an active tab now pops backstack to root screen when navigated into child screens.
@@ -47,6 +47,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     - **Chat**: Updated to `chat_24dp` (chat bubble).
     - **Showcase**: Updated to `palette_24dp` (palette).
     - **Settings**: Updated to `settings_24dp` (gear).
+
+### Fixed
+- **Cloudflare AI Chat Tutor Request Format (`:core:network`, `:core:data`)**:
+  - Fixed HTTP 400 error (`{"error":"Invalid conversationHistory format"}`) on the Cloudflare AI coding tutor API by passing `conversationHistory` as an empty list `[]` instead of converting empty history to `null`.
+  - Updated `CloudflareChatRequest.conversationHistory` type to non-null with `emptyList()` default to ensure valid JSON array serialization.
+  - Added unit test in `ChatRepositoryTest`.
 
 ### Added
 - **Interactive Save/Unsave Toggle & Content Fingerprinting (`:core:model`, `:core:data`, `:core:highlight`, `:feature:chat`)**:

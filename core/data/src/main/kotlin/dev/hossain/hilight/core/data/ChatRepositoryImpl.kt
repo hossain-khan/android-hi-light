@@ -67,7 +67,7 @@ class ChatRepositoryImpl(
                             CloudflareChatRequest(
                                 prompt = prompt,
                                 language = language,
-                                conversationHistory = cfHistory.ifEmpty { null },
+                                conversationHistory = cfHistory,
                                 sessionId = sessionId,
                             )
                         val url =
