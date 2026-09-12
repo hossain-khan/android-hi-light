@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Snippet Image Export Customization & Frameless Containerless Mode (`:core:export`, `:core:highlight`)**:
+  - Added toggles for Title Bar (`showTitleBar`), Branding / Footer (`showWatermark`), Language Chip (`showLanguage`), Copy Button (`showCopyButton`), and Line Numbers (`showLineNumbers`) in `ExportConfig` and `SnippetExportBottomSheet`.
+  - Configured clean defaults: Title Bar, Branding/Footer, and Copy Button are off by default, and Breeze gradient is the first item and selected by default.
+  - Implemented containerless export: when both Title Bar and Branding/Footer are disabled, the outer window `Card` container is automatically eliminated, rendering a clean, minimal code block directly on the gradient background canvas.
+  - Added `showLanguage` and `showCopyButton` support to `CodeBlock` to allow suppressing top bar elements on static snippet exports.
+  - Added Roborazzi screenshot tests for containerless exports (`exportCard_containerless_minimal`, `exportCard_containerless_emerald_python`).
+
 ### Changed
 - **Bottom Navigation Icons (`:app`)**:
   - Replaced temporary placeholder icons across all 4 navigation tabs in `MainActivity` with dedicated Material Symbol vector drawables:

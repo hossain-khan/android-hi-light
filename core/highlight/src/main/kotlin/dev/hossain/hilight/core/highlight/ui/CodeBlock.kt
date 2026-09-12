@@ -92,6 +92,8 @@ fun CodeBlock(
     prebuiltHighlight: AnnotatedString? = null,
     isDegradedOverride: Boolean = false,
     isLoadingOverride: Boolean = false,
+    showLanguage: Boolean = true,
+    showCopyButton: Boolean = true,
     onCopyClick: ((String) -> Unit)? = null,
     onLanguageClick: (() -> Unit)? = null,
     onHighlightComplete: ((HighlightResult) -> Unit)? = null,
@@ -147,6 +149,8 @@ fun CodeBlock(
             content = prebuiltHighlight,
             showLineNumbers = showLineNumbers,
             softWrap = softWrap,
+            showLanguage = showLanguage,
+            showCopyButton = showCopyButton,
             style = style,
             onCopyClick = handleCopy,
             onLanguageClick = onLanguageClick,
@@ -163,15 +167,17 @@ fun CodeBlock(
             color = MaterialTheme.colorScheme.surfaceContainerLowest,
         ) {
             Column(modifier = Modifier.padding(style.padding)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    LanguageChip(language = language, onClick = onLanguageClick)
-                    CircularWavyProgressIndicator(modifier = Modifier.size(20.dp))
+                if (showLanguage) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        LanguageChip(language = language, onClick = onLanguageClick)
+                        CircularWavyProgressIndicator(modifier = Modifier.size(20.dp))
+                    }
+                    Spacer(modifier = Modifier.size(16.dp))
                 }
-                Spacer(modifier = Modifier.size(16.dp))
                 Text(
                     text = code,
                     style = effectiveTextStyle,
@@ -191,30 +197,38 @@ fun CodeBlock(
         ) {
             Column {
                 // Header
-                Row(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(style.headerPadding),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    LanguageChip(language = language, onClick = onLanguageClick)
+                if (showLanguage || showCopyButton) {
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(style.headerPadding),
+                        horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        if (lastException is HighlightException.Timeout) {
-                            TextButton(onClick = {
-                                lastException = null
-                                retryCount++
-                            }) {
-                                Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text("Retry")
+                        if (showLanguage) {
+                            LanguageChip(language = language, onClick = onLanguageClick)
+                        } else {
+                            Spacer(Modifier.width(1.dp))
+                        }
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            if (lastException is HighlightException.Timeout) {
+                                TextButton(onClick = {
+                                    lastException = null
+                                    retryCount++
+                                }) {
+                                    Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text("Retry")
+                                }
+                            }
+                            if (showCopyButton) {
+                                SyntaxHighlightedCodeDefaults.CopyButton(onClick = handleCopy)
                             }
                         }
-                        SyntaxHighlightedCodeDefaults.CopyButton(onClick = handleCopy)
                     }
                 }
 
@@ -298,6 +312,22 @@ fun CodeBlock(
         return
     }
 
+    val languageLabel: (@Composable () -> Unit)? =
+        if (showLanguage) {
+            { LanguageChip(language = language, onClick = onLanguageClick) }
+        } else {
+            null
+        }
+
+    val copyButton: (@Composable ((() -> Unit) -> Unit))? =
+        if (showCopyButton) {
+            { onClick ->
+                SyntaxHighlightedCodeDefaults.CopyButton(onClick = onClick)
+            }
+        } else {
+            null
+        }
+
     // Live library-backed syntax highlighted code
     val scrollState = rememberScrollState()
     SyntaxHighlightedCode(
@@ -308,12 +338,8 @@ fun CodeBlock(
         style = style,
         showLineNumbers = showLineNumbers,
         scrollState = scrollState,
-        languageLabel = {
-            LanguageChip(language = language, onClick = onLanguageClick)
-        },
-        copyButton = { onClick ->
-            SyntaxHighlightedCodeDefaults.CopyButton(onClick = onClick)
-        },
+        languageLabel = languageLabel,
+        copyButton = copyButton,
         onCopyClick = onCopyClick,
         onHighlightComplete = onHighlightComplete,
         onError = { exception ->
@@ -334,6 +360,8 @@ private fun StaticCodeBlock(
     content: AnnotatedString,
     showLineNumbers: Boolean,
     softWrap: Boolean,
+    showLanguage: Boolean,
+    showCopyButton: Boolean,
     style: CodeBlockStyle,
     onCopyClick: () -> Unit,
     onLanguageClick: (() -> Unit)?,
@@ -345,16 +373,24 @@ private fun StaticCodeBlock(
         color = MaterialTheme.colorScheme.surfaceContainerLowest,
     ) {
         Column {
-            Row(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(style.headerPadding),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                LanguageChip(language = language, onClick = onLanguageClick)
-                SyntaxHighlightedCodeDefaults.CopyButton(onClick = onCopyClick)
+            if (showLanguage || showCopyButton) {
+                Row(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(style.headerPadding),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (showLanguage) {
+                        LanguageChip(language = language, onClick = onLanguageClick)
+                    } else {
+                        Spacer(Modifier.width(1.dp))
+                    }
+                    if (showCopyButton) {
+                        SyntaxHighlightedCodeDefaults.CopyButton(onClick = onCopyClick)
+                    }
+                }
             }
 
             SelectionContainer {

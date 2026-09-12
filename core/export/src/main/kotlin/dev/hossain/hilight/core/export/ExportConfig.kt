@@ -10,18 +10,18 @@ enum class ExportBackground(
     val displayName: String,
     val brush: Brush,
 ) {
-    MIDNIGHT(
-        displayName = "Midnight",
-        brush =
-            Brush.linearGradient(
-                listOf(Color(0xFF0F172A), Color(0xFF1E1B4B), Color(0xFF312E81)),
-            ),
-    ),
     BREEZE(
         displayName = "Breeze",
         brush =
             Brush.linearGradient(
                 listOf(Color(0xFF0D9488), Color(0xFF2563EB), Color(0xFF7C3AED)),
+            ),
+    ),
+    MIDNIGHT(
+        displayName = "Midnight",
+        brush =
+            Brush.linearGradient(
+                listOf(Color(0xFF0F172A), Color(0xFF1E1B4B), Color(0xFF312E81)),
             ),
     ),
     SUNSET(
@@ -58,11 +58,14 @@ enum class ExportBackground(
  * Configuration options for rendering a snippet as an exportable image.
  */
 data class ExportConfig(
-    val background: ExportBackground = ExportBackground.MIDNIGHT,
+    val background: ExportBackground = ExportBackground.BREEZE,
     val themeId: String = "atom-one-dark",
     val paddingDp: Int = 24,
     val showLineNumbers: Boolean = true,
+    val showTitleBar: Boolean = false,
     val showWindowControls: Boolean = true,
-    val showWatermark: Boolean = true,
+    val showWatermark: Boolean = false,
     val showTitle: Boolean = true,
+    val showLanguage: Boolean = true,
+    val showCopyButton: Boolean = false,
 )

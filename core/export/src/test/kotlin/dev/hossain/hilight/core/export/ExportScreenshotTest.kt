@@ -44,9 +44,11 @@ class ExportScreenshotTest {
                                 themeId = "atom-one-dark",
                                 paddingDp = 24,
                                 showLineNumbers = true,
+                                showTitleBar = true,
                                 showWindowControls = true,
                                 showWatermark = true,
                                 showTitle = true,
+                                showCopyButton = true,
                             ),
                     )
                 }
@@ -82,9 +84,11 @@ class ExportScreenshotTest {
                                 themeId = "dracula-dark",
                                 paddingDp = 24,
                                 showLineNumbers = true,
+                                showTitleBar = true,
                                 showWindowControls = true,
                                 showWatermark = true,
                                 showTitle = true,
+                                showCopyButton = true,
                             ),
                     )
                 }
@@ -117,14 +121,78 @@ class ExportScreenshotTest {
                                 themeId = "tomorrow-night",
                                 paddingDp = 24,
                                 showLineNumbers = true,
+                                showTitleBar = true,
                                 showWindowControls = true,
                                 showWatermark = true,
                                 showTitle = true,
+                                showCopyButton = true,
                             ),
                     )
                 }
             }
         }
         composeTestRule.onRoot().captureRoboImage("src/test/screenshots/export_card_sunset_rust.png")
+    }
+
+    @Test
+    fun exportCard_containerless_minimal() {
+        composeTestRule.setContent {
+            HiLightTheme(darkTheme = true, dynamicColor = false) {
+                Box(modifier = Modifier.padding(16.dp)) {
+                    ExportableSnippetCard(
+                        code =
+                            """
+                            const greeting = "Hello, frameless export!";
+                            console.log(greeting);
+                            """.trimIndent(),
+                        language = "javascript",
+                        title = null,
+                        config =
+                            ExportConfig(
+                                background = ExportBackground.OBSIDIAN,
+                                themeId = "atom-one-dark",
+                                paddingDp = 24,
+                                showLineNumbers = false,
+                                showTitleBar = false,
+                                showWatermark = false,
+                                showLanguage = false,
+                                showCopyButton = false,
+                            ),
+                    )
+                }
+            }
+        }
+        composeTestRule.onRoot().captureRoboImage("src/test/screenshots/export_card_containerless_minimal.png")
+    }
+
+    @Test
+    fun exportCard_containerless_emerald_python() {
+        composeTestRule.setContent {
+            HiLightTheme(darkTheme = true, dynamicColor = false) {
+                Box(modifier = Modifier.padding(16.dp)) {
+                    ExportableSnippetCard(
+                        code =
+                            """
+                            def calculate_stats(numbers: list[int]) -> dict:
+                                return {"min": min(numbers), "max": max(numbers), "sum": sum(numbers)}
+                            """.trimIndent(),
+                        language = "python",
+                        title = null,
+                        config =
+                            ExportConfig(
+                                background = ExportBackground.EMERALD,
+                                themeId = "dracula-dark",
+                                paddingDp = 24,
+                                showLineNumbers = true,
+                                showTitleBar = false,
+                                showWatermark = false,
+                                showLanguage = true,
+                                showCopyButton = false,
+                            ),
+                    )
+                }
+            }
+        }
+        composeTestRule.onRoot().captureRoboImage("src/test/screenshots/export_card_containerless_emerald_python.png")
     }
 }

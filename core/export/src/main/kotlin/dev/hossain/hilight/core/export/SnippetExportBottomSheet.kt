@@ -64,12 +64,16 @@ fun SnippetExportBottomSheet(
     var config by remember {
         mutableStateOf(
             ExportConfig(
+                background = ExportBackground.BREEZE,
                 themeId = initialThemeId,
                 paddingDp = 24,
                 showLineNumbers = initialShowLineNumbers,
+                showTitleBar = false,
                 showWindowControls = true,
-                showWatermark = true,
+                showWatermark = false,
                 showTitle = !title.isNullOrBlank(),
+                showLanguage = true,
+                showCopyButton = false,
             ),
         )
     }
@@ -188,10 +192,10 @@ fun SnippetExportBottomSheet(
                 }
             }
 
-            // Customization: Padding & Toggles
+            // Customization: Card Padding
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
-                    text = "Card Options",
+                    text = "Card Padding",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -214,21 +218,52 @@ fun SnippetExportBottomSheet(
                         onClick = { config = config.copy(paddingDp = 32) },
                         label = { Text("Spacious") },
                     )
+                }
+            }
+
+            // Customization: Display Elements
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    text = "Display Elements",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    FilterChip(
+                        selected = config.showTitleBar,
+                        onClick = { config = config.copy(showTitleBar = !config.showTitleBar) },
+                        label = { Text("Title Bar") },
+                    )
+                    FilterChip(
+                        selected = config.showWatermark,
+                        onClick = { config = config.copy(showWatermark = !config.showWatermark) },
+                        label = { Text("Branding") },
+                    )
                     FilterChip(
                         selected = config.showLineNumbers,
                         onClick = { config = config.copy(showLineNumbers = !config.showLineNumbers) },
                         label = { Text("Line Numbers") },
                     )
                     FilterChip(
-                        selected = config.showWindowControls,
-                        onClick = { config = config.copy(showWindowControls = !config.showWindowControls) },
-                        label = { Text("Window Dots") },
+                        selected = config.showLanguage,
+                        onClick = { config = config.copy(showLanguage = !config.showLanguage) },
+                        label = { Text("Language") },
                     )
                     FilterChip(
-                        selected = config.showWatermark,
-                        onClick = { config = config.copy(showWatermark = !config.showWatermark) },
-                        label = { Text("Watermark") },
+                        selected = config.showCopyButton,
+                        onClick = { config = config.copy(showCopyButton = !config.showCopyButton) },
+                        label = { Text("Copy Button") },
                     )
+                    if (config.showTitleBar) {
+                        FilterChip(
+                            selected = config.showWindowControls,
+                            onClick = { config = config.copy(showWindowControls = !config.showWindowControls) },
+                            label = { Text("Window Dots") },
+                        )
+                    }
                 }
             }
 

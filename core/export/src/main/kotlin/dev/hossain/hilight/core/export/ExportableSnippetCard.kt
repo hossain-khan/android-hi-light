@@ -165,6 +165,8 @@ fun ExportableSnippetCard(
             )
         }
 
+    val showContainer = config.showTitleBar || config.showWatermark
+
     // Outer gradient container
     Box(
         modifier =
@@ -174,117 +176,133 @@ fun ExportableSnippetCard(
                     shape = RoundedCornerShape(20.dp),
                 ).padding(config.paddingDp.dp),
     ) {
-        // Inner card with window frame and code
-        Card(
-            shape = RoundedCornerShape(12.dp),
-            colors =
-                CardDefaults.cardColors(
-                    containerColor = Color(0xFF1E1E2E),
-                ),
-            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.15f)),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Column(
+        if (showContainer) {
+            // Inner card with window frame and code
+            Card(
+                shape = RoundedCornerShape(12.dp),
+                colors =
+                    CardDefaults.cardColors(
+                        containerColor = Color(0xFF1E1E2E),
+                    ),
+                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.15f)),
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                // Window title bar
-                if (config.showWindowControls || (config.showTitle && !title.isNullOrBlank()) || language.isNotBlank()) {
-                    Row(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 14.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        // Left: Window dots
-                        if (config.showWindowControls) {
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Box(
-                                    modifier =
-                                        Modifier
-                                            .size(10.dp)
-                                            .clip(CircleShape)
-                                            .background(DOT_RED),
-                                )
-                                Box(
-                                    modifier =
-                                        Modifier
-                                            .size(10.dp)
-                                            .clip(CircleShape)
-                                            .background(DOT_YELLOW),
-                                )
-                                Box(
-                                    modifier =
-                                        Modifier
-                                            .size(10.dp)
-                                            .clip(CircleShape)
-                                            .background(DOT_GREEN),
-                                )
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    // Window title bar
+                    if (config.showTitleBar && (config.showWindowControls || (config.showTitle && !title.isNullOrBlank()))) {
+                        Row(
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            // Left: Window dots
+                            if (config.showWindowControls) {
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Box(
+                                        modifier =
+                                            Modifier
+                                                .size(10.dp)
+                                                .clip(CircleShape)
+                                                .background(DOT_RED),
+                                    )
+                                    Box(
+                                        modifier =
+                                            Modifier
+                                                .size(10.dp)
+                                                .clip(CircleShape)
+                                                .background(DOT_YELLOW),
+                                    )
+                                    Box(
+                                        modifier =
+                                            Modifier
+                                                .size(10.dp)
+                                                .clip(CircleShape)
+                                                .background(DOT_GREEN),
+                                    )
+                                }
+                            } else {
+                                Spacer(Modifier.width(10.dp))
                             }
-                        } else {
+
+                            // Center: Title
+                            if (config.showTitle && !title.isNullOrBlank()) {
+                                Text(
+                                    text = title,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = Color.White.copy(alpha = 0.75f),
+                                    fontWeight = FontWeight.Medium,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.padding(horizontal = 8.dp),
+                                )
+                            } else {
+                                Spacer(Modifier.width(10.dp))
+                            }
+
                             Spacer(Modifier.width(10.dp))
                         }
 
-                        // Center: Title
-                        if (config.showTitle && !title.isNullOrBlank()) {
-                            Text(
-                                text = title,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = Color.White.copy(alpha = 0.75f),
-                                fontWeight = FontWeight.Medium,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.padding(horizontal = 8.dp),
-                            )
-                        } else {
-                            Spacer(Modifier.width(10.dp))
-                        }
-
-                        Spacer(Modifier.width(10.dp))
+                        HorizontalDivider(
+                            color = Color.White.copy(alpha = 0.08f),
+                            thickness = 1.dp,
+                        )
                     }
 
-                    HorizontalDivider(
-                        color = Color.White.copy(alpha = 0.08f),
-                        thickness = 1.dp,
-                    )
-                }
-
-                // Syntax-highlighted code block
-                Box(
-                    modifier = Modifier.padding(vertical = 4.dp),
-                ) {
-                    CodeBlock(
-                        code = code,
-                        language = language,
-                        appearanceSettings = appearanceSettings,
-                        highlightTheme = resolvedTheme,
-                        prebuiltHighlight = prebuiltHighlight,
-                    )
-                }
-
-                // Watermark footer
-                if (config.showWatermark) {
-                    Row(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 14.dp, vertical = 8.dp),
-                        horizontalArrangement = Arrangement.End,
-                        verticalAlignment = Alignment.CenterVertically,
+                    // Syntax-highlighted code block
+                    Box(
+                        modifier = Modifier.padding(vertical = 4.dp),
                     ) {
-                        Text(
-                            text = "HiLight • compose-highlight",
-                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
-                            fontFamily = FontFamily.Monospace,
-                            color = Color.White.copy(alpha = 0.35f),
+                        CodeBlock(
+                            code = code,
+                            language = language,
+                            appearanceSettings = appearanceSettings,
+                            highlightTheme = resolvedTheme,
+                            prebuiltHighlight = prebuiltHighlight,
+                            showLanguage = config.showLanguage,
+                            showCopyButton = config.showCopyButton,
                         )
+                    }
+
+                    // Watermark footer
+                    if (config.showWatermark) {
+                        Row(
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                            horizontalArrangement = Arrangement.End,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = "HiLight • compose-highlight",
+                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+                                fontFamily = FontFamily.Monospace,
+                                color = Color.White.copy(alpha = 0.35f),
+                            )
+                        }
                     }
                 }
             }
+        } else {
+            // Containerless: CodeBlock sits directly on the gradient canvas
+            CodeBlock(
+                code = code,
+                language = language,
+                appearanceSettings = appearanceSettings,
+                highlightTheme = resolvedTheme,
+                prebuiltHighlight = prebuiltHighlight,
+                showLanguage = config.showLanguage,
+                showCopyButton = config.showCopyButton,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }
