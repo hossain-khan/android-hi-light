@@ -149,6 +149,10 @@ fun ShowcasePresenter(
                 ShowcaseEvent.DismissMessage -> {
                     userMessage = null
                 }
+
+                ShowcaseEvent.NavigateUp -> {
+                    navigator.pop()
+                }
             }
         },
     )

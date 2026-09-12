@@ -158,4 +158,19 @@ class ShowcasePresenterTest {
                 assertThat(destination).isEqualTo(SnippetEditorScreen(seedCode = testCode))
             }
         }
+
+    @Test
+    fun `navigate up pops from backstack`() =
+        runTest {
+            val navigator = FakeNavigator(root = ShowcaseScreen)
+            val snippetRepo = FakeSnippetRepository()
+            val settingsRepo = FakeSettingsRepository()
+
+            presenterTestOf({ ShowcasePresenter(navigator, snippetRepo, settingsRepo) }) {
+                val initial = awaitItem()
+                initial.eventSink(ShowcaseEvent.NavigateUp)
+
+                assertThat(navigator.awaitPop()).isNotNull()
+            }
+        }
 }

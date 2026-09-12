@@ -60,7 +60,7 @@ sealed interface SettingsEvent : CircuitUiEvent {
         val modelId: String,
     ) : SettingsEvent
 
-    data object OpenOssLicenses : SettingsEvent
+    data object OpenShowcase : SettingsEvent
 }
 
 data class SettingsState(

@@ -161,7 +161,7 @@ fun SettingsContent(
             // About Section
             AboutSection(
                 appVersion = state.appVersion,
-                onOpenOssLicenses = { state.eventSink(SettingsEvent.OpenOssLicenses) },
+                onOpenShowcase = { state.eventSink(SettingsEvent.OpenShowcase) },
                 onOpenUrl = { url -> uriHandler.openUri(url) },
             )
         }
@@ -442,7 +442,7 @@ private fun AppearanceSection(
 @Composable
 private fun AboutSection(
     appVersion: String,
-    onOpenOssLicenses: () -> Unit,
+    onOpenShowcase: () -> Unit,
     onOpenUrl: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -520,9 +520,9 @@ private fun AboutSection(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                // OSS Licenses Row
+                // Showcase Library CTA Card
                 OutlinedCard(
-                    onClick = onOpenOssLicenses,
+                    onClick = onOpenShowcase,
                     modifier = Modifier.fillMaxWidth(),
                     shape = MaterialTheme.shapes.small,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
@@ -535,15 +535,15 @@ private fun AboutSection(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Column {
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Open Source Licenses",
+                                text = "Showcase this library",
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurface,
                             )
                             Text(
-                                text = "Highlight.js (BSD-3), Compose, Circuit, and more",
+                                text = "Explore syntax themes, language samples, and streaming demo",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -551,7 +551,7 @@ private fun AboutSection(
 
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                            contentDescription = "Navigate to Open Source Licenses",
+                            contentDescription = "Navigate to compose-highlight showcase",
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(20.dp),
                         )

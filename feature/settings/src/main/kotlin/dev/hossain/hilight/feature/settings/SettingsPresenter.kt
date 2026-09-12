@@ -15,8 +15,8 @@ import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.model.ChatProvider
 import dev.hossain.hilight.core.model.ChatSettings
 import dev.hossain.hilight.core.model.ProviderAccountInfo
-import dev.hossain.hilight.core.screens.OssLicensesScreen
 import dev.hossain.hilight.core.screens.SettingsScreen
+import dev.hossain.hilight.core.screens.ShowcaseScreen
 import dev.zacsweers.metro.AppScope
 import kotlinx.coroutines.launch
 
@@ -150,8 +150,8 @@ fun SettingsPresenter(
                     coroutineScope.launch { settingsRepository.setChatCustomModel(event.modelId) }
                 }
 
-                SettingsEvent.OpenOssLicenses -> {
-                    navigator.goTo(OssLicensesScreen)
+                SettingsEvent.OpenShowcase -> {
+                    navigator.goTo(ShowcaseScreen)
                 }
             }
         },

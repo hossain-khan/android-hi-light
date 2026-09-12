@@ -27,7 +27,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Documented `SnippetImageExporter` zero-storage-permission cache directory and `FileProvider` sharing architecture.
   - Documented `AndroidFeatureConventionPlugin` feature isolation boundaries, automatic core wiring, and KSP-free Metro Circuit codegen.
 
-### Changed
+- **Top-Level Navigation Simplification (`:app`)**:
+  - Removed the top-level Showcase tab from `NavigationSuiteScaffold`, streamlining navigation to 3 core tabs: Snippets, Chat, and Settings.
+  - Reselecting an active tab now pops backstack to root screen when navigated into child screens.
+- **Library Showcase CTA in Settings About Section (`:feature:settings`, `:feature:showcase`)**:
+  - Replaced the Open Source Licenses card in Settings About section with a dedicated "Showcase this library" CTA card linking to `ShowcaseScreen`.
+  - Added back navigation button (`NavigateUp`) to `ShowcaseContent`'s top app bar to return to Settings.
+  - Updated Settings and Showcase unit tests and Roborazzi golden screenshots.
 - **Dynamic Light/Dark Mode Splash Screen (`:app`)**:
   - Configured `android:windowSplashScreenIconBackgroundColor` to `@color/black` in `values-v31/themes.xml` for Light Mode, rendering a circular black badge behind the glowing neon prism icon.
   - Added `values-night/themes.xml` and `values-night-v31/themes.xml` with `android:windowSplashScreenBackground` and `android:windowBackground` set to `@color/black` for Dark Mode, ensuring seamless dark cold starts without white screen flashes.

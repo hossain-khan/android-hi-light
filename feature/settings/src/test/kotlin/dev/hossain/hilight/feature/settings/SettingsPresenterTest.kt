@@ -5,8 +5,8 @@ import com.slack.circuit.test.FakeNavigator
 import com.slack.circuit.test.presenterTestOf
 import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.model.ThemeMode
-import dev.hossain.hilight.core.screens.OssLicensesScreen
 import dev.hossain.hilight.core.screens.SettingsScreen
+import dev.hossain.hilight.core.screens.ShowcaseScreen
 import dev.hossain.hilight.core.testing.FakeSettingsRepository
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
@@ -113,16 +113,16 @@ class SettingsPresenterTest {
         }
 
     @Test
-    fun `open oss licenses navigates to OssLicensesScreen`() =
+    fun `open showcase navigates to ShowcaseScreen`() =
         runTest {
             val repository = FakeSettingsRepository()
             val navigator = FakeNavigator(root = SettingsScreen)
 
             presenterTestOf({ SettingsPresenter(navigator, repository) }) {
                 val state = awaitItem()
-                state.eventSink(SettingsEvent.OpenOssLicenses)
+                state.eventSink(SettingsEvent.OpenShowcase)
 
-                assertThat(navigator.awaitNextScreen()).isEqualTo(OssLicensesScreen)
+                assertThat(navigator.awaitNextScreen()).isEqualTo(ShowcaseScreen)
             }
         }
 

@@ -41,7 +41,6 @@ import dev.hossain.hilight.core.model.ChatProvider
 import dev.hossain.hilight.core.model.ThemeMode
 import dev.hossain.hilight.core.screens.ChatScreen
 import dev.hossain.hilight.core.screens.SettingsScreen
-import dev.hossain.hilight.core.screens.ShowcaseScreen
 import dev.hossain.hilight.core.screens.SnippetDetailScreen
 import dev.hossain.hilight.core.screens.SnippetListScreen
 import dev.hossain.hilight.di.ActivityKey
@@ -63,7 +62,7 @@ import kotlinx.coroutines.launch
  * 3. **Circuit Navigation & Adaptive Scaffold**:
  *    - Uses Material 3 Expressive [NavigationSuiteScaffold] to adapt between navigation bar (compact/phone)
  *      and navigation rail (expanded/tablet).
- *    - Top-level tabs ([SnippetListScreen], [ChatScreen], [ShowcaseScreen], [SettingsScreen]) are managed by
+ *    - Top-level tabs ([SnippetListScreen], [ChatScreen], [SettingsScreen]) are managed by
  *      resetting the navigation stack root via `navigator.resetRoot(screen)` to prevent unbounded backstack growth.
  *    - Screen transitions and predictive/gesture back navigation are decorated via [SharedElementTransitionLayout]
  *      and [GestureNavigationDecorationFactory].
@@ -133,7 +132,7 @@ class MainActivity
                                             item(
                                                 selected = currentDestination == SnippetListScreen,
                                                 onClick = {
-                                                    if (currentDestination != SnippetListScreen) {
+                                                    if (currentDestination != SnippetListScreen || navStack.size > 1) {
                                                         currentDestination = SnippetListScreen
                                                         navigator.resetRoot(SnippetListScreen)
                                                     }
@@ -149,7 +148,7 @@ class MainActivity
                                             item(
                                                 selected = currentDestination == ChatScreen,
                                                 onClick = {
-                                                    if (currentDestination != ChatScreen) {
+                                                    if (currentDestination != ChatScreen || navStack.size > 1) {
                                                         currentDestination = ChatScreen
                                                         navigator.resetRoot(ChatScreen)
                                                     }
@@ -163,25 +162,9 @@ class MainActivity
                                                 label = { Text("Chat") },
                                             )
                                             item(
-                                                selected = currentDestination == ShowcaseScreen,
-                                                onClick = {
-                                                    if (currentDestination != ShowcaseScreen) {
-                                                        currentDestination = ShowcaseScreen
-                                                        navigator.resetRoot(ShowcaseScreen)
-                                                    }
-                                                },
-                                                icon = {
-                                                    Icon(
-                                                        painter = painterResource(R.drawable.palette_24dp),
-                                                        contentDescription = "Showcase",
-                                                    )
-                                                },
-                                                label = { Text("Showcase") },
-                                            )
-                                            item(
                                                 selected = currentDestination == SettingsScreen,
                                                 onClick = {
-                                                    if (currentDestination != SettingsScreen) {
+                                                    if (currentDestination != SettingsScreen || navStack.size > 1) {
                                                         currentDestination = SettingsScreen
                                                         navigator.resetRoot(SettingsScreen)
                                                     }

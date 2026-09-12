@@ -67,4 +67,6 @@ sealed interface ShowcaseEvent : CircuitUiEvent {
     ) : ShowcaseEvent
 
     data object DismissMessage : ShowcaseEvent
+
+    data object NavigateUp : ShowcaseEvent
 }
