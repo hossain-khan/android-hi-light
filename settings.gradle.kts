@@ -30,6 +30,7 @@ include(
     ":feature:chat",
     ":feature:showcase",
     ":feature:settings",
+    ":feature:gist",
     ":core:screens",
     ":core:model",
     ":core:data",

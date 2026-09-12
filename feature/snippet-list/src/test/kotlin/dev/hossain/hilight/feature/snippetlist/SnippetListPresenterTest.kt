@@ -6,6 +6,7 @@ import com.slack.circuit.test.presenterTestOf
 import dev.hossain.hilight.core.model.Snippet
 import dev.hossain.hilight.core.model.Tag
 import dev.hossain.hilight.core.screens.ChatScreen
+import dev.hossain.hilight.core.screens.GistListScreen
 import dev.hossain.hilight.core.screens.SnippetDetailScreen
 import dev.hossain.hilight.core.screens.SnippetEditorScreen
 import dev.hossain.hilight.core.screens.SnippetListScreen
@@ -184,6 +185,20 @@ class SnippetListPresenterTest {
                 val state = awaitItem() // populated
                 state.eventSink(SnippetListEvent.AskAiAssistantClicked)
                 assertThat(navigator.awaitNextScreen()).isEqualTo(ChatScreen)
+            }
+        }
+
+    @Test
+    fun `clicking open gists navigates to gist list screen`() =
+        runTest {
+            val repository = FakeSnippetRepository(sampleSnippets)
+            val navigator = FakeNavigator(root = SnippetListScreen)
+
+            presenterTestOf({ SnippetListPresenter(navigator, repository) }) {
+                awaitItem() // initial
+                val state = awaitItem() // populated
+                state.eventSink(SnippetListEvent.OpenGistsClicked)
+                assertThat(navigator.awaitNextScreen()).isEqualTo(GistListScreen)
             }
         }
 }

@@ -96,6 +96,17 @@ fun SnippetList(
                     scrollBehavior = scrollBehavior,
                     actions = {
                         IconButton(onClick = {
+                            state.eventSink(SnippetListEvent.OpenGistsClicked)
+                        }) {
+                            Icon(
+                                painter =
+                                    androidx.compose.ui.res.painterResource(
+                                        dev.hossain.hilight.core.designsystem.R.drawable.ic_github_gist_24dp,
+                                    ),
+                                contentDescription = "GitHub Gists",
+                            )
+                        }
+                        IconButton(onClick = {
                             isSearchActive = !isSearchActive
                             if (!isSearchActive) {
                                 state.eventSink(SnippetListEvent.UpdateSearchQuery(""))

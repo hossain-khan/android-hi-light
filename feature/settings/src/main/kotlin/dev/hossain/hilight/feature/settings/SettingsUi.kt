@@ -62,6 +62,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -80,11 +81,13 @@ import dev.hossain.hilight.core.model.AiModelInfo
 import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.model.ChatProvider
 import dev.hossain.hilight.core.model.ChatSettings
+import dev.hossain.hilight.core.model.GitHubAuthState
 import dev.hossain.hilight.core.model.ProviderAccountInfo
 import dev.hossain.hilight.core.model.ThemeMode
 import dev.hossain.hilight.core.screens.SettingsScreen
 import dev.zacsweers.metro.AppScope
 import kotlin.math.roundToInt
+import dev.hossain.hilight.core.designsystem.R as DesignR
 
 private const val PREVIEW_CODE_SAMPLE = """// Live syntax highlight preview
 fun fibonacci(n: Int): Long {
@@ -154,6 +157,12 @@ fun SettingsContent(
             AiTutorNavigationCard(
                 chatSettings = state.chatSettings,
                 onClick = { state.eventSink(SettingsEvent.OpenAiTutorSettings) },
+            )
+
+            // GitHub Gists Section
+            GitHubGistNavigationCard(
+                authState = state.gitHubAuthState,
+                onClick = { state.eventSink(SettingsEvent.OpenGists) },
             )
 
             // About Section
@@ -682,6 +691,128 @@ private fun AiTutorNavigationCard(
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                     contentDescription = "Configure AI Tutor",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun GitHubGistNavigationCard(
+    authState: GitHubAuthState,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Text(
+            text = "GitHub Gists",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.primary,
+        )
+
+        Card(
+            onClick = onClick,
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.medium,
+            colors =
+                CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                ),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
+        ) {
+            Row(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    modifier = Modifier.size(44.dp),
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            painter = painterResource(DesignR.drawable.ic_github_gist_24dp),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                            modifier = Modifier.size(22.dp),
+                        )
+                    }
+                }
+
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    val title: String
+                    val subtitle: String
+                    val badgeText: String
+                    val badgeContainerColor =
+                        if (authState.isAuthenticated) {
+                            val user = authState.user
+                            title = if (user != null) "@${user.login}" else "Connected"
+                            subtitle = "Manage your gists and import/export snippets"
+                            badgeText = "CONNECTED"
+                            MaterialTheme.colorScheme.primaryContainer
+                        } else {
+                            title = "GitHub Gists"
+                            subtitle = "Connect Personal Access Token to sync gists"
+                            badgeText = "CONNECT"
+                            MaterialTheme.colorScheme.surfaceContainerHighest
+                        }
+
+                    val badgeContentColor =
+                        if (authState.isAuthenticated) {
+                            MaterialTheme.colorScheme.onPrimaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        }
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            text = title,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Surface(
+                            shape = RoundedCornerShape(4.dp),
+                            color = badgeContainerColor,
+                        ) {
+                            Text(
+                                text = badgeText,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = badgeContentColor,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                            )
+                        }
+                    }
+
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                    contentDescription = "Navigate to GitHub Gists",
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(20.dp),
                 )

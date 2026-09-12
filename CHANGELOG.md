@@ -8,6 +8,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **GitHub Gist Feature Module & Circuit Navigation (`:feature:gist`, `:core:screens`, `:feature:snippet-list`, `:feature:settings`)**:
+  - Created dedicated `:feature:gist` module adhering strictly to decoupled multi-module boundaries.
+  - Added Circuit screen destinations in `:core:screens`: `GitHubAuthScreen`, `GistListScreen`, `GistDetailScreen`, and `GistEditorScreen`.
+  - Implemented Circuit UDF presenters, states, and Material 3 Expressive pure UIs:
+    - `GitHubAuthPresenter` & `GitHubAuthUi`: Personal Access Token onboarding, token input validation, scopes guidance, and instant profile verification.
+    - `GistListPresenter` & `GistListUi`: Cached Gist browsing, pull-to-refresh synchronization, empty/auth state prompts, search filter, and quick create FAB.
+    - `GistDetailPresenter` & `GistDetailUi`: Multi-file viewing with secondary scrollable tabs, syntax highlighting with `dev.hossain:compose-highlight`, copy file content, 1-tap import to local snippet notebook, edit in editor, external browser link, and delete confirmations.
+    - `GistEditorPresenter` & `GistEditorUi`: Create and edit Gists with multi-file addition/deletion, public/secret visibility toggle, and remote GitHub sync.
+  - Connected navigation entry points:
+    - Added GitHub Gist action icon to `SnippetListUi` top bar.
+    - Added GitHub Gists navigation tile with real-time auth status chip to `SettingsUi`.
+  - Added `FakeGistRepository` in `:core:testing` and updated presenter unit test suites.
 - **GitHub Gist Foundation & Data Architecture (`:core:model`, `:core:network`, `:core:datastore`, `:core:database`, `:core:data`)**:
   - Added pure JVM domain models for GitHub Gists: `Gist`, `GistFile`, `GistOwner`, `GitHubUser`, `GitHubAuthState`, `CreateGistRequest`, `UpdateGistRequest`, and `GistFileUpdate` in `:core:model`.
   - Added Retrofit `GitHubGistApi` interface and DTOs in `:core:network` supporting `GET /user`, `GET /gists`, `GET /gists/{gist_id}`, `POST /gists`, `PATCH /gists/{gist_id}`, and `DELETE /gists/{gist_id}` with GitHub REST headers.

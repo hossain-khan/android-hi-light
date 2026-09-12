@@ -123,3 +123,47 @@ data object OssLicensesScreen : Screen, Parcelable
  */
 @Parcelize
 data object AiTutorSettingsScreen : Screen, Parcelable
+
+/**
+ * Navigation destination for browsing, searching, and managing GitHub Gists.
+ *
+ * Owned and rendered by `:feature:gist`.
+ */
+@Parcelize
+data object GistListScreen : Screen, Parcelable
+
+/**
+ * Navigation destination for viewing a multi-file GitHub Gist with syntax highlighting.
+ *
+ * Owned and rendered by `:feature:gist`.
+ *
+ * @property gistId The unique alphanumeric ID of the GitHub Gist.
+ */
+@Parcelize
+data class GistDetailScreen(
+    val gistId: String,
+) : Screen,
+    Parcelable
+
+/**
+ * Navigation destination for creating a new GitHub Gist or editing an existing one.
+ *
+ * Owned and rendered by `:feature:gist`.
+ *
+ * @property gistId The ID of the existing Gist to edit, or null to create a new Gist.
+ * @property initialSnippetId Optional local snippet ID to prefill code/title from for export.
+ */
+@Parcelize
+data class GistEditorScreen(
+    val gistId: String? = null,
+    val initialSnippetId: Long? = null,
+) : Screen,
+    Parcelable
+
+/**
+ * Navigation destination for setting up and managing GitHub Personal Access Token (PAT) authentication.
+ *
+ * Owned and rendered by `:feature:gist`.
+ */
+@Parcelize
+data object GitHubAuthScreen : Screen, Parcelable

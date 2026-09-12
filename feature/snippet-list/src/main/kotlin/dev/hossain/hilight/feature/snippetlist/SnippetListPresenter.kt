@@ -12,6 +12,7 @@ import com.slack.circuit.runtime.Navigator
 import dev.hossain.hilight.core.data.SnippetRepository
 import dev.hossain.hilight.core.model.Snippet
 import dev.hossain.hilight.core.screens.ChatScreen
+import dev.hossain.hilight.core.screens.GistListScreen
 import dev.hossain.hilight.core.screens.SnippetDetailScreen
 import dev.hossain.hilight.core.screens.SnippetEditorScreen
 import dev.hossain.hilight.core.screens.SnippetListScreen
@@ -120,6 +121,10 @@ fun SnippetListPresenter(
 
                 is SnippetListEvent.AskAiAssistantClicked -> {
                     navigator.goTo(ChatScreen)
+                }
+
+                is SnippetListEvent.OpenGistsClicked -> {
+                    navigator.goTo(GistListScreen)
                 }
             }
         },

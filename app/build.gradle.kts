@@ -45,6 +45,7 @@ dependencies {
     implementation(project(":feature:settings"))
     implementation(project(":feature:showcase"))
     implementation(project(":feature:chat"))
+    implementation(project(":feature:gist"))
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)

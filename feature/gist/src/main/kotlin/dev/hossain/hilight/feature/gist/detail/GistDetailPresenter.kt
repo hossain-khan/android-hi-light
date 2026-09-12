@@ -1,0 +1,121 @@
+package dev.hossain.hilight.feature.gist.detail
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import com.slack.circuit.codegen.annotations.CircuitInject
+import com.slack.circuit.runtime.Navigator
+import dev.hossain.hilight.core.data.GistRepository
+import dev.hossain.hilight.core.screens.GistDetailScreen
+import dev.hossain.hilight.core.screens.GistEditorScreen
+import dev.zacsweers.metro.AppScope
+import kotlinx.coroutines.launch
+
+@CircuitInject(GistDetailScreen::class, AppScope::class)
+@Composable
+fun GistDetailPresenter(
+    screen: GistDetailScreen,
+    navigator: Navigator,
+    gistRepository: GistRepository,
+): GistDetailState {
+    val coroutineScope = rememberCoroutineScope()
+    val gist by gistRepository.getGist(screen.gistId).collectAsState(initial = null)
+
+    var selectedFileIndex by remember { mutableStateOf(0) }
+    var isLoading by remember { mutableStateOf(false) }
+    var isImporting by remember { mutableStateOf(false) }
+    var isDeleting by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(screen.gistId) {
+        if (gist == null || gist?.files?.any { it.content.isBlank() } == true) {
+            isLoading = true
+            gistRepository.fetchGistDetail(screen.gistId)
+            isLoading = false
+        }
+    }
+
+    return GistDetailState(
+        gistId = screen.gistId,
+        gist = gist,
+        selectedFileIndex = selectedFileIndex,
+        isLoading = isLoading,
+        isImporting = isImporting,
+        isDeleting = isDeleting,
+        message = message,
+    ) { event ->
+        when (event) {
+            is GistDetailEvent.SelectFile -> {
+                selectedFileIndex = event.index
+            }
+
+            is GistDetailEvent.ImportActiveFileToNotebook -> {
+                val currentGist = gist ?: return@GistDetailState
+                val activeFile = currentGist.files.getOrNull(selectedFileIndex) ?: return@GistDetailState
+                isImporting = true
+                coroutineScope.launch {
+                    val result = gistRepository.importGistFileToSnippet(currentGist.id, activeFile.filename)
+                    isImporting = false
+                    result.fold(
+                        onSuccess = { snippet ->
+                            message = "Imported '${snippet.title}' to local notebook!"
+                        },
+                        onFailure = { error ->
+                            message = error.localizedMessage ?: "Failed to import file"
+                        },
+                    )
+                }
+            }
+
+            is GistDetailEvent.ImportAllFilesToNotebook -> {
+                val currentGist = gist ?: return@GistDetailState
+                isImporting = true
+                coroutineScope.launch {
+                    val result = gistRepository.importAllGistFilesToSnippets(currentGist.id)
+                    isImporting = false
+                    result.fold(
+                        onSuccess = { list ->
+                            message = "Imported ${list.size} snippets to local notebook!"
+                        },
+                        onFailure = { error ->
+                            message = error.localizedMessage ?: "Failed to import files"
+                        },
+                    )
+                }
+            }
+
+            is GistDetailEvent.EditGistClicked -> {
+                navigator.goTo(GistEditorScreen(gistId = screen.gistId))
+            }
+
+            is GistDetailEvent.DeleteGistClicked -> {
+                isDeleting = true
+                coroutineScope.launch {
+                    val result = gistRepository.deleteGist(screen.gistId)
+                    isDeleting = false
+                    result.fold(
+                        onSuccess = {
+                            navigator.pop()
+                        },
+                        onFailure = { error ->
+                            message = error.localizedMessage ?: "Failed to delete gist"
+                        },
+                    )
+                }
+            }
+
+            is GistDetailEvent.NavigateBack -> {
+                navigator.pop()
+            }
+
+            is GistDetailEvent.DismissMessage -> {
+                message = null
+            }
+        }
+    }
+}

@@ -38,11 +38,14 @@ sealed interface SettingsEvent : CircuitUiEvent {
     data object OpenAiTutorSettings : SettingsEvent
 
     data object OpenShowcase : SettingsEvent
+
+    data object OpenGists : SettingsEvent
 }
 
 data class SettingsState(
     val settings: AppearanceSettings = AppearanceSettings.Default,
     val chatSettings: ChatSettings = ChatSettings.Default,
+    val gitHubAuthState: dev.hossain.hilight.core.model.GitHubAuthState = dev.hossain.hilight.core.model.GitHubAuthState.Unauthenticated,
     val appVersion: String = "0.1.0",
     val eventSink: (SettingsEvent) -> Unit = {},
 ) : CircuitUiState

@@ -4,10 +4,13 @@ import com.google.common.truth.Truth.assertThat
 import com.slack.circuit.test.FakeNavigator
 import com.slack.circuit.test.presenterTestOf
 import dev.hossain.hilight.core.model.AppearanceSettings
+import dev.hossain.hilight.core.model.GitHubAuthState
 import dev.hossain.hilight.core.model.ThemeMode
 import dev.hossain.hilight.core.screens.AiTutorSettingsScreen
+import dev.hossain.hilight.core.screens.GistListScreen
 import dev.hossain.hilight.core.screens.SettingsScreen
 import dev.hossain.hilight.core.screens.ShowcaseScreen
+import dev.hossain.hilight.core.testing.FakeGistRepository
 import dev.hossain.hilight.core.testing.FakeSettingsRepository
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
@@ -17,11 +20,13 @@ class SettingsPresenterTest {
     fun `initial state emits default settings and app version`() =
         runTest {
             val repository = FakeSettingsRepository()
+            val gistRepository = FakeGistRepository()
             val navigator = FakeNavigator(root = SettingsScreen)
 
-            presenterTestOf({ SettingsPresenter(navigator, repository) }) {
+            presenterTestOf({ SettingsPresenter(navigator, repository, gistRepository) }) {
                 val state = awaitItem()
                 assertThat(state.settings).isEqualTo(AppearanceSettings.Default)
+                assertThat(state.gitHubAuthState).isEqualTo(GitHubAuthState.Unauthenticated)
                 assertThat(state.appVersion).isEqualTo("0.1.0")
             }
         }
@@ -30,9 +35,10 @@ class SettingsPresenterTest {
     fun `setting theme mode updates repository and emits new state`() =
         runTest {
             val repository = FakeSettingsRepository()
+            val gistRepository = FakeGistRepository()
             val navigator = FakeNavigator(root = SettingsScreen)
 
-            presenterTestOf({ SettingsPresenter(navigator, repository) }) {
+            presenterTestOf({ SettingsPresenter(navigator, repository, gistRepository) }) {
                 val initial = awaitItem()
                 assertThat(initial.settings.themeMode).isEqualTo(ThemeMode.SYSTEM)
 
@@ -47,9 +53,10 @@ class SettingsPresenterTest {
     fun `setting light and dark theme ids updates repository`() =
         runTest {
             val repository = FakeSettingsRepository()
+            val gistRepository = FakeGistRepository()
             val navigator = FakeNavigator(root = SettingsScreen)
 
-            presenterTestOf({ SettingsPresenter(navigator, repository) }) {
+            presenterTestOf({ SettingsPresenter(navigator, repository, gistRepository) }) {
                 val initial = awaitItem()
 
                 initial.eventSink(SettingsEvent.SetLightThemeId("github-light"))
@@ -66,9 +73,10 @@ class SettingsPresenterTest {
     fun `setting font size updates repository`() =
         runTest {
             val repository = FakeSettingsRepository()
+            val gistRepository = FakeGistRepository()
             val navigator = FakeNavigator(root = SettingsScreen)
 
-            presenterTestOf({ SettingsPresenter(navigator, repository) }) {
+            presenterTestOf({ SettingsPresenter(navigator, repository, gistRepository) }) {
                 val initial = awaitItem()
 
                 initial.eventSink(SettingsEvent.SetFontSize(18))
@@ -81,9 +89,10 @@ class SettingsPresenterTest {
     fun `setting monospace family updates repository`() =
         runTest {
             val repository = FakeSettingsRepository()
+            val gistRepository = FakeGistRepository()
             val navigator = FakeNavigator(root = SettingsScreen)
 
-            presenterTestOf({ SettingsPresenter(navigator, repository) }) {
+            presenterTestOf({ SettingsPresenter(navigator, repository, gistRepository) }) {
                 val initial = awaitItem()
 
                 initial.eventSink(SettingsEvent.SetMonospaceFamily("jetbrains-mono"))
@@ -96,9 +105,10 @@ class SettingsPresenterTest {
     fun `toggling line numbers and soft wrap updates repository`() =
         runTest {
             val repository = FakeSettingsRepository()
+            val gistRepository = FakeGistRepository()
             val navigator = FakeNavigator(root = SettingsScreen)
 
-            presenterTestOf({ SettingsPresenter(navigator, repository) }) {
+            presenterTestOf({ SettingsPresenter(navigator, repository, gistRepository) }) {
                 val initial = awaitItem()
                 assertThat(initial.settings.showLineNumbers).isTrue()
                 assertThat(initial.settings.softWrap).isTrue()
@@ -117,9 +127,10 @@ class SettingsPresenterTest {
     fun `open showcase navigates to ShowcaseScreen`() =
         runTest {
             val repository = FakeSettingsRepository()
+            val gistRepository = FakeGistRepository()
             val navigator = FakeNavigator(root = SettingsScreen)
 
-            presenterTestOf({ SettingsPresenter(navigator, repository) }) {
+            presenterTestOf({ SettingsPresenter(navigator, repository, gistRepository) }) {
                 val state = awaitItem()
                 state.eventSink(SettingsEvent.OpenShowcase)
 
@@ -131,13 +142,29 @@ class SettingsPresenterTest {
     fun `open AI tutor settings navigates to AiTutorSettingsScreen`() =
         runTest {
             val repository = FakeSettingsRepository()
+            val gistRepository = FakeGistRepository()
             val navigator = FakeNavigator(root = SettingsScreen)
 
-            presenterTestOf({ SettingsPresenter(navigator, repository) }) {
+            presenterTestOf({ SettingsPresenter(navigator, repository, gistRepository) }) {
                 val state = awaitItem()
                 state.eventSink(SettingsEvent.OpenAiTutorSettings)
 
                 assertThat(navigator.awaitNextScreen()).isEqualTo(AiTutorSettingsScreen)
+            }
+        }
+
+    @Test
+    fun `open gists navigates to GistListScreen`() =
+        runTest {
+            val repository = FakeSettingsRepository()
+            val gistRepository = FakeGistRepository()
+            val navigator = FakeNavigator(root = SettingsScreen)
+
+            presenterTestOf({ SettingsPresenter(navigator, repository, gistRepository) }) {
+                val state = awaitItem()
+                state.eventSink(SettingsEvent.OpenGists)
+
+                assertThat(navigator.awaitNextScreen()).isEqualTo(GistListScreen)
             }
         }
 }
