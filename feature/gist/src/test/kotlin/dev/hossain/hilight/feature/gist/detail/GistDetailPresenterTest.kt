@@ -3,11 +3,13 @@ package dev.hossain.hilight.feature.gist.detail
 import com.google.common.truth.Truth.assertThat
 import com.slack.circuit.test.FakeNavigator
 import com.slack.circuit.test.presenterTestOf
+import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.model.Gist
 import dev.hossain.hilight.core.model.GistFile
 import dev.hossain.hilight.core.screens.GistDetailScreen
 import dev.hossain.hilight.core.screens.GistEditorScreen
 import dev.hossain.hilight.core.testing.FakeGistRepository
+import dev.hossain.hilight.core.testing.FakeSettingsRepository
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
@@ -31,14 +33,16 @@ class GistDetailPresenterTest {
     fun `loads gist and provides initial state`() =
         runTest {
             val repository = FakeGistRepository(initialGists = listOf(sampleGist))
+            val settingsRepository = FakeSettingsRepository()
             val navigator = FakeNavigator(root = GistDetailScreen("gist-123"))
 
-            presenterTestOf({ GistDetailPresenter(GistDetailScreen("gist-123"), navigator, repository) }) {
+            presenterTestOf({ GistDetailPresenter(GistDetailScreen("gist-123"), navigator, repository, settingsRepository) }) {
                 awaitItem() // initial null state
                 val state = awaitItem() // populated state
                 assertThat(state.gistId).isEqualTo("gist-123")
                 assertThat(state.gist?.displayTitle).isEqualTo("Multi-file utility")
                 assertThat(state.selectedFileIndex).isEqualTo(0)
+                assertThat(state.appearanceSettings).isEqualTo(AppearanceSettings.Default)
             }
         }
 
@@ -46,9 +50,10 @@ class GistDetailPresenterTest {
     fun `switching active file index updates state`() =
         runTest {
             val repository = FakeGistRepository(initialGists = listOf(sampleGist))
+            val settingsRepository = FakeSettingsRepository()
             val navigator = FakeNavigator(root = GistDetailScreen("gist-123"))
 
-            presenterTestOf({ GistDetailPresenter(GistDetailScreen("gist-123"), navigator, repository) }) {
+            presenterTestOf({ GistDetailPresenter(GistDetailScreen("gist-123"), navigator, repository, settingsRepository) }) {
                 awaitItem()
                 val initial = awaitItem()
                 assertThat(initial.selectedFileIndex).isEqualTo(0)
@@ -63,9 +68,10 @@ class GistDetailPresenterTest {
     fun `importing active file updates message`() =
         runTest {
             val repository = FakeGistRepository(initialGists = listOf(sampleGist))
+            val settingsRepository = FakeSettingsRepository()
             val navigator = FakeNavigator(root = GistDetailScreen("gist-123"))
 
-            presenterTestOf({ GistDetailPresenter(GistDetailScreen("gist-123"), navigator, repository) }) {
+            presenterTestOf({ GistDetailPresenter(GistDetailScreen("gist-123"), navigator, repository, settingsRepository) }) {
                 awaitItem()
                 val initial = awaitItem()
 
@@ -83,9 +89,10 @@ class GistDetailPresenterTest {
     fun `importing all files updates message`() =
         runTest {
             val repository = FakeGistRepository(initialGists = listOf(sampleGist))
+            val settingsRepository = FakeSettingsRepository()
             val navigator = FakeNavigator(root = GistDetailScreen("gist-123"))
 
-            presenterTestOf({ GistDetailPresenter(GistDetailScreen("gist-123"), navigator, repository) }) {
+            presenterTestOf({ GistDetailPresenter(GistDetailScreen("gist-123"), navigator, repository, settingsRepository) }) {
                 awaitItem()
                 val initial = awaitItem()
 
@@ -103,9 +110,10 @@ class GistDetailPresenterTest {
     fun `clicking edit navigates to GistEditorScreen`() =
         runTest {
             val repository = FakeGistRepository(initialGists = listOf(sampleGist))
+            val settingsRepository = FakeSettingsRepository()
             val navigator = FakeNavigator(root = GistDetailScreen("gist-123"))
 
-            presenterTestOf({ GistDetailPresenter(GistDetailScreen("gist-123"), navigator, repository) }) {
+            presenterTestOf({ GistDetailPresenter(GistDetailScreen("gist-123"), navigator, repository, settingsRepository) }) {
                 awaitItem()
                 val state = awaitItem()
                 state.eventSink(GistDetailEvent.EditGistClicked)
@@ -118,9 +126,10 @@ class GistDetailPresenterTest {
     fun `deleting gist calls repository and pops screen`() =
         runTest {
             val repository = FakeGistRepository(initialGists = listOf(sampleGist))
+            val settingsRepository = FakeSettingsRepository()
             val navigator = FakeNavigator(root = GistDetailScreen("gist-123"))
 
-            presenterTestOf({ GistDetailPresenter(GistDetailScreen("gist-123"), navigator, repository) }) {
+            presenterTestOf({ GistDetailPresenter(GistDetailScreen("gist-123"), navigator, repository, settingsRepository) }) {
                 awaitItem()
                 val state = awaitItem()
                 state.eventSink(GistDetailEvent.DeleteGistClicked)
@@ -139,14 +148,36 @@ class GistDetailPresenterTest {
     fun `clicking navigate back pops screen`() =
         runTest {
             val repository = FakeGistRepository(initialGists = listOf(sampleGist))
+            val settingsRepository = FakeSettingsRepository()
             val navigator = FakeNavigator(root = GistDetailScreen("gist-123"))
 
-            presenterTestOf({ GistDetailPresenter(GistDetailScreen("gist-123"), navigator, repository) }) {
+            presenterTestOf({ GistDetailPresenter(GistDetailScreen("gist-123"), navigator, repository, settingsRepository) }) {
                 awaitItem()
                 val state = awaitItem()
                 state.eventSink(GistDetailEvent.NavigateBack)
 
                 navigator.awaitPop()
+            }
+        }
+
+    @Test
+    fun `appearance settings are observed and passed to state`() =
+        runTest {
+            val repository = FakeGistRepository(initialGists = listOf(sampleGist))
+            val settingsRepository = FakeSettingsRepository()
+            val navigator = FakeNavigator(root = GistDetailScreen("gist-123"))
+
+            presenterTestOf({ GistDetailPresenter(GistDetailScreen("gist-123"), navigator, repository, settingsRepository) }) {
+                awaitItem()
+                val state = awaitItem()
+                assertThat(state.appearanceSettings.fontSize).isEqualTo(14)
+
+                val customSettings = AppearanceSettings.Default.copy(fontSize = 18, showLineNumbers = false)
+                settingsRepository.updateSettings(customSettings)
+
+                val updatedState = awaitItem()
+                assertThat(updatedState.appearanceSettings.fontSize).isEqualTo(18)
+                assertThat(updatedState.appearanceSettings.showLineNumbers).isFalse()
             }
         }
 }

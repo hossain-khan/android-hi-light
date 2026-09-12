@@ -11,6 +11,8 @@ import androidx.compose.runtime.setValue
 import com.slack.circuit.codegen.annotations.CircuitInject
 import com.slack.circuit.runtime.Navigator
 import dev.hossain.hilight.core.data.GistRepository
+import dev.hossain.hilight.core.data.SettingsRepository
+import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.screens.GistDetailScreen
 import dev.hossain.hilight.core.screens.GistEditorScreen
 import dev.zacsweers.metro.AppScope
@@ -22,9 +24,11 @@ fun GistDetailPresenter(
     screen: GistDetailScreen,
     navigator: Navigator,
     gistRepository: GistRepository,
+    settingsRepository: SettingsRepository,
 ): GistDetailState {
     val coroutineScope = rememberCoroutineScope()
     val gist by gistRepository.getGist(screen.gistId).collectAsState(initial = null)
+    val appearanceSettings by settingsRepository.settings.collectAsState(initial = AppearanceSettings.Default)
 
     var selectedFileIndex by remember { mutableStateOf(0) }
     var isLoading by remember { mutableStateOf(false) }
@@ -48,6 +52,7 @@ fun GistDetailPresenter(
         isImporting = isImporting,
         isDeleting = isDeleting,
         message = message,
+        appearanceSettings = appearanceSettings,
     ) { event ->
         when (event) {
             is GistDetailEvent.SelectFile -> {

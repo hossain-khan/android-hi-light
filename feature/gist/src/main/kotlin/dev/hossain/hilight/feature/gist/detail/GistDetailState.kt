@@ -3,6 +3,7 @@ package dev.hossain.hilight.feature.gist.detail
 import androidx.compose.runtime.Immutable
 import com.slack.circuit.runtime.CircuitUiEvent
 import com.slack.circuit.runtime.CircuitUiState
+import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.model.Gist
 
 @Immutable
@@ -14,6 +15,7 @@ data class GistDetailState(
     val isImporting: Boolean = false,
     val isDeleting: Boolean = false,
     val message: String? = null,
+    val appearanceSettings: AppearanceSettings = AppearanceSettings.Default,
     val eventSink: (GistDetailEvent) -> Unit = {},
 ) : CircuitUiState
 

@@ -58,6 +58,7 @@ import com.slack.circuit.codegen.annotations.CircuitInject
 import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
 import dev.hossain.hilight.core.designsystem.theme.ThemePreviews
 import dev.hossain.hilight.core.highlight.ui.CodeBlock
+import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.model.Gist
 import dev.hossain.hilight.core.model.GistFile
 import dev.hossain.hilight.core.model.GistOwner
@@ -180,6 +181,7 @@ fun GistDetailUi(
                     ActiveFileCard(
                         file = activeFile,
                         gist = gist,
+                        appearanceSettings = state.appearanceSettings,
                         isImporting = state.isImporting,
                         onImportFile = { state.eventSink(GistDetailEvent.ImportActiveFileToNotebook) },
                         onImportAll = { state.eventSink(GistDetailEvent.ImportAllFilesToNotebook) },
@@ -307,6 +309,7 @@ private fun GistHeaderCard(
 private fun ActiveFileCard(
     file: GistFile,
     gist: Gist,
+    appearanceSettings: AppearanceSettings,
     isImporting: Boolean,
     onImportFile: () -> Unit,
     onImportAll: () -> Unit,
@@ -355,6 +358,7 @@ private fun ActiveFileCard(
             CodeBlock(
                 code = file.content,
                 language = file.language?.lowercase() ?: "text",
+                appearanceSettings = appearanceSettings,
             )
 
             // Import actions
