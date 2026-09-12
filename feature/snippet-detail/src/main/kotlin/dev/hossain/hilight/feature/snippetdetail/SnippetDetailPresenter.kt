@@ -14,6 +14,7 @@ import com.slack.circuit.runtime.presenter.Presenter
 import dev.hossain.hilight.core.data.SettingsRepository
 import dev.hossain.hilight.core.data.SnippetRepository
 import dev.hossain.hilight.core.model.AppearanceSettings
+import dev.hossain.hilight.core.screens.GistEditorScreen
 import dev.hossain.hilight.core.screens.SnippetDetailScreen
 import dev.hossain.hilight.core.screens.SnippetEditorScreen
 import dev.zacsweers.metro.AppScope
@@ -67,6 +68,10 @@ class SnippetDetailPresenter(
 
                     SnippetDetailEvent.EditSnippet -> {
                         navigator.goTo(SnippetEditorScreen(id = screen.id))
+                    }
+
+                    SnippetDetailEvent.ExportToGist -> {
+                        navigator.goTo(GistEditorScreen(initialSnippetId = screen.id))
                     }
 
                     SnippetDetailEvent.RequestDelete -> {

@@ -19,9 +19,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Connected navigation entry points:
     - Added GitHub Gist action icon to `SnippetListUi` top bar.
     - Added GitHub Gists navigation tile with real-time auth status chip to `SettingsUi`.
-  - Added full test coverage for `:feature:gist`:
+    - Added 1-tap "Export to GitHub Gist" action in `SnippetDetailUi` top app bar and `SnippetExportBottomSheet`, launching `GistEditorScreen` prefilled with the snippet title and source code.
+  - Added full test coverage for `:feature:gist` and export flows:
     - 26 presenter unit tests verifying auth flow, token validation, list filtering, detail tabs/actions, and multi-file editing in `GitHubAuthPresenterTest`, `GistListPresenterTest`, `GistDetailPresenterTest`, and `GistEditorPresenterTest`.
-    - Roborazzi screenshot test suite capturing Light and Dark theme golden states in `GistScreenshotTest`.
+    - Presenter test for Gist export navigation in `SnippetDetailPresenterTest`.
+    - Roborazzi screenshot test suite capturing Light and Dark theme golden states across all Gist and updated snippet screens.
   - Added `FakeGistRepository` in `:core:testing` and updated presenter unit test suites.
 - **GitHub Gist Foundation & Data Architecture (`:core:model`, `:core:network`, `:core:datastore`, `:core:database`, `:core:data`)**:
   - Added pure JVM domain models for GitHub Gists: `Gist`, `GistFile`, `GistOwner`, `GitHubUser`, `GitHubAuthState`, `CreateGistRequest`, `UpdateGistRequest`, and `GistFileUpdate` in `:core:model`.

@@ -24,5 +24,7 @@ sealed interface SnippetDetailEvent : CircuitUiEvent {
 
     data object ConfirmDelete : SnippetDetailEvent
 
+    data object ExportToGist : SnippetDetailEvent
+
     data object NavigateBack : SnippetDetailEvent
 }

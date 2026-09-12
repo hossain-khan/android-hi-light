@@ -46,6 +46,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -120,6 +121,15 @@ fun SnippetDetailContent(
                             Icon(
                                 imageVector = Icons.Default.Share,
                                 contentDescription = "Export snippet as image",
+                            )
+                        }
+                        IconButton(onClick = { state.eventSink(SnippetDetailEvent.ExportToGist) }) {
+                            Icon(
+                                painter =
+                                    painterResource(
+                                        dev.hossain.hilight.core.designsystem.R.drawable.ic_github_gist_24dp,
+                                    ),
+                                contentDescription = "Export to GitHub Gist",
                             )
                         }
                         IconButton(onClick = { state.eventSink(SnippetDetailEvent.ToggleSaved) }) {
@@ -287,6 +297,7 @@ fun SnippetDetailContent(
             title = snippet.title,
             initialThemeId = state.appearanceSettings.darkThemeId,
             initialShowLineNumbers = state.appearanceSettings.showLineNumbers,
+            onExportGist = { state.eventSink(SnippetDetailEvent.ExportToGist) },
             onDismissRequest = { showExportSheet = false },
         )
     }

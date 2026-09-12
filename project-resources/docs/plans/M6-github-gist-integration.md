@@ -256,40 +256,40 @@ data class GistFileEntity(
 ## 4. Phased Implementation Plan
 
 ### Phase 1: Foundation (`:core:model`, `:core:network`, `:core:datastore`, `:core:database`)
-- [ ] Add `Gist`, `GistFile`, `GitHubUser`, and `GitHubAuthState` domain models to `:core:model`.
-- [ ] Define `GitHubGistApi` Retrofit interface and DTOs in `:core:network`.
-- [ ] Implement `GitHubAuthInterceptor` and Metro network bindings.
-- [ ] Add `GitHubAuthDataStore` in `:core:datastore` for token and profile storage.
-- [ ] Create `GistEntity`, `GistFileEntity`, and `GistDao` in `:core:database` (increment DB version with migration).
-- [ ] Implement `GistRepository` and `GistRepositoryImpl` in `:core:data`.
-- [ ] Write comprehensive unit tests for network API, DAO, and repository.
+- [x] Add `Gist`, `GistFile`, `GitHubUser`, and `GitHubAuthState` domain models to `:core:model`.
+- [x] Define `GitHubGistApi` Retrofit interface and DTOs in `:core:network`.
+- [x] Implement `GitHubAuthInterceptor` and Metro network bindings.
+- [x] Add `GitHubAuthDataStore` in `:core:datastore` for token and profile storage.
+- [x] Create `GistEntity`, `GistFileEntity`, and `GistDao` in `:core:database` (increment DB version with migration).
+- [x] Implement `GistRepository` and `GistRepositoryImpl` in `:core:data`.
+- [x] Write comprehensive unit tests for network API, DAO, and repository.
 
 ### Phase 2: Navigation & Feature Module Setup (`:core:screens`, `:feature:gist`, `:app`)
-- [ ] Register `GistListScreen`, `GistDetailScreen`, `GistEditorScreen`, and `GitHubAuthScreen` in `:core:screens`.
-- [ ] Create new module `:feature:gist` using `hilight.android.feature` convention plugin.
-- [ ] Add `:feature:gist` to `settings.gradle.kts` and `:app/build.gradle.kts`.
-- [ ] Add top app bar icon to `SnippetListScreen` and settings tile in `SettingsScreen`.
+- [x] Register `GistListScreen`, `GistDetailScreen`, `GistEditorScreen`, and `GitHubAuthScreen` in `:core:screens`.
+- [x] Create new module `:feature:gist` using `hilight.android.feature` convention plugin.
+- [x] Add `:feature:gist` to `settings.gradle.kts` and `:app/build.gradle.kts`.
+- [x] Add top app bar icon to `SnippetListScreen` and settings tile in `SettingsScreen`.
 
 ### Phase 3: Auth & Account Setup (`:feature:gist`)
-- [ ] Implement `GitHubAuthPresenter` and `GitHubAuthUi`.
-- [ ] Add validation feedback (token format check, invalid token error banner, network error handling).
-- [ ] Add Roborazzi screenshot tests for Auth screen states (empty, validating, connected, error).
+- [x] Implement `GitHubAuthPresenter` and `GitHubAuthUi`.
+- [x] Add validation feedback (token format check, invalid token error banner, network error handling).
+- [x] Add Roborazzi screenshot tests for Auth screen states (empty, validating, connected, error).
 
 ### Phase 4: Gist Hub & Detail View (`:feature:gist`)
-- [ ] Implement `GistListPresenter` and `GistListUi` with pull-to-refresh, filters, and offline Room display.
-- [ ] Implement `GistDetailPresenter` and `GistDetailUi` with tabbed multi-file switcher and `compose-highlight`.
-- [ ] Add "Import to Local Notebook" action wiring with `SnippetRepository`.
-- [ ] Add Roborazzi screenshot tests for Gist list and detail views.
+- [x] Implement `GistListPresenter` and `GistListUi` with pull-to-refresh, filters, and offline Room display.
+- [x] Implement `GistDetailPresenter` and `GistDetailUi` with tabbed multi-file switcher and `compose-highlight`.
+- [x] Add "Import to Local Notebook" action wiring with `SnippetRepository`.
+- [x] Add Roborazzi screenshot tests for Gist list and detail views.
 
 ### Phase 5: Gist CRUD & Export Integration (`:feature:gist`, `:feature:snippet-detail`)
-- [ ] Implement `GistEditorPresenter` and `GistEditorUi` for creating and editing gists.
-- [ ] Implement delete confirmation dialog and cascade deletion.
-- [ ] Add "Export to GitHub Gist" action in `SnippetDetailScreen` and `SnippetExportBottomSheet`.
-- [ ] Add unit tests and Roborazzi golden tests for the editor and export flows.
+- [x] Implement `GistEditorPresenter` and `GistEditorUi` for creating and editing gists.
+- [x] Implement delete confirmation dialog and cascade deletion.
+- [x] Add "Export to GitHub Gist" action in `SnippetDetailScreen` and `SnippetExportBottomSheet`.
+- [x] Add unit tests and Roborazzi golden tests for the editor and export flows.
 
 ### Phase 6: Verification & Polish
-- [ ] Run full test suite: `./gradlew testDebugUnitTest`.
-- [ ] Run Roborazzi record/verify tests: `./gradlew verifyRoborazziDebug`.
-- [ ] Run architecture linting: `./gradlew checkModuleBoundaries`, `./gradlew lintKotlin`, `./gradlew formatKotlin`.
-- [ ] Update `CHANGELOG.md` under `[Unreleased]`.
-- [ ] Verify build: `./gradlew assembleDebug`.
+- [x] Run full test suite: `./gradlew testDebugUnitTest`.
+- [x] Run Roborazzi record/verify tests: `./gradlew verifyRoborazziDebug`.
+- [x] Run architecture linting: `./gradlew checkModuleBoundaries`, `./gradlew lintKotlin`, `./gradlew formatKotlin`.
+- [x] Update `CHANGELOG.md` under `[Unreleased]`.
+- [x] Verify build: `./gradlew assembleDebug`.

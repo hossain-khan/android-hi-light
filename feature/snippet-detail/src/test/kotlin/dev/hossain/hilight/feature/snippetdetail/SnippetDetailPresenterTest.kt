@@ -5,6 +5,7 @@ import com.slack.circuit.test.presenterTestOf
 import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.model.Snippet
 import dev.hossain.hilight.core.model.Tag
+import dev.hossain.hilight.core.screens.GistEditorScreen
 import dev.hossain.hilight.core.screens.SnippetDetailScreen
 import dev.hossain.hilight.core.screens.SnippetEditorScreen
 import dev.hossain.hilight.core.testing.FakeSettingsRepository
@@ -112,6 +113,29 @@ class SnippetDetailPresenterTest {
 
                 loaded.eventSink(SnippetDetailEvent.EditSnippet)
                 assertEquals(SnippetEditorScreen(id = 42L), navigator.awaitNextScreen())
+            }
+        }
+
+    @Test
+    fun presenter_navigates_to_gist_editor_for_export() =
+        runTest {
+            val navigator = FakeNavigator(SnippetDetailScreen(42L))
+            val snippetRepo = FakeSnippetRepository(listOf(testSnippet))
+            val settingsRepo = FakeSettingsRepository()
+            val presenter =
+                SnippetDetailPresenter(
+                    screen = SnippetDetailScreen(42L),
+                    navigator = navigator,
+                    snippetRepository = snippetRepo,
+                    settingsRepository = settingsRepo,
+                )
+
+            presenterTestOf({ presenter.present() }) {
+                awaitItem()
+                val loaded = awaitItem()
+
+                loaded.eventSink(SnippetDetailEvent.ExportToGist)
+                assertEquals(GistEditorScreen(initialSnippetId = 42L), navigator.awaitNextScreen())
             }
         }
 

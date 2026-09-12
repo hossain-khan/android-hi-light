@@ -23,6 +23,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -37,6 +38,7 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.hossain.hilight.core.highlight.theme.HiLightThemeRegistry
@@ -56,6 +58,7 @@ fun SnippetExportBottomSheet(
     modifier: Modifier = Modifier,
     initialThemeId: String = "atom-one-dark",
     initialShowLineNumbers: Boolean = true,
+    onExportGist: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
@@ -293,6 +296,25 @@ fun SnippetExportBottomSheet(
                 )
                 Spacer(Modifier.width(8.dp))
                 Text("Share Image")
+            }
+
+            if (onExportGist != null) {
+                Spacer(Modifier.height(8.dp))
+                OutlinedButton(
+                    onClick = {
+                        onDismissRequest()
+                        onExportGist()
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Icon(
+                        painter = painterResource(dev.hossain.hilight.core.designsystem.R.drawable.ic_github_gist_24dp),
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text("Export as GitHub Gist")
+                }
             }
         }
     }
