@@ -20,6 +20,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Edit
@@ -260,6 +261,7 @@ fun SnippetList(
                     FirstLaunchEmptyState(
                         section = state.selectedSection,
                         onPaste = { state.eventSink(SnippetListEvent.PasteSnippetClicked) },
+                        onAskAi = { state.eventSink(SnippetListEvent.AskAiAssistantClicked) },
                         modifier = Modifier.fillMaxSize(),
                     )
                 }
@@ -300,6 +302,7 @@ fun SnippetList(
 private fun FirstLaunchEmptyState(
     section: SnippetSection,
     onPaste: () -> Unit,
+    onAskAi: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -395,7 +398,7 @@ private fun FirstLaunchEmptyState(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "Coming in M5",
+                                text = "Coming soon",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.outline,
                             )
@@ -410,12 +413,11 @@ private fun FirstLaunchEmptyState(
             }
 
             ElevatedCard(
-                onClick = {},
-                enabled = false,
+                onClick = onAskAi,
                 modifier = Modifier.fillMaxWidth(),
                 colors =
                     CardDefaults.elevatedCardColors(
-                        disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                     ),
             ) {
                 Row(
@@ -426,29 +428,21 @@ private fun FirstLaunchEmptyState(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
-                        Icons.Default.Info,
+                        Icons.AutoMirrored.Filled.Send,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.outline,
+                        tint = MaterialTheme.colorScheme.primary,
                     )
                     Spacer(modifier = Modifier.width(16.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                text = "Ask AI Assistant",
-                                style = MaterialTheme.typography.titleSmall,
-                                color = MaterialTheme.colorScheme.outline,
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = "Coming in M4",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.outline,
-                            )
-                        }
+                        Text(
+                            text = "Ask AI Assistant",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                        )
                         Text(
                             text = "Generate and explain code through chat",
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.outline,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
