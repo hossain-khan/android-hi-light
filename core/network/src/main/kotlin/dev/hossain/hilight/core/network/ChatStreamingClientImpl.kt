@@ -29,6 +29,29 @@ import okio.BufferedSource
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
+/**
+ * OkHttp-backed implementation of [ChatStreamingClient] for live Server-Sent Events (SSE) AI completions.
+ *
+ * ### Architectural Decisions & Protocols:
+ * 1. **Zero-Dependency SSE Streaming**: Rather than pulling in heavyweight third-party EventSource or SSE
+ *    libraries, this client streams directly from OkHttp's [BufferedSource] using [parseSseStream].
+ *    It reads incoming UTF-8 lines, filters `data:` prefixes, extracts tokens via [extractTokenFromChunk],
+ *    and detects stream termination (`data: [DONE]`).
+ * 2. **Dedicated Streaming Timeouts**: Uses a customized [streamingHttpClient] with a 90-second read timeout
+ *    and 30-second connect timeout, accommodating the long inter-token pauses characteristic of large LLM
+ *    reasoning or high-load generations.
+ * 3. **Wire Protocol Normalization**:
+ *    - Cloudflare Workers AI: Emits raw JSON stream chunks or direct `response` token fields.
+ *    - OpenRouter & OpenCode (OpenAI-compatible): Emits standard `choices[0].delta.content` chunks with
+ *      custom headers (`HTTP-Referer`, `X-Title`).
+ * 4. **Resilient Error Recovery**:
+ *    - Checks HTTP status codes and extracts structured server error messages ([ApiErrorResponse]),
+ *      with sensible fallbacks (e.g. HTTP 429 rate limit explanations).
+ *    - Handles in-band SSE error JSON payloads (`chunk.error`) and translates them into [ChatApiException].
+ * 5. **Cancellation & Thread Safety**: All streaming and model-fetching methods run on [ioDispatcher] and
+ *    check coroutine cancellation (`currentCoroutineContext().isActive`) on every SSE chunk to ensure
+ *    HTTP connections are closed promptly if the user navigates away or stops generation.
+ */
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
 class ChatStreamingClientImpl(

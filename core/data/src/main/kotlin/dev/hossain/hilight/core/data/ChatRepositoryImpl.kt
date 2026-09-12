@@ -20,6 +20,22 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 
+/**
+ * Repository coordinating AI chat configuration and LLM response streaming.
+ *
+ * ### Architectural Responsibilities:
+ * 1. **Data Layer Seam**: Sits in `:core:data` between persistent preferences ([ChatSettingsRepository])
+ *    and remote network transport ([ChatStreamingClient]). Presenters consume this clean domain interface
+ *    without coupling to OkHttp or low-level DTOs.
+ * 2. **Provider Dispatching & Wire Protocol Mapping**:
+ *    - Maps [ChatProvider] strategies ([ChatProvider.CLOUDFLARE_DEMO], [ChatProvider.OPENROUTER_BYOK],
+ *      [ChatProvider.OPENCODE_BYOK], [ChatProvider.CUSTOM]) to their respective wire formats and endpoints.
+ *    - Injects system prompts contextualized to the active programming language if specified.
+ * 3. **Incremental Accumulation Flow**:
+ *    - Consumes raw token chunks from the network stream and emits cumulative snapshot strings via [sendPrompt],
+ *      allowing Compose UIs to display the progressively updating response with smooth streaming typography.
+ * 4. **Thread Safety**: All streaming orchestrations are executed on [ioDispatcher].
+ */
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
 class ChatRepositoryImpl(

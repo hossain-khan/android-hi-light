@@ -15,6 +15,26 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
+/**
+ * Room-backed implementation of [SnippetRepository] providing the single source of truth for code snippets.
+ *
+ * ### Architectural Responsibilities:
+ * 1. **Data Gateway Seam**: Per project architecture rules, `:core:data` is the only module that interacts
+ *    with Room database DAOs. Features interact exclusively via this repository interface.
+ * 2. **Thread Confinement**: All Room query executions and writes are explicitly dispatched on [ioDispatcher]
+ *    via [flowOn] and [withContext], ensuring the UI thread is never blocked.
+ * 3. **Deterministic Recents Pruning**:
+ *    - Unsaved snippets (`isSaved = false`) represent transient history (e.g. from system share intents or chat views).
+ *    - Whenever an unsaved snippet is persisted in [saveSnippet], the recents list is pruned to keep at most 50 items
+ *      ([SnippetDao.pruneRecents]), preventing unbounded database growth.
+ *    - User-saved notebook snippets (`isSaved = true`) are exempt from automatic pruning and remain until explicitly deleted.
+ * 4. **Content-Addressable Snippet Correlating**:
+ *    - [findSavedSnippetByCode] allows caller features (e.g. LLM chat markdown code blocks) to query whether a
+ *      given piece of code has already been saved to the notebook, updating UI buttons dynamically.
+ * 5. **Full-Text Search (FTS4)**:
+ *    - [formatFtsQuery] normalizes user search terms, auto-appending prefix wildcards (`*`) for responsive type-ahead
+ *      search matches without syntax errors in SQLite FTS.
+ */
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
 class SnippetRepositoryImpl(

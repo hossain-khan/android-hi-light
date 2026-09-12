@@ -12,6 +12,28 @@ import java.nio.charset.CharacterCodingException
 import java.nio.charset.CodingErrorAction
 import java.nio.charset.StandardCharsets
 
+/**
+ * Processes incoming Android system intents ([Intent.ACTION_SEND] and [Intent.ACTION_VIEW])
+ * and converts external text or file content into persisted snippets.
+ *
+ * ### Architectural Role & Invariants:
+ * 1. **Zero Broad Permissions**: The app requests only the `INTERNET` permission. File intake from
+ *    external applications relies exclusively on scoped content URIs supplied directly through the
+ *    intent mechanism, resolved via [ContentResolver.openInputStream].
+ * 2. **OOM & Resource Protection**: To prevent `OutOfMemoryError` when opening unbounded external
+ *    files (e.g. accidental huge log or binary files), [readTextFromUri] enforces a strict memory
+ *    guard ([MAX_FILE_READ_BYTES] = 512 KB). Any file exceeding this cap is rejected gracefully.
+ * 3. **Encoding & Text Sanitization**:
+ *    - Decodes incoming byte streams strictly as UTF-8, replacing unmappable or malformed byte sequences
+ *      with replacement characters (`\uFFFD`) rather than crashing.
+ *    - Uses [IntentParser] to clean raw shared text, extract embedded code fences, strip trailing whitespace,
+ *      and derive an appropriate language or filename title.
+ * 4. **Persistence Contract**:
+ *    - Parsed snippets are saved to [SnippetRepository] with `isSaved = false` (as recents), so they appear
+ *      immediately in the Recents tab without cluttering the user's permanent saved notebook.
+ *    - Returns [IntentResult.Success] containing the new snippet ID so callers (e.g. `MainActivity`)
+ *      can navigate directly to `SnippetDetailScreen`.
+ */
 object IntentHandler {
     /**
      * Maximum file size in bytes that HiLight will buffer from ACTION_VIEW (512 KB).

@@ -53,7 +53,24 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
 /**
- * Main activity for the application, demonstrating Metro constructor injection for Activities.
+ * Root activity and primary host for the HiLight application.
+ *
+ * ### Architectural Responsibilities:
+ * 1. **Metro Dependency Injection**: Instantiated via [ComposeAppComponentFactory] with Metro constructor injection
+ *    ([ActivityKey], [ContributesIntoMap]).
+ * 2. **Edge-to-Edge & Theming**: Applies [enableEdgeToEdge] and observes [SettingsRepository.settings] to dynamically
+ *    switch between Light, Dark, and System theme modes wrapped in [HiLightTheme] and [HiLightHighlightProvider].
+ * 3. **Circuit Navigation & Adaptive Scaffold**:
+ *    - Uses Material 3 Expressive [NavigationSuiteScaffold] to adapt between navigation bar (compact/phone)
+ *      and navigation rail (expanded/tablet).
+ *    - Top-level tabs ([SnippetListScreen], [ChatScreen], [ShowcaseScreen], [SettingsScreen]) are managed by
+ *      resetting the navigation stack root via `navigator.resetRoot(screen)` to prevent unbounded backstack growth.
+ *    - Screen transitions and predictive/gesture back navigation are decorated via [SharedElementTransitionLayout]
+ *      and [GestureNavigationDecorationFactory].
+ *    - In-app overlays (dialogs, sheets) are hosted globally via [ContentWithOverlays].
+ * 4. **System Intent Handling**: Intercepts Android [Intent.ACTION_SEND] and [Intent.ACTION_VIEW] sharing intents
+ *    (both in [onCreate] and [onNewIntent]) via [IntentHandler], saving incoming code snippets to the repository
+ *    and smoothly navigating directly to [SnippetDetailScreen]. Also accepts debug configuration intent extras for chat.
  */
 @ActivityKey(MainActivity::class)
 @ContributesIntoMap(AppScope::class, binding = binding<Activity>())

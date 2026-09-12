@@ -17,6 +17,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Centralized Circuit Screens Documentation & Architecture Rationale (`:core:screens`)**:
   - Added architectural rationale header in `Screens.kt` documenting why all Circuit `Screen` keys reside in `:core:screens` (strict feature decoupling, prevention of feature-to-feature dependencies, and compile-time type-safe cross-feature navigation).
   - Added comprehensive KDoc for each screen destination (`SnippetListScreen`, `SnippetDetailScreen`, `SnippetEditorScreen`, `ChatScreen`, `ShowcaseScreen`, `SettingsScreen`, `OssLicensesScreen`) detailing ownership, parameters, and navigation flows.
+- **Architectural Decisions & Invariants Documentation (`:app`, `:core:data`, `:core:network`, `:core:highlight`, `:core:export`, `:build-logic`)**:
+  - Documented `MainActivity` navigation root resetting, intent routing lifecycle, and adaptive scaffold architecture.
+  - Documented `IntentHandler` zero-permission policy, 512 KB memory limit against OOM, and UTF-8 sanitization.
+  - Documented `SnippetRepositoryImpl` deterministic 50-item recents pruning rule, thread confinement, and content-addressable matching.
+  - Documented `ChatStreamingClientImpl` zero-dependency OkHttp Server-Sent Events (SSE) streaming engine, 90-second timeouts, and resilient wire format error decoding.
+  - Documented `ChatRepositoryImpl` dynamic provider dispatching and incremental token accumulation flow.
+  - Documented `WebViewPrewarmer` Decision D11 background WebView pre-warming to eliminate cold-start latency.
+  - Documented `SnippetImageExporter` zero-storage-permission cache directory and `FileProvider` sharing architecture.
+  - Documented `AndroidFeatureConventionPlugin` feature isolation boundaries, automatic core wiring, and KSP-free Metro Circuit codegen.
 
 ### Changed
 - **Bottom Navigation Icons (`:app`)**:
