@@ -37,7 +37,7 @@ implementer is authorised to make alone. Ambiguity is a defect; deferral is a de
 | [M3](M3-utility-loop.md) | 1 | **Internal testing** | Snippet list / detail / editor / settings, intent routing | Complete |
 | [M4](M4-showcase.md) | 4 (pulled forward) | **Internal testing** | Showcase gallery, theme switcher, language matrix, streaming replay | Complete |
 | [M5](M5-chat-and-streaming.md) | 2 | Closed testing | Chat, streaming, Cloudflare API, BYOK (OpenRouter & OpenCode), markdown renderer | Complete |
-| M6 | 3 | Open testing | Export-as-image (built in `:core:export`), URL import, shared elements, `:benchmark` | In Progress |
+| [M6](M6-github-gist-integration.md) | 3 | Open testing | GitHub Gist Integration (Retrofit, Room cache, PAT auth, multi-file viewer, CRUD, import/export) | Ready for Implementation |
 
 **Ordering is strictly sequential.** Each milestone's preconditions name the milestones that must be
 merged first. Nothing in M0–M3 is parallelisable across milestones; work *within* a milestone is
