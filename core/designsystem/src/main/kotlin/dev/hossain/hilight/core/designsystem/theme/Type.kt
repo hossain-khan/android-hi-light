@@ -85,3 +85,16 @@ val MonospaceCodeStyle =
         lineHeight = 18.sp,
         letterSpacing = 0.sp,
     )
+
+/**
+ * Resolves a monospace font family name string from user appearance settings
+ * to a Compose [FontFamily].
+ */
+fun resolveMonospaceFontFamily(family: String): FontFamily =
+    when (family.lowercase()) {
+        "monospace", "default" -> FontFamily.Monospace
+        "sans-serif" -> FontFamily.SansSerif
+        "serif" -> FontFamily.Serif
+        "cursive" -> FontFamily.Cursive
+        else -> FontFamily.Monospace
+    }

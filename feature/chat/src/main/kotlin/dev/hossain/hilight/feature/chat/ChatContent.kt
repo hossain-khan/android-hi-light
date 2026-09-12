@@ -82,6 +82,7 @@ import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
 import dev.hossain.hilight.core.designsystem.theme.ThemePreviews
 import dev.hossain.hilight.core.export.SnippetExportBottomSheet
 import dev.hossain.hilight.core.highlight.ui.StreamingMarkdown
+import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.model.ChatSegment
 import dev.hossain.hilight.core.model.snippetFingerprint
 import dev.hossain.hilight.core.screens.ChatScreen
@@ -272,6 +273,7 @@ fun ChatContent(
                         ) { message ->
                             ChatMessageItem(
                                 message = message,
+                                appearanceSettings = state.appearanceSettings,
                                 isSnippetSaved = { code ->
                                     snippetFingerprint(code) in state.savedSnippetFingerprints
                                 },
@@ -328,6 +330,7 @@ fun ChatContent(
             code = code,
             language = lang ?: "kotlin",
             title = "AI Snippet",
+            appearanceSettings = state.appearanceSettings,
             onDismissRequest = { exportSegment = null },
         )
     }
@@ -381,6 +384,7 @@ private fun LanguageSelectorChip(
 @Composable
 private fun ChatMessageItem(
     message: ChatUiMessage,
+    appearanceSettings: AppearanceSettings = AppearanceSettings.Default,
     isSnippetSaved: (String) -> Boolean,
     onSaveToNotebook: (String, String?) -> Unit,
     onOpenInEditor: (String) -> Unit,
@@ -452,6 +456,7 @@ private fun ChatMessageItem(
                     } else {
                         StreamingMarkdown(
                             content = message.rawText,
+                            appearanceSettings = appearanceSettings,
                             isSnippetSaved = isSnippetSaved,
                             onSaveToNotebook = onSaveToNotebook,
                             onOpenInEditor = onOpenInEditor,

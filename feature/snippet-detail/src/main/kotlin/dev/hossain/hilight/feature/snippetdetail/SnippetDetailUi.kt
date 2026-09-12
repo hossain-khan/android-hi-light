@@ -297,6 +297,7 @@ fun SnippetDetailContent(
             title = snippet.title,
             initialThemeId = state.appearanceSettings.darkThemeId,
             initialShowLineNumbers = state.appearanceSettings.showLineNumbers,
+            appearanceSettings = state.appearanceSettings,
             onExportGist = { state.eventSink(SnippetDetailEvent.ExportToGist) },
             onDismissRequest = { showExportSheet = false },
         )

@@ -31,6 +31,7 @@ import com.mikepenz.markdown.compose.components.markdownComponents
 import com.mikepenz.markdown.m3.markdownColor
 import com.mikepenz.markdown.m3.markdownTypography
 import com.mikepenz.markdown.model.rememberMarkdownState
+import dev.hossain.hilight.core.highlight.provider.LocalAppearanceSettings
 import dev.hossain.hilight.core.model.AppearanceSettings
 import kotlinx.coroutines.launch
 import org.intellij.markdown.MarkdownTokenTypes
@@ -51,7 +52,7 @@ import org.intellij.markdown.ast.ASTNode
 fun StreamingMarkdown(
     content: String,
     modifier: Modifier = Modifier,
-    appearanceSettings: AppearanceSettings = AppearanceSettings.Default,
+    appearanceSettings: AppearanceSettings = LocalAppearanceSettings.current,
     fallbackLanguage: String? = null,
     isSnippetSaved: ((code: String) -> Boolean)? = null,
     onSaveToNotebook: ((code: String, language: String?) -> Unit)? = null,

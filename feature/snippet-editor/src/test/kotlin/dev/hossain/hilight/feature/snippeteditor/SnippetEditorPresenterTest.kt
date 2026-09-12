@@ -3,9 +3,11 @@ package dev.hossain.hilight.feature.snippeteditor
 import com.slack.circuit.test.FakeNavigator
 import com.slack.circuit.test.presenterTestOf
 import dev.hossain.hilight.core.highlight.detection.DetectionResult
+import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.model.Snippet
 import dev.hossain.hilight.core.model.Tag
 import dev.hossain.hilight.core.screens.SnippetEditorScreen
+import dev.hossain.hilight.core.testing.FakeSettingsRepository
 import dev.hossain.hilight.core.testing.FakeSnippetRepository
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -15,6 +17,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SnippetEditorPresenterTest {
+    private val settingsRepository = FakeSettingsRepository()
     private val testSnippet =
         Snippet(
             id = 42L,
@@ -44,6 +47,7 @@ class SnippetEditorPresenterTest {
                     navigator = navigator,
                     snippetRepository = snippetRepo,
                     languageDetector = stubDetector,
+                    settingsRepository = settingsRepository,
                 )
 
             presenterTestOf({ presenter.present() }) {
@@ -74,6 +78,7 @@ class SnippetEditorPresenterTest {
                     navigator = navigator,
                     snippetRepository = snippetRepo,
                     languageDetector = stubDetector,
+                    settingsRepository = settingsRepository,
                 )
 
             presenterTestOf({ presenter.present() }) {
@@ -100,6 +105,7 @@ class SnippetEditorPresenterTest {
                     navigator = navigator,
                     snippetRepository = snippetRepo,
                     languageDetector = lowConfidenceDetector,
+                    settingsRepository = settingsRepository,
                 )
 
             presenterTestOf({ presenter.present() }) {
@@ -129,6 +135,7 @@ class SnippetEditorPresenterTest {
                     navigator = navigator,
                     snippetRepository = snippetRepo,
                     languageDetector = highConfidenceDetector,
+                    settingsRepository = settingsRepository,
                 )
 
             presenterTestOf({ presenter.present() }) {
@@ -151,6 +158,7 @@ class SnippetEditorPresenterTest {
                     navigator = navigator,
                     snippetRepository = snippetRepo,
                     languageDetector = stubDetector,
+                    settingsRepository = settingsRepository,
                 )
 
             presenterTestOf({ presenter.present() }) {
@@ -183,6 +191,7 @@ class SnippetEditorPresenterTest {
                     navigator = navigator,
                     snippetRepository = snippetRepo,
                     languageDetector = stubDetector,
+                    settingsRepository = settingsRepository,
                 )
 
             presenterTestOf({ presenter.present() }) {
@@ -220,6 +229,7 @@ class SnippetEditorPresenterTest {
                     navigator = navigator,
                     snippetRepository = snippetRepo,
                     languageDetector = stubDetector,
+                    settingsRepository = settingsRepository,
                 )
 
             presenterTestOf({ presenter.present() }) {
@@ -260,6 +270,7 @@ class SnippetEditorPresenterTest {
                     navigator = navigator,
                     snippetRepository = snippetRepo,
                     languageDetector = stubDetector,
+                    settingsRepository = settingsRepository,
                 )
 
             presenterTestOf({ presenter.present() }) {
@@ -282,6 +293,7 @@ class SnippetEditorPresenterTest {
                     navigator = navigator,
                     snippetRepository = snippetRepo,
                     languageDetector = stubDetector,
+                    settingsRepository = settingsRepository,
                 )
 
             presenterTestOf({ presenter.present() }) {
@@ -298,6 +310,33 @@ class SnippetEditorPresenterTest {
                 withTwo.eventSink(SnippetEditorEvent.RemoveTag("compose"))
                 val afterRemove = awaitItem()
                 assertEquals(listOf("kotlin"), afterRemove.tags)
+            }
+        }
+
+    @Test
+    fun appearance_settings_are_observed_and_passed_to_state() =
+        runTest {
+            val navigator = FakeNavigator(SnippetEditorScreen())
+            val snippetRepo = FakeSnippetRepository()
+            val presenter =
+                SnippetEditorPresenter(
+                    screen = SnippetEditorScreen(),
+                    navigator = navigator,
+                    snippetRepository = snippetRepo,
+                    languageDetector = stubDetector,
+                    settingsRepository = settingsRepository,
+                )
+
+            presenterTestOf({ presenter.present() }) {
+                val initial = awaitItem()
+                assertEquals(AppearanceSettings.Default, initial.appearanceSettings)
+
+                val custom = AppearanceSettings.Default.copy(fontSize = 18, showLineNumbers = false)
+                settingsRepository.updateSettings(custom)
+
+                val updatedState = awaitItem()
+                assertEquals(18, updatedState.appearanceSettings.fontSize)
+                assertFalse(updatedState.appearanceSettings.showLineNumbers)
             }
         }
 }

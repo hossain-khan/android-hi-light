@@ -12,6 +12,8 @@ import androidx.compose.ui.unit.sp
 import dev.hossain.highlight.ui.ExperimentalHighlightApi
 import dev.hossain.highlight.ui.SyntaxHighlightedTextEditor
 import dev.hossain.hilight.core.designsystem.theme.MonospaceCodeStyle
+import dev.hossain.hilight.core.designsystem.theme.resolveMonospaceFontFamily
+import dev.hossain.hilight.core.highlight.provider.LocalAppearanceSettings
 import dev.hossain.hilight.core.model.AppearanceSettings
 
 /**
@@ -26,16 +28,21 @@ fun CodeEditor(
     onValueChange: (TextFieldValue) -> Unit,
     language: String,
     modifier: Modifier = Modifier,
-    appearanceSettings: AppearanceSettings = AppearanceSettings.Default,
+    appearanceSettings: AppearanceSettings = LocalAppearanceSettings.current,
 ) {
     val fontSize = appearanceSettings.fontSize.sp
     val lineHeight = (appearanceSettings.fontSize * 1.45f).sp
+    val fontFamily =
+        remember(appearanceSettings.monospaceFamily) {
+            resolveMonospaceFontFamily(appearanceSettings.monospaceFamily)
+        }
 
     val effectiveTextStyle =
-        remember(fontSize, lineHeight) {
+        remember(fontSize, lineHeight, fontFamily) {
             MonospaceCodeStyle.copy(
                 fontSize = fontSize,
                 lineHeight = lineHeight,
+                fontFamily = fontFamily,
             )
         }
 

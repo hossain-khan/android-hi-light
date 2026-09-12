@@ -9,7 +9,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import com.slack.circuit.codegen.annotations.CircuitInject
 import com.slack.circuit.runtime.Navigator
+import dev.hossain.hilight.core.data.SettingsRepository
 import dev.hossain.hilight.core.data.SnippetRepository
+import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.model.Snippet
 import dev.hossain.hilight.core.screens.ChatScreen
 import dev.hossain.hilight.core.screens.GistListScreen
@@ -25,8 +27,10 @@ import kotlinx.coroutines.launch
 fun SnippetListPresenter(
     navigator: Navigator,
     snippetRepository: SnippetRepository,
+    settingsRepository: SettingsRepository,
 ): SnippetListState {
     val coroutineScope = rememberCoroutineScope()
+    val appearanceSettings by settingsRepository.settings.collectAsState(initial = AppearanceSettings.Default)
     var selectedSection by remember { mutableStateOf(SnippetSection.RECENTS) }
     var searchQuery by remember { mutableStateOf("") }
     var selectedLanguage by remember { mutableStateOf<String?>(null) }
@@ -79,6 +83,7 @@ fun SnippetListPresenter(
         availableLanguages = availableLanguages,
         availableTags = availableTags,
         isLoading = false,
+        appearanceSettings = appearanceSettings,
         eventSink = { event ->
             when (event) {
                 is SnippetListEvent.SelectSection -> {

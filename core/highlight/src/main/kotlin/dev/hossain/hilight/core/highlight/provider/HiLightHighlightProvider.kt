@@ -2,16 +2,24 @@ package dev.hossain.hilight.core.highlight.provider
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import dev.hossain.highlight.ui.HighlightThemeProvider
 import dev.hossain.hilight.core.highlight.theme.HiLightThemeRegistry
 import dev.hossain.hilight.core.model.AppearanceSettings
 
 /**
+ * Composition local providing the active [AppearanceSettings] across the UI hierarchy.
+ */
+val LocalAppearanceSettings = compositionLocalOf { AppearanceSettings.Default }
+
+/**
  * Root-level highlight provider for HiLight.
  *
  * Wraps [HighlightThemeProvider] to mount a single shared WebView highlighting engine
- * for the entire application lifetime (Decision D11).
+ * for the entire application lifetime (Decision D11) and provides [LocalAppearanceSettings]
+ * to all compose highlight components in the hierarchy.
  *
  * ## Lifecycle & Architecture (Decision D11)
  * Mounting at the application root guarantees:
@@ -64,10 +72,14 @@ fun HiLightHighlightProvider(
             )
         }
 
-    HighlightThemeProvider(
-        darkTheme = darkTheme,
-        lightHighlightTheme = lightTheme,
-        darkHighlightTheme = darkHighlightTheme,
-        content = content,
-    )
+    CompositionLocalProvider(
+        LocalAppearanceSettings provides appearanceSettings,
+    ) {
+        HighlightThemeProvider(
+            darkTheme = darkTheme,
+            lightHighlightTheme = lightTheme,
+            darkHighlightTheme = darkHighlightTheme,
+            content = content,
+        )
+    }
 }

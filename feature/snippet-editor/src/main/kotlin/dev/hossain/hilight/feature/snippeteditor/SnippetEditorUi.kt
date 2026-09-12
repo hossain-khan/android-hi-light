@@ -318,6 +318,7 @@ fun SnippetEditorContent(
                         state.eventSink(SnippetEditorEvent.CodeChanged(newValue.text))
                     },
                     language = state.language.ifBlank { "plaintext" },
+                    appearanceSettings = state.appearanceSettings,
                     modifier = Modifier.fillMaxSize(),
                 )
             }

@@ -3,6 +3,7 @@ package dev.hossain.hilight.feature.snippetlist
 import com.google.common.truth.Truth.assertThat
 import com.slack.circuit.test.FakeNavigator
 import com.slack.circuit.test.presenterTestOf
+import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.model.Snippet
 import dev.hossain.hilight.core.model.Tag
 import dev.hossain.hilight.core.screens.ChatScreen
@@ -10,11 +11,13 @@ import dev.hossain.hilight.core.screens.GistListScreen
 import dev.hossain.hilight.core.screens.SnippetDetailScreen
 import dev.hossain.hilight.core.screens.SnippetEditorScreen
 import dev.hossain.hilight.core.screens.SnippetListScreen
+import dev.hossain.hilight.core.testing.FakeSettingsRepository
 import dev.hossain.hilight.core.testing.FakeSnippetRepository
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
 class SnippetListPresenterTest {
+    private val settingsRepository = FakeSettingsRepository()
     private val sampleSnippets =
         listOf(
             Snippet(
@@ -47,7 +50,7 @@ class SnippetListPresenterTest {
             val repository = FakeSnippetRepository(sampleSnippets)
             val navigator = FakeNavigator(root = SnippetListScreen)
 
-            presenterTestOf({ SnippetListPresenter(navigator, repository) }) {
+            presenterTestOf({ SnippetListPresenter(navigator, repository, settingsRepository) }) {
                 val initial = awaitItem()
                 assertThat(initial.selectedSection).isEqualTo(SnippetSection.RECENTS)
 
@@ -65,7 +68,7 @@ class SnippetListPresenterTest {
             val repository = FakeSnippetRepository(sampleSnippets)
             val navigator = FakeNavigator(root = SnippetListScreen)
 
-            presenterTestOf({ SnippetListPresenter(navigator, repository) }) {
+            presenterTestOf({ SnippetListPresenter(navigator, repository, settingsRepository) }) {
                 awaitItem() // initial
                 var state = awaitItem() // recents populated
                 assertThat(state.selectedSection).isEqualTo(SnippetSection.RECENTS)
@@ -90,7 +93,7 @@ class SnippetListPresenterTest {
             val repository = FakeSnippetRepository(sampleSnippets)
             val navigator = FakeNavigator(root = SnippetListScreen)
 
-            presenterTestOf({ SnippetListPresenter(navigator, repository) }) {
+            presenterTestOf({ SnippetListPresenter(navigator, repository, settingsRepository) }) {
                 awaitItem() // initial
                 var state = awaitItem() // recents populated
                 assertThat(state.snippets).hasSize(1)
@@ -112,7 +115,7 @@ class SnippetListPresenterTest {
             val repository = FakeSnippetRepository(sampleSnippets)
             val navigator = FakeNavigator(root = SnippetListScreen)
 
-            presenterTestOf({ SnippetListPresenter(navigator, repository) }) {
+            presenterTestOf({ SnippetListPresenter(navigator, repository, settingsRepository) }) {
                 awaitItem() // initial
                 var state = awaitItem() // recents populated
                 assertThat(state.snippets).hasSize(1)
@@ -135,7 +138,7 @@ class SnippetListPresenterTest {
             val repository = FakeSnippetRepository(sampleSnippets)
             val navigator = FakeNavigator(root = SnippetListScreen)
 
-            presenterTestOf({ SnippetListPresenter(navigator, repository) }) {
+            presenterTestOf({ SnippetListPresenter(navigator, repository, settingsRepository) }) {
                 awaitItem() // initial
                 val state = awaitItem() // populated
                 state.eventSink(SnippetListEvent.SnippetClicked(1L))
@@ -149,7 +152,7 @@ class SnippetListPresenterTest {
             val repository = FakeSnippetRepository(sampleSnippets)
             val navigator = FakeNavigator(root = SnippetListScreen)
 
-            presenterTestOf({ SnippetListPresenter(navigator, repository) }) {
+            presenterTestOf({ SnippetListPresenter(navigator, repository, settingsRepository) }) {
                 awaitItem() // initial
                 val state = awaitItem() // populated
                 state.eventSink(SnippetListEvent.CreateSnippetClicked)
@@ -163,7 +166,7 @@ class SnippetListPresenterTest {
             val repository = FakeSnippetRepository(sampleSnippets)
             val navigator = FakeNavigator(root = SnippetListScreen)
 
-            presenterTestOf({ SnippetListPresenter(navigator, repository) }) {
+            presenterTestOf({ SnippetListPresenter(navigator, repository, settingsRepository) }) {
                 awaitItem() // initial
                 val state = awaitItem() // populated
                 state.eventSink(SnippetListEvent.ToggleSave(snippetId = 1L, isSaved = true))
@@ -180,7 +183,7 @@ class SnippetListPresenterTest {
             val repository = FakeSnippetRepository(sampleSnippets)
             val navigator = FakeNavigator(root = SnippetListScreen)
 
-            presenterTestOf({ SnippetListPresenter(navigator, repository) }) {
+            presenterTestOf({ SnippetListPresenter(navigator, repository, settingsRepository) }) {
                 awaitItem() // initial
                 val state = awaitItem() // populated
                 state.eventSink(SnippetListEvent.AskAiAssistantClicked)
@@ -194,11 +197,31 @@ class SnippetListPresenterTest {
             val repository = FakeSnippetRepository(sampleSnippets)
             val navigator = FakeNavigator(root = SnippetListScreen)
 
-            presenterTestOf({ SnippetListPresenter(navigator, repository) }) {
+            presenterTestOf({ SnippetListPresenter(navigator, repository, settingsRepository) }) {
                 awaitItem() // initial
                 val state = awaitItem() // populated
                 state.eventSink(SnippetListEvent.OpenGistsClicked)
                 assertThat(navigator.awaitNextScreen()).isEqualTo(GistListScreen)
+            }
+        }
+
+    @Test
+    fun `appearance settings are observed and passed to state`() =
+        runTest {
+            val repository = FakeSnippetRepository(sampleSnippets)
+            val navigator = FakeNavigator(root = SnippetListScreen)
+
+            presenterTestOf({ SnippetListPresenter(navigator, repository, settingsRepository) }) {
+                awaitItem() // initial
+                val state = awaitItem() // populated
+                assertThat(state.appearanceSettings).isEqualTo(AppearanceSettings.Default)
+
+                val custom = AppearanceSettings.Default.copy(fontSize = 18, showLineNumbers = false)
+                settingsRepository.updateSettings(custom)
+
+                val updatedState = awaitItem()
+                assertThat(updatedState.appearanceSettings.fontSize).isEqualTo(18)
+                assertThat(updatedState.appearanceSettings.showLineNumbers).isFalse()
             }
         }
 }

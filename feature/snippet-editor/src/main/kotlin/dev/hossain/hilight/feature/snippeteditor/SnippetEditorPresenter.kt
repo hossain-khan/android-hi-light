@@ -2,6 +2,7 @@ package dev.hossain.hilight.feature.snippeteditor
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -10,8 +11,10 @@ import androidx.compose.runtime.setValue
 import com.slack.circuit.codegen.annotations.CircuitInject
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
+import dev.hossain.hilight.core.data.SettingsRepository
 import dev.hossain.hilight.core.data.SnippetRepository
 import dev.hossain.hilight.core.highlight.detection.LanguageDetector
+import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.model.Snippet
 import dev.hossain.hilight.core.model.SnippetDraft
 import dev.hossain.hilight.core.model.SnippetSource
@@ -29,6 +32,7 @@ class SnippetEditorPresenter(
     @Assisted private val navigator: Navigator,
     private val snippetRepository: SnippetRepository,
     private val languageDetector: CodeLanguageDetector,
+    private val settingsRepository: SettingsRepository,
 ) : Presenter<SnippetEditorState> {
     @CircuitInject(SnippetEditorScreen::class, AppScope::class)
     @AssistedFactory
@@ -42,6 +46,7 @@ class SnippetEditorPresenter(
     @Composable
     override fun present(): SnippetEditorState {
         val scope = rememberCoroutineScope()
+        val appearanceSettings by settingsRepository.settings.collectAsState(initial = AppearanceSettings.Default)
         var isLoaded by remember { mutableStateOf(screen.id == null) }
         var initialSnippet by remember { mutableStateOf<Snippet?>(null) }
 
@@ -119,6 +124,7 @@ class SnippetEditorPresenter(
             isLoading = !isLoaded,
             showDiscardDialog = showDiscardDialog,
             showLanguagePicker = showLanguagePicker,
+            appearanceSettings = appearanceSettings,
             eventSink = { event ->
                 when (event) {
                     is SnippetEditorEvent.TitleChanged -> {

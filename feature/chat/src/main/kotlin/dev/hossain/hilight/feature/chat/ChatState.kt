@@ -2,6 +2,7 @@ package dev.hossain.hilight.feature.chat
 
 import com.slack.circuit.runtime.CircuitUiEvent
 import com.slack.circuit.runtime.CircuitUiState
+import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.model.ChatSegment
 
 /**
@@ -27,6 +28,7 @@ data class ChatState(
     val snackbarMessage: String?,
     val providerSubtitle: String = "Gemma on Cloudflare AI",
     val savedSnippetFingerprints: Set<String> = emptySet(),
+    val appearanceSettings: AppearanceSettings = AppearanceSettings.Default,
     val eventSink: (ChatEvent) -> Unit,
 ) : CircuitUiState
 

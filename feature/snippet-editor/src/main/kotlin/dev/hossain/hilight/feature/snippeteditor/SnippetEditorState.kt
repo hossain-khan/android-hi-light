@@ -3,6 +3,7 @@ package dev.hossain.hilight.feature.snippeteditor
 import androidx.compose.runtime.Immutable
 import com.slack.circuit.runtime.CircuitUiEvent
 import com.slack.circuit.runtime.CircuitUiState
+import dev.hossain.hilight.core.model.AppearanceSettings
 
 @Immutable
 data class SnippetEditorState(
@@ -16,6 +17,7 @@ data class SnippetEditorState(
     val isLoading: Boolean = false,
     val showDiscardDialog: Boolean = false,
     val showLanguagePicker: Boolean = false,
+    val appearanceSettings: AppearanceSettings = AppearanceSettings.Default,
     val eventSink: (SnippetEditorEvent) -> Unit,
 ) : CircuitUiState
 

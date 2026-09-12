@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.hossain.hilight.core.designsystem.component.LanguageChip
 import dev.hossain.hilight.core.designsystem.theme.MonospaceCodeStyle
+import dev.hossain.hilight.core.highlight.provider.LocalAppearanceSettings
 import dev.hossain.hilight.core.highlight.theme.HiLightThemeRegistry
 import dev.hossain.hilight.core.highlight.ui.CodeBlock
 import dev.hossain.hilight.core.model.AppearanceSettings
@@ -100,13 +101,14 @@ fun rememberExportCardWidth(
     return remember(code, config.showLineNumbers, config.paddingDp, density) {
         val lines = code.lines()
         val longestLine = lines.maxByOrNull { it.length } ?: ""
-        val textLayoutResult =
-            textMeasurer.measure(
-                text = AnnotatedString(longestLine),
-                style = textStyle,
-            )
-        val measuredWidthDp = with(density) { textLayoutResult.size.width.toDp() }
-        // In monospace fonts, each character width is approximately 62% of font size.
+        val measuredWidthDp =
+            with(density) {
+                textMeasurer
+                    .measure(longestLine, textStyle)
+                    .size.width
+                    .toDp()
+            }
+        // Fallback for headless environments: each monospace character is ~0.62 of font size
         // This ensures reliable sizing even in headless test environments (e.g. Robolectric)
         // where native font metrics may measure to 0.
         val charWidthDp = (fontSize.value * 0.62f).dp
@@ -149,6 +151,7 @@ fun ExportableSnippetCard(
     modifier: Modifier = Modifier,
     prebuiltHighlight: AnnotatedString? = null,
     cardWidth: Dp? = null,
+    appearanceSettings: AppearanceSettings = LocalAppearanceSettings.current,
 ) {
     val effectiveCardWidth = cardWidth ?: rememberExportCardWidth(code, config)
     val resolvedTheme =
@@ -156,9 +159,9 @@ fun ExportableSnippetCard(
             HiLightThemeRegistry.resolve(config.themeId)
         }
 
-    val appearanceSettings =
-        remember(config.showLineNumbers) {
-            AppearanceSettings.Default.copy(
+    val effectiveAppearanceSettings =
+        remember(config.showLineNumbers, appearanceSettings) {
+            appearanceSettings.copy(
                 showLineNumbers = config.showLineNumbers,
                 fontSize = 13,
                 softWrap = false,
@@ -263,7 +266,7 @@ fun ExportableSnippetCard(
                         CodeBlock(
                             code = code,
                             language = language,
-                            appearanceSettings = appearanceSettings,
+                            appearanceSettings = effectiveAppearanceSettings,
                             highlightTheme = resolvedTheme,
                             prebuiltHighlight = prebuiltHighlight,
                             showLanguage = config.showLanguage,
@@ -296,7 +299,7 @@ fun ExportableSnippetCard(
             CodeBlock(
                 code = code,
                 language = language,
-                appearanceSettings = appearanceSettings,
+                appearanceSettings = effectiveAppearanceSettings,
                 highlightTheme = resolvedTheme,
                 prebuiltHighlight = prebuiltHighlight,
                 showLanguage = config.showLanguage,

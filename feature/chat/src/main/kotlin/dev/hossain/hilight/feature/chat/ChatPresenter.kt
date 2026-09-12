@@ -10,7 +10,9 @@ import androidx.compose.runtime.setValue
 import com.slack.circuit.codegen.annotations.CircuitInject
 import com.slack.circuit.runtime.Navigator
 import dev.hossain.hilight.core.data.ChatRepository
+import dev.hossain.hilight.core.data.SettingsRepository
 import dev.hossain.hilight.core.data.SnippetRepository
+import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.model.ChatMessage
 import dev.hossain.hilight.core.model.ChatProvider
 import dev.hossain.hilight.core.model.ChatRole
@@ -34,9 +36,11 @@ fun ChatPresenter(
     navigator: Navigator,
     chatRepository: ChatRepository,
     snippetRepository: SnippetRepository,
+    settingsRepository: SettingsRepository,
 ): ChatState {
     val coroutineScope = rememberCoroutineScope()
     val chatSettings by chatRepository.chatSettings.collectAsState(initial = ChatSettings.Default)
+    val appearanceSettings by settingsRepository.settings.collectAsState(initial = AppearanceSettings.Default)
     val savedSnippets by snippetRepository.saved.collectAsState(initial = emptyList())
     val savedSnippetFingerprints =
         remember(savedSnippets) {
@@ -171,6 +175,7 @@ fun ChatPresenter(
         snackbarMessage = snackbarMessage,
         providerSubtitle = providerSubtitle,
         savedSnippetFingerprints = savedSnippetFingerprints,
+        appearanceSettings = appearanceSettings,
     ) { event ->
         when (event) {
             is ChatEvent.UpdateInput -> {

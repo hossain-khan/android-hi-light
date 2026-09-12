@@ -3,6 +3,7 @@ package dev.hossain.hilight.feature.snippetlist
 import androidx.compose.runtime.Immutable
 import com.slack.circuit.runtime.CircuitUiEvent
 import com.slack.circuit.runtime.CircuitUiState
+import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.model.Snippet
 
 enum class SnippetSection {
@@ -20,6 +21,7 @@ data class SnippetListState(
     val availableLanguages: List<String> = emptyList(),
     val availableTags: List<String> = emptyList(),
     val isLoading: Boolean = false,
+    val appearanceSettings: AppearanceSettings = AppearanceSettings.Default,
     val eventSink: (SnippetListEvent) -> Unit = {},
 ) : CircuitUiState
 

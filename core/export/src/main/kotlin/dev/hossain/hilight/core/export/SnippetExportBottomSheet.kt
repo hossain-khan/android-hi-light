@@ -41,7 +41,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import dev.hossain.hilight.core.highlight.provider.LocalAppearanceSettings
 import dev.hossain.hilight.core.highlight.theme.HiLightThemeRegistry
+import dev.hossain.hilight.core.model.AppearanceSettings
 import kotlinx.coroutines.launch
 
 /**
@@ -58,6 +60,7 @@ fun SnippetExportBottomSheet(
     modifier: Modifier = Modifier,
     initialThemeId: String = "atom-one-dark",
     initialShowLineNumbers: Boolean = true,
+    appearanceSettings: AppearanceSettings = LocalAppearanceSettings.current,
     onExportGist: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
@@ -148,6 +151,7 @@ fun SnippetExportBottomSheet(
                         title = title,
                         config = config,
                         cardWidth = cardWidth,
+                        appearanceSettings = appearanceSettings,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }

@@ -297,6 +297,7 @@ fun SnippetList(
                                     CodeBlock(
                                         code = snippet.code.take(400),
                                         language = snippet.language.orEmpty(),
+                                        appearanceSettings = state.appearanceSettings,
                                     )
                                 },
                             )

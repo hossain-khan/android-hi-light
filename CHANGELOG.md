@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Universal User Appearance Settings Propagation for Syntax Highlighting (`:core:highlight`, `:core:designsystem`, `:core:export`, `:feature:snippet-list`, `:feature:snippet-editor`, `:feature:chat`, `:feature:gist`)**:
+  - Added `LocalAppearanceSettings` composition local in `HiLightHighlightProvider` providing an ambient fallback for all `dev.hossain:compose-highlight` components across the entire Compose hierarchy.
+  - Added `resolveMonospaceFontFamily` in `:core:designsystem` mapping user-selected font families (`"default"`, `"monospace"`, `"sans-serif"`, `"serif"`, `"cursive"`) to Compose `FontFamily` instances.
+  - Updated `CodeBlock`, `CodeEditor`, `StreamingCodeBlock`, and `StreamingMarkdown` in `:core:highlight` to default to `LocalAppearanceSettings.current` and honor font size, line height, font family, line numbering, soft wrap, and syntax themes everywhere they are used.
+  - Updated `ExportableSnippetCard` and `SnippetExportBottomSheet` in `:core:export` to accept and forward `AppearanceSettings` while adhering to card-specific export overrides.
+  - Connected `SettingsRepository.settings` flow into Circuit presenters across all feature modules (`SnippetListPresenter`, `SnippetEditorPresenter`, `ChatPresenter`, `GistDetailPresenter`, `GistEditorPresenter`), exposing `appearanceSettings` in their states and passing down to UI components.
+  - Updated presenter unit tests with fake settings repositories and verified screenshot fidelity with Roborazzi.
 - **GitHub Gist Feature Module & Circuit Navigation (`:feature:gist`, `:core:screens`, `:feature:snippet-list`, `:feature:settings`)**:
   - Created dedicated `:feature:gist` module adhering strictly to decoupled multi-module boundaries.
   - Added Circuit screen destinations in `:core:screens`: `GitHubAuthScreen`, `GistListScreen`, `GistDetailScreen`, and `GistEditorScreen`.

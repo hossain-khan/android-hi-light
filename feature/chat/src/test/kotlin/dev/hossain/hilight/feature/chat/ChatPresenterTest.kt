@@ -4,12 +4,14 @@ import com.google.common.truth.Truth.assertThat
 import com.slack.circuit.test.FakeNavigator
 import com.slack.circuit.test.presenterTestOf
 import dev.hossain.hilight.core.data.ChatRepository
+import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.model.ChatMessage
 import dev.hossain.hilight.core.model.ChatSegment
 import dev.hossain.hilight.core.model.ChatSettings
 import dev.hossain.hilight.core.model.snippetFingerprint
 import dev.hossain.hilight.core.screens.ChatScreen
 import dev.hossain.hilight.core.screens.SnippetEditorScreen
+import dev.hossain.hilight.core.testing.FakeSettingsRepository
 import dev.hossain.hilight.core.testing.FakeSnippetRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,6 +20,8 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
 class ChatPresenterTest {
+    private val settingsRepo = FakeSettingsRepository()
+
     private class FakeChatRepository : ChatRepository {
         val settingsFlow = MutableStateFlow(ChatSettings.Default)
         override val chatSettings: Flow<ChatSettings> = settingsFlow
@@ -60,7 +64,7 @@ class ChatPresenterTest {
             val chatRepo = FakeChatRepository()
             val snippetRepo = FakeSnippetRepository()
 
-            presenterTestOf({ ChatPresenter(navigator, chatRepo, snippetRepo) }) {
+            presenterTestOf({ ChatPresenter(navigator, chatRepo, snippetRepo, settingsRepo) }) {
                 val state = awaitItem()
                 assertThat(state.messages).isEmpty()
                 assertThat(state.currentInput).isEmpty()
@@ -77,7 +81,7 @@ class ChatPresenterTest {
             val chatRepo = FakeChatRepository()
             val snippetRepo = FakeSnippetRepository()
 
-            presenterTestOf({ ChatPresenter(navigator, chatRepo, snippetRepo) }) {
+            presenterTestOf({ ChatPresenter(navigator, chatRepo, snippetRepo, settingsRepo) }) {
                 val initial = awaitItem()
                 initial.eventSink(ChatEvent.UpdateInput("What is a Flow?"))
 
@@ -93,7 +97,7 @@ class ChatPresenterTest {
             val chatRepo = FakeChatRepository()
             val snippetRepo = FakeSnippetRepository()
 
-            presenterTestOf({ ChatPresenter(navigator, chatRepo, snippetRepo) }) {
+            presenterTestOf({ ChatPresenter(navigator, chatRepo, snippetRepo, settingsRepo) }) {
                 val initial = awaitItem()
                 initial.eventSink(ChatEvent.SelectLanguage("rust"))
 
@@ -117,7 +121,7 @@ class ChatPresenterTest {
                 }
             val snippetRepo = FakeSnippetRepository()
 
-            presenterTestOf({ ChatPresenter(navigator, chatRepo, snippetRepo) }) {
+            presenterTestOf({ ChatPresenter(navigator, chatRepo, snippetRepo, settingsRepo) }) {
                 val initial = awaitItem()
                 initial.eventSink(ChatEvent.UpdateInput("Give me code"))
 
@@ -155,7 +159,7 @@ class ChatPresenterTest {
             val chatRepo = FakeChatRepository()
             val snippetRepo = FakeSnippetRepository()
 
-            presenterTestOf({ ChatPresenter(navigator, chatRepo, snippetRepo) }) {
+            presenterTestOf({ ChatPresenter(navigator, chatRepo, snippetRepo, settingsRepo) }) {
                 val initial = awaitItem()
                 initial.eventSink(ChatEvent.UpdateInput("Question"))
                 val updated = awaitItem()
@@ -181,7 +185,7 @@ class ChatPresenterTest {
             val chatRepo = FakeChatRepository()
             val snippetRepo = FakeSnippetRepository()
 
-            presenterTestOf({ ChatPresenter(navigator, chatRepo, snippetRepo) }) {
+            presenterTestOf({ ChatPresenter(navigator, chatRepo, snippetRepo, settingsRepo) }) {
                 val initial = awaitItem()
                 initial.eventSink(ChatEvent.SaveToNotebook("val x = 42", "kotlin"))
 
@@ -201,7 +205,7 @@ class ChatPresenterTest {
             val chatRepo = FakeChatRepository()
             val snippetRepo = FakeSnippetRepository()
 
-            presenterTestOf({ ChatPresenter(navigator, chatRepo, snippetRepo) }) {
+            presenterTestOf({ ChatPresenter(navigator, chatRepo, snippetRepo, settingsRepo) }) {
                 val initial = awaitItem()
                 initial.eventSink(ChatEvent.SaveToNotebook("val x = 42", "kotlin"))
 
@@ -231,7 +235,7 @@ class ChatPresenterTest {
             val chatRepo = FakeChatRepository()
             val snippetRepo = FakeSnippetRepository()
 
-            presenterTestOf({ ChatPresenter(navigator, chatRepo, snippetRepo) }) {
+            presenterTestOf({ ChatPresenter(navigator, chatRepo, snippetRepo, settingsRepo) }) {
                 val initial = awaitItem()
                 initial.eventSink(ChatEvent.OpenInEditor("fun hello() {}"))
 
@@ -251,7 +255,7 @@ class ChatPresenterTest {
                 }
             val snippetRepo = FakeSnippetRepository()
 
-            presenterTestOf({ ChatPresenter(navigator, chatRepo, snippetRepo) }) {
+            presenterTestOf({ ChatPresenter(navigator, chatRepo, snippetRepo, settingsRepo) }) {
                 val initial = awaitItem()
                 initial.eventSink(ChatEvent.UpdateInput("Fail prompt"))
                 val typing = awaitItem()
@@ -264,6 +268,26 @@ class ChatPresenterTest {
 
                 assertThat(state.isStreaming).isFalse()
                 assertThat(state.errorMessage).contains("Daily learning limit reached")
+            }
+        }
+
+    @Test
+    fun appearance_settings_are_observed_and_passed_to_state() =
+        runTest {
+            val navigator = FakeNavigator(root = ChatScreen)
+            val chatRepo = FakeChatRepository()
+            val snippetRepo = FakeSnippetRepository()
+
+            presenterTestOf({ ChatPresenter(navigator, chatRepo, snippetRepo, settingsRepo) }) {
+                val state = awaitItem()
+                assertThat(state.appearanceSettings).isEqualTo(AppearanceSettings.Default)
+
+                val custom = AppearanceSettings.Default.copy(fontSize = 18, showLineNumbers = false)
+                settingsRepo.updateSettings(custom)
+
+                val updatedState = awaitItem()
+                assertThat(updatedState.appearanceSettings.fontSize).isEqualTo(18)
+                assertThat(updatedState.appearanceSettings.showLineNumbers).isFalse()
             }
         }
 }
