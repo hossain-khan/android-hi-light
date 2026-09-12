@@ -112,3 +112,14 @@ data object SettingsScreen : Screen, Parcelable
  */
 @Parcelize
 data object OssLicensesScreen : Screen, Parcelable
+
+/**
+ * Navigation destination for the dedicated AI Coding Tutor (BYOK) configuration screen.
+ *
+ * Allows configuring AI chat providers (Cloudflare AI, OpenRouter, OpenCode, Custom endpoint),
+ * securely saving API keys, discovering supported models, and validating provider accounts.
+ *
+ * Owned and rendered by `:feature:settings`.
+ */
+@Parcelize
+data object AiTutorSettingsScreen : Screen, Parcelable

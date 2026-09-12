@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Dedicated AI Coding Tutor (BYOK) Screen (`:core:screens`, `:feature:settings`)**:
+  - Added `AiTutorSettingsScreen` in `:core:screens` navigation registry.
+  - Created dedicated Circuit presenter (`AiTutorSettingsPresenter`), state (`AiTutorSettingsState`), and pure UI (`AiTutorSettingsUi`) under `dev.hossain.hilight.feature.settings.aitutor`.
+  - Modernized BYOK setup experience with expressive provider selection cards for Cloudflare Workers AI (Free), OpenRouter (Recommended BYOK), OpenCode, and Custom OpenAI Endpoints (Ollama/LM Studio).
+  - Designed contextual provider configuration panels with inline API key visibility toggles, direct links to developer key consoles, popular model quick-select chips, dynamic model catalog discovery, searchable model selection bottom sheet, and endpoint connectivity testing.
+  - Added unit test suite in `AiTutorSettingsPresenterTest` and Roborazzi golden screenshot tests (`ai_tutor_settings_cloudflare_light`, `ai_tutor_settings_byok_openrouter_dark`).
 - **Snippet Image Export Customization & Frameless Containerless Mode (`:core:export`, `:core:highlight`)**:
   - Added toggles for Title Bar (`showTitleBar`), Branding / Footer (`showWatermark`), Language Chip (`showLanguage`), Copy Button (`showCopyButton`), and Line Numbers (`showLineNumbers`) in `ExportConfig` and `SnippetExportBottomSheet`.
   - Configured clean defaults: Title Bar, Branding/Footer, and Copy Button are off by default, and Breeze gradient is the first item and selected by default.
@@ -27,6 +33,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Documented `SnippetImageExporter` zero-storage-permission cache directory and `FileProvider` sharing architecture.
   - Documented `AndroidFeatureConventionPlugin` feature isolation boundaries, automatic core wiring, and KSP-free Metro Circuit codegen.
 ### Changed
+- **SWE-Bench Verified Coding Leaderboard Models (`:core:model`, `:feature:settings`)**:
+  - Updated AI model references, hero card copy, provider subtitles, quick-select chips, and default fallbacks to top coding models from the SWE-Bench Verified Leaderboard: Claude Fable 5 (#1), Claude Sonnet 5, DeepSeek V4 Pro, Gemini 3.1 Pro, GPT-5.2, Qwen 3.7 Max, Kimi K2.6, and Inkling-Small (Free).
+  - Updated `DEFAULT_OPENROUTER_MODEL` to `thinkingmachines/inkling-small:free` (0.802 SWE-Bench score, free tier on OpenRouter) and `DEFAULT_OPENCODE_MODEL` to `moonshotai/kimi-k2.6`.
+  - Updated Roborazzi screenshot goldens to match the latest leaderboard chip configuration.
+- **Re-imagined Settings AI Coding Tutor Section (`:feature:settings`)**:
+  - Replaced the inline 1,000+ line BYOK section in `SettingsUi` with a clean, expressive `AiTutorNavigationCard` displaying active provider, model name, and BYOK badge, navigating to `AiTutorSettingsScreen`.
+  - Streamlined `SettingsPresenter` and `SettingsState` by delegating AI provider management and model discovery to the dedicated presenter.
 - **Top-Level Navigation Simplification (`:app`)**:
   - Removed the top-level Showcase tab from `NavigationSuiteScaffold`, streamlining navigation to 3 core tabs: Snippets, Chat, and Settings.
   - Reselecting an active tab now pops backstack to root screen when navigated into child screens.

@@ -19,11 +19,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ButtonDefaults
@@ -148,14 +151,9 @@ fun SettingsContent(
             )
 
             // AI Coding Tutor (BYOK) Section
-            AiTutorSection(
+            AiTutorNavigationCard(
                 chatSettings = state.chatSettings,
-                availableModels = state.availableModels,
-                isLoadingModels = state.isLoadingModels,
-                accountInfo = state.accountInfo,
-                modelsErrorMessage = state.modelsErrorMessage,
-                eventSink = state.eventSink,
-                onOpenUrl = { url -> uriHandler.openUri(url) },
+                onClick = { state.eventSink(SettingsEvent.OpenAiTutorSettings) },
             )
 
             // About Section
@@ -563,19 +561,11 @@ private fun AboutSection(
 }
 
 @Composable
-private fun AiTutorSection(
+private fun AiTutorNavigationCard(
     chatSettings: ChatSettings,
-    availableModels: List<AiModelInfo>,
-    isLoadingModels: Boolean,
-    accountInfo: ProviderAccountInfo?,
-    modelsErrorMessage: String?,
-    eventSink: (SettingsEvent) -> Unit,
-    onOpenUrl: (String) -> Unit,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var showApiKey by remember { mutableStateOf(false) }
-    var showModelPickerBottomSheet by remember { mutableStateOf(false) }
-
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -588,6 +578,7 @@ private fun AiTutorSection(
         )
 
         Card(
+            onClick = onClick,
             modifier = Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.medium,
             colors =
@@ -596,972 +587,106 @@ private fun AiTutorSection(
                 ),
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
         ) {
-            Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                // Provider Selection
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(
-                        text = "Provider",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text =
-                            "Choose between free built-in Cloudflare AI, Bring Your Own Key " +
-                                "(BYOK) providers, or a custom OpenAI-compatible endpoint.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Row(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        ChatProvider.entries.forEach { provider ->
-                            val isSelected = chatSettings.provider == provider
-                            FilterChip(
-                                selected = isSelected,
-                                onClick = { eventSink(SettingsEvent.SetChatProvider(provider)) },
-                                label = {
-                                    Text(
-                                        when (provider) {
-                                            ChatProvider.CLOUDFLARE_DEMO -> "Cloudflare (Free)"
-                                            ChatProvider.OPENROUTER_BYOK -> "OpenRouter"
-                                            ChatProvider.OPENCODE_BYOK -> "OpenCode"
-                                            ChatProvider.CUSTOM -> "Custom"
-                                        },
-                                    )
-                                },
-                                colors =
-                                    FilterChipDefaults.filterChipColors(
-                                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    ),
-                            )
-                        }
-                    }
-                }
-
-                // Provider specific content
-                when (chatSettings.provider) {
-                    ChatProvider.CLOUDFLARE_DEMO -> {
-                        CloudflareProviderContent()
-                    }
-
-                    ChatProvider.OPENROUTER_BYOK -> {
-                        OpenRouterProviderContent(
-                            chatSettings = chatSettings,
-                            availableModels = availableModels,
-                            isLoadingModels = isLoadingModels,
-                            accountInfo = accountInfo,
-                            modelsErrorMessage = modelsErrorMessage,
-                            showApiKey = showApiKey,
-                            onToggleShowApiKey = { showApiKey = !showApiKey },
-                            onOpenModelPicker = { showModelPickerBottomSheet = true },
-                            eventSink = eventSink,
-                            onOpenUrl = onOpenUrl,
-                        )
-                    }
-
-                    ChatProvider.OPENCODE_BYOK -> {
-                        OpenCodeProviderContent(
-                            chatSettings = chatSettings,
-                            availableModels = availableModels,
-                            isLoadingModels = isLoadingModels,
-                            accountInfo = accountInfo,
-                            modelsErrorMessage = modelsErrorMessage,
-                            showApiKey = showApiKey,
-                            onToggleShowApiKey = { showApiKey = !showApiKey },
-                            onOpenModelPicker = { showModelPickerBottomSheet = true },
-                            eventSink = eventSink,
-                            onOpenUrl = onOpenUrl,
-                        )
-                    }
-
-                    ChatProvider.CUSTOM -> {
-                        CustomEndpointProviderContent(
-                            chatSettings = chatSettings,
-                            showApiKey = showApiKey,
-                            onToggleShowApiKey = { showApiKey = !showApiKey },
-                            eventSink = eventSink,
-                        )
-                    }
-                }
-            }
-        }
-    }
-
-    if (showModelPickerBottomSheet) {
-        ModelSelectionBottomSheet(
-            provider = chatSettings.provider,
-            models = availableModels,
-            selectedModelId = chatSettings.customModel,
-            onModelSelected = { modelId ->
-                eventSink(SettingsEvent.SelectModel(modelId))
-            },
-            onDismiss = { showModelPickerBottomSheet = false },
-        )
-    }
-}
-
-@Composable
-private fun CloudflareProviderContent(modifier: Modifier = Modifier) {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.small,
-        colors =
-            CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            ),
-    ) {
-        Column(
-            modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
             Row(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                Text(
-                    text = "Cloudflare AI Tutor",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Text(
-                    text = "Zero Setup",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Bold,
-                )
-            }
-            Text(
-                text =
-                    "Specialized coding tutor hosted serverless on Cloudflare Workers. " +
-                        "Completely free to use with no account or API key required.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}
-
-@Composable
-private fun ProviderAccountBadge(
-    accountInfo: ProviderAccountInfo,
-    modifier: Modifier = Modifier,
-) {
-    Surface(
-        shape = MaterialTheme.shapes.small,
-        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
-        modifier = modifier.fillMaxWidth(),
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Icon(
-                imageVector = Icons.Default.Check,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(18.dp),
-            )
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    text = accountInfo.label ?: "Account Connected",
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                )
-                if (accountInfo.creditRemaining != null) {
-                    Text(
-                        text = "Credit remaining: $${accountInfo.creditRemaining}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.85f),
-                    )
-                } else if (accountInfo.isFreeTier) {
-                    Text(
-                        text = "Free Tier Account",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.85f),
-                    )
-                }
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun OpenRouterProviderContent(
-    chatSettings: ChatSettings,
-    availableModels: List<AiModelInfo>,
-    isLoadingModels: Boolean,
-    accountInfo: ProviderAccountInfo?,
-    modelsErrorMessage: String?,
-    showApiKey: Boolean,
-    onToggleShowApiKey: () -> Unit,
-    onOpenModelPicker: () -> Unit,
-    eventSink: (SettingsEvent) -> Unit,
-    onOpenUrl: (String) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = "OpenRouter (openrouter.ai)",
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            TextButton(
-                onClick = { onOpenUrl("https://openrouter.ai/keys") },
-                contentPadding = PaddingValues(0.dp),
-            ) {
-                Text("Get API Key ↗", style = MaterialTheme.typography.labelMedium)
-            }
-        }
-
-        OutlinedTextField(
-            value = chatSettings.apiKey,
-            onValueChange = { eventSink(SettingsEvent.SetChatApiKey(it.trim())) },
-            label = { Text("OpenRouter API Key") },
-            placeholder = { Text("sk-or-v1-...") },
-            singleLine = true,
-            visualTransformation =
-                if (showApiKey) VisualTransformation.None else PasswordVisualTransformation(),
-            trailingIcon = {
-                TextButton(onClick = onToggleShowApiKey) {
-                    Text(
-                        text = if (showApiKey) "Hide" else "Show",
-                        style = MaterialTheme.typography.labelSmall,
-                    )
-                }
-            },
-            supportingText = {
-                Text("Stored securely on device in DataStore")
-            },
-            modifier = Modifier.fillMaxWidth(),
-        )
-
-        if (accountInfo != null) {
-            ProviderAccountBadge(accountInfo = accountInfo)
-        }
-
-        if (availableModels.isNotEmpty()) {
-            OutlinedCard(
-                onClick = onOpenModelPicker,
-                modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.small,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
-                colors =
-                    CardDefaults.outlinedCardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    ),
-            ) {
-                Row(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 14.dp, vertical = 12.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    modifier = Modifier.size(44.dp),
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "Model: ${chatSettings.customModel.ifBlank { "None Selected" }}",
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Text(
-                            text = "${availableModels.size} models supported. Tap to browse.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.primary,
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Default.Info,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(22.dp),
                         )
                     }
-                    IconButton(
-                        onClick = { eventSink(SettingsEvent.FetchModels) },
-                        enabled = !isLoadingModels,
-                    ) {
-                        if (isLoadingModels) {
-                            CircularWavyProgressIndicator(
-                                modifier = Modifier.size(16.dp),
-                                color = MaterialTheme.colorScheme.primary,
-                            )
-                        } else {
-                            Icon(
-                                imageVector = Icons.Default.Refresh,
-                                contentDescription = "Refresh models",
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(18.dp),
-                            )
-                        }
-                    }
                 }
-            }
-        } else {
-            OutlinedButton(
-                onClick = { eventSink(SettingsEvent.FetchModels) },
-                enabled = chatSettings.apiKey.isNotBlank() && !isLoadingModels,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                if (isLoadingModels) {
-                    CircularWavyProgressIndicator(
-                        modifier = Modifier.size(16.dp),
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Fetching Available Models...")
-                } else {
-                    Icon(
-                        imageVector = Icons.Default.Refresh,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Discover Supported Models")
-                }
-            }
-        }
 
-        if (modelsErrorMessage != null) {
-            Text(
-                text = modelsErrorMessage,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
-            )
-        }
-
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            OutlinedTextField(
-                value = chatSettings.customModel,
-                onValueChange = { eventSink(SettingsEvent.SetChatCustomModel(it.trim())) },
-                label = { Text("Model Identifier") },
-                placeholder = { Text(ChatSettings.DEFAULT_OPENROUTER_MODEL) },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            Text(
-                text = "Suggested models:",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Row(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                val suggestions =
-                    if (availableModels.isNotEmpty()) {
-                        val freeModels = availableModels.filter { it.isFree }.take(3)
-                        val otherModels = availableModels.filter { !it.isFree }.take(3)
-                        (freeModels + otherModels).take(4)
-                    } else {
-                        emptyList()
-                    }
-
-                if (suggestions.isNotEmpty()) {
-                    suggestions.forEach { model ->
-                        SuggestionChip(
-                            onClick = {
-                                eventSink(SettingsEvent.SetChatCustomModel(model.id))
-                            },
-                            label = {
-                                Text(if (model.isFree) "${model.name} (Free)" else model.name)
-                            },
-                        )
-                    }
-                } else {
-                    SuggestionChip(
-                        onClick = {
-                            eventSink(SettingsEvent.SetChatCustomModel("meta-llama/llama-3.1-8b-instruct:free"))
-                        },
-                        label = { Text("Llama 3.1 8B (Free)") },
-                    )
-                    SuggestionChip(
-                        onClick = {
-                            eventSink(SettingsEvent.SetChatCustomModel("anthropic/claude-3.5-sonnet"))
-                        },
-                        label = { Text("Claude 3.5 Sonnet") },
-                    )
-                    SuggestionChip(
-                        onClick = {
-                            eventSink(SettingsEvent.SetChatCustomModel("deepseek/deepseek-chat"))
-                        },
-                        label = { Text("DeepSeek V3") },
-                    )
-                }
-            }
-        }
-
-        OutlinedTextField(
-            value = chatSettings.customEndpointUrl,
-            onValueChange = { eventSink(SettingsEvent.SetChatCustomEndpoint(it.trim())) },
-            label = { Text("Endpoint URL (Optional override)") },
-            placeholder = { Text(ChatSettings.DEFAULT_OPENROUTER_URL) },
-            singleLine = true,
-            supportingText = {
-                Text("Leave blank to use default OpenRouter endpoint")
-            },
-            modifier = Modifier.fillMaxWidth(),
-        )
-    }
-}
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun OpenCodeProviderContent(
-    chatSettings: ChatSettings,
-    availableModels: List<AiModelInfo>,
-    isLoadingModels: Boolean,
-    accountInfo: ProviderAccountInfo?,
-    modelsErrorMessage: String?,
-    showApiKey: Boolean,
-    onToggleShowApiKey: () -> Unit,
-    onOpenModelPicker: () -> Unit,
-    eventSink: (SettingsEvent) -> Unit,
-    onOpenUrl: (String) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = "OpenCode (opencode.ai)",
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            TextButton(
-                onClick = { onOpenUrl("https://opencode.ai") },
-                contentPadding = PaddingValues(0.dp),
-            ) {
-                Text("Get API Key ↗", style = MaterialTheme.typography.labelMedium)
-            }
-        }
-
-        OutlinedTextField(
-            value = chatSettings.apiKey,
-            onValueChange = { eventSink(SettingsEvent.SetChatApiKey(it.trim())) },
-            label = { Text("OpenCode API Key") },
-            placeholder = { Text("opencode-...") },
-            singleLine = true,
-            visualTransformation =
-                if (showApiKey) VisualTransformation.None else PasswordVisualTransformation(),
-            trailingIcon = {
-                TextButton(onClick = onToggleShowApiKey) {
-                    Text(
-                        text = if (showApiKey) "Hide" else "Show",
-                        style = MaterialTheme.typography.labelSmall,
-                    )
-                }
-            },
-            supportingText = {
-                Text("Stored securely on device in DataStore")
-            },
-            modifier = Modifier.fillMaxWidth(),
-        )
-
-        if (accountInfo != null) {
-            ProviderAccountBadge(accountInfo = accountInfo)
-        }
-
-        if (availableModels.isNotEmpty()) {
-            OutlinedCard(
-                onClick = onOpenModelPicker,
-                modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.small,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
-                colors =
-                    CardDefaults.outlinedCardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    ),
-            ) {
-                Row(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 14.dp, vertical = 12.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "Model: ${chatSettings.customModel.ifBlank { "None Selected" }}",
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Text(
-                            text = "${availableModels.size} models supported on your plan. Tap to browse.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                    }
-                    IconButton(
-                        onClick = { eventSink(SettingsEvent.FetchModels) },
-                        enabled = !isLoadingModels,
-                    ) {
-                        if (isLoadingModels) {
-                            CircularWavyProgressIndicator(
-                                modifier = Modifier.size(16.dp),
-                                color = MaterialTheme.colorScheme.primary,
-                            )
-                        } else {
-                            Icon(
-                                imageVector = Icons.Default.Refresh,
-                                contentDescription = "Refresh models",
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(18.dp),
-                            )
-                        }
-                    }
-                }
-            }
-        } else {
-            OutlinedButton(
-                onClick = { eventSink(SettingsEvent.FetchModels) },
-                enabled = chatSettings.apiKey.isNotBlank() && !isLoadingModels,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                if (isLoadingModels) {
-                    CircularWavyProgressIndicator(
-                        modifier = Modifier.size(16.dp),
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Fetching Plan Models...")
-                } else {
-                    Icon(
-                        imageVector = Icons.Default.Refresh,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Discover Supported Models")
-                }
-            }
-        }
+                    val (providerTitle, providerSubtitle) =
+                        when (chatSettings.provider) {
+                            ChatProvider.CLOUDFLARE_DEMO -> {
+                                "Cloudflare Workers AI" to "Built-in • Gemma 2 • Zero configuration"
+                            }
 
-        if (modelsErrorMessage != null) {
-            Text(
-                text = modelsErrorMessage,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
-            )
-        }
+                            ChatProvider.OPENROUTER_BYOK -> {
+                                val model = chatSettings.customModel.ifBlank { ChatSettings.DEFAULT_OPENROUTER_MODEL }
+                                "OpenRouter (BYOK)" to model
+                            }
 
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            OutlinedTextField(
-                value = chatSettings.customModel,
-                onValueChange = { eventSink(SettingsEvent.SetChatCustomModel(it.trim())) },
-                label = { Text("Model Identifier") },
-                placeholder = { Text(ChatSettings.DEFAULT_OPENCODE_MODEL) },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-            )
+                            ChatProvider.OPENCODE_BYOK -> {
+                                val model = chatSettings.customModel.ifBlank { ChatSettings.DEFAULT_OPENCODE_MODEL }
+                                "OpenCode (BYOK)" to model
+                            }
 
-            Text(
-                text = "Suggested models:",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Row(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                val suggestions =
-                    if (availableModels.isNotEmpty()) {
-                        availableModels.take(4)
-                    } else {
-                        emptyList()
-                    }
-
-                if (suggestions.isNotEmpty()) {
-                    suggestions.forEach { model ->
-                        SuggestionChip(
-                            onClick = {
-                                eventSink(SettingsEvent.SetChatCustomModel(model.id))
-                            },
-                            label = { Text(model.name) },
-                        )
-                    }
-                } else {
-                    SuggestionChip(
-                        onClick = {
-                            eventSink(SettingsEvent.SetChatCustomModel("kimi-k3"))
-                        },
-                        label = { Text("Kimi K3") },
-                    )
-                    SuggestionChip(
-                        onClick = {
-                            eventSink(SettingsEvent.SetChatCustomModel("deepseek-v4-pro"))
-                        },
-                        label = { Text("DeepSeek V4 Pro") },
-                    )
-                    SuggestionChip(
-                        onClick = {
-                            eventSink(SettingsEvent.SetChatCustomModel("qwen3.8-max"))
-                        },
-                        label = { Text("Qwen 3.8 Max") },
-                    )
-                }
-            }
-        }
-
-        OutlinedTextField(
-            value = chatSettings.customEndpointUrl,
-            onValueChange = { eventSink(SettingsEvent.SetChatCustomEndpoint(it.trim())) },
-            label = { Text("Endpoint URL (Optional override)") },
-            placeholder = { Text(ChatSettings.DEFAULT_OPENCODE_URL) },
-            singleLine = true,
-            supportingText = {
-                Text("Leave blank to use default OpenCode endpoint")
-            },
-            modifier = Modifier.fillMaxWidth(),
-        )
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun ModelSelectionBottomSheet(
-    provider: ChatProvider,
-    models: List<AiModelInfo>,
-    selectedModelId: String,
-    onModelSelected: (String) -> Unit,
-    onDismiss: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    var searchQuery by remember { mutableStateOf("") }
-    var freeOnly by remember { mutableStateOf(false) }
-
-    val hasFreeModels = remember(models) { models.any { it.isFree } }
-
-    val filteredModels =
-        remember(models, searchQuery, freeOnly) {
-            models.filter { model ->
-                val matchesSearch =
-                    if (searchQuery.isBlank()) {
-                        true
-                    } else {
-                        val query = searchQuery.trim()
-                        model.name.contains(query, ignoreCase = true) ||
-                            model.id.contains(query, ignoreCase = true) ||
-                            (model.description?.contains(query, ignoreCase = true) == true)
-                    }
-                val matchesFree = if (freeOnly) model.isFree else true
-                matchesSearch && matchesFree
-            }
-        }
-
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        containerColor = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = modifier,
-    ) {
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp)
-                    .padding(bottom = 32.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column {
-                    Text(
-                        text =
-                            when (provider) {
-                                ChatProvider.OPENROUTER_BYOK -> "Select OpenRouter Model"
-                                ChatProvider.OPENCODE_BYOK -> "Select OpenCode Model"
-                                else -> "Select Model"
-                            },
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    Text(
-                        text = "${models.size} models supported on your account",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-
-            OutlinedTextField(
-                value = searchQuery,
-                onValueChange = { searchQuery = it },
-                placeholder = { Text("Search by name or id...") },
-                leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Default.Search,
-                        contentDescription = "Search",
-                    )
-                },
-                trailingIcon = {
-                    if (searchQuery.isNotEmpty()) {
-                        IconButton(onClick = { searchQuery = "" }) {
-                            Icon(Icons.Default.Close, contentDescription = "Clear search")
-                        }
-                    }
-                },
-                singleLine = true,
-                shape = MaterialTheme.shapes.medium,
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            if (hasFreeModels) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    FilterChip(
-                        selected = !freeOnly,
-                        onClick = { freeOnly = false },
-                        label = { Text("All (${models.size})") },
-                    )
-                    FilterChip(
-                        selected = freeOnly,
-                        onClick = { freeOnly = true },
-                        label = { Text("Free Only (${models.count { it.isFree }})") },
-                    )
-                }
-            }
-
-            LazyColumn(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = 420.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                if (filteredModels.isEmpty()) {
-                    item {
-                        Box(
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .padding(32.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(
-                                text = "No matching models found",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                } else {
-                    items(filteredModels, key = { it.id }) { model ->
-                        val isSelected = model.id == selectedModelId
-                        OutlinedCard(
-                            onClick = {
-                                onModelSelected(model.id)
-                                onDismiss()
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = MaterialTheme.shapes.small,
-                            border =
-                                BorderStroke(
-                                    1.dp,
-                                    if (isSelected) {
-                                        MaterialTheme.colorScheme.primary
-                                    } else {
-                                        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
-                                    },
-                                ),
-                            colors =
-                                CardDefaults.outlinedCardColors(
-                                    containerColor =
-                                        if (isSelected) {
-                                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f)
-                                        } else {
-                                            MaterialTheme.colorScheme.surfaceContainerLow
-                                        },
-                                ),
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(12.dp),
-                                verticalArrangement = Arrangement.spacedBy(4.dp),
-                            ) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Text(
-                                        text = model.name,
-                                        style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                        modifier = Modifier.weight(1f),
-                                    )
-                                    Row(
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                    ) {
-                                        if (model.isFree) {
-                                            Surface(
-                                                shape = MaterialTheme.shapes.extraSmall,
-                                                color = MaterialTheme.colorScheme.tertiaryContainer,
-                                            ) {
-                                                Text(
-                                                    text = "FREE",
-                                                    style = MaterialTheme.typography.labelSmall,
-                                                    fontWeight = FontWeight.Bold,
-                                                    color = MaterialTheme.colorScheme.onTertiaryContainer,
-                                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                                )
-                                            }
-                                        }
-                                        val contextLength = model.contextLength
-                                        if (contextLength != null && contextLength > 0) {
-                                            val contextK = contextLength / 1024
-                                            Surface(
-                                                shape = MaterialTheme.shapes.extraSmall,
-                                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                            ) {
-                                                Text(
-                                                    text = "${contextK}k context",
-                                                    style = MaterialTheme.typography.labelSmall,
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                                )
-                                            }
-                                        }
-                                        if (isSelected) {
-                                            Icon(
-                                                imageVector = Icons.Default.Check,
-                                                contentDescription = "Selected",
-                                                tint = MaterialTheme.colorScheme.primary,
-                                                modifier = Modifier.size(20.dp),
-                                            )
-                                        }
-                                    }
-                                }
-
-                                Text(
-                                    text = model.id,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    fontFamily = FontFamily.Monospace,
-                                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.8f),
-                                )
-
-                                val description = model.description
-                                if (!description.isNullOrBlank()) {
-                                    Text(
-                                        text = description,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        maxLines = 2,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                }
+                            ChatProvider.CUSTOM -> {
+                                val model = chatSettings.customModel.ifBlank { "Custom endpoint" }
+                                "Custom OpenAI API" to model
                             }
                         }
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            text = providerTitle,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Surface(
+                            shape = RoundedCornerShape(4.dp),
+                            color =
+                                if (chatSettings.provider == ChatProvider.CLOUDFLARE_DEMO) {
+                                    MaterialTheme.colorScheme.secondaryContainer
+                                } else {
+                                    MaterialTheme.colorScheme.primaryContainer
+                                },
+                        ) {
+                            Text(
+                                text = if (chatSettings.provider == ChatProvider.CLOUDFLARE_DEMO) "FREE" else "BYOK",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color =
+                                    if (chatSettings.provider == ChatProvider.CLOUDFLARE_DEMO) {
+                                        MaterialTheme.colorScheme.onSecondaryContainer
+                                    } else {
+                                        MaterialTheme.colorScheme.onPrimaryContainer
+                                    },
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                            )
+                        }
                     }
-                }
-            }
-        }
-    }
-}
 
-@Composable
-private fun CustomEndpointProviderContent(
-    chatSettings: ChatSettings,
-    showApiKey: Boolean,
-    onToggleShowApiKey: () -> Unit,
-    eventSink: (SettingsEvent) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Text(
-            text = "Custom OpenAI-Compatible API",
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-
-        OutlinedTextField(
-            value = chatSettings.customEndpointUrl,
-            onValueChange = { eventSink(SettingsEvent.SetChatCustomEndpoint(it.trim())) },
-            label = { Text("Endpoint URL") },
-            placeholder = { Text("http://10.0.2.2:11434/v1/chat/completions") },
-            singleLine = true,
-            supportingText = {
-                Text("Full completions URL supporting SSE streaming")
-            },
-            modifier = Modifier.fillMaxWidth(),
-        )
-
-        OutlinedTextField(
-            value = chatSettings.customModel,
-            onValueChange = { eventSink(SettingsEvent.SetChatCustomModel(it.trim())) },
-            label = { Text("Model Identifier") },
-            placeholder = { Text("codellama") },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
-        )
-
-        OutlinedTextField(
-            value = chatSettings.apiKey,
-            onValueChange = { eventSink(SettingsEvent.SetChatApiKey(it.trim())) },
-            label = { Text("API Key (Optional)") },
-            placeholder = { Text("Optional authorization bearer token") },
-            singleLine = true,
-            visualTransformation =
-                if (showApiKey) VisualTransformation.None else PasswordVisualTransformation(),
-            trailingIcon = {
-                TextButton(onClick = onToggleShowApiKey) {
                     Text(
-                        text = if (showApiKey) "Hide" else "Show",
-                        style = MaterialTheme.typography.labelSmall,
+                        text = providerSubtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
-            },
-            modifier = Modifier.fillMaxWidth(),
-        )
+
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                    contentDescription = "Configure AI Tutor",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        }
     }
 }
 

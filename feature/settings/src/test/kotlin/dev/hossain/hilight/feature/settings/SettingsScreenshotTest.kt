@@ -14,7 +14,10 @@ import dev.hossain.hilight.core.highlight.provider.HiLightHighlightProvider
 import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.model.ChatProvider
 import dev.hossain.hilight.core.model.ChatSettings
+import dev.hossain.hilight.core.model.ProviderAccountInfo
 import dev.hossain.hilight.core.model.ThemeMode
+import dev.hossain.hilight.feature.settings.aitutor.AiTutorSettingsState
+import dev.hossain.hilight.feature.settings.aitutor.AiTutorSettingsUi
 import dev.hossain.hilight.feature.settings.licenses.OSS_LICENSES_DATA
 import dev.hossain.hilight.feature.settings.licenses.OssLicensesState
 import dev.hossain.hilight.feature.settings.licenses.OssLicensesUi
@@ -157,5 +160,48 @@ class SettingsScreenshotTest {
             }
         }
         composeTestRule.onRoot().captureRoboImage("src/test/screenshots/oss_licenses_dark.png")
+    }
+
+    @Test
+    fun ai_tutor_settings_cloudflare_light() {
+        composeTestRule.setContent {
+            HiLightTheme(darkTheme = false, dynamicColor = false) {
+                AiTutorSettingsUi(
+                    state =
+                        AiTutorSettingsState(
+                            chatSettings = ChatSettings.Default,
+                        ),
+                )
+            }
+        }
+        composeTestRule.onRoot().captureRoboImage("src/test/screenshots/ai_tutor_settings_cloudflare_light.png")
+    }
+
+    @Test
+    fun ai_tutor_settings_byok_openrouter_dark() {
+        val byokChatSettings =
+            ChatSettings(
+                provider = ChatProvider.OPENROUTER_BYOK,
+                apiKey = "sk-or-v1-sample-api-key-12345",
+                customModel = "anthropic/claude-fable-5",
+            )
+        composeTestRule.setContent {
+            HiLightTheme(darkTheme = true, dynamicColor = false) {
+                AiTutorSettingsUi(
+                    state =
+                        AiTutorSettingsState(
+                            chatSettings = byokChatSettings,
+                            accountInfo =
+                                ProviderAccountInfo(
+                                    isValid = true,
+                                    label = "Personal Account",
+                                    creditRemaining = 12.50,
+                                    isFreeTier = false,
+                                ),
+                        ),
+                )
+            }
+        }
+        composeTestRule.onRoot().captureRoboImage("src/test/screenshots/ai_tutor_settings_byok_openrouter_dark.png")
     }
 }
