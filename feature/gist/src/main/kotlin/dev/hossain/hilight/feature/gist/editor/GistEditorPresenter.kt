@@ -31,10 +31,7 @@ fun GistEditorPresenter(
 
     var description by remember { mutableStateOf("") }
     var isPublic by remember { mutableStateOf(false) }
-    var files by remember {
-        mutableStateOf(listOf(EditableGistFile(filename = "snippet.txt", content = "")))
-    }
-    var activeFileIndex by remember { mutableStateOf(0) }
+    var editorFiles by remember { mutableStateOf(EditorFilesState()) }
     var isSaving by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var originalFilenames by remember { mutableStateOf<Set<String>>(emptySet()) }
@@ -47,7 +44,8 @@ fun GistEditorPresenter(
                 description = existing.description ?: ""
                 isPublic = existing.isPublic
                 if (existing.files.isNotEmpty()) {
-                    files = existing.files.map { EditableGistFile(it.filename, it.content) }
+                    val initialFiles = existing.files.map { EditableGistFile(it.filename, it.content) }
+                    editorFiles = EditorFilesState(files = initialFiles, activeFileIndex = 0)
                     originalFilenames = existing.files.map { it.filename }.toSet()
                 }
             }
@@ -73,7 +71,8 @@ fun GistEditorPresenter(
                         .replace(Regex("[^a-zA-Z0-9_-]"), "_")
                         .trim('_')
                         .ifBlank { "snippet" }
-                files = listOf(EditableGistFile(filename = "$safeName.$ext", content = snippet.code))
+                val initialFiles = listOf(EditableGistFile(filename = "$safeName.$ext", content = snippet.code))
+                editorFiles = EditorFilesState(files = initialFiles, activeFileIndex = 0)
             }
         }
     }
@@ -82,8 +81,8 @@ fun GistEditorPresenter(
         gistId = screen.gistId,
         description = description,
         isPublic = isPublic,
-        files = files,
-        activeFileIndex = activeFileIndex.coerceIn(0, (files.size - 1).coerceAtLeast(0)),
+        files = editorFiles.files,
+        activeFileIndex = editorFiles.activeFileIndex,
         isSaving = isSaving,
         errorMessage = errorMessage,
     ) { event ->
@@ -97,43 +96,50 @@ fun GistEditorPresenter(
             }
 
             is GistEditorEvent.SelectFile -> {
-                activeFileIndex = event.index
+                editorFiles = editorFiles.copy(activeFileIndex = event.index.coerceIn(0, editorFiles.files.lastIndex))
             }
 
             is GistEditorEvent.UpdateFilename -> {
-                if (event.index in files.indices) {
-                    val updated = files.toMutableList()
+                if (event.index in editorFiles.files.indices) {
+                    val updated = editorFiles.files.toMutableList()
                     updated[event.index] = updated[event.index].copy(filename = event.filename)
-                    files = updated
+                    editorFiles = editorFiles.copy(files = updated)
                 }
             }
 
             is GistEditorEvent.UpdateContent -> {
-                if (event.index in files.indices) {
-                    val updated = files.toMutableList()
+                if (event.index in editorFiles.files.indices) {
+                    val updated = editorFiles.files.toMutableList()
                     updated[event.index] = updated[event.index].copy(content = event.content)
-                    files = updated
+                    editorFiles = editorFiles.copy(files = updated)
                 }
             }
 
             is GistEditorEvent.AddFile -> {
-                val newIndex = files.size + 1
-                files = files + EditableGistFile(filename = "snippet$newIndex.txt", content = "")
-                activeFileIndex = files.lastIndex
+                val newIndex = editorFiles.files.size + 1
+                val newFiles = editorFiles.files + EditableGistFile(filename = "snippet$newIndex.txt", content = "")
+                editorFiles = EditorFilesState(files = newFiles, activeFileIndex = newFiles.lastIndex)
             }
 
             is GistEditorEvent.RemoveFile -> {
-                if (files.size > 1 && event.index in files.indices) {
-                    val updated = files.toMutableList()
-                    updated.removeAt(event.index)
-                    files = updated
-                    activeFileIndex = (activeFileIndex - 1).coerceAtLeast(0)
+                if (editorFiles.files.size > 1 && event.index in editorFiles.files.indices) {
+                    val newFiles = editorFiles.files.toMutableList().apply { removeAt(event.index) }
+                    editorFiles =
+                        EditorFilesState(
+                            files = newFiles,
+                            activeFileIndex = (editorFiles.activeFileIndex - 1).coerceIn(0, newFiles.lastIndex),
+                        )
                 }
             }
 
             is GistEditorEvent.SaveClicked -> {
-                if (files.any { it.filename.isBlank() }) {
+                if (editorFiles.files.any { it.filename.isBlank() }) {
                     errorMessage = "All files must have a filename"
+                    return@GistEditorState
+                }
+
+                if (editorFiles.files.all { it.content.isBlank() }) {
+                    errorMessage = "At least one file must contain non-empty code."
                     return@GistEditorState
                 }
 
@@ -145,10 +151,10 @@ fun GistEditorPresenter(
                     val result =
                         if (currentGistId != null) {
                             val fileUpdates = mutableMapOf<String, GistFileUpdate?>()
-                            files.forEach { file ->
+                            editorFiles.files.forEach { file ->
                                 fileUpdates[file.filename] = GistFileUpdate(content = file.content)
                             }
-                            val currentNames = files.map { it.filename }.toSet()
+                            val currentNames = editorFiles.files.map { it.filename }.toSet()
                             val deletedNames = originalFilenames - currentNames
                             deletedNames.forEach { deletedName ->
                                 fileUpdates[deletedName] = null
@@ -159,7 +165,7 @@ fun GistEditorPresenter(
                                 request = UpdateGistRequest(description = description, files = fileUpdates),
                             )
                         } else {
-                            val fileMap = files.associate { it.filename to it.content }
+                            val fileMap = editorFiles.files.associate { it.filename to it.content }
                             gistRepository.createGist(
                                 CreateGistRequest(description = description, isPublic = isPublic, files = fileMap),
                             )
@@ -187,3 +193,8 @@ fun GistEditorPresenter(
         }
     }
 }
+
+private data class EditorFilesState(
+    val files: List<EditableGistFile> = listOf(EditableGistFile(filename = "snippet.txt", content = "")),
+    val activeFileIndex: Int = 0,
+)

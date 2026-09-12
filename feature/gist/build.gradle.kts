@@ -20,7 +20,12 @@ roborazzi {
 dependencies {
     implementation(project(":core:data"))
     implementation(project(":core:highlight"))
+    implementation(libs.androidx.activity.compose)
 
+    testImplementation(project(":core:testing"))
+    testImplementation(libs.circuit.test)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.truth)
     testImplementation(libs.robolectric)
     testImplementation(libs.roborazzi)
     testImplementation(libs.roborazzi.compose)
