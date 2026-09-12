@@ -28,9 +28,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Documented `AndroidFeatureConventionPlugin` feature isolation boundaries, automatic core wiring, and KSP-free Metro Circuit codegen.
 
 ### Changed
-- **Dark Splash Screen Background (`:app`)**:
-  - Configured `android:windowSplashScreenBackground` and `android:windowBackground` to `@color/black` in `values-v31/themes.xml` and base `themes.xml`.
-  - Fixes the cold-start splash screen on Android 12+ where the transparent neon prism foreground was previously drawn on a white window background.
+- **Dynamic Light/Dark Mode Splash Screen (`:app`)**:
+  - Configured `android:windowSplashScreenIconBackgroundColor` to `@color/black` in `values-v31/themes.xml` for Light Mode, rendering a circular black badge behind the glowing neon prism icon.
+  - Added `values-night/themes.xml` and `values-night-v31/themes.xml` with `android:windowSplashScreenBackground` and `android:windowBackground` set to `@color/black` for Dark Mode, ensuring seamless dark cold starts without white screen flashes.
 - **Home Empty State Quick Action Cards (`:feature:snippet-list`)**:
   - Enabled "Ask AI Assistant" card with active styling and wired it to navigate directly to `ChatScreen`.
   - Replaced developer milestone labels ("Coming in M4" / "Coming in M5") with "Coming soon" on the URL import card.
