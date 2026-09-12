@@ -38,8 +38,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Configured `android:windowSplashScreenIconBackgroundColor` to `@color/black` in `values-v31/themes.xml` for Light Mode, rendering a circular black badge behind the glowing neon prism icon.
   - Added `values-night/themes.xml` and `values-night-v31/themes.xml` with `android:windowSplashScreenBackground` and `android:windowBackground` set to `@color/black` for Dark Mode, ensuring seamless dark cold starts without white screen flashes.
 - **Home Empty State Quick Action Cards (`:feature:snippet-list`)**:
-  - Enabled "Ask AI Assistant" card with active styling and wired it to navigate directly to `ChatScreen`.
-  - Replaced developer milestone labels ("Coming in M4" / "Coming in M5") with "Coming soon" on the URL import card.
+  - Removed the placeholder "Import from URL" card, keeping the empty state streamlined and fully actionable with "Paste from clipboard" and "Ask AI Assistant".
+  - Wired "Ask AI Assistant" card with active styling and direct navigation to `ChatScreen`.
   - Updated empty state Roborazzi golden screenshots.
 - **Bottom Navigation Icons (`:app`)**:
   - Replaced temporary placeholder icons across all 4 navigation tabs in `MainActivity` with dedicated Material Symbol vector drawables:
