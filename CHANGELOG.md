@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-09-11
+
 ### Added
 - **Dedicated AI Coding Tutor (BYOK) Screen (`:core:screens`, `:feature:settings`)**:
   - Added `AiTutorSettingsScreen` in `:core:screens` navigation registry.
@@ -66,6 +68,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Fixed HTTP 400 error (`{"error":"Invalid conversationHistory format"}`) on the Cloudflare AI coding tutor API by passing `conversationHistory` as an empty list `[]` instead of converting empty history to `null`.
   - Updated `CloudflareChatRequest.conversationHistory` type to non-null with `emptyList()` default to ensure valid JSON array serialization.
   - Added unit test in `ChatRepositoryTest`.
+
+## [0.2.0] - 2026-09-11
 
 ### Added
 - **Interactive Save/Unsave Toggle & Content Fingerprinting (`:core:model`, `:core:data`, `:core:highlight`, `:feature:chat`)**:
