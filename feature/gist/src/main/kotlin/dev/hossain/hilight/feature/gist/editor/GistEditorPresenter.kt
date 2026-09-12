@@ -2,6 +2,7 @@ package dev.hossain.hilight.feature.gist.editor
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -9,8 +10,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import com.slack.circuit.codegen.annotations.CircuitInject
 import com.slack.circuit.runtime.Navigator
+import com.slack.circuit.runtime.presenter.Presenter
 import dev.hossain.hilight.core.data.GistRepository
+import dev.hossain.hilight.core.data.SettingsRepository
 import dev.hossain.hilight.core.data.SnippetRepository
+import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.model.CreateGistRequest
 import dev.hossain.hilight.core.model.GistFileUpdate
 import dev.hossain.hilight.core.model.UpdateGistRequest
@@ -26,6 +30,7 @@ fun GistEditorPresenter(
     navigator: Navigator,
     gistRepository: GistRepository,
     snippetRepository: SnippetRepository,
+    settingsRepository: SettingsRepository,
 ): GistEditorState {
     val coroutineScope = rememberCoroutineScope()
 
@@ -77,6 +82,8 @@ fun GistEditorPresenter(
         }
     }
 
+    val appearanceSettings by settingsRepository.settings.collectAsState(initial = AppearanceSettings.Default)
+
     return GistEditorState(
         gistId = screen.gistId,
         description = description,
@@ -85,6 +92,7 @@ fun GistEditorPresenter(
         activeFileIndex = editorFiles.activeFileIndex,
         isSaving = isSaving,
         errorMessage = errorMessage,
+        appearanceSettings = appearanceSettings,
     ) { event ->
         when (event) {
             is GistEditorEvent.UpdateDescription -> {

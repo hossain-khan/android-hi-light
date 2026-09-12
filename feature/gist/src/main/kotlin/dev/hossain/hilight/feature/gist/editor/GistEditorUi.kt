@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -35,6 +36,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SecondaryScrollableTabRow
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
@@ -42,15 +44,26 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import com.slack.circuit.codegen.annotations.CircuitInject
 import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
 import dev.hossain.hilight.core.designsystem.theme.ThemePreviews
+import dev.hossain.hilight.core.highlight.catalog.LanguageCatalog
+import dev.hossain.hilight.core.highlight.provider.HiLightHighlightProvider
+import dev.hossain.hilight.core.highlight.ui.CodeEditor
+import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.screens.GistEditorScreen
 import dev.zacsweers.metro.AppScope
 
@@ -239,13 +252,87 @@ fun GistEditorUi(
                         singleLine = true,
                     )
 
-                    OutlinedTextField(
-                        value = activeFile.content,
-                        onValueChange = { state.eventSink(GistEditorEvent.UpdateContent(state.activeFileIndex, it)) },
-                        label = { Text("File content") },
-                        modifier = Modifier.fillMaxWidth().height(320.dp),
-                        textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
-                    )
+                    val fileExtension = activeFile.filename.substringAfterLast('.', "")
+                    val detectedLanguage = LanguageCatalog.fromExtension(fileExtension) ?: "plaintext"
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text(
+                            text = "Code Editor",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Surface(
+                            shape = RoundedCornerShape(6.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        ) {
+                            Text(
+                                text = detectedLanguage.replaceFirstChar { it.uppercase() },
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.Medium,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                            )
+                        }
+                    }
+
+                    Surface(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 360.dp),
+                        shape = MaterialTheme.shapes.large,
+                        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                        border =
+                            BorderStroke(
+                                width = 1.dp,
+                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
+                            ),
+                    ) {
+                        key(state.activeFileIndex) {
+                            var textFieldValue by rememberSaveable(state.activeFileIndex, stateSaver = TextFieldValue.Saver) {
+                                mutableStateOf(
+                                    TextFieldValue(
+                                        text = activeFile.content,
+                                        selection = TextRange(activeFile.content.length),
+                                    ),
+                                )
+                            }
+
+                            LaunchedEffect(activeFile.content) {
+                                if (activeFile.content != textFieldValue.text) {
+                                    val newSelection =
+                                        if (textFieldValue.text.isEmpty()) {
+                                            TextRange(activeFile.content.length)
+                                        } else {
+                                            TextRange(
+                                                start = textFieldValue.selection.start.coerceAtMost(activeFile.content.length),
+                                                end = textFieldValue.selection.end.coerceAtMost(activeFile.content.length),
+                                            )
+                                        }
+                                    textFieldValue =
+                                        textFieldValue.copy(
+                                            text = activeFile.content,
+                                            selection = newSelection,
+                                        )
+                                }
+                            }
+
+                            CodeEditor(
+                                value = textFieldValue,
+                                onValueChange = { newValue ->
+                                    textFieldValue = newValue
+                                    state.eventSink(GistEditorEvent.UpdateContent(state.activeFileIndex, newValue.text))
+                                },
+                                language = detectedLanguage,
+                                appearanceSettings = state.appearanceSettings,
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -256,17 +343,19 @@ fun GistEditorUi(
 @Composable
 private fun GistEditorUiPreview() {
     HiLightTheme {
-        GistEditorUi(
-            state =
-                GistEditorState(
-                    description = "Algorithm sample",
-                    isPublic = false,
-                    files =
-                        listOf(
-                            EditableGistFile("QuickSort.kt", "fun sort() {}"),
-                            EditableGistFile("README.md", "# Documentation"),
-                        ),
-                ),
-        )
+        HiLightHighlightProvider(appearanceSettings = AppearanceSettings.Default, darkTheme = false) {
+            GistEditorUi(
+                state =
+                    GistEditorState(
+                        description = "Algorithm sample",
+                        isPublic = false,
+                        files =
+                            listOf(
+                                EditableGistFile("QuickSort.kt", "fun sort() {}"),
+                                EditableGistFile("README.md", "# Documentation"),
+                            ),
+                    ),
+            )
+        }
     }
 }

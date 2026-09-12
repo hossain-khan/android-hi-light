@@ -214,7 +214,9 @@ fun ParticleExplosion(count: Int = 50) {
 
         composeTestRule.setContent {
             HiLightTheme(darkTheme = true, dynamicColor = false) {
-                GistEditorUi(state = state)
+                HiLightHighlightProvider(appearanceSettings = AppearanceSettings.Default, darkTheme = true) {
+                    GistEditorUi(state = state)
+                }
             }
         }
 

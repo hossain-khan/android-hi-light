@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     - `GitHubAuthPresenter` & `GitHubAuthUi`: Personal Access Token onboarding, token input validation, scopes guidance, and instant profile verification.
     - `GistListPresenter` & `GistListUi`: Cached Gist browsing, pull-to-refresh synchronization, empty/auth state prompts, search filter, and quick create FAB.
     - `GistDetailPresenter` & `GistDetailUi`: Multi-file viewing with secondary scrollable tabs, syntax highlighting with `dev.hossain:compose-highlight`, copy file content, 1-tap import to local snippet notebook, edit in editor, external browser link, and delete confirmations.
-    - `GistEditorPresenter` & `GistEditorUi`: Create and edit Gists with multi-file addition/deletion, public/secret visibility toggle, and remote GitHub sync.
+    - `GistEditorPresenter` & `GistEditorUi`: Create and edit Gists with multi-file addition/deletion, public/secret visibility toggle, remote GitHub sync, and live syntax highlighting via `dev.hossain:compose-highlight` `CodeEditor` with dynamic file extension language detection.
   - Connected navigation entry points:
     - Added GitHub Gist action icon to `SnippetListUi` top bar.
     - Added GitHub Gists navigation tile with real-time auth status chip to `SettingsUi`.

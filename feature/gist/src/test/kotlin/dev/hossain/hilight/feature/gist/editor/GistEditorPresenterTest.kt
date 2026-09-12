@@ -8,6 +8,7 @@ import dev.hossain.hilight.core.model.GistFile
 import dev.hossain.hilight.core.model.Snippet
 import dev.hossain.hilight.core.screens.GistEditorScreen
 import dev.hossain.hilight.core.testing.FakeGistRepository
+import dev.hossain.hilight.core.testing.FakeSettingsRepository
 import dev.hossain.hilight.core.testing.FakeSnippetRepository
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
@@ -18,9 +19,10 @@ class GistEditorPresenterTest {
         runTest {
             val gistRepository = FakeGistRepository()
             val snippetRepository = FakeSnippetRepository()
+            val settingsRepository = FakeSettingsRepository()
             val navigator = FakeNavigator(root = GistEditorScreen())
 
-            presenterTestOf({ GistEditorPresenter(GistEditorScreen(), navigator, gistRepository, snippetRepository) }) {
+            presenterTestOf({ GistEditorPresenter(GistEditorScreen(), navigator, gistRepository, snippetRepository, settingsRepository) }) {
                 val state = awaitItem()
                 assertThat(state.gistId).isNull()
                 assertThat(state.files).hasSize(1)
@@ -34,9 +36,10 @@ class GistEditorPresenterTest {
         runTest {
             val gistRepository = FakeGistRepository()
             val snippetRepository = FakeSnippetRepository()
+            val settingsRepository = FakeSettingsRepository()
             val navigator = FakeNavigator(root = GistEditorScreen())
 
-            presenterTestOf({ GistEditorPresenter(GistEditorScreen(), navigator, gistRepository, snippetRepository) }) {
+            presenterTestOf({ GistEditorPresenter(GistEditorScreen(), navigator, gistRepository, snippetRepository, settingsRepository) }) {
                 val initial = awaitItem()
                 assertThat(initial.files).hasSize(1)
 
@@ -57,9 +60,10 @@ class GistEditorPresenterTest {
         runTest {
             val gistRepository = FakeGistRepository()
             val snippetRepository = FakeSnippetRepository()
+            val settingsRepository = FakeSettingsRepository()
             val navigator = FakeNavigator(root = GistEditorScreen())
 
-            presenterTestOf({ GistEditorPresenter(GistEditorScreen(), navigator, gistRepository, snippetRepository) }) {
+            presenterTestOf({ GistEditorPresenter(GistEditorScreen(), navigator, gistRepository, snippetRepository, settingsRepository) }) {
                 val initial = awaitItem()
 
                 initial.eventSink(GistEditorEvent.UpdateContent(0, "println(\"hello world\")"))
@@ -81,9 +85,10 @@ class GistEditorPresenterTest {
         runTest {
             val gistRepository = FakeGistRepository()
             val snippetRepository = FakeSnippetRepository()
+            val settingsRepository = FakeSettingsRepository()
             val navigator = FakeNavigator(root = GistEditorScreen())
 
-            presenterTestOf({ GistEditorPresenter(GistEditorScreen(), navigator, gistRepository, snippetRepository) }) {
+            presenterTestOf({ GistEditorPresenter(GistEditorScreen(), navigator, gistRepository, snippetRepository, settingsRepository) }) {
                 val initial = awaitItem()
 
                 initial.eventSink(GistEditorEvent.SaveClicked)
@@ -106,6 +111,7 @@ class GistEditorPresenterTest {
                     updatedAt = 1700000000000L,
                 )
             val snippetRepository = FakeSnippetRepository(listOf(snippet))
+            val settingsRepository = FakeSettingsRepository()
             val navigator = FakeNavigator(root = GistEditorScreen(initialSnippetId = 100L))
 
             presenterTestOf({
@@ -114,6 +120,7 @@ class GistEditorPresenterTest {
                     navigator = navigator,
                     gistRepository = gistRepository,
                     snippetRepository = snippetRepository,
+                    settingsRepository = settingsRepository,
                 )
             }) {
                 awaitItem() // initial
@@ -139,6 +146,7 @@ class GistEditorPresenterTest {
                 )
             val gistRepository = FakeGistRepository(initialGists = listOf(sampleGist))
             val snippetRepository = FakeSnippetRepository()
+            val settingsRepository = FakeSettingsRepository()
             val navigator = FakeNavigator(root = GistEditorScreen(gistId = "existing-gist"))
 
             presenterTestOf({
@@ -147,6 +155,7 @@ class GistEditorPresenterTest {
                     navigator = navigator,
                     gistRepository = gistRepository,
                     snippetRepository = snippetRepository,
+                    settingsRepository = settingsRepository,
                 )
             }) {
                 awaitItem() // initial

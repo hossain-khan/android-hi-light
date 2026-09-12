@@ -3,6 +3,7 @@ package dev.hossain.hilight.feature.gist.editor
 import androidx.compose.runtime.Immutable
 import com.slack.circuit.runtime.CircuitUiEvent
 import com.slack.circuit.runtime.CircuitUiState
+import dev.hossain.hilight.core.model.AppearanceSettings
 
 @Immutable
 data class GistEditorState(
@@ -13,6 +14,7 @@ data class GistEditorState(
     val activeFileIndex: Int = 0,
     val isSaving: Boolean = false,
     val errorMessage: String? = null,
+    val appearanceSettings: AppearanceSettings = AppearanceSettings.Default,
     val eventSink: (GistEditorEvent) -> Unit = {},
 ) : CircuitUiState
 
