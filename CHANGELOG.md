@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Topic Emblems & Professional Suggested Questions for AI Tutor (`:feature:chat`, `:core:designsystem`)**:
+  - Added `TopicEmblem` in `:core:designsystem` featuring language monogram badges (e.g., `Kt`, `TS`, `Go`, `Py`, `Rs`, `Sw`, `SQL`) with theme-adaptive tinting and borders.
+  - Redesigned chat empty state with full, professional domain questions dynamically adapting to the user's selected language or showing a curated multi-language showcase.
+  - Upgraded suggested questions from raw keyword chips to rich, interactive cards with topic emblems, question titles, and directional cues.
+  - Added Roborazzi golden screenshot tests for both Light and Dark empty chat states.
 - **Unified Snippet Feed & Recent Badges (`:feature:snippet-list`, `:core:designsystem`, `:core:database`, `:core:data`)**:
   - Replaced separate Recents and Saved tabs with a single, unified chronological stream showing all snippets.
   - Added a distinct "Recent" badge on snippet cards for unsaved items to intuitively distinguish them from saved items alongside filled/outlined favorite heart states.

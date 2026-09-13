@@ -47,6 +47,30 @@ class ChatScreenshotTest {
     }
 
     @Test
+    fun chat_empty_dark() {
+        val state =
+            ChatState(
+                messages = emptyList(),
+                currentInput = "",
+                selectedLanguage = "kotlin",
+                isStreaming = false,
+                errorMessage = null,
+                snackbarMessage = null,
+                eventSink = {},
+            )
+
+        composeTestRule.setContent {
+            HiLightTheme(darkTheme = true, dynamicColor = false) {
+                HiLightHighlightProvider(appearanceSettings = AppearanceSettings.Default, darkTheme = true) {
+                    ChatContent(state = state)
+                }
+            }
+        }
+
+        composeTestRule.onRoot().captureRoboImage()
+    }
+
+    @Test
     fun chat_conversation_dark() {
         val state =
             ChatState(

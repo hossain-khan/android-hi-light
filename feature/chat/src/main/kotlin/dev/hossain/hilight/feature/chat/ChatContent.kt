@@ -11,8 +11,6 @@ import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -27,8 +25,11 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
@@ -76,6 +77,7 @@ import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.slack.circuit.codegen.annotations.CircuitInject
+import dev.hossain.hilight.core.designsystem.component.TopicEmblem
 import dev.hossain.hilight.core.designsystem.component.ambientRadialScrim
 import dev.hossain.hilight.core.designsystem.theme.DevicePreviews
 import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
@@ -252,6 +254,7 @@ fun ChatContent(
 
                 if (state.messages.isEmpty()) {
                     EmptyStateView(
+                        selectedLanguage = state.selectedLanguage,
                         onSuggestionClicked = { prompt, lang ->
                             state.eventSink(ChatEvent.SuggestionClicked(prompt, lang))
                         },
@@ -544,15 +547,25 @@ private fun ChatInputBar(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun EmptyStateView(
+    selectedLanguage: String?,
     onSuggestionClicked: (prompt: String, language: String?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val suggestions =
+        remember(selectedLanguage) {
+            if (selectedLanguage != null) {
+                SUGGESTED_PROMPTS_BY_LANGUAGE[selectedLanguage.lowercase()]
+                    ?: CURATED_GENERAL_PROMPTS
+            } else {
+                CURATED_GENERAL_PROMPTS
+            }
+        }
+
     Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.Center,
+        modifier = modifier.verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         OutlinedCard(
@@ -569,7 +582,7 @@ private fun EmptyStateView(
         ) {
             Column(
                 modifier = Modifier.padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(
                     text = "Code with AI",
@@ -584,44 +597,81 @@ private fun EmptyStateView(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            }
+        }
 
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = "Try asking:",
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = "💡",
+                style = MaterialTheme.typography.titleSmall,
+            )
+            Text(
+                text = "Suggested Questions",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+        }
+
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            suggestions.forEach { suggestion ->
+                SuggestedQuestionCard(
+                    suggestion = suggestion,
+                    onClick = { onSuggestionClicked(suggestion.question, suggestion.language) },
                 )
-
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    SuggestionChipItem("Kotlin coroutines Dispatchers.IO vs Default", "kotlin", onSuggestionClicked)
-                    SuggestionChipItem("TypeScript debounce function", "typescript", onSuggestionClicked)
-                    SuggestionChipItem("Rust Result and ? operator", "rust", onSuggestionClicked)
-                    SuggestionChipItem("Python async web fetcher", "python", onSuggestionClicked)
-                    SuggestionChipItem("Compose State Hoisting pattern", "kotlin", onSuggestionClicked)
-                }
             }
         }
     }
 }
 
 @Composable
-private fun SuggestionChipItem(
-    prompt: String,
-    language: String,
-    onSuggestionClicked: (prompt: String, language: String?) -> Unit,
+private fun SuggestedQuestionCard(
+    suggestion: SuggestedPrompt,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    AssistChip(
-        onClick = { onSuggestionClicked(prompt, language) },
-        label = {
+    Card(
+        onClick = onClick,
+        shape = RoundedCornerShape(16.dp),
+        colors =
+            CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            ),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TopicEmblem(language = suggestion.language)
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                    modifier = Modifier.size(16.dp),
+                )
+            }
             Text(
-                prompt,
-                style = MaterialTheme.typography.bodySmall,
+                text = suggestion.question,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurface,
             )
-        },
-    )
+        }
+    }
 }
 
 @Composable

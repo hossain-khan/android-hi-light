@@ -85,18 +85,131 @@ fun TagChipRow(
     }
 }
 
+/**
+ * Resolves a compact monogram for a language or topic (e.g., "Kt" for Kotlin, "TS" for TypeScript).
+ */
+fun languageMonogram(language: String): String =
+    when (language.lowercase()) {
+        "kotlin", "kt" -> "Kt"
+        "typescript", "ts" -> "TS"
+        "javascript", "js" -> "JS"
+        "python", "py" -> "Py"
+        "rust", "rs" -> "Rs"
+        "swift", "sw" -> "Sw"
+        "go", "golang" -> "Go"
+        "sql" -> "SQL"
+        "json" -> "JSON"
+        "java" -> "Java"
+        "c++", "cpp" -> "C++"
+        "c#" -> "C#"
+        "html" -> "HTML"
+        "css" -> "CSS"
+        "bash", "sh" -> "Bash"
+        else -> language.take(2).replaceFirstChar { it.uppercase() }
+    }
+
+/**
+ * Resolves a friendly display name for a language or topic.
+ */
+fun languageDisplayName(language: String): String =
+    when (language.lowercase()) {
+        "kotlin", "kt" -> "Kotlin"
+        "typescript", "ts" -> "TypeScript"
+        "javascript", "js" -> "JavaScript"
+        "python", "py" -> "Python"
+        "rust", "rs" -> "Rust"
+        "swift", "sw" -> "Swift"
+        "go", "golang" -> "Go"
+        "sql" -> "SQL"
+        "json" -> "JSON"
+        "java" -> "Java"
+        "c++", "cpp" -> "C++"
+        "c#" -> "C#"
+        "html" -> "HTML"
+        "css" -> "CSS"
+        "bash", "sh" -> "Bash"
+        else -> language.replaceFirstChar { it.uppercase() }
+    }
+
+/**
+ * Expressive emblem badge showcasing language monogram and label with theme-adaptive tinting.
+ */
+@Composable
+fun TopicEmblem(
+    language: String,
+    modifier: Modifier = Modifier,
+    monogram: String = languageMonogram(language),
+    displayName: String = languageDisplayName(language),
+    showLabel: Boolean = true,
+) {
+    val colorScheme = MaterialTheme.colorScheme
+    val tintColor =
+        when (language.lowercase()) {
+            "kotlin", "kt" -> colorScheme.primary
+            "typescript", "ts" -> colorScheme.secondary
+            "go", "golang" -> colorScheme.tertiary
+            "python", "py" -> colorScheme.primary
+            "rust", "rs" -> colorScheme.error
+            "swift", "sw" -> colorScheme.secondary
+            "sql" -> colorScheme.tertiary
+            else -> colorScheme.primary
+        }
+
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Surface(
+            shape =
+                androidx.compose.foundation.shape
+                    .RoundedCornerShape(6.dp),
+            color = tintColor.copy(alpha = 0.12f),
+            border = androidx.compose.foundation.BorderStroke(1.dp, tintColor.copy(alpha = 0.45f)),
+        ) {
+            Text(
+                text = monogram,
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Bold,
+                fontFamily = FontFamily.Monospace,
+                color = tintColor,
+                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+            )
+        }
+        if (showLabel) {
+            Text(
+                text = displayName,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = tintColor,
+            )
+        }
+    }
+}
+
 @ThemePreviews
 @Composable
 private fun ChipsPreview() {
     HiLightTheme(dynamicColor = false) {
         Surface {
-            Row(
+            androidx.compose.foundation.layout.Column(
                 modifier = Modifier.padding(16.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                LanguageChip(language = "kotlin")
-                TagChip(tag = "android")
-                TagChipRow(tags = listOf("room", "compose", "metro"))
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    LanguageChip(language = "kotlin")
+                    TagChip(tag = "android")
+                    TagChipRow(tags = listOf("room", "compose", "metro"))
+                }
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    TopicEmblem(language = "kotlin")
+                    TopicEmblem(language = "typescript")
+                    TopicEmblem(language = "go")
+                }
             }
         }
     }
