@@ -201,6 +201,16 @@ In modern Android development (AGP 7.0+), Android Gradle Plugin strictly decoupl
 4. **Macrobenchmark Alignment:**
    - In `:benchmark`, macrobenchmarks (`StartupBenchmark.kt`, `ScrollBenchmark.kt`, `BaselineProfileGenerator.kt`) target `TARGET_PACKAGE = "dev.hossain.codesnippet"`.
 
+### Crucial AGP Caveat: Fully Qualified `android:appComponentFactory`
+> [!CAUTION]
+> When `applicationId` differs from `namespace`, **`android:appComponentFactory` must use a fully-qualified class name** (e.g., `dev.hossain.hilight.di.ComposeAppComponentFactory`) in `AndroidManifest.xml`.
+>
+> While the Android Gradle Plugin (AGP) manifest merger automatically expands relative shorthand component names like `<activity android:name=".MainActivity">` to `dev.hossain.hilight.MainActivity` using the module `namespace`, it leaves `android:appComponentFactory=".di.ComposeAppComponentFactory"` untouched. At runtime, the Android OS package manager resolves relative class paths against the manifest `package` attribute (`applicationId = "dev.hossain.codesnippet"`), resulting in `ClassNotFoundException`. The OS then silently falls back to standard reflection (`MainActivity()`), which crashes constructor-injected components with:
+> ```text
+> Caused by: java.lang.InstantiationException: java.lang.Class<dev.hossain.hilight.MainActivity> has no zero argument constructor
+> ```
+> Always specify the full package name (`dev.hossain.hilight.*`) for `appComponentFactory`, `application`, and components.
+
 ### Important Google Play Constraint
 > [!IMPORTANT]
 > **Once an app is published to production on Google Play, its `applicationId` cannot be changed.** Doing so causes Google Play to treat updates as a completely separate, distinct application. Because Snippet is preparing for its initial Google Play release, setting `applicationId = "dev.hossain.codesnippet"` now is safe and recommended.
