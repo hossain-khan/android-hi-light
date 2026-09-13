@@ -398,33 +398,6 @@ private fun AppearanceSection(
                         onCheckedChange = { eventSink(SettingsEvent.SetShowLineNumbers(it)) },
                     )
                 }
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                // Soft Wrap Toggle
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "Soft Wrap",
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                        Text(
-                            text = "Wrap long code lines horizontally",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Switch(
-                        checked = settings.softWrap,
-                        onCheckedChange = { eventSink(SettingsEvent.SetSoftWrap(it)) },
-                    )
-                }
             }
         }
 

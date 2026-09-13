@@ -63,10 +63,6 @@ fun SettingsPresenter(
                     coroutineScope.launch { settingsRepository.setShowLineNumbers(event.show) }
                 }
 
-                is SettingsEvent.SetSoftWrap -> {
-                    coroutineScope.launch { settingsRepository.setSoftWrap(event.softWrap) }
-                }
-
                 SettingsEvent.OpenAiTutorSettings -> {
                     navigator.goTo(AiTutorSettingsScreen)
                 }

@@ -119,10 +119,6 @@ class SettingsPresenterTest {
                 initial.eventSink(SettingsEvent.SetShowLineNumbers(false))
                 val afterNumbers = awaitItem()
                 assertThat(afterNumbers.settings.showLineNumbers).isFalse()
-
-                afterNumbers.eventSink(SettingsEvent.SetSoftWrap(false))
-                val afterWrap = awaitItem()
-                assertThat(afterWrap.settings.softWrap).isFalse()
             }
         }
 

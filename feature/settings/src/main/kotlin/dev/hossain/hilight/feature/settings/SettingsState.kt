@@ -31,10 +31,6 @@ sealed interface SettingsEvent : CircuitUiEvent {
         val show: Boolean,
     ) : SettingsEvent
 
-    data class SetSoftWrap(
-        val softWrap: Boolean,
-    ) : SettingsEvent
-
     data object OpenAiTutorSettings : SettingsEvent
 
     data object OpenShowcase : SettingsEvent
