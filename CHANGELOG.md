@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- Fixed navigation state retention and tab desynchronization on device rotation and configuration changes (`:app`):
+  - Removed `CircuitSaver.NoOp` fallback from [`CircuitProviders.kt`](app/src/main/java/dev/hossain/hilight/di/CircuitProviders.kt), allowing Circuit to use its registry-backed default saver so all `@Parcelize` `Screen` keys are preserved across Activity recreation.
+  - Derived `currentDestination` directly from `navStack.rootRecord?.screen` via `derivedStateOf` in [`MainActivity.kt`](app/src/main/java/dev/hossain/hilight/MainActivity.kt) and used `Navigator.StateOptions.SaveAndRestore` when switching tabs, keeping tab selection and screen content 100% in sync per Circuit's official tab navigation pattern.
 - Fixed keyboard/IME inset layout glitch on the Chat screen (`:app`, `:feature:chat`):
   - Added `android:windowSoftInputMode="adjustResize"` to [`MainActivity`](app/src/main/AndroidManifest.xml) so Android's WindowManager does not pan/shift the window upwards when focusing the chat input field.
   - Dynamically set `NavigationSuiteScaffold(layoutType = NavigationSuiteType.None)` when `WindowInsets.isImeVisible` is true in [`MainActivity.kt`](app/src/main/java/dev/hossain/hilight/MainActivity.kt), eliminating the bottom navigation bar height reservation (~80dp) while typing and allowing the chat input bar to sit perfectly flush against the keyboard.

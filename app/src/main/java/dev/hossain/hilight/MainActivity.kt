@@ -19,11 +19,9 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffo
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.painterResource
 import androidx.lifecycle.lifecycleScope
 import com.slack.circuit.foundation.Circuit
@@ -34,6 +32,7 @@ import com.slack.circuit.foundation.rememberCircuitNavigator
 import com.slack.circuit.overlay.ContentWithOverlays
 import com.slack.circuit.retained.CircuitRetainedSettings
 import com.slack.circuit.retained.ExperimentalCircuitRetainedApi
+import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.screen.Screen
 import com.slack.circuit.sharedelements.SharedElementTransitionLayout
 import com.slack.circuitx.gesturenavigation.GestureNavigationDecorationFactory
@@ -120,11 +119,13 @@ class MainActivity
                         CircuitCompositionLocals(circuit) {
                             val navStack = rememberSaveableNavStack(root = SnippetListScreen)
                             val navigator = rememberCircuitNavigator(navStack)
-                            var currentDestination: Screen by rememberSaveable { mutableStateOf(SnippetListScreen) }
+                            val currentDestination by remember {
+                                derivedStateOf { navStack.rootRecord?.screen ?: SnippetListScreen }
+                            }
 
                             LaunchedEffect(pendingSnippetId) {
                                 pendingSnippetId?.let { id ->
-                                    currentDestination = SnippetListScreen
+                                    navigator.resetRoot(SnippetListScreen)
                                     navigator.goTo(SnippetDetailScreen(id))
                                     pendingSnippetIdFlow.value = null
                                 }
@@ -148,8 +149,12 @@ class MainActivity
                                             item(
                                                 selected = currentDestination == SnippetListScreen,
                                                 onClick = {
-                                                    if (currentDestination != SnippetListScreen || navStack.size > 1) {
-                                                        currentDestination = SnippetListScreen
+                                                    if (currentDestination != SnippetListScreen) {
+                                                        navigator.resetRoot(
+                                                            SnippetListScreen,
+                                                            Navigator.StateOptions.SaveAndRestore,
+                                                        )
+                                                    } else if (navStack.size > 1) {
                                                         navigator.resetRoot(SnippetListScreen)
                                                     }
                                                 },
@@ -164,8 +169,12 @@ class MainActivity
                                             item(
                                                 selected = currentDestination == ChatScreen,
                                                 onClick = {
-                                                    if (currentDestination != ChatScreen || navStack.size > 1) {
-                                                        currentDestination = ChatScreen
+                                                    if (currentDestination != ChatScreen) {
+                                                        navigator.resetRoot(
+                                                            ChatScreen,
+                                                            Navigator.StateOptions.SaveAndRestore,
+                                                        )
+                                                    } else if (navStack.size > 1) {
                                                         navigator.resetRoot(ChatScreen)
                                                     }
                                                 },
@@ -180,8 +189,12 @@ class MainActivity
                                             item(
                                                 selected = currentDestination == GistListScreen,
                                                 onClick = {
-                                                    if (currentDestination != GistListScreen || navStack.size > 1) {
-                                                        currentDestination = GistListScreen
+                                                    if (currentDestination != GistListScreen) {
+                                                        navigator.resetRoot(
+                                                            GistListScreen,
+                                                            Navigator.StateOptions.SaveAndRestore,
+                                                        )
+                                                    } else if (navStack.size > 1) {
                                                         navigator.resetRoot(GistListScreen)
                                                     }
                                                 },

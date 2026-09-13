@@ -1,0 +1,9 @@
+Welcome to Snippet (v0.6.0)!
+
+• Introducing Snippet — your personal code notebook for Android
+• Unified Snippet Stream: Keep saved & recent code organized with instant search
+• AI Code Assistant: Ask coding questions, debug syntax, & generate code
+• GitHub Gists: Two-way sync with your GitHub account
+• Beautiful Code Cards: Export styled code images to share
+• Adaptive UI: Seamless experience across phones, tablets, & foldables
+• Offline-First: Fast, private, no trackers, no ads

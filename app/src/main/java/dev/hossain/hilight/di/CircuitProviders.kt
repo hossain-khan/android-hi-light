@@ -2,6 +2,7 @@ package dev.hossain.hilight.di
 
 import com.slack.circuit.foundation.Circuit
 import com.slack.circuit.runtime.presenter.Presenter
+import com.slack.circuit.runtime.screen.plus
 import com.slack.circuit.runtime.ui.Ui
 import com.slack.circuit.serialization.CircuitSerializerRegistration
 import com.slack.circuit.serialization.SerializableCircuitSaver
@@ -75,18 +76,18 @@ interface CircuitProviders {
             uiFactories: Set<Ui.Factory>,
             serializerRegistrations: Set<CircuitSerializerRegistration>,
         ): Circuit {
-            val saver =
-                if (serializerRegistrations.isNotEmpty()) {
-                    SerializableCircuitSaver(serializerRegistrations)
-                } else {
-                    com.slack.circuit.runtime.screen.CircuitSaver.NoOp
+            val builder =
+                Circuit
+                    .Builder()
+                    .addPresenterFactories(presenterFactories)
+                    .addUiFactories(uiFactories)
+            if (serializerRegistrations.isNotEmpty()) {
+                val serializableSaver = SerializableCircuitSaver(serializerRegistrations)
+                builder.setCircuitSaver { fallbackSaver ->
+                    serializableSaver + fallbackSaver
                 }
-            return Circuit
-                .Builder()
-                .addPresenterFactories(presenterFactories)
-                .addUiFactories(uiFactories)
-                .setCircuitSaver(saver)
-                .build()
+            }
+            return builder.build()
         }
     }
 }

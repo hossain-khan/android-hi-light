@@ -1,0 +1,95 @@
+================================================================================
+GOOGLE PLAY STORE LISTING — SNIPPET
+================================================================================
+Package Name: dev.hossain.codesnippet
+Target Version: 0.6.0 (versionCode 6)
+Language: English (United States) (en-US)
+
+
+--------------------------------------------------------------------------------
+APP TITLE (Max 30 characters)
+--------------------------------------------------------------------------------
+Snippet — Code Notebook & AI
+
+[Length: 28 / 30 characters]
+
+
+--------------------------------------------------------------------------------
+SHORT DESCRIPTION (Max 80 characters)
+--------------------------------------------------------------------------------
+Your personal code notebook. Organize snippets, chat with AI, and sync Gists.
+
+[Length: 76 / 80 characters]
+
+
+--------------------------------------------------------------------------------
+FULL DESCRIPTION (Max 4,000 characters)
+[Note: Plain text only. No HTML or Markdown syntax. Unicode bullets • are allowed.]
+--------------------------------------------------------------------------------
+Snippet is your personal code notebook and developer companion for Android. Designed specifically for programmers, engineers, and computer science students, Snippet lets you capture, organize, search, generate, and share beautiful syntax-highlighted code wherever you go.
+
+Whether you are saving quick code snippets from StackOverflow, brainstorming architecture with an AI code assistant, syncing your GitHub Gists, or exporting polished code cards for social media, Snippet keeps your developer workflow fast, focused, and completely private.
+
+
+KEY FEATURES
+
+• BEAUTIFUL SYNTAX HIGHLIGHTING
+Powered by compose-highlight, experience desktop-grade syntax highlighting on mobile with silky-smooth scrolling. Choose from dozens of professional themes (Dracula, Monokai, GitHub Dark/Light, Nord, Solarized, Material Ocean, and more) tailored for high readability in both Dark and Light modes.
+
+• UNIFIED CODE NOTEBOOK
+- Chronological Feed: Keep all your saved snippets and recent clipboard clips in one clean, unified stream.
+- Instant Full-Text Search: Powered by SQLite FTS4, find any function, variable, tag, or comment in milliseconds.
+- Tags & Filters: Categorize your snippets by language, project, or custom tags.
+- Share Sheet Ingestion: Highlight code in any browser or app and send it directly to Snippet with one tap.
+
+• AI CODE ASSISTANT (BYOK)
+- Ask any coding question, debug compiler errors, or explore unfamiliar syntax with a fast, multi-turn AI chat assistant.
+- Bring Your Own Key (BYOK): Connect directly with Cloudflare Workers AI, OpenRouter, or compatible OpenAI-standard endpoints.
+- Domain Suggested Prompts: Tap curated, language-specific prompt badges (Kotlin, TypeScript, Python, Rust, Go, SQL, Swift) to instantly explore concepts.
+- 1-Tap Save: Save AI-generated code blocks directly to your notebook with zero manual copy-pasting.
+
+• GITHUB GISTS SYNC
+- Full Two-Way Sync: Securely connect your GitHub account via Personal Access Token (PAT).
+- Multi-File Viewer: Browse and read multi-file Gists with full markdown and code highlighting.
+- Seamless Export & Import: Turn local snippets into public or secret Gists, or import your cloud gists locally.
+
+• STYLED CODE CARD EXPORT
+- Generate high-resolution, Carbon- and Ray.so-style code images directly from your device.
+- Customize card backgrounds, padding, window controls (Mac-style traffic lights), language emblems, and syntax themes.
+- Share clean code cards directly to Slack, Discord, Twitter/X, Reddit, or your portfolio without messy screenshots.
+
+• 100% PRIVATE & OFFLINE-FIRST
+- Zero Trackers, Zero Ads: Your code belongs to you. No tracking SDKs, no behavioral telemetry, no ad networks.
+- Offline-First: All snippets, tags, and search indexes live locally on your device in a secure SQLite database.
+- Secure Credentials: API keys and GitHub tokens are stored locally on your device using Android Encrypted DataStore.
+
+
+SUPPORTED LANGUAGES
+Kotlin, Java, Python, TypeScript, JavaScript, Rust, Go, Swift, C, C++, C#, Dart, HTML, CSS, SQL, JSON, YAML, Markdown, Bash/Shell, Ruby, PHP, and more.
+
+
+OPEN SOURCE & LIBRARY DEMO
+Snippet is an open-source reference application demonstrating the compose-highlight Jetpack Compose syntax highlighting library alongside modern Android architecture (Slack Circuit UDF, Metro DI, Material 3 Expressive, and Baseline Profiles).
+Source Code: https://github.com/hossain-khan/android-hi-light
+Library: https://github.com/hossain-khan/android-compose-highlight
+
+
+--------------------------------------------------------------------------------
+STORE CONFIGURATION & CATEGORIZATION
+--------------------------------------------------------------------------------
+Category: Libraries & Demo (LIBRARIES_AND_DEMO)
+Secondary Category: Tools / Productivity
+Tags: Developer tools, Programming, Code editor, Open source, Software libraries, Demo
+Content Rating: Everyone / PEGI 3
+Contains Ads: No
+In-App Purchases: No
+Target Audience: 13+ (Developers, Students, Technical Evaluators)
+
+
+--------------------------------------------------------------------------------
+DEVELOPER CONTACT INFORMATION
+--------------------------------------------------------------------------------
+Developer Name: Hossain Khan
+Contact Email: contact@hossainkhan.com
+Website: https://hossain.dev
+Privacy Policy URL: https://github.com/hossain-khan/android-hi-light/blob/main/project-resources/google-play/listing/privacy-policy.md
