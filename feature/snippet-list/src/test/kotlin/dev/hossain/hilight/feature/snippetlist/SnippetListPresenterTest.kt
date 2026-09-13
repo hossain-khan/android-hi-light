@@ -45,52 +45,18 @@ class SnippetListPresenterTest {
         )
 
     @Test
-    fun `initial state shows all snippets with saved filter off`() =
-        runTest {
-            val repository = FakeSnippetRepository(sampleSnippets)
-            val navigator = FakeNavigator(root = SnippetListScreen)
-
-            presenterTestOf({ SnippetListPresenter(navigator, repository, settingsRepository) }) {
-                val initial = awaitItem()
-                assertThat(initial.filterSavedOnly).isFalse()
-
-                val state = awaitItem()
-                assertThat(state.snippets).hasSize(2)
-                assertThat(state.availableLanguages).containsExactly("kotlin", "python")
-                assertThat(state.availableTags).containsExactly("android", "compose", "backend")
-            }
-        }
-
-    @Test
-    fun `toggling filter saved only switches to saved snippets`() =
+    fun `initial state shows all snippets`() =
         runTest {
             val repository = FakeSnippetRepository(sampleSnippets)
             val navigator = FakeNavigator(root = SnippetListScreen)
 
             presenterTestOf({ SnippetListPresenter(navigator, repository, settingsRepository) }) {
                 awaitItem() // initial
-                var state = awaitItem() // populated with all snippets
-                assertThat(state.filterSavedOnly).isFalse()
+
+                val state = awaitItem()
                 assertThat(state.snippets).hasSize(2)
-
-                state.eventSink(SnippetListEvent.ToggleFilterSavedOnly)
-
-                state = awaitItem()
-                assertThat(state.filterSavedOnly).isTrue()
-
-                state = awaitItem()
-                assertThat(state.snippets).hasSize(1)
-                assertThat(state.snippets.first().id).isEqualTo(2L)
-                assertThat(state.availableLanguages).containsExactly("python")
-                assertThat(state.availableTags).containsExactly("backend")
-
-                state.eventSink(SnippetListEvent.ToggleFilterSavedOnly)
-
-                state = awaitItem()
-                assertThat(state.filterSavedOnly).isFalse()
-
-                state = awaitItem()
-                assertThat(state.snippets).hasSize(2)
+                assertThat(state.availableLanguages).containsExactly("kotlin", "python")
+                assertThat(state.availableTags).containsExactly("android", "compose", "backend")
             }
         }
 

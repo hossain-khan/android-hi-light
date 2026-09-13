@@ -8,7 +8,6 @@ import dev.hossain.hilight.core.model.Snippet
 
 @Immutable
 data class SnippetListState(
-    val filterSavedOnly: Boolean = false,
     val searchQuery: String = "",
     val selectedLanguage: String? = null,
     val selectedTag: String? = null,
@@ -21,8 +20,6 @@ data class SnippetListState(
 ) : CircuitUiState
 
 sealed interface SnippetListEvent : CircuitUiEvent {
-    data object ToggleFilterSavedOnly : SnippetListEvent
-
     data class UpdateSearchQuery(
         val query: String,
     ) : SnippetListEvent

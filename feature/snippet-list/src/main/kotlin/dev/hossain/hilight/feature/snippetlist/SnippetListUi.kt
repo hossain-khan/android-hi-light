@@ -24,8 +24,6 @@ import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CardDefaults
@@ -155,65 +153,56 @@ fun SnippetList(
                     }
                 }
 
-                Row(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState())
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                if (state.availableLanguages.isNotEmpty() || state.availableTags.isNotEmpty() || state.selectedLanguage != null ||
+                    state.selectedTag != null
                 ) {
-                    FilterChip(
-                        selected = state.filterSavedOnly,
-                        onClick = { state.eventSink(SnippetListEvent.ToggleFilterSavedOnly) },
-                        label = { Text("Saved") },
-                        leadingIcon = {
-                            Icon(
-                                imageVector = if (state.filterSavedOnly) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp),
+                    Row(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(rememberScrollState())
+                                .padding(horizontal = 16.dp, vertical = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        if (state.selectedLanguage != null || state.selectedTag != null) {
+                            SuggestionChip(
+                                onClick = {
+                                    state.eventSink(SnippetListEvent.SelectLanguage(null))
+                                    state.eventSink(SnippetListEvent.SelectTag(null))
+                                },
+                                label = { Text("Clear filter") },
+                                icon = {
+                                    Icon(
+                                        Icons.Default.Clear,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp),
+                                    )
+                                },
                             )
-                        },
-                    )
+                        }
 
-                    if (state.selectedLanguage != null || state.selectedTag != null) {
-                        SuggestionChip(
-                            onClick = {
-                                state.eventSink(SnippetListEvent.SelectLanguage(null))
-                                state.eventSink(SnippetListEvent.SelectTag(null))
-                            },
-                            label = { Text("Clear filter") },
-                            icon = {
-                                Icon(
-                                    Icons.Default.Clear,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp),
-                                )
-                            },
-                        )
-                    }
+                        state.availableLanguages.forEach { language ->
+                            FilterChip(
+                                selected = state.selectedLanguage == language,
+                                onClick = {
+                                    val next = if (state.selectedLanguage == language) null else language
+                                    state.eventSink(SnippetListEvent.SelectLanguage(next))
+                                },
+                                label = { Text(language.uppercase()) },
+                            )
+                        }
 
-                    state.availableLanguages.forEach { language ->
-                        FilterChip(
-                            selected = state.selectedLanguage == language,
-                            onClick = {
-                                val next = if (state.selectedLanguage == language) null else language
-                                state.eventSink(SnippetListEvent.SelectLanguage(next))
-                            },
-                            label = { Text(language.uppercase()) },
-                        )
-                    }
-
-                    state.availableTags.forEach { tag ->
-                        FilterChip(
-                            selected = state.selectedTag == tag,
-                            onClick = {
-                                val next = if (state.selectedTag == tag) null else tag
-                                state.eventSink(SnippetListEvent.SelectTag(next))
-                            },
-                            label = { Text("#$tag") },
-                        )
+                        state.availableTags.forEach { tag ->
+                            FilterChip(
+                                selected = state.selectedTag == tag,
+                                onClick = {
+                                    val next = if (state.selectedTag == tag) null else tag
+                                    state.eventSink(SnippetListEvent.SelectTag(next))
+                                },
+                                label = { Text("#$tag") },
+                            )
+                        }
                     }
                 }
             }
@@ -237,8 +226,7 @@ fun SnippetList(
             val hasActiveFilter =
                 state.searchQuery.isNotBlank() ||
                     state.selectedLanguage != null ||
-                    state.selectedTag != null ||
-                    state.filterSavedOnly
+                    state.selectedTag != null
             when {
                 state.snippets.isEmpty() && hasActiveFilter -> {
                     Box(
@@ -258,9 +246,6 @@ fun SnippetList(
                                 state.eventSink(SnippetListEvent.UpdateSearchQuery(""))
                                 state.eventSink(SnippetListEvent.SelectLanguage(null))
                                 state.eventSink(SnippetListEvent.SelectTag(null))
-                                if (state.filterSavedOnly) {
-                                    state.eventSink(SnippetListEvent.ToggleFilterSavedOnly)
-                                }
                             },
                         )
                     }

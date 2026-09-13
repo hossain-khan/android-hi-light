@@ -29,8 +29,8 @@
   - **Recents (`isSaved = false`)**: Automatically captured history from incoming shares, opened files, and transient views. Bounded by **deterministic 50-row pruning** (`SnippetDao.pruneRecents`) to avoid unbounded storage growth.
 - **Unified Feed & Quick Filters**:
   - Unified chronological stream displaying all snippets seamlessly without confusing tab switching.
-  - Unsaved items display a subtle "Recent" badge chip alongside their language chip to clearly distinguish them from saved items.
-  - Instant 1-tap "⭐ Saved" filter chip alongside language and tag filters to quickly isolate saved snippets.
+  - Unsaved items display a subtle "Recent" badge chip alongside their language chip to clearly distinguish them from saved items, in addition to the filled/outlined favorite heart icon.
+  - Horizontal filter strip offering 1-tap language and hashtag filters with instant clear actions.
 - **SQLite FTS4 Full-Text Search**:
   - Virtual table index ([`SnippetFts`](file:///Users/hossain/dev/repos/android-apps/android-hi-light/core/database/src/main/kotlin/dev/hossain/hilight/core/database/SnippetFts.kt)) indexing code snippets, titles, and notes.
   - Instant token and prefix matching across saved snippets, recents, or the entire collection.
