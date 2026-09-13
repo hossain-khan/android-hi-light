@@ -48,5 +48,4 @@ For in-depth design guidelines and implementation plans:
   ./gradlew checkModuleBoundaries
   ./gradlew assembleDebug
   ```
-- **Commit Rules:** No Slack `Co-Authored-By` trailers in commits.
 
