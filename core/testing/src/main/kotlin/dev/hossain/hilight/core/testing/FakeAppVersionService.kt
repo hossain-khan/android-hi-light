@@ -3,7 +3,7 @@ package dev.hossain.hilight.core.testing
 import dev.hossain.hilight.core.data.AppVersionService
 
 class FakeAppVersionService(
-    var version: String = "0.5.0 (debug)",
+    var version: String = "0.6.0 (debug)",
 ) : AppVersionService {
     override fun getApplicationVersion(): String = version
 }

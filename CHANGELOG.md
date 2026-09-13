@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-09-13
+
 ### Changed
 - Rebranded application display name from **HiLight** to **Snippet**, establishing an authentic, focused identity as a dedicated personal code notebook and developer companion for Android. Updated app launcher name, top app bar titles, image export watermarks, Settings about metadata, and documentation.
 - Configured Google Play application ID to **`dev.hossain.codesnippet`** in `:app` (`app/build.gradle.kts`) and `:benchmark` targets, while preserving Kotlin package `namespace = "dev.hossain.hilight"` to avoid invasive refactoring across the 19-module architecture. Fully documented the architectural decoupling of `applicationId` vs `namespace` in `project-resources/docs/APP-NAME-IDEAS.md`.

@@ -1,8 +1,8 @@
-# HiLight — Current Feature Tour & Inventory
+# Snippet — Current Feature Tour & Inventory
 
-> **Version:** `0.5.0` (Current Release)  
+> **Version:** `0.6.0` (Current Release)  
 > **Last Verified:** September 2026  
-> This document details the **actual implemented and shipped features** currently present in the HiLight codebase.
+> This document details the **actual implemented and shipped features** currently present in the Snippet codebase.
 
 ---
 
