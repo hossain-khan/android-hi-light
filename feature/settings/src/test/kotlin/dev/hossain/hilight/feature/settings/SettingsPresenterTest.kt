@@ -170,4 +170,19 @@ class SettingsPresenterTest {
                 assertThat(navigator.awaitNextScreen()).isEqualTo(GistListScreen)
             }
         }
+
+    @Test
+    fun `navigate back pops navigator`() =
+        runTest {
+            val repository = FakeSettingsRepository()
+            val gistRepository = FakeGistRepository()
+            val navigator = FakeNavigator(root = SettingsScreen)
+
+            presenterTestOf({ SettingsPresenter(navigator, repository, gistRepository, appVersionService) }) {
+                val state = awaitItem()
+                state.eventSink(SettingsEvent.NavigateBack)
+
+                assertThat(navigator.awaitPop()).isNotNull()
+            }
+        }
 }

@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -94,17 +95,6 @@ fun SnippetList(
                     scrollBehavior = scrollBehavior,
                     actions = {
                         IconButton(onClick = {
-                            state.eventSink(SnippetListEvent.OpenGistsClicked)
-                        }) {
-                            Icon(
-                                painter =
-                                    androidx.compose.ui.res.painterResource(
-                                        dev.hossain.hilight.core.designsystem.R.drawable.ic_github_gist_24dp,
-                                    ),
-                                contentDescription = "GitHub Gists",
-                            )
-                        }
-                        IconButton(onClick = {
                             isSearchActive = !isSearchActive
                             if (!isSearchActive) {
                                 state.eventSink(SnippetListEvent.UpdateSearchQuery(""))
@@ -113,6 +103,14 @@ fun SnippetList(
                             Icon(
                                 imageVector = if (isSearchActive) Icons.Default.Clear else Icons.Default.Search,
                                 contentDescription = if (isSearchActive) "Close search" else "Search snippets",
+                            )
+                        }
+                        IconButton(onClick = {
+                            state.eventSink(SnippetListEvent.OpenSettingsClicked)
+                        }) {
+                            Icon(
+                                imageVector = Icons.Default.Settings,
+                                contentDescription = "Settings",
                             )
                         }
                     },

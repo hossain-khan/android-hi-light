@@ -95,8 +95,9 @@ data object ShowcaseScreen : Screen, Parcelable
 /**
  * Navigation destination for the application settings and preferences screen.
  *
- * Allows configuring editor appearance (theme, font size, line numbers, soft wrap), AI chat model
- * preferences, OpenRouter API keys, cache clearance, and legal disclosures.
+ * Accessed via the Settings action in the Snippet notebook top app bar. Allows configuring editor
+ * appearance (theme, font size, line numbers, soft wrap), AI chat model preferences, API keys,
+ * cache clearance, and legal disclosures.
  *
  * Owned and rendered by `:feature:settings`.
  */
@@ -126,6 +127,8 @@ data object AiTutorSettingsScreen : Screen, Parcelable
 
 /**
  * Navigation destination for browsing, searching, and managing GitHub Gists.
+ *
+ * Top-level destination in the primary bottom navigation suite alongside Snippets and Chat.
  *
  * Owned and rendered by `:feature:gist`.
  */

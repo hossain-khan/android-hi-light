@@ -78,6 +78,10 @@ fun SettingsPresenter(
                 SettingsEvent.OpenGists -> {
                     navigator.goTo(GistListScreen)
                 }
+
+                SettingsEvent.NavigateBack -> {
+                    navigator.pop()
+                }
             }
         },
     )

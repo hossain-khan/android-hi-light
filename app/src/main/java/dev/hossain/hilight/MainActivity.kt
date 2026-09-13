@@ -40,7 +40,7 @@ import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.model.ChatProvider
 import dev.hossain.hilight.core.model.ThemeMode
 import dev.hossain.hilight.core.screens.ChatScreen
-import dev.hossain.hilight.core.screens.SettingsScreen
+import dev.hossain.hilight.core.screens.GistListScreen
 import dev.hossain.hilight.core.screens.SnippetDetailScreen
 import dev.hossain.hilight.core.screens.SnippetListScreen
 import dev.hossain.hilight.di.ActivityKey
@@ -62,7 +62,7 @@ import kotlinx.coroutines.launch
  * 3. **Circuit Navigation & Adaptive Scaffold**:
  *    - Uses Material 3 Expressive [NavigationSuiteScaffold] to adapt between navigation bar (compact/phone)
  *      and navigation rail (expanded/tablet).
- *    - Top-level tabs ([SnippetListScreen], [ChatScreen], [SettingsScreen]) are managed by
+ *    - Top-level tabs ([SnippetListScreen], [ChatScreen], [GistListScreen]) are managed by
  *      resetting the navigation stack root via `navigator.resetRoot(screen)` to prevent unbounded backstack growth.
  *    - Screen transitions and predictive/gesture back navigation are decorated via [SharedElementTransitionLayout]
  *      and [GestureNavigationDecorationFactory].
@@ -162,20 +162,23 @@ class MainActivity
                                                 label = { Text("Chat") },
                                             )
                                             item(
-                                                selected = currentDestination == SettingsScreen,
+                                                selected = currentDestination == GistListScreen,
                                                 onClick = {
-                                                    if (currentDestination != SettingsScreen || navStack.size > 1) {
-                                                        currentDestination = SettingsScreen
-                                                        navigator.resetRoot(SettingsScreen)
+                                                    if (currentDestination != GistListScreen || navStack.size > 1) {
+                                                        currentDestination = GistListScreen
+                                                        navigator.resetRoot(GistListScreen)
                                                     }
                                                 },
                                                 icon = {
                                                     Icon(
-                                                        painter = painterResource(R.drawable.settings_24dp),
-                                                        contentDescription = "Settings",
+                                                        painter =
+                                                            painterResource(
+                                                                dev.hossain.hilight.core.designsystem.R.drawable.ic_github_gist_24dp,
+                                                            ),
+                                                        contentDescription = "Gists",
                                                     )
                                                 },
-                                                label = { Text("Settings") },
+                                                label = { Text("Gists") },
                                             )
                                         },
                                     ) {

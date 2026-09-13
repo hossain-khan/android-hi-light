@@ -19,7 +19,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Lock
@@ -92,14 +91,6 @@ fun GistListUi(
         topBar = {
             TopAppBar(
                 title = { Text("GitHub Gists") },
-                navigationIcon = {
-                    IconButton(onClick = { state.eventSink(GistListEvent.NavigateBack) }) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
-                        )
-                    }
-                },
                 actions = {
                     IconButton(onClick = {
                         isSearchActive = !isSearchActive

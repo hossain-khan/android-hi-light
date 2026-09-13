@@ -47,8 +47,8 @@ class BaselineProfileGenerator {
             chatTab?.click()
             device.waitForIdle()
 
-            val settingsTab = device.findObject(By.text("Settings"))
-            settingsTab?.click()
+            val gistTab = device.findObject(By.text("Gists"))
+            gistTab?.click()
             device.waitForIdle()
 
             val snippetsTab = device.findObject(By.text("Snippets"))

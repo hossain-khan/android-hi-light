@@ -40,6 +40,8 @@ sealed interface SettingsEvent : CircuitUiEvent {
     data object OpenShowcase : SettingsEvent
 
     data object OpenGists : SettingsEvent
+
+    data object NavigateBack : SettingsEvent
 }
 
 data class SettingsState(
