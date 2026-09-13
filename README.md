@@ -28,13 +28,6 @@
 
 ---
 
-## 📲 Download & Install
-
-- **Universal APK**: Download [`app-release.apk`](https://github.com/hossain-khan/android-hi-light/releases/latest) directly from GitHub Releases and install on any device running Android 7.0 (API 24) or newer.
-- **Android App Bundle**: Download [`app-release.aab`](https://github.com/hossain-khan/android-hi-light/releases/latest) for Google Play distribution.
-
----
-
 ## 👨‍💻 For Developers & Contributors
 
 HiLight is built with an enterprise-grade, **19-module architecture** showcasing modern Android development patterns: Jetpack Compose, Slack Circuit UDF, Metro compile-time DI, Room SQLite FTS4, and Macrobenchmarks.
