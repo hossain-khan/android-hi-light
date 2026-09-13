@@ -136,14 +136,15 @@ metrics, expressive empty states everywhere a list can be empty.
 
 ---
 
-## Module graph (17 modules)
+## Module graph (19 modules)
 
 ```text
 :app                       shell, root HighlightThemeProvider, Metro graph, intent routing
 :feature:snippet-list      :feature:snippet-detail      :feature:snippet-editor
-:feature:chat              :feature:showcase            :feature:settings
+:feature:chat              :feature:showcase            :feature:settings        :feature:gist
 :core:screens   :core:model      :core:data     :core:database   :core:datastore
 :core:network   :core:highlight  :core:designsystem   :core:export   :core:testing
+:benchmark                 Macrobenchmark & Baseline Profile generation
 ```
 
 Modules outside a milestone's scope are created as empty compiling stubs in M0 and filled in by the

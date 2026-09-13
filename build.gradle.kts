@@ -36,6 +36,12 @@ plugins {
 
     // Applies Roborazzi for screenshot testing
     alias(libs.plugins.roborazzi) apply false
+
+    // Applies the Android Test plugin for Macrobenchmark
+    alias(libs.plugins.android.test) apply false
+
+    // Applies the Baseline Profile plugin
+    alias(libs.plugins.androidx.baselineprofile) apply false
 }
 
 tasks.register("checkModuleBoundaries") {

@@ -41,4 +41,5 @@ include(
     ":core:designsystem",
     ":core:export",
     ":core:testing",
+    ":benchmark",
 )

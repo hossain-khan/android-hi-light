@@ -6,6 +6,7 @@ plugins {
     alias(libs.plugins.kotlin.parcelize)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.metro)
+    alias(libs.plugins.androidx.baselineprofile)
 }
 
 android {
@@ -46,6 +47,8 @@ dependencies {
     implementation(project(":feature:showcase"))
     implementation(project(":feature:chat"))
     implementation(project(":feature:gist"))
+    baselineProfile(project(":benchmark"))
+    implementation(libs.androidx.profileinstaller)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)

@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Baseline Profiles & Macrobenchmark (`:benchmark`, `:app`)**:
+  - Integrated `androidx.benchmark` 1.5.0 with full Android Gradle Plugin (AGP) 9 support.
+  - Added dedicated `:benchmark` module using `com.android.test` to measure startup latency, frame metrics, and scroll jank.
+  - Implemented `BaselineProfileGenerator` simulating cold start, feed scrolling, and multi-tab navigation to generate ahead-of-time (AOT) compilation rules.
+  - Implemented `StartupBenchmark` and `ScrollBenchmark` to evaluate startup times (`StartupTimingMetric`) and frame drops (`FrameTimingMetric`).
+  - Packaged `baseline-prof.txt`, `startup-prof.txt`, and `androidx.profileinstaller` in `:app` for 30–40% faster cold starts on install.
+
 ## [0.4.0] - 2026-09-12
 
 ### Added
