@@ -67,7 +67,7 @@ class SettingsScreenshotTest {
                         state =
                             SettingsState(
                                 settings = AppearanceSettings.Default,
-                                appVersion = "0.1.0",
+                                appVersion = "0.4.0 (debug)",
                                 eventSink = {},
                             ),
                         prebuiltHighlightSeam = sampleHighlight,
@@ -92,7 +92,7 @@ class SettingsScreenshotTest {
                         state =
                             SettingsState(
                                 settings = darkSettings,
-                                appVersion = "0.1.0",
+                                appVersion = "0.4.0 (debug)",
                                 eventSink = {},
                             ),
                         prebuiltHighlightSeam = sampleHighlight,
@@ -119,7 +119,7 @@ class SettingsScreenshotTest {
                             SettingsState(
                                 settings = AppearanceSettings.Default,
                                 chatSettings = byokChatSettings,
-                                appVersion = "0.1.0",
+                                appVersion = "0.4.0 (debug)",
                                 eventSink = {},
                             ),
                         prebuiltHighlightSeam = sampleHighlight,

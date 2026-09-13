@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import com.slack.circuit.codegen.annotations.CircuitInject
 import com.slack.circuit.runtime.Navigator
+import dev.hossain.hilight.core.data.AppVersionService
 import dev.hossain.hilight.core.data.GistRepository
 import dev.hossain.hilight.core.data.SettingsRepository
 import dev.hossain.hilight.core.model.AppearanceSettings
@@ -24,6 +25,7 @@ fun SettingsPresenter(
     navigator: Navigator,
     settingsRepository: SettingsRepository,
     gistRepository: GistRepository,
+    appVersionService: AppVersionService,
 ): SettingsState {
     val settings by settingsRepository.settings.collectAsState(initial = AppearanceSettings.Default)
     val chatSettings by settingsRepository.chatSettings.collectAsState(initial = ChatSettings.Default)
@@ -34,7 +36,7 @@ fun SettingsPresenter(
         settings = settings,
         chatSettings = chatSettings,
         gitHubAuthState = gitHubAuthState,
-        appVersion = "0.1.0",
+        appVersion = appVersionService.getApplicationVersion(),
         eventSink = { event ->
             when (event) {
                 is SettingsEvent.SetThemeMode -> {

@@ -831,7 +831,7 @@ private fun SettingsUiPreview() {
                 SettingsState(
                     settings = AppearanceSettings.Default,
                     chatSettings = ChatSettings.Default,
-                    appVersion = "0.1.0",
+                    appVersion = "0.4.0 (debug)",
                 ),
         )
     }
@@ -851,7 +851,7 @@ private fun SettingsUiByokPreview() {
                             apiKey = "sk-or-v1-sample-api-key",
                             customModel = ChatSettings.DEFAULT_OPENROUTER_MODEL,
                         ),
-                    appVersion = "0.1.0",
+                    appVersion = "0.4.0 (debug)",
                 ),
         )
     }
