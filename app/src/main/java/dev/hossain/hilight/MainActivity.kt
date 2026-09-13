@@ -155,7 +155,7 @@ class MainActivity
                                                 },
                                                 icon = {
                                                     Icon(
-                                                        painter = painterResource(R.drawable.chat_24dp),
+                                                        painter = painterResource(R.drawable.chatbot_24dp),
                                                         contentDescription = "Chat",
                                                     )
                                                 },
