@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -30,7 +31,7 @@ fun GistDetailPresenter(
     val gist by gistRepository.getGist(screen.gistId).collectAsState(initial = null)
     val appearanceSettings by settingsRepository.settings.collectAsState(initial = AppearanceSettings.Default)
 
-    var selectedFileIndex by remember { mutableStateOf(0) }
+    var selectedFileIndex by remember { mutableIntStateOf(0) }
     var isLoading by remember { mutableStateOf(false) }
     var isImporting by remember { mutableStateOf(false) }
     var isDeleting by remember { mutableStateOf(false) }

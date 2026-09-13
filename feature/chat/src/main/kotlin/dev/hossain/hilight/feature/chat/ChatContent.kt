@@ -384,13 +384,13 @@ private fun LanguageSelectorChip(
 @Composable
 private fun ChatMessageItem(
     message: ChatUiMessage,
-    appearanceSettings: AppearanceSettings = AppearanceSettings.Default,
     isSnippetSaved: (String) -> Boolean,
     onSaveToNotebook: (String, String?) -> Unit,
     onOpenInEditor: (String) -> Unit,
     onExportImage: (String, String?) -> Unit,
     onShowSnackbar: (String) -> Unit,
     modifier: Modifier = Modifier,
+    appearanceSettings: AppearanceSettings = AppearanceSettings.Default,
 ) {
     val alignment = if (message.isUser) Alignment.End else Alignment.Start
     val clipboard = LocalClipboard.current

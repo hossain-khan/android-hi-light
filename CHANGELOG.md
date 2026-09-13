@@ -19,6 +19,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Streamlined root [`README.md`](README.md) to be clean, user-focused, and accessible for general users.
   - Added [`RELEASE.md`](RELEASE.md) with step-by-step checklist for release builds, GitHub releases, asset packaging, and baseline profiles.
 
+### Changed
+- Cleaned up unused legacy vector drawables and template colors in `:app`.
+- Moved `font_certs.xml` from obsolete `values-v23/` into `values/` and added lint suppressions for certificate hash typos, private resources, and unused resources.
+- Optimized Compose state allocations in `CodeBlock` and `GistDetailPresenter` to `mutableIntStateOf(0)`.
+- Reordered composable parameters in `ChatMessageItem` to adhere to Compose `ModifierParameter` guidelines.
+
 ## [0.4.0] - 2026-09-12
 
 ### Added

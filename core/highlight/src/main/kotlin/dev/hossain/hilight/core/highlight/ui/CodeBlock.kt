@@ -33,6 +33,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -105,7 +106,7 @@ fun CodeBlock(
     val scope = rememberCoroutineScope()
     var lastException by remember { mutableStateOf<HighlightException?>(null) }
     var isNoticeDismissed by remember { mutableStateOf(false) }
-    var retryCount by remember { mutableStateOf(0) }
+    var retryCount by remember { mutableIntStateOf(0) }
 
     val effectiveDegraded = isDegradedOverride || lastException != null
     val showLineNumbers = appearanceSettings.showLineNumbers
