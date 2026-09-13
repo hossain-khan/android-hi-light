@@ -99,7 +99,6 @@ Keep project documentation aligned with the new version:
 ---
 
 ### 6. Commit, Tag, and Push
-Per `AGENTS.md` guidelines, **do not include Slack `Co-Authored-By` trailers in commits**.
 
 ```bash
 # Stage changes
