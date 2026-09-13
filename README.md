@@ -2,11 +2,6 @@
 
 <div align="center">
 
-[![Latest Release](https://img.shields.io/github/v/release/hossain-khan/android-hi-light?color=blue&label=Release)](https://github.com/hossain-khan/android-hi-light/releases)
-[![Android Min SDK](https://img.shields.io/badge/minSdk-24-brightgreen.svg)](https://developer.android.com/)
-[![Android Target SDK](https://img.shields.io/badge/targetSdk-37-blue.svg)](https://developer.android.com/)
-[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-
 **A sleek personal code notebook for Android and the flagship showcase for [`dev.hossain:compose-highlight`](https://github.com/hossain-khan/android-compose-highlight).**
 
 [Download Latest APK](https://github.com/hossain-khan/android-hi-light/releases/latest) • [Features](project-resources/docs/FEATURES.md) • [Developer Guide](project-resources/docs/DEV-GUIDE.md)
