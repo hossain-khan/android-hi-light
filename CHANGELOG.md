@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-09-12
+
 ### Added
 - **Universal User Appearance Settings Propagation for Syntax Highlighting (`:core:highlight`, `:core:designsystem`, `:core:export`, `:feature:snippet-list`, `:feature:snippet-editor`, `:feature:chat`, `:feature:gist`)**:
   - Added `LocalAppearanceSettings` composition local in `HiLightHighlightProvider` providing an ambient fallback for all `dev.hossain:compose-highlight` components across the entire Compose hierarchy.

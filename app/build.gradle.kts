@@ -13,8 +13,8 @@ android {
 
     defaultConfig {
         applicationId = "dev.hossain.hilight"
-        versionCode = 3
-        versionName = "0.3.0"
+        versionCode = 4
+        versionName = "0.4.0"
 
         // Read key or other properties from local.properties
         val localProperties =
