@@ -144,7 +144,7 @@ gh release create 0.5.0 \
 
 ### 9. Google Play Console Upload
 1. Log in to the [Google Play Console](https://play.google.com/console).
-2. Select **HiLight** (`dev.hossain.hilight`).
+2. Select **Snippet** (`dev.hossain.codesnippet`).
 3. Navigate to **Release > Internal testing** (or **Closed testing** / **Production**).
 4. Create a new release and drag & drop `app/build/outputs/bundle/release/app-release.aab`.
 5. Enter user-facing release notes extracted from `CHANGELOG.md`.

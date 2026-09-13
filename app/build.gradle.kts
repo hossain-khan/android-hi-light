@@ -13,7 +13,7 @@ android {
     namespace = "dev.hossain.hilight"
 
     defaultConfig {
-        applicationId = "dev.hossain.hilight"
+        applicationId = "dev.hossain.codesnippet"
         versionCode = 5
         versionName = "0.5.0"
 

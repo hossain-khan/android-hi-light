@@ -150,9 +150,9 @@ With `Snippet`, the visual branding moves away from neon text-highlighter pens t
 
 When ready to execute the transition:
 
-- [ ] **Application Identity:**
+- [x] **Application Identity:**
   - Update `app_name` in [`app/src/main/res/values/strings.xml`](../../app/src/main/res/values/strings.xml) to `Snippet`.
-  - Keep Android `applicationId = "dev.hossain.hilight"` intact to preserve Play Store app identity, database paths, and upgrade paths for existing users.
+  - Set Android `applicationId = "dev.hossain.codesnippet"` for Google Play while keeping Kotlin package `namespace = "dev.hossain.hilight"`.
 - [ ] **UI Headers & Copy:**
   - Verify top app bar titles and empty states in [`SnippetListUi.kt`](../../feature/snippet-list/src/main/kotlin/dev/hossain/hilight/feature/snippetlist/SnippetListUi.kt).
   - Update Settings "About Application" description to reference *Snippet*.
@@ -162,3 +162,46 @@ When ready to execute the transition:
   - Generate new launcher icon set (`ic_launcher`, adaptive icon vector) under the *Snippet* visual theme.
 - [ ] **Play Store Listing:**
   - Update screenshots, promo banner, title (`Snippet — Code Notebook & AI`), and descriptions.
+
+---
+
+## 9. Technical Architecture: `applicationId` vs `namespace`
+
+In modern Android development (AGP 7.0+), Android Gradle Plugin strictly decouples the Kotlin/Java package structure from the public application identifier.
+
+### Official Android Developer Documentation
+- [Set the Application ID (developer.android.com)](https://developer.android.com/build/configure-app-module#set-application-id)
+- [Set the Namespace (developer.android.com)](https://developer.android.com/build/configure-app-module#set-namespace)
+- [App Manifest Overview & Package Attribute](https://developer.android.com/guide/topics/manifest/manifest-intro#package-name)
+
+### Key Architectural Concepts
+
+| Concept | Property in `build.gradle.kts` | Role & Scope | Value in Snippet |
+| :--- | :--- | :--- | :--- |
+| **Namespace** | `android.namespace` | Governs the Kotlin/Java package namespace for generated `R` and `BuildConfig` classes and maps to the source file directory hierarchy. | `dev.hossain.hilight` |
+| **Application ID** | `android.defaultConfig.applicationId` | Defines the unique identity of the application on the Android device, the Linux UID sandbox (`/data/data/<applicationId>/`), and the **Google Play Store listing URL**. | `dev.hossain.codesnippet` |
+
+### Benefits of Using `dev.hossain.codesnippet` for `applicationId`
+1. **Zero Code Refactoring:** No need to rename all 19 modules, package directories, import statements, Room entities, or Circuit inject keys. All Kotlin code remains cleanly scoped under `dev.hossain.hilight.*`.
+2. **Branded Google Play Listing:** The public Play Store URL will be:
+   ```text
+   https://play.google.com/store/apps/details?id=dev.hossain.codesnippet
+   ```
+   This matches the app's brand and functionality cleanly.
+3. **Dynamic Manifest & Authority Interpolation:**
+   - In `app/src/main/AndroidManifest.xml`, authorities are already parameterized:
+     ```xml
+     android:authorities="${applicationId}.fileprovider"
+     ```
+   - In `core/export/SnippetImageExporter.kt`, the package name is dynamically queried from the Android runtime:
+     ```kotlin
+     "${context.packageName}.fileprovider"
+     ```
+     As documented in [Context.getPackageName()](https://developer.android.com/reference/android/content/Context#getPackageName()), this API always returns the `applicationId`, ensuring export and share intents stay fully in sync.
+4. **Macrobenchmark Alignment:**
+   - In `:benchmark`, macrobenchmarks (`StartupBenchmark.kt`, `ScrollBenchmark.kt`, `BaselineProfileGenerator.kt`) target `TARGET_PACKAGE = "dev.hossain.codesnippet"`.
+
+### Important Google Play Constraint
+> [!IMPORTANT]
+> **Once an app is published to production on Google Play, its `applicationId` cannot be changed.** Doing so causes Google Play to treat updates as a completely separate, distinct application. Because Snippet is preparing for its initial Google Play release, setting `applicationId = "dev.hossain.codesnippet"` now is safe and recommended.
+

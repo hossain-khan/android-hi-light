@@ -11,7 +11,8 @@ For in-depth design guidelines and implementation plans:
 ## Global Constraints
 
 ### Identity & Platform
-- **Application ID:** `dev.hossain.hilight`
+- **Application ID:** `dev.hossain.codesnippet` (Google Play & device identity)
+- **Namespace:** `dev.hossain.hilight` (Kotlin source packages)
 - **Display Name:** `Snippet`
 - **SDK Target:** `minSdk = 24`, `compileSdk = 37`, `targetSdk = 37`
 - **Java / JVM:** 17

@@ -40,6 +40,6 @@ class StartupBenchmark {
     }
 
     companion object {
-        private const val TARGET_PACKAGE = "dev.hossain.hilight"
+        private const val TARGET_PACKAGE = "dev.hossain.codesnippet"
     }
 }
