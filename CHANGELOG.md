@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Implemented `BaselineProfileGenerator` simulating cold start, feed scrolling, and multi-tab navigation to generate ahead-of-time (AOT) compilation rules.
   - Implemented `StartupBenchmark` and `ScrollBenchmark` to evaluate startup times (`StartupTimingMetric`) and frame drops (`FrameTimingMetric`).
   - Packaged `baseline-prof.txt`, `startup-prof.txt`, and `androidx.profileinstaller` in `:app` for 30–40% faster cold starts on install.
+- **Developer Documentation & Release Guide**:
+  - Extracted comprehensive 19-module architecture, Circuit UDF, Metro DI, isolated highlighting seam, and build setup into [`project-resources/docs/DEV-GUIDE.md`](project-resources/docs/DEV-GUIDE.md).
+  - Streamlined root [`README.md`](README.md) to be clean, user-focused, and accessible for general users.
+  - Added [`RELEASE.md`](RELEASE.md) with step-by-step checklist for release builds, GitHub releases, asset packaging, and baseline profiles.
 
 ## [0.4.0] - 2026-09-12
 

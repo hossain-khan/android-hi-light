@@ -2,153 +2,65 @@
 
 <div align="center">
 
-[![Android Min SDK](https://img.shields.io/badge/minSdk-24-brightgreen.svg)](https://android-developers.googleblog.com/)
+[![Latest Release](https://img.shields.io/github/v/release/hossain-khan/android-hi-light?color=blue&label=Release)](https://github.com/hossain-khan/android-hi-light/releases)
+[![Android Min SDK](https://img.shields.io/badge/minSdk-24-brightgreen.svg)](https://developer.android.com/)
 [![Android Target SDK](https://img.shields.io/badge/targetSdk-37-blue.svg)](https://developer.android.com/)
-[![Kotlin](https://img.shields.io/badge/kotlin-2.4-orange.svg)](https://kotlinlang.org)
-[![Circuit](https://img.shields.io/badge/architecture-Circuit_UDF-purple.svg)](https://github.com/slackhq/circuit)
-[![Metro](https://img.shields.io/badge/DI-Metro-success.svg)](https://zacsweers.github.io/metro/)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**A personal code notebook for Android and the flagship showcase for [`compose-highlight`](https://github.com/hossain-khan/android-compose-highlight).**
+**A sleek personal code notebook for Android and the flagship showcase for [`dev.hossain:compose-highlight`](https://github.com/hossain-khan/android-compose-highlight).**
+
+[Download Latest APK](https://github.com/hossain-khan/android-hi-light/releases/latest) • [Features](project-resources/docs/FEATURES.md) • [Developer Guide](project-resources/docs/DEV-GUIDE.md)
 
 </div>
 
 ---
 
-## 🌟 Overview
+## 🌟 What is HiLight?
 
-**HiLight** is an offline-first personal code notebook for Android. It ingests code from anywhere on your device — share sheets, clipboard, text files, URLs, or AI chat answers — renders it with genuine syntax highlighting, and lets you organize, search, and export it.
-
-HiLight is also the flagship production showcase for [`dev.hossain:compose-highlight`](https://github.com/hossain-khan/android-compose-highlight), exercising all of the library's capabilities across real-world workflows: static reading, live syntax-highlighted editing, and real-time token-by-token streaming code blocks.
+**HiLight** is an offline-first code notebook designed for developers and learners on Android. It lets you capture code from anywhere on your phone — system share sheets, clipboard, local files, GitHub Gists, or AI coding conversations — and renders it with genuine, publication-quality syntax highlighting.
 
 ---
 
-## ✨ Features
+## ✨ Highlights
 
-> 💡 **Complete Feature Tour:** For an in-depth, screen-by-screen inventory of all current capabilities, see [`project-resources/docs/FEATURES.md`](project-resources/docs/FEATURES.md).
-
-- 📓 **Personal Code Notebook & Library**: Save, tag, organize, and search your snippets. Full-text search (FTS4) allows instant retrieval across your local code collection.
-- ⚡️ **Rich Syntax Highlighting**: Powered by [`dev.hossain:compose-highlight`](https://github.com/hossain-khan/android-compose-highlight) with support for dozens of languages and 8 bundled themes (Tomorrow, Dracula, GitHub Dark/Light, Atom One, and more).
-- 💬 **AI Coding Assistant & Streaming Chat**: Chat with AI assistants (Bring Your Own Key support for **OpenRouter** and **OpenCode**, plus built-in tutor proxy) with dynamic model discovery. Responses stream smoothly with zero-flicker markdown rendering and live syntax-highlighted code fences.
-- 🛠️ **Syntax-Highlighted Code Editor**: Write and tweak code with real-time syntax highlighting, line numbers, automatic language detection, and custom tags.
-- 🖼️ **Styled Image Export**: Transform snippets into beautiful, shareable high-resolution code cards with custom themes, padding, and styling via Android's `FileProvider`.
-- 🎨 **Material 3 Expressive UI**: Fluid layouts following modern Material 3 Expressive guidelines, dynamic color adaptation, surface container tiers, ambient radial scrims, and full edge-to-edge support.
-- 🛡️ **Graceful Degraded Mode**: Resilient UI architecture that falls back cleanly to monospace rendering with user feedback if WebView or highlighting services encounter exceptions.
+- 📓 **Personal Code Journal**: Collect, tag, and organize snippets in your pocket. Full-text search (SQLite FTS4) lets you find any snippet instantly.
+- ⚡ **True Syntax Highlighting**: Powered by [`dev.hossain:compose-highlight`](https://github.com/hossain-khan/android-compose-highlight) with support for 190+ programming languages and 8 designer themes (*Tomorrow*, *Dracula*, *GitHub Dark/Light*, *Atom One*, and more).
+- 🐙 **GitHub Gist Cloud Integration**: Connect your GitHub account with a Personal Access Token to browse, view, and edit multi-file Gists offline, with 1-tap import and export between your local notebook and GitHub.
+- 💬 **AI Coding Tutor (BYOK)**: Chat with AI coding models with streaming responses and live syntax-highlighted code blocks. Bring Your Own Key (BYOK) for OpenRouter, OpenCode, or use the built-in tutor.
+- 🖼️ **Styled Image Cards**: Turn snippets into beautiful, high-resolution code cards with designer gradient backdrops (*Ray.so / Carbon style*) to share on social media or with your team.
+- 🎨 **Custom Typography & Material 3**: Tailor font sizing (10sp–24sp), monospace font families, line numbers, and soft wrap to your exact reading preference.
+- 🚀 **Blazing Fast**: Engineered with Baseline Profiles for sub-second cold starts and smooth 120Hz scrolling from the moment you install.
 
 ---
 
-## 🏗️ Architecture
+## 📲 Download & Install
 
-HiLight is built with a strictly decoupled **17-module architecture** enforcing unidirectional data flow (UDF) and clean boundaries:
-
-```text
-                                       :app
-                                         │
-        ┌────────────────────────────────┼────────────────────────────────┐
-        ▼                                ▼                                ▼
- :feature:snippet-list          :feature:snippet-detail          :feature:snippet-editor
- :feature:chat                  :feature:showcase                :feature:settings
-        │                                │                                │
-        └────────────────────────────────┼────────────────────────────────┘
-                                         ▼
-                                   :core:screens (Circuit Screen keys seam)
-                                         │
-        ┌───────────────────┬────────────┴───────┬────────────────────┐
-        ▼                   ▼                    ▼                    ▼
-   :core:highlight     :core:data          :core:designsystem    :core:export
-        │                   │
-        │             ┌─────┴───────┐
-        ▼             ▼             ▼
-   :core:model   :core:database  :core:network
-                      │
-                 :core:datastore
-```
-
-### Key Architectural Patterns
-
-- **Circuit UDF**: UI logic is implemented as pure `Presenter` and `Ui` composables via [Slack Circuit](https://github.com/slackhq/circuit). Presenters emit immutable `State` and handle user events via `eventSink`.
-- **Navigation Seam (`:core:screens`)**: Screen keys live in `:core:screens`. Feature modules never depend directly on other feature modules; cross-feature navigation is completely decoupled and enforced at build time.
-- **Metro DI**: Dependency injection is wired at compile time using [Metro](https://zacsweers.github.io/metro/) (`@ContributesBinding`, `@ContributesTo`, `AppScope`), with module-owned binding containers and native Kotlin FIR Circuit codegen for fast builds and clean graph validation.
-- **Isolated Highlighting (`:core:highlight`)**: `:core:highlight` is the **only** module declaring a direct dependency on `dev.hossain:compose-highlight`. All other modules consume high-level components (`CodeBlock`, `StreamingMarkdown`, `StreamingCodeBlock`) transitively.
-- **Streaming Markdown AST Integration**: Streaming LLM responses use `multiplatform-markdown-renderer` with state hoisting (`retainState = true`) and custom AST interception to parse in-flight unclosed code fences without layout jumping or blank flashes.
+- **Universal APK**: Download [`app-release.apk`](https://github.com/hossain-khan/android-hi-light/releases/latest) directly from GitHub Releases and install on any device running Android 7.0 (API 24) or newer.
+- **Android App Bundle**: Download [`app-release.aab`](https://github.com/hossain-khan/android-hi-light/releases/latest) for Google Play distribution.
 
 ---
 
-## 📦 Modules
+## 👨‍💻 For Developers & Contributors
 
-| Module | Responsibility |
-| --- | --- |
-| `:app` | Application shell, navigation graph, Metro DI root, and intent routing |
-| `:feature:snippet-list` | Notebook home, search, tags, saved & recent snippet lists |
-| `:feature:snippet-detail` | Snippet reader, copy/share actions, metadata inspection |
-| `:feature:snippet-editor` | Interactive code editor with live syntax highlighting & language picker |
-| `:feature:chat` | AI coding assistant with token-by-token streaming markdown and code blocks |
-| `:feature:showcase` | Interactive gallery demonstrating `compose-highlight` themes & languages |
-| `:feature:settings` | Appearance settings, theme selection, font sizing, and BYOK AI providers |
-| `:core:screens` | Circuit `Screen` navigation keys (decoupling seam between features) |
-| `:core:highlight` | Wrapper around `compose-highlight`, theme registry, streaming markdown |
-| `:core:model` | Pure JVM domain models (zero Android or Compose dependencies) |
-| `:core:data` | Repository implementations coordinating local and remote sources |
-| `:core:database` | Room database with SQLite FTS4 full-text search and migrations |
-| `:core:datastore` | User preferences and appearance settings persistence |
-| `:core:network` | OkHttp client for Server-Sent Events (SSE) AI streaming and network bindings |
-| `:core:designsystem` | Material 3 Expressive theme, typography, previews, and visual tokens |
-| `:core:export` | High-res snippet image rendering and Android `FileProvider` sharing |
-| `:core:testing` | Test doubles, fakes, and sample fixtures |
+HiLight is built with an enterprise-grade, **19-module architecture** showcasing modern Android development patterns: Jetpack Compose, Slack Circuit UDF, Metro compile-time DI, Room SQLite FTS4, and Macrobenchmarks.
 
----
+For detailed architectural diagrams, module explanations, quality gate commands, and contribution guides, see our dedicated developer documentation:
 
-## 🚀 Getting Started
+- 📖 **[Developer & Architecture Guide](project-resources/docs/DEV-GUIDE.md)**: Deep dive into the 19-module graph, Circuit UDF, Metro DI, and local setup.
+- 📑 **[Complete Features Inventory](project-resources/docs/FEATURES.md)**: Screen-by-screen inventory of all current app capabilities.
+- 🎨 **[Design Guidelines](project-resources/docs/DESIGN_GUIDELINES.md)**: Material 3 Expressive styling, color systems, and component rules.
+- 🚀 **[Release Process Guide](RELEASE.md)**: Step-by-step checklist for cutting and publishing new releases.
+- 🤖 **[Agent Guidelines](AGENTS.md)**: Strict architectural rules and constraints for AI coding agents.
 
-### Prerequisites
-
-- **Android Studio**: Ladybug / Meerkat or newer
-- **JDK**: Java 17
-- **Android SDK**: `compileSdk = 37`, `minSdk = 24`
-
-### Building the Project
-
-Clone the repository and build debug APK:
+### Quick Build & Test Commands
 
 ```bash
-git clone https://github.com/hossain-khan/android-hi-light.git
-cd android-hi-light
+# Build debug APK
 ./gradlew assembleDebug
+
+# Run verification suite
+./gradlew formatKotlin lintKotlin checkModuleBoundaries testDebugUnitTest
 ```
-
-### Running Quality Gates
-
-HiLight maintains strict code quality and architectural integrity. Before submitting code, run:
-
-```bash
-# Format Kotlin source code
-./gradlew formatKotlin
-
-# Run Ktlint static analysis
-./gradlew lintKotlin
-
-# Enforce feature module separation (bans feature-to-feature dependencies)
-./gradlew checkModuleBoundaries
-
-# Run unit tests across all 17 modules
-./gradlew testDebugUnitTest
-```
-
-### AI Chat Configuration (Optional)
-
-The AI chat feature supports Bring Your Own Key (BYOK):
-1. Launch the app and navigate to **Settings** → **AI Provider Settings**.
-2. Select **OpenRouter** or **OpenCode** and enter your personal API key.
-3. Tap **Fetch Models** to dynamically discover and select your preferred model (e.g., Claude 3.5 Sonnet, GPT-4o, DeepSeek, Llama 3).
-
----
-
-## 📚 Documentation
-
-- [Agent & Architecture Guidelines](AGENTS.md)
-- [Design Guidelines & M3 Styling](docs/DESIGN_GUIDELINES.md)
-- [HiLight Design Specification](docs/specs/2026-09-10-hilight-demo-app-design.md)
-- [Implementation Plans & Milestones](docs/plans/README.md)
 
 ---
 
