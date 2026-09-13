@@ -135,14 +135,28 @@ class SnippetRepositoryTest {
                 assertThat(results).hasSize(1)
                 assertThat(results.first().title).isEqualTo("Algorithms")
             }
+
+            // Search with isSaved = null searches both saved and unsaved
+            repository.saveSnippet(
+                draft = SnippetDraft(code = "fun binarySearchTree() = 3", title = "BST"),
+                isSaved = true,
+            )
+            repository.search("binarySearch", isSaved = null).test {
+                val results = awaitItem()
+                assertThat(results).hasSize(2)
+            }
         }
 
     @Test
     fun filterByLanguage_returnsFilteredList() =
         runTest(testDispatcher) {
             repository.saveSnippet(
-                draft = SnippetDraft(code = "val x = 1", title = "Kotlin", language = "kotlin"),
+                draft = SnippetDraft(code = "val x = 1", title = "Kotlin Saved", language = "kotlin"),
                 isSaved = true,
+            )
+            repository.saveSnippet(
+                draft = SnippetDraft(code = "val y = 2", title = "Kotlin Recent", language = "kotlin"),
+                isSaved = false,
             )
             repository.saveSnippet(
                 draft = SnippetDraft(code = "x = 1", title = "Python", language = "python"),
@@ -152,7 +166,12 @@ class SnippetRepositoryTest {
             repository.filterByLanguage("kotlin", isSaved = true).test {
                 val results = awaitItem()
                 assertThat(results).hasSize(1)
-                assertThat(results.first().title).isEqualTo("Kotlin")
+                assertThat(results.first().title).isEqualTo("Kotlin Saved")
+            }
+
+            repository.filterByLanguage("kotlin", isSaved = null).test {
+                val results = awaitItem()
+                assertThat(results).hasSize(2)
             }
         }
 
@@ -160,12 +179,17 @@ class SnippetRepositoryTest {
     fun filterByTag_returnsFilteredList() =
         runTest(testDispatcher) {
             repository.saveSnippet(
-                draft = SnippetDraft(code = "val x = 1", title = "Compose Tip"),
+                draft = SnippetDraft(code = "val x = 1", title = "Compose Saved"),
                 tags = listOf("compose", "ui"),
                 isSaved = true,
             )
             repository.saveSnippet(
-                draft = SnippetDraft(code = "val y = 2", title = "Room Tip"),
+                draft = SnippetDraft(code = "val y = 2", title = "Compose Recent"),
+                tags = listOf("compose"),
+                isSaved = false,
+            )
+            repository.saveSnippet(
+                draft = SnippetDraft(code = "val z = 3", title = "Room Tip"),
                 tags = listOf("database", "room"),
                 isSaved = true,
             )
@@ -173,7 +197,12 @@ class SnippetRepositoryTest {
             repository.filterByTag("compose", isSaved = true).test {
                 val results = awaitItem()
                 assertThat(results).hasSize(1)
-                assertThat(results.first().title).isEqualTo("Compose Tip")
+                assertThat(results.first().title).isEqualTo("Compose Saved")
+            }
+
+            repository.filterByTag("compose", isSaved = null).test {
+                val results = awaitItem()
+                assertThat(results).hasSize(2)
             }
         }
 

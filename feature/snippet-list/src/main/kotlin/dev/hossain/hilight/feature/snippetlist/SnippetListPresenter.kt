@@ -31,29 +31,29 @@ fun SnippetListPresenter(
 ): SnippetListState {
     val coroutineScope = rememberCoroutineScope()
     val appearanceSettings by settingsRepository.settings.collectAsState(initial = AppearanceSettings.Default)
-    var selectedSection by remember { mutableStateOf(SnippetSection.RECENTS) }
+    var filterSavedOnly by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
     var selectedLanguage by remember { mutableStateOf<String?>(null) }
     var selectedTag by remember { mutableStateOf<String?>(null) }
 
-    val isSaved = selectedSection == SnippetSection.SAVED
+    val isSavedFilter = if (filterSavedOnly) true else null
 
     val snippetFlow: Flow<List<Snippet>> =
-        remember(selectedSection, searchQuery, selectedLanguage, selectedTag) {
+        remember(filterSavedOnly, searchQuery, selectedLanguage, selectedTag) {
             when {
-                searchQuery.isNotBlank() -> snippetRepository.search(searchQuery, isSaved = isSaved)
-                selectedLanguage != null -> snippetRepository.filterByLanguage(selectedLanguage!!, isSaved = isSaved)
-                selectedTag != null -> snippetRepository.filterByTag(selectedTag!!, isSaved = isSaved)
-                isSaved -> snippetRepository.saved
-                else -> snippetRepository.recents
+                searchQuery.isNotBlank() -> snippetRepository.search(searchQuery, isSaved = isSavedFilter)
+                selectedLanguage != null -> snippetRepository.filterByLanguage(selectedLanguage!!, isSaved = isSavedFilter)
+                selectedTag != null -> snippetRepository.filterByTag(selectedTag!!, isSaved = isSavedFilter)
+                filterSavedOnly -> snippetRepository.saved
+                else -> snippetRepository.allSnippets
             }
         }
 
     val snippets by snippetFlow.collectAsState(initial = emptyList())
 
     val baseListFlow =
-        remember(selectedSection) {
-            if (isSaved) snippetRepository.saved else snippetRepository.recents
+        remember(filterSavedOnly) {
+            if (filterSavedOnly) snippetRepository.saved else snippetRepository.allSnippets
         }
     val baseSnippets by baseListFlow.collectAsState(initial = emptyList())
 
@@ -75,7 +75,7 @@ fun SnippetListPresenter(
         }
 
     return SnippetListState(
-        selectedSection = selectedSection,
+        filterSavedOnly = filterSavedOnly,
         searchQuery = searchQuery,
         selectedLanguage = selectedLanguage,
         selectedTag = selectedTag,
@@ -86,10 +86,8 @@ fun SnippetListPresenter(
         appearanceSettings = appearanceSettings,
         eventSink = { event ->
             when (event) {
-                is SnippetListEvent.SelectSection -> {
-                    selectedSection = event.section
-                    selectedLanguage = null
-                    selectedTag = null
+                SnippetListEvent.ToggleFilterSavedOnly -> {
+                    filterSavedOnly = !filterSavedOnly
                 }
 
                 is SnippetListEvent.UpdateSearchQuery -> {

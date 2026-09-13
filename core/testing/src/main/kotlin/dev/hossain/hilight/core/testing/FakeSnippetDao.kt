@@ -44,6 +44,12 @@ class FakeSnippetDao : SnippetDao {
                 .sortedByDescending { it.snippet.updatedAt }
         }
 
+    override fun observeAll(): Flow<List<SnippetWithTags>> =
+        snippetsState.map {
+            getSnippetsWithTags()
+                .sortedByDescending { it.snippet.updatedAt }
+        }
+
     override fun observeSnippetById(id: Long): Flow<SnippetWithTags?> =
         snippetsState.map {
             getSnippetsWithTags().find { it.snippet.id == id }
@@ -110,6 +116,20 @@ class FakeSnippetDao : SnippetDao {
                 .filter { it.snippet.isSaved == isSaved }
                 .filter { item -> item.tags.any { it.name.equals(tagName, ignoreCase = true) } }
                 .sortedByDescending { if (isSaved) it.snippet.updatedAt else it.snippet.lastViewedAt }
+        }
+
+    override fun filterByLanguageAll(language: String): Flow<List<SnippetWithTags>> =
+        snippetsState.map {
+            getSnippetsWithTags()
+                .filter { it.snippet.language.equals(language, ignoreCase = true) }
+                .sortedByDescending { it.snippet.updatedAt }
+        }
+
+    override fun filterByTagAll(tagName: String): Flow<List<SnippetWithTags>> =
+        snippetsState.map {
+            getSnippetsWithTags()
+                .filter { item -> item.tags.any { it.name.equals(tagName, ignoreCase = true) } }
+                .sortedByDescending { it.snippet.updatedAt }
         }
 
     override suspend fun updateSavedStatus(

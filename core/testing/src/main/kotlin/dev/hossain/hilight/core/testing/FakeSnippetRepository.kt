@@ -16,7 +16,7 @@ class FakeSnippetRepository(
     private val snippetsFlow = MutableStateFlow(initialSnippets)
     private val nextId = AtomicLong(initialSnippets.maxOfOrNull { it.id }?.plus(1) ?: 1L)
 
-    val allSnippets: Flow<List<Snippet>> = snippetsFlow.asStateFlow()
+    override val allSnippets: Flow<List<Snippet>> = snippetsFlow.asStateFlow()
 
     override val recents: Flow<List<Snippet>> =
         snippetsFlow.map { list ->
@@ -39,11 +39,11 @@ class FakeSnippetRepository(
 
     override fun search(
         query: String,
-        isSaved: Boolean,
+        isSaved: Boolean?,
     ): Flow<List<Snippet>> =
         snippetsFlow.map { list ->
             list.filter {
-                it.isSaved == isSaved &&
+                (isSaved == null || it.isSaved == isSaved) &&
                     (it.title.contains(query, ignoreCase = true) || it.code.contains(query, ignoreCase = true))
             }
         }
@@ -55,18 +55,24 @@ class FakeSnippetRepository(
 
     override fun filterByLanguage(
         language: String,
-        isSaved: Boolean,
+        isSaved: Boolean?,
     ): Flow<List<Snippet>> =
         snippetsFlow.map { list ->
-            list.filter { it.isSaved == isSaved && it.language.equals(language, ignoreCase = true) }
+            list.filter {
+                (isSaved == null || it.isSaved == isSaved) &&
+                    it.language.equals(language, ignoreCase = true)
+            }
         }
 
     override fun filterByTag(
         tagName: String,
-        isSaved: Boolean,
+        isSaved: Boolean?,
     ): Flow<List<Snippet>> =
         snippetsFlow.map { list ->
-            list.filter { it.isSaved == isSaved && it.tags.any { tag -> tag.name.equals(tagName, ignoreCase = true) } }
+            list.filter {
+                (isSaved == null || it.isSaved == isSaved) &&
+                    it.tags.any { tag -> tag.name.equals(tagName, ignoreCase = true) }
+            }
         }
 
     override suspend fun saveSnippet(

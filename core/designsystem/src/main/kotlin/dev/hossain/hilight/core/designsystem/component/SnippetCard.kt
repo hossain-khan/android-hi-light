@@ -85,6 +85,20 @@ fun SnippetCard(
                     modifier = Modifier.weight(1f),
                 ) {
                     LanguageChip(language = language)
+                    if (!isFavorite) {
+                        Surface(
+                            shape = MaterialTheme.shapes.extraSmall,
+                            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f),
+                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                        ) {
+                            Text(
+                                text = "Recent",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Medium,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                            )
+                        }
+                    }
                     Text(
                         text = title,
                         style = MaterialTheme.typography.titleMedium,

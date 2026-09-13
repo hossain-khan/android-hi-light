@@ -36,6 +36,13 @@ interface SnippetDao {
     fun observeSaved(): Flow<List<SnippetWithTags>>
 
     /**
+     * Observes all snippets (both saved and recent), ordered by [SnippetEntity.updatedAt] descending.
+     */
+    @Transaction
+    @Query("SELECT * FROM snippets ORDER BY updatedAt DESC")
+    fun observeAll(): Flow<List<SnippetWithTags>>
+
+    /**
      * Observes a specific snippet and its tags by its primary key [id].
      */
     @Transaction
@@ -128,6 +135,34 @@ interface SnippetDao {
         tagName: String,
         isSaved: Boolean,
     ): Flow<List<SnippetWithTags>>
+
+    /**
+     * Filters snippets across all sections (both saved and recent) by programming [language].
+     */
+    @Transaction
+    @Query(
+        """
+        SELECT * FROM snippets
+        WHERE language = :language
+        ORDER BY updatedAt DESC
+        """,
+    )
+    fun filterByLanguageAll(language: String): Flow<List<SnippetWithTags>>
+
+    /**
+     * Filters snippets across all sections (both saved and recent) associated with a given [tagName].
+     */
+    @Transaction
+    @Query(
+        """
+        SELECT snippets.* FROM snippets
+        JOIN snippet_tags ON snippets.id = snippet_tags.snippetId
+        JOIN tags ON snippet_tags.tagId = tags.id
+        WHERE tags.name = :tagName
+        ORDER BY snippets.updatedAt DESC
+        """,
+    )
+    fun filterByTagAll(tagName: String): Flow<List<SnippetWithTags>>
 
     /**
      * Updates the saved notebook state and timestamp for a snippet.

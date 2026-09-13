@@ -53,6 +53,12 @@ class SnippetRepositoryImpl(
             .map { list -> list.map { it.toDomain() } }
             .flowOn(ioDispatcher)
 
+    override val allSnippets: Flow<List<Snippet>> =
+        snippetDao
+            .observeAll()
+            .map { list -> list.map { it.toDomain() } }
+            .flowOn(ioDispatcher)
+
     override fun getSnippet(id: Long): Flow<Snippet?> =
         snippetDao
             .observeSnippetById(id)
@@ -71,12 +77,16 @@ class SnippetRepositoryImpl(
 
     override fun search(
         query: String,
-        isSaved: Boolean,
+        isSaved: Boolean?,
     ): Flow<List<Snippet>> =
-        snippetDao
-            .searchSnippets(query = formatFtsQuery(query), isSaved = isSaved)
-            .map { list -> list.map { it.toDomain() } }
-            .flowOn(ioDispatcher)
+        if (isSaved == null) {
+            searchAll(query)
+        } else {
+            snippetDao
+                .searchSnippets(query = formatFtsQuery(query), isSaved = isSaved)
+                .map { list -> list.map { it.toDomain() } }
+                .flowOn(ioDispatcher)
+        }
 
     override fun searchAll(query: String): Flow<List<Snippet>> =
         snippetDao
@@ -86,21 +96,35 @@ class SnippetRepositoryImpl(
 
     override fun filterByLanguage(
         language: String,
-        isSaved: Boolean,
+        isSaved: Boolean?,
     ): Flow<List<Snippet>> =
-        snippetDao
-            .filterByLanguage(language = language, isSaved = isSaved)
-            .map { list -> list.map { it.toDomain() } }
-            .flowOn(ioDispatcher)
+        if (isSaved == null) {
+            snippetDao
+                .filterByLanguageAll(language = language)
+                .map { list -> list.map { it.toDomain() } }
+                .flowOn(ioDispatcher)
+        } else {
+            snippetDao
+                .filterByLanguage(language = language, isSaved = isSaved)
+                .map { list -> list.map { it.toDomain() } }
+                .flowOn(ioDispatcher)
+        }
 
     override fun filterByTag(
         tagName: String,
-        isSaved: Boolean,
+        isSaved: Boolean?,
     ): Flow<List<Snippet>> =
-        snippetDao
-            .filterByTag(tagName = tagName, isSaved = isSaved)
-            .map { list -> list.map { it.toDomain() } }
-            .flowOn(ioDispatcher)
+        if (isSaved == null) {
+            snippetDao
+                .filterByTagAll(tagName = tagName)
+                .map { list -> list.map { it.toDomain() } }
+                .flowOn(ioDispatcher)
+        } else {
+            snippetDao
+                .filterByTag(tagName = tagName, isSaved = isSaved)
+                .map { list -> list.map { it.toDomain() } }
+                .flowOn(ioDispatcher)
+        }
 
     override suspend fun saveSnippet(
         draft: SnippetDraft,

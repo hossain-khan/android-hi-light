@@ -16,6 +16,11 @@ interface SnippetRepository {
     val saved: Flow<List<Snippet>>
 
     /**
+     * Observes all snippets (both saved and recent), ordered by `updatedAt` descending.
+     */
+    val allSnippets: Flow<List<Snippet>>
+
+    /**
      * Observes a single snippet by ID, or emits null if not found.
      */
     fun getSnippet(id: Long): Flow<Snippet?>
@@ -32,11 +37,11 @@ interface SnippetRepository {
 
     /**
      * Searches snippets matching the given query via FTS.
-     * If isSaved is true, searches Saved; if false, searches Recents.
+     * If isSaved is true, searches Saved; if false, searches Recents; if null, searches all snippets.
      */
     fun search(
         query: String,
-        isSaved: Boolean,
+        isSaved: Boolean? = null,
     ): Flow<List<Snippet>>
 
     /**
@@ -46,18 +51,20 @@ interface SnippetRepository {
 
     /**
      * Filters snippets by language.
+     * If isSaved is null, filters across all snippets.
      */
     fun filterByLanguage(
         language: String,
-        isSaved: Boolean,
+        isSaved: Boolean? = null,
     ): Flow<List<Snippet>>
 
     /**
      * Filters snippets by tag name.
+     * If isSaved is null, filters across all snippets.
      */
     fun filterByTag(
         tagName: String,
-        isSaved: Boolean,
+        isSaved: Boolean? = null,
     ): Flow<List<Snippet>>
 
     /**

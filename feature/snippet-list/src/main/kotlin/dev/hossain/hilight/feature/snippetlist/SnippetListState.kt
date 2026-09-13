@@ -6,14 +6,9 @@ import com.slack.circuit.runtime.CircuitUiState
 import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.model.Snippet
 
-enum class SnippetSection {
-    RECENTS,
-    SAVED,
-}
-
 @Immutable
 data class SnippetListState(
-    val selectedSection: SnippetSection = SnippetSection.RECENTS,
+    val filterSavedOnly: Boolean = false,
     val searchQuery: String = "",
     val selectedLanguage: String? = null,
     val selectedTag: String? = null,
@@ -26,9 +21,7 @@ data class SnippetListState(
 ) : CircuitUiState
 
 sealed interface SnippetListEvent : CircuitUiEvent {
-    data class SelectSection(
-        val section: SnippetSection,
-    ) : SnippetListEvent
+    data object ToggleFilterSavedOnly : SnippetListEvent
 
     data class UpdateSearchQuery(
         val query: String,

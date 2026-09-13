@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Unified Snippet Feed & Saved Filter Chip (`:feature:snippet-list`, `:core:designsystem`, `:core:database`, `:core:data`)**:
+  - Replaced separate Recents and Saved tabs with a single, unified chronological stream showing all snippets.
+  - Added an intuitive "⭐ Saved" filter chip in the horizontal filter strip alongside language and tag chips for 1-tap filtering to saved-only snippets.
+  - Added a distinct "Recent" badge on snippet cards for unsaved items to intuitively distinguish them from saved items.
+  - Redesigned the empty state into a welcoming "Your Code Notebook is Empty" starter view with direct actions to create snippets, paste code, or ask AI.
+  - Updated DAO, repository, fake implementations, presenter unit tests, and Roborazzi golden screenshots.
 - **Baseline Profiles & Macrobenchmark (`:benchmark`, `:app`)**:
   - Integrated `androidx.benchmark` 1.5.0 with full Android Gradle Plugin (AGP) 9 support.
   - Added dedicated `:benchmark` module using `com.android.test` to measure startup latency, frame metrics, and scroll jank.

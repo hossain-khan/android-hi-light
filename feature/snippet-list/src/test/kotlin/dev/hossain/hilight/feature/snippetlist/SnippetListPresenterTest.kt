@@ -45,62 +45,71 @@ class SnippetListPresenterTest {
         )
 
     @Test
-    fun `initial state shows recents section`() =
+    fun `initial state shows all snippets with saved filter off`() =
         runTest {
             val repository = FakeSnippetRepository(sampleSnippets)
             val navigator = FakeNavigator(root = SnippetListScreen)
 
             presenterTestOf({ SnippetListPresenter(navigator, repository, settingsRepository) }) {
                 val initial = awaitItem()
-                assertThat(initial.selectedSection).isEqualTo(SnippetSection.RECENTS)
+                assertThat(initial.filterSavedOnly).isFalse()
 
                 val state = awaitItem()
-                assertThat(state.snippets).hasSize(1)
-                assertThat(state.snippets.first().id).isEqualTo(1L)
-                assertThat(state.availableLanguages).containsExactly("kotlin")
-                assertThat(state.availableTags).containsExactly("android", "compose")
+                assertThat(state.snippets).hasSize(2)
+                assertThat(state.availableLanguages).containsExactly("kotlin", "python")
+                assertThat(state.availableTags).containsExactly("android", "compose", "backend")
             }
         }
 
     @Test
-    fun `switching section switches to saved snippets`() =
+    fun `toggling filter saved only switches to saved snippets`() =
         runTest {
             val repository = FakeSnippetRepository(sampleSnippets)
             val navigator = FakeNavigator(root = SnippetListScreen)
 
             presenterTestOf({ SnippetListPresenter(navigator, repository, settingsRepository) }) {
                 awaitItem() // initial
-                var state = awaitItem() // recents populated
-                assertThat(state.selectedSection).isEqualTo(SnippetSection.RECENTS)
-                assertThat(state.snippets).hasSize(1)
+                var state = awaitItem() // populated with all snippets
+                assertThat(state.filterSavedOnly).isFalse()
+                assertThat(state.snippets).hasSize(2)
 
-                state.eventSink(SnippetListEvent.SelectSection(SnippetSection.SAVED))
+                state.eventSink(SnippetListEvent.ToggleFilterSavedOnly)
 
                 state = awaitItem()
-                assertThat(state.selectedSection).isEqualTo(SnippetSection.SAVED)
+                assertThat(state.filterSavedOnly).isTrue()
 
                 state = awaitItem()
                 assertThat(state.snippets).hasSize(1)
                 assertThat(state.snippets.first().id).isEqualTo(2L)
                 assertThat(state.availableLanguages).containsExactly("python")
                 assertThat(state.availableTags).containsExactly("backend")
+
+                state.eventSink(SnippetListEvent.ToggleFilterSavedOnly)
+
+                state = awaitItem()
+                assertThat(state.filterSavedOnly).isFalse()
+
+                state = awaitItem()
+                assertThat(state.snippets).hasSize(2)
             }
         }
 
     @Test
-    fun `search filters snippets within current section`() =
+    fun `search filters snippets across feed`() =
         runTest {
             val repository = FakeSnippetRepository(sampleSnippets)
             val navigator = FakeNavigator(root = SnippetListScreen)
 
             presenterTestOf({ SnippetListPresenter(navigator, repository, settingsRepository) }) {
                 awaitItem() // initial
-                var state = awaitItem() // recents populated
-                assertThat(state.snippets).hasSize(1)
+                var state = awaitItem() // all snippets populated
+                assertThat(state.snippets).hasSize(2)
 
-                state.eventSink(SnippetListEvent.UpdateSearchQuery("hello"))
+                state.eventSink(SnippetListEvent.UpdateSearchQuery("Kotlin"))
                 state = awaitItem() // query updated
+                state = awaitItem() // flow filtered
                 assertThat(state.snippets).hasSize(1)
+                assertThat(state.snippets.first().id).isEqualTo(1L)
 
                 state.eventSink(SnippetListEvent.UpdateSearchQuery("nonexistent"))
                 state = awaitItem() // query updated
@@ -117,18 +126,19 @@ class SnippetListPresenterTest {
 
             presenterTestOf({ SnippetListPresenter(navigator, repository, settingsRepository) }) {
                 awaitItem() // initial
-                var state = awaitItem() // recents populated
-                assertThat(state.snippets).hasSize(1)
+                var state = awaitItem() // all snippets populated
+                assertThat(state.snippets).hasSize(2)
 
                 state.eventSink(SnippetListEvent.SelectLanguage("python"))
                 state = awaitItem() // language selected
                 state = awaitItem() // flow filtered
-                assertThat(state.snippets).isEmpty()
+                assertThat(state.snippets).hasSize(1)
+                assertThat(state.snippets.first().id).isEqualTo(2L)
 
                 state.eventSink(SnippetListEvent.SelectLanguage(null))
                 state = awaitItem() // language cleared
                 state = awaitItem() // flow reset
-                assertThat(state.snippets).hasSize(1)
+                assertThat(state.snippets).hasSize(2)
             }
         }
 
@@ -161,6 +171,30 @@ class SnippetListPresenterTest {
         }
 
     @Test
+    fun `tag filter filters snippets`() =
+        runTest {
+            val repository = FakeSnippetRepository(sampleSnippets)
+            val navigator = FakeNavigator(root = SnippetListScreen)
+
+            presenterTestOf({ SnippetListPresenter(navigator, repository, settingsRepository) }) {
+                awaitItem() // initial
+                var state = awaitItem() // all snippets populated
+                assertThat(state.snippets).hasSize(2)
+
+                state.eventSink(SnippetListEvent.SelectTag("compose"))
+                state = awaitItem() // tag selected
+                state = awaitItem() // flow filtered
+                assertThat(state.snippets).hasSize(1)
+                assertThat(state.snippets.first().id).isEqualTo(1L)
+
+                state.eventSink(SnippetListEvent.SelectTag(null))
+                state = awaitItem() // tag cleared
+                state = awaitItem() // flow reset
+                assertThat(state.snippets).hasSize(2)
+            }
+        }
+
+    @Test
     fun `toggling save updates repository`() =
         runTest {
             val repository = FakeSnippetRepository(sampleSnippets)
@@ -170,8 +204,8 @@ class SnippetListPresenterTest {
                 awaitItem() // initial
                 val state = awaitItem() // populated
                 state.eventSink(SnippetListEvent.ToggleSave(snippetId = 1L, isSaved = true))
-                // After toggling save, recents updates and emits state with 0 snippets
-                awaitItem()
+                val updatedState = awaitItem()
+                assertThat(updatedState.snippets.first { it.id == 1L }.isSaved).isTrue()
                 val savedSnippet = repository.getSnippetSync(1L)
                 assertThat(savedSnippet?.isSaved).isTrue()
             }
