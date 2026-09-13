@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Fixed keyboard/IME inset layout glitch on the Chat screen (`:app`, `:feature:chat`):
+  - Added `android:windowSoftInputMode="adjustResize"` to [`MainActivity`](app/src/main/AndroidManifest.xml) so Android's WindowManager does not pan/shift the window upwards when focusing the chat input field.
+  - Dynamically set `NavigationSuiteScaffold(layoutType = NavigationSuiteType.None)` when `WindowInsets.isImeVisible` is true in [`MainActivity.kt`](app/src/main/java/dev/hossain/hilight/MainActivity.kt), eliminating the bottom navigation bar height reservation (~80dp) while typing and allowing the chat input bar to sit perfectly flush against the keyboard.
+
 ## [0.6.0] - 2026-09-13
 
 ### Changed

@@ -9,9 +9,14 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -127,7 +132,18 @@ class MainActivity
 
                             SharedElementTransitionLayout {
                                 ContentWithOverlays {
+                                    val isImeVisible = WindowInsets.isImeVisible
+                                    val layoutType =
+                                        if (isImeVisible) {
+                                            NavigationSuiteType.None
+                                        } else {
+                                            NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfo(
+                                                currentWindowAdaptiveInfoV2(),
+                                            )
+                                        }
+
                                     NavigationSuiteScaffold(
+                                        layoutType = layoutType,
                                         navigationSuiteItems = {
                                             item(
                                                 selected = currentDestination == SnippetListScreen,
