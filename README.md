@@ -30,11 +30,11 @@
 
 ## 👨‍💻 For Developers & Contributors
 
-HiLight is built with an enterprise-grade, **19-module architecture** showcasing modern Android development patterns: Jetpack Compose, Slack Circuit UDF, Metro compile-time DI, Room SQLite FTS4, and Macrobenchmarks.
+HiLight is built with an enterprise-grade, **multi-module architecture** showcasing modern Android development patterns: Jetpack Compose, Slack Circuit UDF, Metro compile-time DI, Room SQLite FTS4, and Macrobenchmarks.
 
 For detailed architectural diagrams, module explanations, quality gate commands, and contribution guides, see our dedicated developer documentation:
 
-- 📖 **[Developer & Architecture Guide](project-resources/docs/DEV-GUIDE.md)**: Deep dive into the 19-module graph, Circuit UDF, Metro DI, and local setup.
+- 📖 **[Developer & Architecture Guide](project-resources/docs/DEV-GUIDE.md)**: Deep dive into the multi-module graph, Circuit UDF, Metro DI, and local setup.
 - 📑 **[Complete Features Inventory](project-resources/docs/FEATURES.md)**: Screen-by-screen inventory of all current app capabilities.
 - 🎨 **[Design Guidelines](project-resources/docs/DESIGN_GUIDELINES.md)**: Material 3 Expressive styling, color systems, and component rules.
 - 🚀 **[Release Process Guide](RELEASE.md)**: Step-by-step checklist for cutting and publishing new releases.
