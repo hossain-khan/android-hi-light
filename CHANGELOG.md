@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Added [`RELEASE.md`](RELEASE.md) with step-by-step checklist for release builds, GitHub releases, asset packaging, and baseline profiles.
 
 ### Changed
+- Streamlined Settings "About" section by removing redundant external link buttons (GitHub, Maven Central, HiLight Repo) in favor of the dedicated Showcase screen.
 - Connected Settings "About Application" section to dynamically display the runtime application version name and build type (`Version <versionName> (<buildType>)`, e.g. `Version 0.4.0 (debug)`) by elevating `AppVersionService` to `:core:data` and injecting via Metro DI into `SettingsPresenter`.
 - Refactored Chat copy from "AI Coding Tutor" / "Code with AI" to "AI Code Assistant", repositioning the chat experience as an interactive programming assistant for asking questions, exploring code examples, and saving generated snippets to the notebook.
 - Updated empty state header to "Ask Any Programming Question" with actionable description and input prompt placeholder "Ask any programming question...".
