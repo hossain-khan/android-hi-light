@@ -30,6 +30,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Added [`RELEASE.md`](RELEASE.md) with step-by-step checklist for release builds, GitHub releases, asset packaging, and baseline profiles.
 
 ### Changed
+- Defaulted AI Tutor selected language filter to "Auto / Any" (`null`) to display a diverse multi-domain mix of suggested questions on first launch while preserving dynamic language filtering when a topic is selected.
+- Replaced emoji indicator in "Suggested Questions" header with vector drawable `lightbulb_24dp.xml` in `:core:designsystem`.
 - Cleaned up unused legacy vector drawables and template colors in `:app`.
 - Moved `font_certs.xml` from obsolete `values-v23/` into `values/` and added lint suppressions for certificate hash typos, private resources, and unused resources.
 - Optimized Compose state allocations in `CodeBlock` and `GistDetailPresenter` to `mutableIntStateOf(0)`.

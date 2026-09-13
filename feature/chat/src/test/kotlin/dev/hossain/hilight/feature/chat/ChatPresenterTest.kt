@@ -68,7 +68,7 @@ class ChatPresenterTest {
                 val state = awaitItem()
                 assertThat(state.messages).isEmpty()
                 assertThat(state.currentInput).isEmpty()
-                assertThat(state.selectedLanguage).isEqualTo("kotlin")
+                assertThat(state.selectedLanguage).isNull()
                 assertThat(state.isStreaming).isFalse()
                 assertThat(state.errorMessage).isNull()
             }

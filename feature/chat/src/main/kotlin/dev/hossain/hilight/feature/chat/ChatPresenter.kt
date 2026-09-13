@@ -71,7 +71,7 @@ fun ChatPresenter(
 
     var messages by remember { mutableStateOf(emptyList<ChatUiMessage>()) }
     var currentInput by remember { mutableStateOf("") }
-    var selectedLanguage by remember { mutableStateOf<String?>("kotlin") }
+    var selectedLanguage by remember { mutableStateOf<String?>(null) }
     var isStreaming by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var snackbarMessage by remember { mutableStateOf<String?>(null) }
