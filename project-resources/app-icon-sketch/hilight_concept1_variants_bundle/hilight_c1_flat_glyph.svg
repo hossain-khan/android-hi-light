@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <g opacity="0.22">
+    <path d="M 180 165 L 98 250 L 180 335" fill="none" stroke="#000000" stroke-width="48" stroke-linecap="round" stroke-linejoin="round" />
+    <line x1="268" y1="130" x2="216" y2="382" stroke="#000000" stroke-width="50" stroke-linecap="round" />
+    <path d="M 332 165 L 414 250 L 332 335" fill="none" stroke="#000000" stroke-width="48" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <polygon points="16,284 238,252 238,260 16,292" fill="#E2E8F0" />
+  <polygon points="252,246 496,108 496,128 252,251" fill="#00E5FF" />
+  <polygon points="252,251 496,210 496,230 252,255" fill="#FF9E0B" />
+  <polygon points="250,255 496,312 496,332 250,259" fill="#A855F7" />
+  <polygon points="248,259 496,414 496,434 248,263" fill="#10B981" />
+  <path d="M 180 165 L 98 250 L 180 335" fill="none" stroke="#FFFFFF" stroke-width="36" stroke-linecap="round" stroke-linejoin="round" />
+  <line x1="268" y1="130" x2="216" y2="382" stroke="#FFFFFF" stroke-width="38" stroke-linecap="round" />
+  <path d="M 332 165 L 414 250 L 332 335" fill="none" stroke="#FFFFFF" stroke-width="36" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="244" cy="256" r="8" fill="#00E5FF" />
+</svg>
