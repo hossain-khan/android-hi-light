@@ -129,7 +129,7 @@ fun ChatPresenter(
                         conversationHistory = priorHistory,
                     ).catch { throwable ->
                         isStreaming = false
-                        errorMessage = throwable.message ?: "Failed to connect to AI tutor"
+                        errorMessage = throwable.message ?: "Failed to connect to AI assistant"
                         messages =
                             messages.map { msg ->
                                 if (msg.id == assistantId) {

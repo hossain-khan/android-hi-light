@@ -1,7 +1,7 @@
 package dev.hossain.hilight.feature.chat
 
 /**
- * Suggested prompt displayed in the empty state of the AI Tutor chat.
+ * Suggested prompt displayed in the empty state of the AI chat.
  */
 data class SuggestedPrompt(
     val question: String,

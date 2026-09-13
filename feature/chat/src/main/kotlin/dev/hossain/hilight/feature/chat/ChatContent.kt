@@ -192,7 +192,7 @@ fun ChatContent(
                 title = {
                     Column {
                         Text(
-                            text = "AI Coding Tutor",
+                            text = "AI Code Assistant",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                         )
@@ -505,7 +505,7 @@ private fun ChatInputBar(
                 onValueChange = onInputChange,
                 placeholder = {
                     Text(
-                        "Ask a coding question...",
+                        "Ask any programming question...",
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 },
@@ -586,15 +586,15 @@ private fun EmptyStateView(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(
-                    text = "Code with AI",
+                    text = "Ask Any Programming Question",
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
                 )
                 Text(
                     text =
-                        "Your personal coding tutor. Ask syntax questions, " +
-                            "request algorithmic implementations, or explore idiomatic patterns across languages.",
+                        "Chat with AI to explore syntax, solve coding challenges, " +
+                            "or generate code snippets you can save directly to your notebook.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

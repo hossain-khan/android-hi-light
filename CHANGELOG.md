@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- **Topic Emblems & Professional Suggested Questions for AI Tutor (`:feature:chat`, `:core:designsystem`)**:
+- **Topic Emblems & Professional Suggested Questions for AI Code Assistant (`:feature:chat`, `:core:designsystem`)**:
   - Added `TopicEmblem` in `:core:designsystem` featuring language monogram badges (e.g., `Kt`, `TS`, `Go`, `Py`, `Rs`, `Sw`, `SQL`) with theme-adaptive tinting and borders.
   - Redesigned chat empty state with full, professional domain questions dynamically adapting to the user's selected language or showing a curated multi-language showcase.
   - Upgraded suggested questions from raw keyword chips to rich, interactive cards with topic emblems, question titles, and directional cues.
@@ -30,7 +30,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Added [`RELEASE.md`](RELEASE.md) with step-by-step checklist for release builds, GitHub releases, asset packaging, and baseline profiles.
 
 ### Changed
-- Defaulted AI Tutor selected language filter to "Auto / Any" (`null`) to display a diverse multi-domain mix of suggested questions on first launch while preserving dynamic language filtering when a topic is selected.
+- Refactored Chat copy from "AI Coding Tutor" / "Code with AI" to "AI Code Assistant", repositioning the chat experience as an interactive programming assistant for asking questions, exploring code examples, and saving generated snippets to the notebook.
+- Updated empty state header to "Ask Any Programming Question" with actionable description and input prompt placeholder "Ask any programming question...".
+- Defaulted AI Code Assistant selected language filter to "Auto / Any" (`null`) to display a diverse multi-domain mix of suggested questions on first launch while preserving dynamic language filtering when a topic is selected.
 - Replaced emoji indicator in "Suggested Questions" header with vector drawable `lightbulb_24dp.xml` in `:core:designsystem`.
 - Cleaned up unused legacy vector drawables and template colors in `:app`.
 - Moved `font_certs.xml` from obsolete `values-v23/` into `values/` and added lint suppressions for certificate hash typos, private resources, and unused resources.

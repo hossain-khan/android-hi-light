@@ -81,9 +81,9 @@ class ChatRepositoryImpl(
                         val orMessages = mutableListOf<ChatMessageDto>()
                         val sysPrompt =
                             if (language != null) {
-                                "You are an expert coding tutor. Answer programming questions concisely and provide idiomatic code examples in $language."
+                                "You are an expert programming assistant. Answer programming questions concisely and provide idiomatic code examples in $language."
                             } else {
-                                "You are an expert coding tutor. Answer programming questions concisely with clear code examples."
+                                "You are an expert programming assistant. Answer programming questions concisely with clear code examples."
                             }
                         orMessages.add(ChatMessageDto(role = "system", content = sysPrompt))
                         orMessages.addAll(conversationHistory.map { it.toDto() })
@@ -110,9 +110,9 @@ class ChatRepositoryImpl(
                         val orMessages = mutableListOf<ChatMessageDto>()
                         val sysPrompt =
                             if (language != null) {
-                                "You are an expert coding tutor. Answer programming questions concisely and provide idiomatic code examples in $language."
+                                "You are an expert programming assistant. Answer programming questions concisely and provide idiomatic code examples in $language."
                             } else {
-                                "You are an expert coding tutor. Answer programming questions concisely with clear code examples."
+                                "You are an expert programming assistant. Answer programming questions concisely with clear code examples."
                             }
                         orMessages.add(ChatMessageDto(role = "system", content = sysPrompt))
                         orMessages.addAll(conversationHistory.map { it.toDto() })
