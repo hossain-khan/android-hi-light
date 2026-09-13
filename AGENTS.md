@@ -1,6 +1,6 @@
-# HiLight — Agent Guidelines
+# Snippet — Agent Guidelines
 
-HiLight is a personal code notebook for Android that showcases `dev.hossain:compose-highlight` and ships to Google Play.
+Snippet is a personal code notebook for Android that showcases `dev.hossain:compose-highlight` and ships to Google Play.
 
 For in-depth design guidelines and implementation plans:
 - **Features Inventory:** See [`project-resources/docs/FEATURES.md`](project-resources/docs/FEATURES.md)
@@ -12,7 +12,7 @@ For in-depth design guidelines and implementation plans:
 
 ### Identity & Platform
 - **Application ID:** `dev.hossain.hilight`
-- **Display Name:** `HiLight`
+- **Display Name:** `Snippet`
 - **SDK Target:** `minSdk = 24`, `compileSdk = 37`, `targetSdk = 37`
 - **Java / JVM:** 17
 - **Permissions:** `INTERNET` only (export uses `cacheDir` + `FileProvider`)

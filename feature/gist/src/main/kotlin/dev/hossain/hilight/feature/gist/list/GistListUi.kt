@@ -393,7 +393,7 @@ private fun UnauthenticatedHubState(
 
             Text(
                 text =
-                    "Manage, view, and sync your GitHub Gists directly from HiLight. " +
+                    "Manage, view, and sync your GitHub Gists directly from Snippet. " +
                         "Export your local code snippets to Gists or import remote files with 1 tap.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

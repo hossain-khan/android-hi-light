@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Rebranded application display name from **HiLight** to **Snippet**, establishing an authentic, focused identity as a dedicated personal code notebook and developer companion for Android. Updated app launcher name, top app bar titles, image export watermarks, Settings about metadata, and documentation. Preserved `applicationId = "dev.hossain.hilight"` for seamless Play Store and database continuity.
+
 ## [0.5.0] - 2026-09-13
 
 ### Added

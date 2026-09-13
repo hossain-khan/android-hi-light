@@ -57,7 +57,7 @@ import dev.hossain.hilight.core.screens.GitHubAuthScreen
 import dev.zacsweers.metro.AppScope
 
 private const val GITHUB_PAT_URL =
-    "https://github.com/settings/tokens/new?scopes=gist&description=HiLight%20Code%20Journal"
+    "https://github.com/settings/tokens/new?scopes=gist&description=Snippet%20Code%20Notebook"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @CircuitInject(GitHubAuthScreen::class, AppScope::class)
@@ -302,7 +302,7 @@ private fun UnauthenticatedSetupCard(
 
             Text(
                 text =
-                    "HiLight connects directly to the GitHub Gist REST API from your device. " +
+                    "Snippet connects directly to the GitHub Gist REST API from your device. " +
                         "Generate a token with the 'gist' scope to browse, edit, and sync your code snippets.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -394,7 +394,7 @@ private fun TokenSecurityNoticeCard(modifier: Modifier = Modifier) {
                 Text(
                     text =
                         "Your Personal Access Token is stored securely in on-device storage. " +
-                            "HiLight never routes your GitHub traffic through intermediate servers.",
+                            "Snippet never routes your GitHub traffic through intermediate servers.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

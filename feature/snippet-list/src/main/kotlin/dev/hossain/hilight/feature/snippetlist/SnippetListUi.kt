@@ -87,7 +87,7 @@ fun SnippetList(
                 TopAppBar(
                     title = {
                         Text(
-                            text = "HiLight",
+                            text = "Snippet",
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                         )

@@ -56,7 +56,7 @@ object SnippetImageExporter {
                 putExtra(Intent.EXTRA_STREAM, uri)
                 if (!title.isNullOrBlank()) {
                     putExtra(Intent.EXTRA_SUBJECT, title)
-                    putExtra(Intent.EXTRA_TEXT, "Code snippet: $title (shared via HiLight)")
+                    putExtra(Intent.EXTRA_TEXT, "Code snippet: $title (shared via Snippet)")
                 }
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }

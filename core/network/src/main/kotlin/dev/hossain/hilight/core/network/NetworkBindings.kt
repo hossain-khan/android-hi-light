@@ -73,7 +73,7 @@ object NetworkBindings {
                             .newBuilder()
                             .header("Accept", "application/vnd.github+json")
                             .header("X-GitHub-Api-Version", "2022-11-28")
-                            .header("User-Agent", "HiLight-Android")
+                            .header("User-Agent", "Snippet-Android")
                     chain.proceed(requestBuilder.build())
                 }.build()
 

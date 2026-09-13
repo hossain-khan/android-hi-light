@@ -285,7 +285,7 @@ fun ExportableSnippetCard(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
-                                text = "HiLight • compose-highlight",
+                                text = "Snippet • compose-highlight",
                                 style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
                                 fontFamily = FontFamily.Monospace,
                                 color = Color.White.copy(alpha = 0.35f),
