@@ -1,6 +1,6 @@
 # HiLight — Current Feature Tour & Inventory
 
-> **Version:** `0.3.0` (Development) / `0.2.0` (Current Release)  
+> **Version:** `0.4.0` (Current Release)  
 > **Last Verified:** September 2026  
 > This document details the **actual implemented and shipped features** currently present in the HiLight codebase.
 
@@ -13,10 +13,11 @@
 3. [Syntax-Highlighted Code Editor](#3-syntax-highlighted-code-editor)
 4. [AI Coding Assistant & Streaming Chat](#4-ai-coding-assistant--streaming-chat)
 5. [Styled Image Export (Carbon / Ray.so Style)](#5-styled-image-export-carbon--rayso-style)
-6. [System Ingestion & Android Intent Integration](#6-system-ingestion--android-intent-integration)
-7. [Showcase & Theme Gallery](#7-showcase--theme-gallery)
-8. [Settings, Appearance & AI Configuration](#8-settings-appearance--ai-configuration)
-9. [Architecture & Reliability Safeguards](#9-architecture--reliability-safeguards)
+6. [GitHub Gist Cloud Integration](#6-github-gist-cloud-integration)
+7. [System Ingestion & Android Intent Integration](#7-system-ingestion--android-intent-integration)
+8. [Showcase & Theme Gallery](#8-showcase--theme-gallery)
+9. [Settings, Appearance & AI Configuration](#9-settings-appearance--ai-configuration)
+10. [Architecture & Reliability Safeguards](#10-architecture--reliability-safeguards)
 
 ---
 
@@ -42,14 +43,15 @@
 
 - **True Syntax Highlighting**:
   - Rendered via [`compose-highlight`](https://github.com/hossain-khan/android-compose-highlight) with automatic light/dark theme adaptation.
-- **Customizable Typography**:
-  - Respects global appearance preferences: font size scaling (10sp–24sp), monospace font family, line numbering toggle, and soft-wrap toggle.
+- **Customizable Typography & Ambient Settings**:
+  - Automatically adapts to global appearance preferences via `LocalAppearanceSettings`: font size scaling (10sp–24sp), monospace font family resolution (`"default"`, `"monospace"`, `"sans-serif"`, `"serif"`, `"cursive"`), line numbering toggle, soft-wrap toggle, and syntax themes.
 - **Quick Action Bar**:
   - **Edit**: Opens snippet in the syntax-highlighted editor.
   - **Save/Unsave Toggle**: One-tap promotion from recents to saved notebook (or demotion back).
   - **Copy**: Copies clean code to clipboard.
   - **Share**: Shares raw text via Android's native share sheet.
   - **Export Image**: Generates a high-res styled image card.
+  - **Export to GitHub Gist**: 1-tap export that launches the Gist editor prefilled with the snippet title and source code.
   - **Delete**: Removes snippet with a confirmation alert dialog.
 
 ---
@@ -110,7 +112,27 @@
 
 ---
 
-## 6. System Ingestion & Android Intent Integration
+## 6. GitHub Gist Cloud Integration
+**Modules:** [`:feature:gist`](file:///Users/hossain/dev/repos/android-apps/android-hi-light/feature/gist), [`:core:network`](file:///Users/hossain/dev/repos/android-apps/android-hi-light/core/network), [`:core:database`](file:///Users/hossain/dev/repos/android-apps/android-hi-light/core/database), [`:core:datastore`](file:///Users/hossain/dev/repos/android-apps/android-hi-light/core/datastore), [`:core:data`](file:///Users/hossain/dev/repos/android-apps/android-hi-light/core/data)
+
+- **Personal Access Token (PAT) Onboarding**:
+  - Secure token authentication with validation against GitHub's `/user` endpoint, scopes guidance (`gist`), and instant user profile verification.
+- **Offline-First Room Caching**:
+  - SQLite Room schema migration v2 (`GistEntity`, `GistFileEntity`, `GistWithFiles`, `GistDao`) for fast offline access and pull-to-refresh synchronization.
+- **Gist Browser & Search**:
+  - Browse public and secret Gists with owner avatars, timestamps, file badges, and quick search.
+- **Multi-File Code Viewer & Tabs**:
+  - Scrollable secondary file tabs for viewing multi-file Gists with full syntax highlighting via `compose-highlight` respecting user appearance settings.
+  - One-tap actions: Copy file content, Open in external browser, Import file to local snippet notebook, Edit in editor, and Delete Gist with confirmation dialog.
+- **Full Multi-File Gist Editor**:
+  - Create new Gists or edit existing ones with multi-file addition/deletion, public/secret visibility toggle, and live syntax highlighting via `CodeEditor` with dynamic file extension language detection.
+- **Bidirectional 1-Tap Import & Export**:
+  - Import any Gist file directly into your local snippet notebook.
+  - Export any local snippet into a new GitHub Gist from `SnippetDetailUi` or `SnippetExportBottomSheet`.
+
+---
+
+## 7. System Ingestion & Android Intent Integration
 **Modules:** [`:app`](file:///Users/hossain/dev/repos/android-apps/android-hi-light/app), [`:core:model`](file:///Users/hossain/dev/repos/android-apps/android-hi-light/core/model), [`:core:data`](file:///Users/hossain/dev/repos/android-apps/android-hi-light/core/data)
 
 - **Android System Share Target (`ACTION_SEND`, `text/plain`)**:
@@ -123,7 +145,7 @@
 
 ---
 
-## 7. Showcase & Theme Gallery
+## 8. Showcase & Theme Gallery
 **Modules:** [`:feature:showcase`](file:///Users/hossain/dev/repos/android-apps/android-hi-light/feature/showcase), [`:core:highlight`](file:///Users/hossain/dev/repos/android-apps/android-hi-light/core/highlight)
 
 - **Theme Matrix**:
@@ -136,32 +158,36 @@
 
 ---
 
-## 8. Settings, Appearance & AI Configuration
+## 9. Settings, Appearance & AI Configuration
 **Modules:** [`:feature:settings`](file:///Users/hossain/dev/repos/android-apps/android-hi-light/feature/settings), [`:core:datastore`](file:///Users/hossain/dev/repos/android-apps/android-hi-light/core/datastore)
 
 - **Appearance Settings (DataStore Preferences)**:
   - Theme mode: *System Default*, *Light*, *Dark*.
   - Font size slider (10sp to 24sp).
-  - Monospace font family selection.
+  - Monospace font family selection with dynamic resolution (`FontFamily.Monospace`, `SansSerif`, `Serif`, `Cursive`).
   - Toggle line numbers on/off.
   - Toggle code soft-wrap on/off.
-- **AI Assistant Settings**:
-  - Provider toggle: Built-in Tutor vs. OpenRouter vs. OpenCode.
-  - API Key input (persisted securely in DataStore).
-  - Custom model input with dynamic live model discovery for OpenRouter.
-  - Custom API endpoint base URL overrides.
+  - Syntax themes selection for Light and Dark modes.
+- **GitHub Account & Gist Integration**:
+  - Real-time GitHub authentication tile displaying authenticated user avatar, username, and PAT status.
+  - Direct entry point to manage Gists or configure/revoke Personal Access Tokens.
+- **AI Coding Tutor (BYOK) Configuration**:
+  - Dedicated `AiTutorSettingsScreen` with provider selection cards: Cloudflare Workers AI (Free), OpenRouter (Recommended BYOK), OpenCode, and Custom Endpoints.
+  - Live model discovery (`/v1/models`), searchable model bottom sheet, SWE-Bench leaderboard recommendations, and connectivity testing.
 - **Attribution & Licenses**:
   - Integrated open source license screen honoring Highlight.js BSD-3 and Apache 2.0 dependencies.
 
 ---
 
-## 9. Architecture & Reliability Safeguards
+## 10. Architecture & Reliability Safeguards
 
-- **Strict 17-Module Decoupling**:
-  - Feature-to-feature dependencies are strictly forbidden and guarded by `./gradlew checkModuleBoundaries`.
+- **Strict 18-Module Decoupling**:
+  - Features depend only on `:core:*`. Feature-to-feature dependencies are strictly forbidden and guarded by `./gradlew checkModuleBoundaries`.
   - Circuit `Screen` navigation keys isolated in `:core:screens`.
 - **Metro Compile-Time DI**:
   - Fast, pure Kotlin FIR compiler plugin dependency injection without runtime reflection.
+- **Ambient Appearance Propagation (`LocalAppearanceSettings`)**:
+  - Root-level ambient fallback ensures every code block, editor, and streaming surface seamlessly reflects user preferences.
 - **Resilient Degraded Mode (Decision D13)**:
   - Error-safe syntax engine: if the WebView or JavaScript parser throws or is unavailable, code cleanly falls back to styled monospace text with user feedback rather than crashing the UI.
 - **Full Edge-to-Edge Support**:

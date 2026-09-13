@@ -18,7 +18,7 @@ For in-depth design guidelines and implementation plans:
 - **Permissions:** `INTERNET` only (export uses `cacheDir` + `FileProvider`)
 
 ### Architecture Rules
-- **Multi-module Architecture (17 modules):**
+- **Multi-module Architecture (18 modules):**
   - Features (`:feature:*`) depend only on `:core:*`. Feature-to-feature dependencies are strictly forbidden and enforced by `./gradlew checkModuleBoundaries`.
   - All Circuit `Screen` keys live in `:core:screens` and nowhere else.
   - `:core:data` is the only module interacting with database, datastore, or network.
