@@ -17,61 +17,46 @@ Snippet — Code Notebook & AI
 --------------------------------------------------------------------------------
 SHORT DESCRIPTION (Max 80 characters)
 --------------------------------------------------------------------------------
-Your personal code notebook. Organize snippets, chat with AI, and sync Gists.
+Code notebook & demo for the compose-highlight Jetpack Compose library.
 
-[Length: 76 / 80 characters]
+[Length: 71 / 80 characters]
 
 
 --------------------------------------------------------------------------------
 FULL DESCRIPTION (Max 4,000 characters)
 [Note: Plain text only. No HTML or Markdown syntax. Unicode bullets • are allowed.]
 --------------------------------------------------------------------------------
-Snippet is your personal code notebook and developer companion for Android. Designed specifically for programmers, engineers, and computer science students, Snippet lets you capture, organize, search, generate, and share beautiful syntax-highlighted code wherever you go.
+Snippet is a personal code notebook for Android that serves as the official demonstration showcase for compose-highlight (dev.hossain:compose-highlight), a syntax highlighting library for Jetpack Compose.
 
-Whether you are saving quick code snippets from StackOverflow, brainstorming architecture with an AI code assistant, syncing your GitHub Gists, or exporting polished code cards for social media, Snippet keeps your developer workflow fast, focused, and completely private.
-
-
-KEY FEATURES
-
-• BEAUTIFUL SYNTAX HIGHLIGHTING
-Powered by compose-highlight, experience desktop-grade syntax highlighting on mobile with silky-smooth scrolling. Choose from dozens of professional themes (Dracula, Monokai, GitHub Dark/Light, Nord, Solarized, Material Ocean, and more) tailored for high readability in both Dark and Light modes.
-
-• UNIFIED CODE NOTEBOOK
-- Chronological Feed: Keep all your saved snippets and recent clipboard clips in one clean, unified stream.
-- Instant Full-Text Search: Powered by SQLite FTS4, find any function, variable, tag, or comment in milliseconds.
-- Tags & Filters: Categorize your snippets by language, project, or custom tags.
-- Share Sheet Ingestion: Highlight code in any browser or app and send it directly to Snippet with one tap.
-
-• AI CODE ASSISTANT (BYOK)
-- Ask any coding question, debug compiler errors, or explore unfamiliar syntax with a fast, multi-turn AI chat assistant.
-- Bring Your Own Key (BYOK): Connect directly with Cloudflare Workers AI, OpenRouter, or compatible OpenAI-standard endpoints.
-- Domain Suggested Prompts: Tap curated, language-specific prompt badges (Kotlin, TypeScript, Python, Rust, Go, SQL, Swift) to instantly explore concepts.
-- 1-Tap Save: Save AI-generated code blocks directly to your notebook with zero manual copy-pasting.
-
-• GITHUB GISTS SYNC
-- Full Two-Way Sync: Securely connect your GitHub account via Personal Access Token (PAT).
-- Multi-File Viewer: Browse and read multi-file Gists with full markdown and code highlighting.
-- Seamless Export & Import: Turn local snippets into public or secret Gists, or import your cloud gists locally.
-
-• STYLED CODE CARD EXPORT
-- Generate high-resolution, Carbon- and Ray.so-style code images directly from your device.
-- Customize card backgrounds, padding, window controls (Mac-style traffic lights), language emblems, and syntax themes.
-- Share clean code cards directly to Slack, Discord, Twitter/X, Reddit, or your portfolio without messy screenshots.
-
-• 100% PRIVATE & OFFLINE-FIRST
-- Zero Trackers, Zero Ads: Your code belongs to you. No tracking SDKs, no behavioral telemetry, no ad networks.
-- Offline-First: All snippets, tags, and search indexes live locally on your device in a secure SQLite database.
-- Secure Credentials: API keys and GitHub tokens are stored locally on your device using Android Encrypted DataStore.
+Built for developers, Snippet lets you explore syntax highlighting themes on mobile while serving as a fast, offline-first tool for keeping code snippets, syncing GitHub Gists, and sharing code images.
 
 
-SUPPORTED LANGUAGES
-Kotlin, Java, Python, TypeScript, JavaScript, Rust, Go, Swift, C, C++, C#, Dart, HTML, CSS, SQL, JSON, YAML, Markdown, Bash/Shell, Ruby, PHP, and more.
+COMPOSE-HIGHLIGHT SHOWCASE
+
+• Live Syntax Highlighting: See compose-highlight render syntax across Kotlin, Java, Rust, Python, TypeScript, Go, Swift, C/C++, SQL, JSON, YAML, Markdown, and more.
+• Theme Gallery: Preview popular editor color themes including Dracula, Monokai, GitHub Dark/Light, Nord, Solarized, and Material Ocean with full dark and light mode support.
+• Performance: Test real-time highlighting during typing and smooth scrolling on large code blocks.
+• Styled Code Cards: Export high-resolution code images with customizable padding, gradient backgrounds, and window controls (Carbon / Ray.so style).
 
 
-OPEN SOURCE & LIBRARY DEMO
-Snippet is an open-source reference application demonstrating the compose-highlight Jetpack Compose syntax highlighting library alongside modern Android architecture (Slack Circuit UDF, Metro DI, Material 3 Expressive, and Baseline Profiles).
-Source Code: https://github.com/hossain-khan/android-hi-light
-Library: https://github.com/hossain-khan/android-compose-highlight
+NOTEBOOK & UTILITY FEATURES
+
+• Offline-First Storage: Keep snippets organized locally with tags and language metadata.
+• Instant Search: Fast full-text search powered by SQLite Room and FTS4.
+• GitHub Gists Sync: Connect your GitHub Personal Access Token to browse multi-file Gists, view revisions, and import or export snippets.
+• AI Assistant (BYOK): Optional code assistant for explaining syntax or generating snippets using your own API key (Cloudflare Workers AI or OpenRouter).
+• System Share Target: Send code to Snippet from any browser or app via the Android share sheet.
+
+
+PRIVACY & OPEN SOURCE
+
+• No ads, no analytics, no telemetry.
+• All snippets and credentials remain strictly on your device.
+• 100% open source under the Apache 2.0 license.
+• Reference implementation for modern Android architecture: Slack Circuit (UDF), Metro DI, Material 3 Expressive, and Baseline Profiles.
+
+Source code: https://github.com/hossain-khan/android-hi-light
+compose-highlight library: https://github.com/hossain-khan/android-compose-highlight
 
 
 --------------------------------------------------------------------------------
