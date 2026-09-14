@@ -52,7 +52,7 @@ PRIVACY & OPEN SOURCE
 
 • No ads, no analytics, no telemetry.
 • All snippets and credentials remain strictly on your device.
-• 100% open source under the Apache 2.0 license.
+• 100% open source under the MIT license.
 • Reference implementation for modern Android architecture: Slack Circuit (UDF), Metro DI, Material 3 Expressive, and Baseline Profiles.
 
 Source code: https://github.com/hossain-khan/android-hi-light
