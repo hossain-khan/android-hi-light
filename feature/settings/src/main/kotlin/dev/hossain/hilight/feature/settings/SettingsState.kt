@@ -44,6 +44,6 @@ data class SettingsState(
     val settings: AppearanceSettings = AppearanceSettings.Default,
     val chatSettings: ChatSettings = ChatSettings.Default,
     val gitHubAuthState: dev.hossain.hilight.core.model.GitHubAuthState = dev.hossain.hilight.core.model.GitHubAuthState.Unauthenticated,
-    val appVersion: String = "0.6.0 (debug)",
+    val appVersion: String = "0.7.0 (debug)",
     val eventSink: (SettingsEvent) -> Unit = {},
 ) : CircuitUiState

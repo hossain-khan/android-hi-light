@@ -60,6 +60,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
@@ -423,12 +424,17 @@ private fun AppearanceSection(
     }
 }
 
+private const val COMPOSE_HIGHLIGHT_GITHUB_URL = "https://github.com/hossain-khan/android-compose-highlight"
+private const val COMPOSE_HIGHLIGHT_MAVEN_URL = "https://central.sonatype.com/artifact/dev.hossain/compose-highlight"
+
 @Composable
 private fun AboutSection(
     appVersion: String,
     onOpenShowcase: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val uriHandler = LocalUriHandler.current
+
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -457,7 +463,7 @@ private fun AboutSection(
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
-                    text = "A personal code notebook for Android.",
+                    text = "A personal code notebook and official showcase application for dev.hossain:compose-highlight on Android.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -495,12 +501,29 @@ private fun AboutSection(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "Showcase this library",
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Text(
+                                    text = "Library Showcase",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                                Surface(
+                                    shape = MaterialTheme.shapes.extraSmall,
+                                    color = MaterialTheme.colorScheme.primaryContainer,
+                                ) {
+                                    Text(
+                                        text = "DEMO",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                    )
+                                }
+                            }
                             Text(
                                 text = "Explore syntax themes, language samples, and streaming demo",
                                 style = MaterialTheme.typography.bodySmall,
@@ -514,6 +537,26 @@ private fun AboutSection(
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(20.dp),
                         )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    OutlinedButton(
+                        onClick = { uriHandler.openUri(COMPOSE_HIGHLIGHT_GITHUB_URL) },
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Text("GitHub", style = MaterialTheme.typography.labelMedium)
+                    }
+                    OutlinedButton(
+                        onClick = { uriHandler.openUri(COMPOSE_HIGHLIGHT_MAVEN_URL) },
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Text("Maven Central", style = MaterialTheme.typography.labelMedium)
                     }
                 }
             }
@@ -783,7 +826,7 @@ private fun SettingsUiPreview() {
                 SettingsState(
                     settings = AppearanceSettings.Default,
                     chatSettings = ChatSettings.Default,
-                    appVersion = "0.6.0 (debug)",
+                    appVersion = "0.7.0 (debug)",
                 ),
         )
     }
@@ -803,7 +846,7 @@ private fun SettingsUiByokPreview() {
                             apiKey = "sk-or-v1-sample-api-key",
                             customModel = ChatSettings.DEFAULT_OPENROUTER_MODEL,
                         ),
-                    appVersion = "0.6.0 (debug)",
+                    appVersion = "0.7.0 (debug)",
                 ),
         )
     }

@@ -2,7 +2,7 @@
 
 > **Application Name:** `Snippet`  
 > **Google Play Application ID:** `dev.hossain.codesnippet`  
-> **Current Version:** `0.6.0` (versionCode `6`)  
+> **Current Version:** `0.7.0` (versionCode `7`)  
 > **Target SDK:** `compileSdk = 37`, `targetSdk = 37`, `minSdk = 24`  
 
 This directory contains all documentation, marketing copy, graphics specifications, and release notes required to publish and maintain **Snippet** on the Google Play Store Console.
@@ -21,7 +21,8 @@ project-resources/google-play/
 │   └── content-rating-answers.md      # Questionnaire answers for IARC rating (Everyone / PEGI 3)
 ├── release-notes/
 │   ├── README.md                      # Release notes naming convention & rules
-│   └── 6-v0.6.0-release-notes.txt     # Release notes for v0.6.0 (under 500 characters)
+│   ├── 6-v0.6.0-release-notes.txt     # Release notes for v0.6.0 (under 500 characters)
+│   └── 7-v0.7.0-release-notes.txt     # Release notes for v0.7.0 (under 500 characters)
 └── graphics/
     ├── README.md                      # Graphic asset specifications (App icon, Feature Graphic, Screenshots)
     └── screenshot-storyboard.md       # Visual storyboard & marketing copy for 6-8 store screenshots
@@ -62,5 +63,5 @@ Use this step-by-step checklist when preparing a new release in the [Google Play
   ./gradlew bundleRelease
   ```
 - [ ] Create release in **Production** (or **Closed Testing**).
-- [ ] Paste release notes from [`release-notes/6-v0.6.0-release-notes.txt`](release-notes/6-v0.6.0-release-notes.txt).
+- [ ] Paste release notes from [`release-notes/7-v0.7.0-release-notes.txt`](release-notes/7-v0.7.0-release-notes.txt).
 - [ ] Review rollout percentage and submit for review.

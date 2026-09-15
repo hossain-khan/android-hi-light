@@ -47,5 +47,7 @@ sealed interface SnippetListEvent : CircuitUiEvent {
 
     data object AskAiAssistantClicked : SnippetListEvent
 
+    data object OpenShowcaseClicked : SnippetListEvent
+
     data object OpenSettingsClicked : SnippetListEvent
 }

@@ -15,6 +15,7 @@ import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.model.Snippet
 import dev.hossain.hilight.core.screens.ChatScreen
 import dev.hossain.hilight.core.screens.SettingsScreen
+import dev.hossain.hilight.core.screens.ShowcaseScreen
 import dev.hossain.hilight.core.screens.SnippetDetailScreen
 import dev.hossain.hilight.core.screens.SnippetEditorScreen
 import dev.hossain.hilight.core.screens.SnippetListScreen
@@ -110,6 +111,10 @@ fun SnippetListPresenter(
 
                 is SnippetListEvent.AskAiAssistantClicked -> {
                     navigator.goTo(ChatScreen)
+                }
+
+                is SnippetListEvent.OpenShowcaseClicked -> {
+                    navigator.goTo(ShowcaseScreen)
                 }
 
                 is SnippetListEvent.OpenSettingsClicked -> {

@@ -1,7 +1,7 @@
 # Google Play Data Safety Declaration Guide
 
 > **Application:** `Snippet` (`dev.hossain.codesnippet`)  
-> **Target Version:** `0.6.0`  
+> **Target Version:** `0.7.0`  
 > **Last Updated:** September 2026  
 
 This document provides exact, verified answers for the Google Play Console **Data Safety** questionnaire.

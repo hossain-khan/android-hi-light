@@ -8,6 +8,7 @@ import dev.hossain.hilight.core.model.Snippet
 import dev.hossain.hilight.core.model.Tag
 import dev.hossain.hilight.core.screens.ChatScreen
 import dev.hossain.hilight.core.screens.SettingsScreen
+import dev.hossain.hilight.core.screens.ShowcaseScreen
 import dev.hossain.hilight.core.screens.SnippetDetailScreen
 import dev.hossain.hilight.core.screens.SnippetEditorScreen
 import dev.hossain.hilight.core.screens.SnippetListScreen
@@ -202,6 +203,20 @@ class SnippetListPresenterTest {
                 val state = awaitItem() // populated
                 state.eventSink(SnippetListEvent.OpenSettingsClicked)
                 assertThat(navigator.awaitNextScreen()).isEqualTo(SettingsScreen)
+            }
+        }
+
+    @Test
+    fun `clicking open showcase navigates to showcase screen`() =
+        runTest {
+            val repository = FakeSnippetRepository(sampleSnippets)
+            val navigator = FakeNavigator(root = SnippetListScreen)
+
+            presenterTestOf({ SnippetListPresenter(navigator, repository, settingsRepository) }) {
+                awaitItem() // initial
+                val state = awaitItem() // populated
+                state.eventSink(SnippetListEvent.OpenShowcaseClicked)
+                assertThat(navigator.awaitNextScreen()).isEqualTo(ShowcaseScreen)
             }
         }
 

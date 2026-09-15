@@ -1,0 +1,8 @@
+Snippet v0.7.0:
+
+• Library Showcase: Direct access to compose-highlight demo from notebook home & settings
+• Interactive Playground: Test syntax themes, 190+ languages, & streaming highlighting
+• Rotation & Adaptive UI: Seamless navigation state retention across device rotation
+• Chat Experience: Flush keyboard integration with zero layout jump or inset gaps
+• About & Resources: Direct links to open-source repository & Maven artifact
+• Offline-First: 100% private, fast, no ads, no trackers

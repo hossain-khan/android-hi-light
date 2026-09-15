@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-09-14
+
+### Added
+- Explicitly surfaced `compose-highlight` library demo identity in FTUX and Settings (`:feature:snippet-list`, `:feature:settings`):
+  - Added a dedicated "Explore Library Showcase" card with a `DEMO` badge in `FirstLaunchEmptyState` on the Snippets screen, enabling developers installing from Google Play's *Libraries & Demo* category to immediately launch the interactive library showcase.
+  - Enhanced `AboutSection` in Settings to explicitly state that Snippet is the official showcase application for `dev.hossain:compose-highlight` on Android, with direct links to the GitHub repository and Maven Central artifact.
+  - Added `SnippetListEvent.OpenShowcaseClicked` with test coverage in `SnippetListPresenterTest`.
+
 ### Fixed
 - Fixed navigation state retention and tab desynchronization on device rotation and configuration changes (`:app`):
   - Removed `CircuitSaver.NoOp` fallback from [`CircuitProviders.kt`](app/src/main/java/dev/hossain/hilight/di/CircuitProviders.kt), allowing Circuit to use its registry-backed default saver so all `@Parcelize` `Screen` keys are preserved across Activity recreation.

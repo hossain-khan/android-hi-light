@@ -17,7 +17,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
 class SettingsPresenterTest {
-    private val appVersionService = FakeAppVersionService(version = "0.6.0 (debug)")
+    private val appVersionService = FakeAppVersionService(version = "0.7.0 (debug)")
 
     @Test
     fun `initial state emits default settings and app version`() =
@@ -30,7 +30,7 @@ class SettingsPresenterTest {
                 val state = awaitItem()
                 assertThat(state.settings).isEqualTo(AppearanceSettings.Default)
                 assertThat(state.gitHubAuthState).isEqualTo(GitHubAuthState.Unauthenticated)
-                assertThat(state.appVersion).isEqualTo("0.6.0 (debug)")
+                assertThat(state.appVersion).isEqualTo("0.7.0 (debug)")
             }
         }
 
