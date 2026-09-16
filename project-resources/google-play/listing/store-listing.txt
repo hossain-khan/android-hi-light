@@ -48,14 +48,12 @@ NOTEBOOK & UTILITY FEATURES
 • System Share Target: Send code to Snippet from any browser or app via the Android share sheet.
 
 
-PRIVACY & OPEN SOURCE
+PRIVACY & DATA SAFETY
 
 • No ads, no analytics, no telemetry.
 • All snippets and credentials remain strictly on your device.
-• 100% open source under the MIT license.
-• Reference implementation for modern Android architecture: Slack Circuit (UDF), Metro DI, Material 3 Expressive, and Baseline Profiles.
+• Built with modern Android architecture: Slack Circuit (UDF), Metro DI, Material 3 Expressive, and Baseline Profiles.
 
-Source code: https://github.com/hossain-khan/android-hi-light
 compose-highlight library: https://github.com/hossain-khan/android-compose-highlight
 
 
@@ -64,7 +62,7 @@ STORE CONFIGURATION & CATEGORIZATION
 --------------------------------------------------------------------------------
 Category: Libraries & Demo (LIBRARIES_AND_DEMO)
 Secondary Category: Tools / Productivity
-Tags: Developer tools, Programming, Code editor, Open source, Software libraries, Demo
+Tags: Developer tools, Programming, Code editor, Software libraries, Demo
 Content Rating: Everyone / PEGI 3
 Contains Ads: No
 In-App Purchases: No
@@ -76,5 +74,5 @@ DEVELOPER CONTACT INFORMATION
 --------------------------------------------------------------------------------
 Developer Name: Hossain Khan
 Contact Email: contact@hossainkhan.com
-Website: https://hossain.dev
-Privacy Policy URL: https://github.com/hossain-khan/android-hi-light/blob/main/project-resources/google-play/listing/privacy-policy.md
+Website: https://liquidlabs.ca/android/snippet/
+Privacy Policy URL: https://liquidlabs.ca/android/snippet/privacy.html

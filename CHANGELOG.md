@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Added direct in-app action links for Website, Privacy Policy, and Terms of Service in the Settings `AboutSection` (`:feature:settings`).
+
+### Changed
+- Updated Google Play store listing, privacy policy document, and project documentation to link to the official hosted URLs on `liquidlabs.ca` and removed inaccurate open-source claims and private repo links.
+
 ## [0.7.0] - 2026-09-14
 
 ### Added

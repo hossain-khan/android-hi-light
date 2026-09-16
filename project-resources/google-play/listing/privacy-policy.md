@@ -1,6 +1,8 @@
 # Privacy Policy for Snippet
 
-> **Last Updated:** September 13, 2026  
+> **Last Updated:** September 15, 2026  
+> **Hosted Version:** [https://liquidlabs.ca/android/snippet/privacy.html](https://liquidlabs.ca/android/snippet/privacy.html)  
+> **Terms of Service:** [https://liquidlabs.ca/android/snippet/terms-of-service.html](https://liquidlabs.ca/android/snippet/terms-of-service.html)  
 > **Application ID:** `dev.hossain.codesnippet`  
 > **Developer:** Hossain Khan (`contact@hossainkhan.com`)  
 
@@ -58,16 +60,10 @@ Because all your data is stored locally on your device:
 
 ---
 
-## 6. Open Source Transparency
-
-Snippet is open source under the Apache 2.0 license. The complete source code, dependencies, and network logic are publicly verifiable at:  
-[https://github.com/hossain-khan/android-hi-light](https://github.com/hossain-khan/android-hi-light)
-
----
-
-## 7. Contact Us
+## 6. Contact Us
 
 If you have any questions or concerns regarding this Privacy Policy, please contact:
 - **Email:** contact@hossainkhan.com
-- **Website:** [https://hossain.dev](https://hossain.dev)
-- **GitHub Issues:** [https://github.com/hossain-khan/android-hi-light/issues](https://github.com/hossain-khan/android-hi-light/issues)
+- **Website:** [https://liquidlabs.ca/android/snippet/](https://liquidlabs.ca/android/snippet/)
+- **Privacy Policy:** [https://liquidlabs.ca/android/snippet/privacy.html](https://liquidlabs.ca/android/snippet/privacy.html)
+- **Terms of Service:** [https://liquidlabs.ca/android/snippet/terms-of-service.html](https://liquidlabs.ca/android/snippet/terms-of-service.html)

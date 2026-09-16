@@ -35,7 +35,7 @@ project-resources/google-play/
 Use this step-by-step checklist when preparing a new release in the [Google Play Console](https://play.google.com/console):
 
 ### 1. App Setup & Policy Declarations
-- [ ] **Privacy Policy:** Link to [Privacy Policy](listing/privacy-policy.md) hosted on GitHub / public website.
+- [ ] **Privacy Policy:** Link to [Privacy Policy](https://liquidlabs.ca/android/snippet/privacy.html) (also mirrored locally in [listing/privacy-policy.md](listing/privacy-policy.md)).
 - [ ] **App Access:** Select "All functionality is available without special access" (or BYOK note).
 - [ ] **Ads:** Select "No, my app does not contain ads".
 - [ ] **Content Rating:** Complete questionnaire using [Content Rating Answers](listing/content-rating-answers.md) (Expected: Everyone / PEGI 3).
@@ -48,8 +48,8 @@ Use this step-by-step checklist when preparing a new release in the [Google Play
 - [ ] **App Name:** `Snippet — Code Notebook & AI` (28 chars, see [Store Listing](listing/store-listing.txt)).
 - [ ] **Short Description:** `Code notebook & demo for the compose-highlight Jetpack Compose library.` (71 chars).
 - [ ] **App Category:** `Libraries & Demo` (`LIBRARIES_AND_DEMO`, Secondary: `Tools / Productivity`).
-- [ ] **Tags:** `Developer tools`, `Programming`, `Code editor`, `Open source`, `Software libraries`, `Demo`.
-- [ ] **Contact Details:** Email (`contact@hossainkhan.com`), Website (`https://hossain.dev`).
+- [ ] **Tags:** `Developer tools`, `Programming`, `Code editor`, `Software libraries`, `Demo`.
+- [ ] **Contact Details:** Email (`contact@hossainkhan.com`), Website (`https://liquidlabs.ca/android/snippet/`).
 
 ### 3. Graphic Assets
 - [ ] **App Icon:** 512 × 512 px PNG (32-bit with alpha).

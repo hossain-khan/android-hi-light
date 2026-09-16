@@ -37,6 +37,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -50,6 +51,7 @@ import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -426,6 +428,9 @@ private fun AppearanceSection(
 
 private const val COMPOSE_HIGHLIGHT_GITHUB_URL = "https://github.com/hossain-khan/android-compose-highlight"
 private const val COMPOSE_HIGHLIGHT_MAVEN_URL = "https://central.sonatype.com/artifact/dev.hossain/compose-highlight"
+private const val APP_WEBSITE_URL = "https://liquidlabs.ca/android/snippet/"
+private const val APP_PRIVACY_URL = "https://liquidlabs.ca/android/snippet/privacy.html"
+private const val APP_TERMS_URL = "https://liquidlabs.ca/android/snippet/terms-of-service.html"
 
 @Composable
 private fun AboutSection(
@@ -557,6 +562,26 @@ private fun AboutSection(
                         modifier = Modifier.weight(1f),
                     ) {
                         Text("Maven Central", style = MaterialTheme.typography.labelMedium)
+                    }
+                }
+
+                HorizontalDivider(
+                    modifier = Modifier.padding(vertical = 12.dp),
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
+                )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                ) {
+                    TextButton(onClick = { uriHandler.openUri(APP_WEBSITE_URL) }) {
+                        Text("Website", style = MaterialTheme.typography.labelMedium)
+                    }
+                    TextButton(onClick = { uriHandler.openUri(APP_PRIVACY_URL) }) {
+                        Text("Privacy", style = MaterialTheme.typography.labelMedium)
+                    }
+                    TextButton(onClick = { uriHandler.openUri(APP_TERMS_URL) }) {
+                        Text("Terms", style = MaterialTheme.typography.labelMedium)
                     }
                 }
             }
