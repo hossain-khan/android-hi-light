@@ -547,16 +547,16 @@ private fun HighlightPreviewStrip(
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-            // Responsive card width: show ~1 card + peek on phones, ~2 on landscape/medium,
-            // ~3 on tablets — so the strip always hints at horizontal scrollability.
+            // Responsive card width: show 1 card + ~30% peek on phones, ~2 on landscape/medium,
+            // ~3 on tablets — so the strip always hints at more content to scroll.
             val cardWidth =
                 when {
-                    maxWidth < 400.dp -> maxWidth * 0.82f
+                    maxWidth < 600.dp -> maxWidth * 0.72f
 
-                    // phone portrait
-                    maxWidth < 700.dp -> maxWidth * 0.45f
+                    // phone portrait & landscape
+                    maxWidth < 840.dp -> maxWidth * 0.45f
 
-                    // phone landscape / small tablet
+                    // small tablet
                     else -> maxWidth * 0.30f // large tablet
                 }
 
