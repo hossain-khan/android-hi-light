@@ -8,12 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- Added `HighlightPreviewStrip` to the first-launch empty state (`:feature:snippet-list`): a horizontally-scrollable row of live `CodeBlock` previews in four different themes (Dracula, GitHub Light, Atom One Dark, Tomorrow Night) and languages (Kotlin, Python, TypeScript, Rust), giving new users an immediate in-context glimpse of the compose-highlight library. Tapping any tile opens the full library Showcase.
-- Added direct in-app action links for Website, Privacy Policy, and Terms of Service in the Settings `AboutSection` (`:feature:settings`).
+- Added `HighlightPreviewStrip` to the first-launch empty state (`:feature:snippet-list`): a horizontally-scrollable row of live `CodeBlock` previews across four theme pairs and languages — Kotlin (Tomorrow / Tomorrow Night), Python (GitHub Light / GitHub Dark), TypeScript (Atom One Light / Atom One Dark), and Rust (Alucard Light / Dracula). Each tile automatically follows the system light/dark theme. Card width adapts to screen size via `BoxWithConstraints` (72% on phones, 45% on small tablets, 30% on large tablets). Tapping any tile opens the full library Showcase.
+- Added direct in-app links for Website, Privacy Policy, and Terms of Service in the Settings `AboutSection` (`:feature:settings`).
 
 ### Changed
-- Updated Google Play store listing, privacy policy document, and project documentation to link to the official hosted URLs on `liquidlabs.ca` and removed inaccurate open-source claims and private repo links.
-- Toned down AI Tutor settings screen copy in `:feature:settings`: replaced salesy `HeroIntroCard` headline/body, removed speculative future model names from provider subtitles and quick-pick lists, removed `"ACTIVE READY"` / `"DEV OPTIMIZED"` marketing badges, and removed `"(Recommended BYOK)"` from the OpenRouter card title.
+- Replaced the generic ℹ️ icon on the first-launch empty state with a ✏️ edit icon to better reflect the notebook metaphor (`:feature:snippet-list`).
+- Removed the redundant "Explore Library Showcase" action card from the first-launch empty state — the live `HighlightPreviewStrip` replaces its purpose.
+- Updated Google Play store listing, privacy policy document, and project documentation to link to the official hosted URLs on `liquidlabs.ca`; removed inaccurate open-source claims and private repo links.
+- Toned down AI Tutor settings screen copy (`:feature:settings`): replaced salesy `HeroIntroCard` headline and body, removed speculative future model names from provider subtitles and quick-pick lists, removed `"ACTIVE READY"` / `"DEV OPTIMIZED"` marketing badges, and removed `"(Recommended BYOK)"` suffix from the OpenRouter card title.
 
 ## [0.7.0] - 2026-09-14
 
