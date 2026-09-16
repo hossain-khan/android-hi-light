@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Added `HighlightPreviewStrip` to the first-launch empty state (`:feature:snippet-list`): a horizontally-scrollable row of live `CodeBlock` previews in four different themes (Dracula, GitHub Light, Atom One Dark, Tomorrow Night) and languages (Kotlin, Python, TypeScript, Rust), giving new users an immediate in-context glimpse of the compose-highlight library. Tapping any tile opens the full library Showcase.
 - Added direct in-app action links for Website, Privacy Policy, and Terms of Service in the Settings `AboutSection` (`:feature:settings`).
 
 ### Changed

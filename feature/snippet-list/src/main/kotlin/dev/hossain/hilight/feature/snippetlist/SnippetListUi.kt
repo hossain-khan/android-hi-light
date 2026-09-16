@@ -1,7 +1,9 @@
 package dev.hossain.hilight.feature.snippetlist
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,12 +12,15 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -51,15 +56,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.slack.circuit.codegen.annotations.CircuitInject
+import dev.hossain.highlight.engine.HighlightTheme
 import dev.hossain.hilight.core.designsystem.component.ExpressiveEmptyState
 import dev.hossain.hilight.core.designsystem.component.SnippetCard
 import dev.hossain.hilight.core.designsystem.theme.DevicePreviews
 import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
 import dev.hossain.hilight.core.designsystem.theme.ThemePreviews
+import dev.hossain.hilight.core.highlight.theme.HiLightThemeRegistry
 import dev.hossain.hilight.core.highlight.ui.CodeBlock
 import dev.hossain.hilight.core.model.Snippet
 import dev.hossain.hilight.core.model.Tag
@@ -316,6 +325,8 @@ private fun FirstLaunchEmptyState(
             description = "Snippets you create, paste, or open from other apps will appear here automatically.",
         )
 
+        HighlightPreviewStrip(onOpenShowcase = onOpenShowcase)
+
         Column(
             modifier =
                 Modifier
@@ -482,6 +493,166 @@ private fun FirstLaunchEmptyState(
                     }
                 }
             }
+        }
+    }
+}
+
+/** Describes a single preview tile shown in the [HighlightPreviewStrip]. */
+private data class PreviewTile(
+    val language: String,
+    val label: String,
+    val theme: HighlightTheme,
+    val themeName: String,
+    val code: String,
+)
+
+/**
+ * A horizontally-scrollable row of live [CodeBlock] previews rendered in different themes and
+ * languages. Shown on the first-launch empty state to give users an immediate glimpse of the
+ * compose-highlight library before they create their first snippet.
+ *
+ * Tapping any tile (or the attribution label) opens the full library Showcase.
+ */
+@Composable
+private fun HighlightPreviewStrip(
+    onOpenShowcase: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val isDark = isSystemInDarkTheme()
+
+    // Four representative tiles — two dark, two light, alternated for visual variety.
+    val tiles =
+        remember(isDark) {
+            listOf(
+                PreviewTile(
+                    language = "kotlin",
+                    label = "Kotlin",
+                    theme = HighlightTheme.draculaDark(),
+                    themeName = "Dracula",
+                    code =
+                        """
+                        fun greet(name: String): String {
+                            return "Hello, ${'$'}name!"
+                        }
+                        """.trimIndent(),
+                ),
+                PreviewTile(
+                    language = "python",
+                    label = "Python",
+                    theme = HighlightTheme.githubLight(),
+                    themeName = "GitHub Light",
+                    code =
+                        """
+                        def fibonacci(n: int) -> int:
+                            if n <= 1:
+                                return n
+                            return fibonacci(n-1) + fibonacci(n-2)
+                        """.trimIndent(),
+                ),
+                PreviewTile(
+                    language = "typescript",
+                    label = "TypeScript",
+                    theme = HighlightTheme.atomOneDark(),
+                    themeName = "Atom One Dark",
+                    code =
+                        """
+                        type Result<T> =
+                          | { ok: true; value: T }
+                          | { ok: false; error: string };
+                        """.trimIndent(),
+                ),
+                PreviewTile(
+                    language = "rust",
+                    label = "Rust",
+                    theme = HighlightTheme.tomorrowNight(),
+                    themeName = "Tomorrow Night",
+                    code =
+                        """
+                        fn main() {
+                            let msg = String::from("Hello");
+                            println!("{}", msg);
+                        }
+                        """.trimIndent(),
+                ),
+            )
+        }
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        LazyRow(
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            contentPadding = PaddingValues(horizontal = 2.dp),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            items(tiles) { tile ->
+                Column(
+                    modifier =
+                        Modifier
+                            .width(260.dp)
+                            .clip(MaterialTheme.shapes.medium)
+                            .clickable(onClick = onOpenShowcase),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    // Theme + language label above the code block
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = tile.label,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            text = tile.themeName,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+
+                    CodeBlock(
+                        code = tile.code,
+                        language = tile.language,
+                        highlightTheme = tile.theme,
+                        showCopyButton = false,
+                        onLanguageClick = onOpenShowcase,
+                    )
+                }
+            }
+        }
+
+        // Attribution
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onOpenShowcase)
+                    .padding(horizontal = 2.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = "Powered by ",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = "compose-highlight",
+                style = MaterialTheme.typography.labelSmall,
+                fontFamily = FontFamily.Monospace,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            Spacer(modifier = Modifier.width(4.dp))
+            Text(
+                text = "→ Explore",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.primary,
+            )
         }
     }
 }
