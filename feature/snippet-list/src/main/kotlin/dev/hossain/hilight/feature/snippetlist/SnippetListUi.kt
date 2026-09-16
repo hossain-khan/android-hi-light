@@ -610,7 +610,7 @@ private fun HighlightPreviewStrip(
             )
             Spacer(modifier = Modifier.width(4.dp))
             Text(
-                text = "→ Explore",
+                text = "➡ Explore",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.primary,
             )
