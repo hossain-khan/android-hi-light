@@ -501,17 +501,21 @@ private fun FirstLaunchEmptyState(
 private data class PreviewTile(
     val language: String,
     val label: String,
-    val theme: HighlightTheme,
-    val themeName: String,
+    val lightTheme: HighlightTheme,
+    val darkTheme: HighlightTheme,
+    val lightThemeName: String,
+    val darkThemeName: String,
     val code: String,
 )
 
 /**
- * A horizontally-scrollable row of live [CodeBlock] previews rendered in different themes and
- * languages. Shown on the first-launch empty state to give users an immediate glimpse of the
- * compose-highlight library before they create their first snippet.
+ * A horizontally-scrollable row of live [CodeBlock] previews rendered in different theme pairs
+ * and languages. Each tile respects the system light/dark theme — no light theme is shown in dark
+ * mode and vice versa.
  *
- * Tapping any tile (or the attribution label) opens the full library Showcase.
+ * Shown on the first-launch empty state to give new users an immediate glimpse of the
+ * compose-highlight library before they create their first snippet.
+ * Tapping any tile or the attribution label opens the full library Showcase.
  */
 @Composable
 private fun HighlightPreviewStrip(
@@ -520,52 +524,66 @@ private fun HighlightPreviewStrip(
 ) {
     val isDark = isSystemInDarkTheme()
 
-    // Four representative tiles — two dark, two light, alternated for visual variety.
+    // Four theme pairs — each pair has a light and dark variant driven by the system theme.
+    // Pair 1: Tomorrow (Light / Night)
+    // Pair 2: GitHub   (Light / Dark)
+    // Pair 3: Atom One (Light / Dark)
+    // Pair 4: Alucard  (Light) / Dracula (Dark)
     val tiles =
-        remember(isDark) {
+        remember {
             listOf(
                 PreviewTile(
                     language = "kotlin",
                     label = "Kotlin",
-                    theme = HighlightTheme.draculaDark(),
-                    themeName = "Dracula",
+                    lightTheme = HighlightTheme.tomorrow(),
+                    darkTheme = HighlightTheme.tomorrowNight(),
+                    lightThemeName = "Tomorrow",
+                    darkThemeName = "Tomorrow Night",
                     code =
                         """
                         fun greet(name: String): String {
-                            return "Hello, ${'$'}name!"
+                            val msg = "Hello, ${'$'}name!"
+                            return msg
                         }
                         """.trimIndent(),
                 ),
                 PreviewTile(
                     language = "python",
                     label = "Python",
-                    theme = HighlightTheme.githubLight(),
-                    themeName = "GitHub Light",
+                    lightTheme = HighlightTheme.githubLight(),
+                    darkTheme = HighlightTheme.githubDark(),
+                    lightThemeName = "GitHub Light",
+                    darkThemeName = "GitHub Dark",
                     code =
                         """
                         def fibonacci(n: int) -> int:
                             if n <= 1:
                                 return n
-                            return fibonacci(n-1) + fibonacci(n-2)
+                            return fibonacci(n - 1) + fibonacci(n - 2)
                         """.trimIndent(),
                 ),
                 PreviewTile(
                     language = "typescript",
                     label = "TypeScript",
-                    theme = HighlightTheme.atomOneDark(),
-                    themeName = "Atom One Dark",
+                    lightTheme = HighlightTheme.atomOneLight(),
+                    darkTheme = HighlightTheme.atomOneDark(),
+                    lightThemeName = "Atom One Light",
+                    darkThemeName = "Atom One Dark",
                     code =
                         """
                         type Result<T> =
                           | { ok: true; value: T }
-                          | { ok: false; error: string };
+                          | { ok: false; error: string }
+                          | { ok: "pending"; progress: number };
                         """.trimIndent(),
                 ),
                 PreviewTile(
                     language = "rust",
                     label = "Rust",
-                    theme = HighlightTheme.tomorrowNight(),
-                    themeName = "Tomorrow Night",
+                    lightTheme = HighlightTheme.alucardLight(),
+                    darkTheme = HighlightTheme.draculaDark(),
+                    lightThemeName = "Alucard Light",
+                    darkThemeName = "Dracula",
                     code =
                         """
                         fn main() {
@@ -587,6 +605,9 @@ private fun HighlightPreviewStrip(
             modifier = Modifier.fillMaxWidth(),
         ) {
             items(tiles) { tile ->
+                val activeTheme = if (isDark) tile.darkTheme else tile.lightTheme
+                val activeThemeName = if (isDark) tile.darkThemeName else tile.lightThemeName
+
                 Column(
                     modifier =
                         Modifier
@@ -595,7 +616,7 @@ private fun HighlightPreviewStrip(
                             .clickable(onClick = onOpenShowcase),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    // Theme + language label above the code block
+                    // Language + theme name label above each code block
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -608,7 +629,7 @@ private fun HighlightPreviewStrip(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Text(
-                            text = tile.themeName,
+                            text = activeThemeName,
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -617,7 +638,7 @@ private fun HighlightPreviewStrip(
                     CodeBlock(
                         code = tile.code,
                         language = tile.language,
-                        highlightTheme = tile.theme,
+                        highlightTheme = activeTheme,
                         showCopyButton = false,
                         onLanguageClick = onOpenShowcase,
                     )
