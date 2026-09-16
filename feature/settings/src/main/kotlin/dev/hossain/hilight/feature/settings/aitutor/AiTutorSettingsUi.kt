@@ -147,15 +147,15 @@ fun AiTutorSettingsUi(
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 ProviderSelectionCard(
                     title = "Cloudflare Workers AI",
-                    subtitle = "Built-in serverless tutor hosted on Cloudflare edge. Completely free with zero configuration.",
-                    badges = listOf("FREE", "ZERO SETUP", "ACTIVE READY"),
+                    subtitle = "Built-in demo powered by Cloudflare Workers AI. Free to use with no configuration needed.",
+                    badges = listOf("FREE", "ZERO SETUP"),
                     isSelected = state.chatSettings.provider == ChatProvider.CLOUDFLARE_DEMO,
                     onClick = { state.eventSink(AiTutorSettingsEvent.SetProvider(ChatProvider.CLOUDFLARE_DEMO)) },
                 )
 
                 ProviderSelectionCard(
-                    title = "OpenRouter (Recommended BYOK)",
-                    subtitle = "Access Claude Fable 5, Claude Sonnet 5, DeepSeek V4 Pro, GPT-5.2, and 500+ models with one API key.",
+                    title = "OpenRouter",
+                    subtitle = "Access hundreds of models from multiple providers with a single API key.",
                     badges = listOf("BYOK", "500+ MODELS"),
                     isSelected = state.chatSettings.provider == ChatProvider.OPENROUTER_BYOK,
                     onClick = { state.eventSink(AiTutorSettingsEvent.SetProvider(ChatProvider.OPENROUTER_BYOK)) },
@@ -163,8 +163,8 @@ fun AiTutorSettingsUi(
 
                 ProviderSelectionCard(
                     title = "OpenCode",
-                    subtitle = "Curated code generation platform supporting Kimi K2.6, DeepSeek V4 Pro, and Qwen 3.7 Max.",
-                    badges = listOf("BYOK", "DEV OPTIMIZED"),
+                    subtitle = "Code-focused platform with a curated set of models. Bring your own API key.",
+                    badges = listOf("BYOK"),
                     isSelected = state.chatSettings.provider == ChatProvider.OPENCODE_BYOK,
                     onClick = { state.eventSink(AiTutorSettingsEvent.SetProvider(ChatProvider.OPENCODE_BYOK)) },
                 )
@@ -209,13 +209,10 @@ fun AiTutorSettingsUi(
                             popularModels =
                                 listOf(
                                     "thinkingmachines/inkling-small:free" to "Inkling-Small (Free)",
-                                    "anthropic/claude-fable-5" to "Claude Fable 5 (#1)",
-                                    "anthropic/claude-sonnet-5" to "Claude Sonnet 5",
-                                    "deepseek/deepseek-v4-pro" to "DeepSeek V4 Pro",
-                                    "google/gemini-3.1-pro-preview" to "Gemini 3.1 Pro",
-                                    "openai/gpt-5.2" to "GPT-5.2",
-                                    "qwen/qwen3.7-max" to "Qwen 3.7 Max",
-                                    "moonshotai/kimi-k2.6" to "Kimi K2.6",
+                                    "anthropic/claude-sonnet-4-5" to "Claude Sonnet 4.5",
+                                    "deepseek/deepseek-r1" to "DeepSeek R1",
+                                    "qwen/qwen-2.5-72b-instruct" to "Qwen 2.5 72B",
+                                    "moonshotai/kimi-k2" to "Kimi K2",
                                 ),
                             endpointPlaceholder = ChatSettings.DEFAULT_OPENROUTER_URL,
                             onOpenModelPicker = { showModelPickerBottomSheet = true },
@@ -238,9 +235,9 @@ fun AiTutorSettingsUi(
                             defaultModel = ChatSettings.DEFAULT_OPENCODE_MODEL,
                             popularModels =
                                 listOf(
-                                    "moonshotai/kimi-k2.6" to "Kimi K2.6",
-                                    "deepseek-v4-pro" to "DeepSeek V4 Pro",
-                                    "qwen3.7-max" to "Qwen 3.7 Max",
+                                    "moonshotai/kimi-k2" to "Kimi K2",
+                                    "deepseek/deepseek-r1" to "DeepSeek R1",
+                                    "qwen/qwen-2.5-72b-instruct" to "Qwen 2.5 72B",
                                 ),
                             endpointPlaceholder = ChatSettings.DEFAULT_OPENCODE_URL,
                             onOpenModelPicker = { showModelPickerBottomSheet = true },
@@ -318,15 +315,15 @@ private fun HeroIntroCard(modifier: Modifier = Modifier) {
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Text(
-                    text = "Power Your Code Assistant",
+                    text = "Configure AI Assistant",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
                     text =
-                        "Use built-in Cloudflare AI out-of-the-box for free, or Bring Your Own Key (BYOK) " +
-                            "to unlock frontier models like Claude Fable 5, DeepSeek V4 Pro, Gemini 3.1 Pro, and GPT-5.2.",
+                        "Use the built-in Cloudflare demo with no setup, or connect your own API key (BYOK) " +
+                            "to use models from OpenRouter, OpenCode, or a custom endpoint.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

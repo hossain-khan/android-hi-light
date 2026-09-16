@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Updated Google Play store listing, privacy policy document, and project documentation to link to the official hosted URLs on `liquidlabs.ca` and removed inaccurate open-source claims and private repo links.
+- Toned down AI Tutor settings screen copy in `:feature:settings`: replaced salesy `HeroIntroCard` headline/body, removed speculative future model names from provider subtitles and quick-pick lists, removed `"ACTIVE READY"` / `"DEV OPTIMIZED"` marketing badges, and removed `"(Recommended BYOK)"` from the OpenRouter card title.
 
 ## [0.7.0] - 2026-09-14
 
