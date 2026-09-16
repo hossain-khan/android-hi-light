@@ -6,6 +6,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -319,7 +320,7 @@ private fun FirstLaunchEmptyState(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         ExpressiveEmptyState(
-            icon = Icons.Default.Info,
+            icon = Icons.Default.Edit,
             title = "Your Code Notebook is Empty",
             description = "Snippets you create, paste, or open from other apps will appear here automatically.",
         )
@@ -545,48 +546,41 @@ private fun HighlightPreviewStrip(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            contentPadding = PaddingValues(horizontal = 2.dp),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            items(tiles) { tile ->
-                val activeTheme = if (isDark) tile.darkTheme else tile.lightTheme
-                val activeThemeName = if (isDark) tile.darkThemeName else tile.lightThemeName
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+            // Responsive card width: show ~1 card + peek on phones, ~2 on landscape/medium,
+            // ~3 on tablets — so the strip always hints at horizontal scrollability.
+            val cardWidth =
+                when {
+                    maxWidth < 400.dp -> maxWidth * 0.82f
 
-                Column(
-                    modifier =
-                        Modifier
-                            .width(260.dp)
-                            .clip(MaterialTheme.shapes.medium)
-                            .clickable(onClick = onOpenShowcase),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    // Language + theme name label above each code block
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = tile.label,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Text(
-                            text = activeThemeName,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
+                    // phone portrait
+                    maxWidth < 700.dp -> maxWidth * 0.45f
 
+                    // phone landscape / small tablet
+                    else -> maxWidth * 0.30f // large tablet
+                }
+
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                contentPadding = PaddingValues(horizontal = 2.dp),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                items(tiles) { tile ->
+                    val activeTheme = if (isDark) tile.darkTheme else tile.lightTheme
+
+                    // CodeBlock already renders the language chip in its header —
+                    // no separate label row needed.
                     CodeBlock(
                         code = tile.code,
                         language = tile.language,
                         highlightTheme = activeTheme,
                         showCopyButton = false,
                         onLanguageClick = onOpenShowcase,
+                        modifier =
+                            Modifier
+                                .width(cardWidth)
+                                .clip(MaterialTheme.shapes.medium)
+                                .clickable(onClick = onOpenShowcase),
                     )
                 }
             }
