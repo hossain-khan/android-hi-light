@@ -113,4 +113,8 @@ metro {
     // See https://zacsweers.github.io/metro/latest/circuit/
     @Suppress("DelicateApi")
     enableCircuitCodegen.set(true)
+
+    // https://zacsweers.github.io/metro/latest/graph-analysis/
+    // Leave this disabled by default. Generating reports can be verbose and expensive.
+    reportsDestination.set(layout.buildDirectory.dir("reports/metro"))
 }
