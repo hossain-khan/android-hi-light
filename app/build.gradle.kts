@@ -116,5 +116,6 @@ metro {
 
     // https://zacsweers.github.io/metro/latest/graph-analysis/
     // Leave this disabled by default. Generating reports can be verbose and expensive.
+    // ./gradlew :app:analyzeMetroGraph :app:generateMetroGraphHtml
     reportsDestination.set(layout.buildDirectory.dir("reports/metro"))
 }
