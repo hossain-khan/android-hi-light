@@ -1,0 +1,8 @@
+Snippet v0.8.0:
+
+• Live Theme Previews: Interactive strip on home showcasing Kotlin, Python, TS & Rust themes
+• Polished FTUX: Replaced placeholder icon with clean notebook editor styling
+• Cleaner AI Chat: Balanced typography hierarchy and streamlined code block action controls
+• Full Edge-to-Edge: Content flows smoothly under system and top bars
+• Transparency: Added in-app links to Privacy Policy, Terms & website
+• Privacy First: 100% offline-first, no tracking, no ads

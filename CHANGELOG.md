@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-09-16
+
 ### Added
 - Added `HighlightPreviewStrip` to the first-launch empty state (`:feature:snippet-list`): a horizontally-scrollable row of live `CodeBlock` previews across four theme pairs and languages — Kotlin (Tomorrow / Tomorrow Night), Python (GitHub Light / GitHub Dark), TypeScript (Atom One Light / Atom One Dark), and Rust (Alucard Light / Dracula). Each tile automatically follows the system light/dark theme. Card width adapts to screen size via `BoxWithConstraints` (72% on phones, 45% on small tablets, 30% on large tablets). Tapping any tile opens the full library Showcase.
 - Added direct in-app links for Website, Privacy Policy, and Terms of Service in the Settings `AboutSection` (`:feature:settings`).
