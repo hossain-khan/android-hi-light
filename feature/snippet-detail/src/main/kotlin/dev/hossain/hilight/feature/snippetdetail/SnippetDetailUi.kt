@@ -1,5 +1,8 @@
 package dev.hossain.hilight.feature.snippetdetail
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -22,23 +24,26 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularWavyProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SuggestionChip
-import androidx.compose.material3.SuggestionChipDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -52,7 +57,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.slack.circuit.codegen.annotations.CircuitInject
 import dev.hossain.hilight.core.designsystem.component.ExpressiveEmptyState
-import dev.hossain.hilight.core.designsystem.component.LanguageChip
+import dev.hossain.hilight.core.designsystem.component.TagChip
+import dev.hossain.hilight.core.designsystem.component.TopicEmblem
+import dev.hossain.hilight.core.designsystem.component.ambientRadialScrim
+import dev.hossain.hilight.core.designsystem.component.languageDisplayName
 import dev.hossain.hilight.core.designsystem.theme.DevicePreviews
 import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
 import dev.hossain.hilight.core.designsystem.theme.ThemePreviews
@@ -92,20 +100,33 @@ fun SnippetDetailContent(
 ) {
     val snippet = state.snippet
     var showExportSheet by remember { mutableStateOf(false) }
+    var showOverflowMenu by remember { mutableStateOf(false) }
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    val scrollState = rememberScrollState()
+
+    // Collapse top bar title when the page's large headline is visible at top of scroll
+    val showTopBarTitle by remember {
+        derivedStateOf { scrollState.value > 48 }
+    }
 
     Scaffold(
         modifier = modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             TopAppBar(
                 title = {
-                    Text(
-                        text = snippet?.title ?: "Snippet",
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.SemiBold,
-                    )
+                    AnimatedVisibility(
+                        visible = showTopBarTitle,
+                        enter = fadeIn(),
+                        exit = fadeOut(),
+                    ) {
+                        Text(
+                            text = snippet?.title ?: "Snippet",
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    }
                 },
                 navigationIcon = {
                     IconButton(onClick = { state.eventSink(SnippetDetailEvent.NavigateBack) }) {
@@ -123,15 +144,6 @@ fun SnippetDetailContent(
                                 contentDescription = "Export snippet as image",
                             )
                         }
-                        IconButton(onClick = { state.eventSink(SnippetDetailEvent.ExportToGist) }) {
-                            Icon(
-                                painter =
-                                    painterResource(
-                                        dev.hossain.hilight.core.designsystem.R.drawable.ic_github_gist_24dp,
-                                    ),
-                                contentDescription = "Export to GitHub Gist",
-                            )
-                        }
                         IconButton(onClick = { state.eventSink(SnippetDetailEvent.ToggleSaved) }) {
                             Icon(
                                 imageVector = if (snippet.isSaved) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
@@ -144,18 +156,54 @@ fun SnippetDetailContent(
                                     },
                             )
                         }
-                        IconButton(onClick = { state.eventSink(SnippetDetailEvent.EditSnippet) }) {
-                            Icon(
-                                imageVector = Icons.Default.Edit,
-                                contentDescription = "Edit snippet",
-                            )
-                        }
-                        IconButton(onClick = { state.eventSink(SnippetDetailEvent.RequestDelete) }) {
-                            Icon(
-                                imageVector = Icons.Default.Delete,
-                                contentDescription = "Delete snippet",
-                                tint = MaterialTheme.colorScheme.error,
-                            )
+                        Box {
+                            IconButton(onClick = { showOverflowMenu = true }) {
+                                Icon(
+                                    imageVector = Icons.Default.MoreVert,
+                                    contentDescription = "More options",
+                                )
+                            }
+                            DropdownMenu(
+                                expanded = showOverflowMenu,
+                                onDismissRequest = { showOverflowMenu = false },
+                            ) {
+                                DropdownMenuItem(
+                                    text = { Text("Export to GitHub Gist") },
+                                    leadingIcon = {
+                                        Icon(
+                                            painter =
+                                                painterResource(
+                                                    dev.hossain.hilight.core.designsystem.R.drawable.ic_github_gist_24dp,
+                                                ),
+                                            contentDescription = null,
+                                            modifier = Modifier.size(20.dp),
+                                        )
+                                    },
+                                    onClick = {
+                                        showOverflowMenu = false
+                                        state.eventSink(SnippetDetailEvent.ExportToGist)
+                                    },
+                                )
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(
+                                            "Delete snippet",
+                                            color = MaterialTheme.colorScheme.error,
+                                        )
+                                    },
+                                    leadingIcon = {
+                                        Icon(
+                                            imageVector = Icons.Default.Delete,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.error,
+                                        )
+                                    },
+                                    onClick = {
+                                        showOverflowMenu = false
+                                        state.eventSink(SnippetDetailEvent.RequestDelete)
+                                    },
+                                )
+                            }
                         }
                     }
                 },
@@ -165,6 +213,22 @@ fun SnippetDetailContent(
                         containerColor = MaterialTheme.colorScheme.surfaceContainer,
                     ),
             )
+        },
+        floatingActionButton = {
+            if (snippet != null) {
+                ExtendedFloatingActionButton(
+                    onClick = { state.eventSink(SnippetDetailEvent.EditSnippet) },
+                    icon = {
+                        Icon(
+                            imageVector = Icons.Default.Edit,
+                            contentDescription = null,
+                        )
+                    },
+                    text = { Text("Edit snippet") },
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+            }
         },
     ) { innerPadding ->
         when {
@@ -204,8 +268,11 @@ fun SnippetDetailContent(
                         Modifier
                             .fillMaxSize()
                             .padding(innerPadding)
-                            .verticalScroll(rememberScrollState())
-                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                            .ambientRadialScrim(
+                                color = MaterialTheme.colorScheme.primary,
+                                alpha = 0.08f,
+                            ).verticalScroll(scrollState)
+                            .padding(horizontal = 16.dp, vertical = 16.dp),
                 ) {
                     // Header title
                     Text(
@@ -215,7 +282,7 @@ fun SnippetDetailContent(
                         color = MaterialTheme.colorScheme.onSurface,
                     )
 
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
 
                     val effectiveLanguage = snippet.language ?: snippet.detectedLanguage ?: "plaintext"
 
@@ -225,10 +292,29 @@ fun SnippetDetailContent(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        LanguageChip(language = effectiveLanguage)
+                        TopicEmblem(language = effectiveLanguage)
+
+                        Text(
+                            text = "•",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.outlineVariant,
+                        )
 
                         Text(
                             text = formatDate(snippet.updatedAt),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+
+                        Text(
+                            text = "•",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.outlineVariant,
+                        )
+
+                        val lineCount = remember(snippet.code) { snippet.code.lines().size }
+                        Text(
+                            text = "$lineCount ${if (lineCount == 1) "line" else "lines"}",
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -242,35 +328,41 @@ fun SnippetDetailContent(
                                     SnippetSource.URL -> "Web"
                                     SnippetSource.AUTHORED -> ""
                                 }
-                            SuggestionChip(
-                                onClick = {},
-                                label = { Text(sourceLabel, style = MaterialTheme.typography.labelSmall) },
-                                colors =
-                                    SuggestionChipDefaults.suggestionChipColors(
-                                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                    ),
-                                border = null,
-                            )
+                            if (sourceLabel.isNotEmpty()) {
+                                Surface(
+                                    shape = MaterialTheme.shapes.extraSmall,
+                                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f),
+                                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                ) {
+                                    Text(
+                                        text = sourceLabel,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Medium,
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                    )
+                                }
+                            }
                         }
                     }
 
-                    if (snippet.tags.isNotEmpty()) {
+                    val displayTags =
+                        remember(snippet.tags, effectiveLanguage) {
+                            val langLower = effectiveLanguage.lowercase()
+                            val langDisplayLower = languageDisplayName(effectiveLanguage).lowercase()
+                            snippet.tags.filterNot { tag ->
+                                val tagNameLower = tag.name.lowercase().removePrefix("#")
+                                tagNameLower == langLower || tagNameLower == langDisplayLower
+                            }
+                        }
+
+                    if (displayTags.isNotEmpty()) {
                         Spacer(modifier = Modifier.height(10.dp))
                         FlowRow(
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                             verticalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
-                            snippet.tags.forEach { tag ->
-                                SuggestionChip(
-                                    onClick = {},
-                                    label = { Text("#${tag.name}", style = MaterialTheme.typography.labelSmall) },
-                                    colors =
-                                        SuggestionChipDefaults.suggestionChipColors(
-                                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                                            labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        ),
-                                    border = null,
-                                )
+                            displayTags.forEach { tag ->
+                                TagChip(tag = tag.name)
                             }
                         }
                     }
@@ -284,7 +376,7 @@ fun SnippetDetailContent(
                         appearanceSettings = state.appearanceSettings,
                     )
 
-                    Spacer(modifier = Modifier.height(32.dp))
+                    Spacer(modifier = Modifier.height(88.dp))
                 }
             }
         }

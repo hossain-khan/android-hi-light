@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Polished the snippet detail / preview screen (`:feature:snippet-detail`):
+  - Cleaned up the crowded top app bar by moving secondary and destructive actions (`Export to GitHub Gist` and `Delete snippet`) into an overflow dropdown menu, leaving prominent `Share (image)` and `Favorite` actions with plenty of room to avoid title truncation.
+  - Eliminated visual redundancy by collapsing the top app bar title when the page's headline title is visible at the top of scroll, smoothly fading in the top bar title only when scrolled past the header.
+  - Upgraded the metadata row with an expressive `TopicEmblem` language badge, formatted date, line count, and source pill badge, while filtering out duplicate language tags from the tag row.
+  - Improved thumb ergonomics by introducing an `ExtendedFloatingActionButton` for the primary "Edit snippet" action at the bottom right.
+  - Applied Material 3 Expressive styling with an atmospheric ambient radial scrim at the top canvas.
+  - Re-recorded Roborazzi screenshot baselines.
+
 ### Fixed
 - Fixed unresponsive **Save / Edit / Export** buttons under code blocks in long AI chat responses (`:feature:chat`). An entire assistant response was rendered as a single `LazyColumn` item; when a response was taller than the viewport, Compose stopped delivering touch events to the code-block action buttons buried deep inside that over-tall item (they appeared normal and were reported clickable by accessibility, but taps never reached them — verified by the absence of any press ripple). `ChatContent` now renders each message **per segment** (prose vs. code) as its own list item, so every code block — with its action row — lives in a small, fully tappable item regardless of the overall response length or scroll position. As a side effect, assistant responses now render as inline prose with each code block in its own card (rather than one enclosing bubble); the user-message bubble is unchanged.
 
