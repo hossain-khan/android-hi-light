@@ -115,6 +115,8 @@ fun ChatContent(
 
     // Each assistant message is rendered as one item per segment (see buildChatItems), so the
     // last list index is derived from the flattened items, not from state.messages.size.
+    // NOTE: A single assistant message produces multiple rows (prose + code blocks). Scrolling
+    // to messages.size - 1 would only scroll to the start of the response instead of the bottom.
     val chatItems = remember(state.messages) { buildChatItems(state.messages) }
     val lastItemIndex = chatItems.lastIndex.coerceAtLeast(0)
 
@@ -439,6 +441,8 @@ private fun buildChatItems(messages: List<ChatUiMessage>): List<ChatListItem> =
                     add(ChatListItem.Thinking(message.id))
                 }
 
+                // Fallback: when segments have not been parsed yet (e.g. before MarkdownStreamSegmenter
+                // emits the first fence or in tests/previews), emit rawText as prose so text remains visible.
                 message.segments.isEmpty() -> {
                     if (message.rawText.isNotBlank()) {
                         add(ChatListItem.AssistantSegmentItem(message.id, 0, ChatSegment.Prose(message.rawText)))
@@ -526,6 +530,9 @@ private fun AssistantSegment(
         }
 
         is ChatSegment.Code -> {
+            // Re-wrap code in fenced backticks so StreamingMarkdown's AST parses it into StreamingCodeBlock,
+            // automatically wiring language badge chips, syntax theme selection, and the full action row
+            // (Save to Notebook, Open in Editor, Export Image) without duplicating code block UI chrome.
             val fence = "```${segment.language.orEmpty()}\n${segment.code}\n```"
             StreamingMarkdown(
                 content = fence,
