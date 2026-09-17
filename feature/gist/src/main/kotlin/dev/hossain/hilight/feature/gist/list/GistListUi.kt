@@ -92,19 +92,19 @@ fun GistListUi(
             TopAppBar(
                 title = { Text("GitHub Gists") },
                 actions = {
-                    IconButton(onClick = {
-                        isSearchActive = !isSearchActive
-                        if (!isSearchActive) {
-                            state.eventSink(GistListEvent.UpdateSearchQuery(""))
-                        }
-                    }) {
-                        Icon(
-                            imageVector = if (isSearchActive) Icons.Default.Clear else Icons.Default.Search,
-                            contentDescription = "Search",
-                        )
-                    }
-
                     if (state.authState.isAuthenticated) {
+                        IconButton(onClick = {
+                            isSearchActive = !isSearchActive
+                            if (!isSearchActive) {
+                                state.eventSink(GistListEvent.UpdateSearchQuery(""))
+                            }
+                        }) {
+                            Icon(
+                                imageVector = if (isSearchActive) Icons.Default.Clear else Icons.Default.Search,
+                                contentDescription = "Search",
+                            )
+                        }
+
                         IconButton(
                             onClick = { state.eventSink(GistListEvent.RefreshTriggered) },
                             enabled = !state.isRefreshing,
@@ -165,7 +165,7 @@ fun GistListUi(
                     .fillMaxSize()
                     .padding(innerPadding),
         ) {
-            if (isSearchActive) {
+            if (isSearchActive && state.authState.isAuthenticated) {
                 OutlinedTextField(
                     value = state.searchQuery,
                     onValueChange = { state.eventSink(GistListEvent.UpdateSearchQuery(it)) },
