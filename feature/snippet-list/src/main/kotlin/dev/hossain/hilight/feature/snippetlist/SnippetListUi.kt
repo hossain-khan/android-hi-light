@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -65,6 +66,7 @@ import com.slack.circuit.codegen.annotations.CircuitInject
 import dev.hossain.highlight.engine.HighlightTheme
 import dev.hossain.hilight.core.designsystem.component.ExpressiveEmptyState
 import dev.hossain.hilight.core.designsystem.component.SnippetCard
+import dev.hossain.hilight.core.designsystem.component.isScrollingUp
 import dev.hossain.hilight.core.designsystem.theme.DevicePreviews
 import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
 import dev.hossain.hilight.core.designsystem.theme.ThemePreviews
@@ -88,6 +90,8 @@ fun SnippetList(
     var isSearchActive by remember { mutableStateOf(false) }
 
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    val gridState = rememberLazyGridState()
+    val isFabExpanded by gridState.isScrollingUp()
 
     Scaffold(
         modifier = modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -219,6 +223,7 @@ fun SnippetList(
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = { state.eventSink(SnippetListEvent.CreateSnippetClicked) },
+                expanded = isFabExpanded,
                 icon = {
                     Icon(Icons.Default.Add, contentDescription = null)
                 },
@@ -276,6 +281,7 @@ fun SnippetList(
                     LazyVerticalGrid(
                         columns = GridCells.Adaptive(minSize = 320.dp),
                         modifier = Modifier.fillMaxSize(),
+                        state = gridState,
                         contentPadding = PaddingValues(16.dp),
                         horizontalArrangement = Arrangement.spacedBy(16.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp),

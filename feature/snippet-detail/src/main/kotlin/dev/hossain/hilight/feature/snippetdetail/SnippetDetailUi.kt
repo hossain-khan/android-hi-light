@@ -60,6 +60,7 @@ import dev.hossain.hilight.core.designsystem.component.ExpressiveEmptyState
 import dev.hossain.hilight.core.designsystem.component.TagChip
 import dev.hossain.hilight.core.designsystem.component.TopicEmblem
 import dev.hossain.hilight.core.designsystem.component.ambientRadialScrim
+import dev.hossain.hilight.core.designsystem.component.isScrollingUp
 import dev.hossain.hilight.core.designsystem.component.languageDisplayName
 import dev.hossain.hilight.core.designsystem.theme.DevicePreviews
 import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
@@ -103,6 +104,7 @@ fun SnippetDetailContent(
     var showOverflowMenu by remember { mutableStateOf(false) }
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val scrollState = rememberScrollState()
+    val isFabExpanded by scrollState.isScrollingUp()
 
     // Collapse top bar title when the page's large headline is visible at top of scroll
     val showTopBarTitle by remember {
@@ -218,6 +220,7 @@ fun SnippetDetailContent(
             if (snippet != null) {
                 ExtendedFloatingActionButton(
                     onClick = { state.eventSink(SnippetDetailEvent.EditSnippet) },
+                    expanded = isFabExpanded,
                     icon = {
                         Icon(
                             imageVector = Icons.Default.Edit,
