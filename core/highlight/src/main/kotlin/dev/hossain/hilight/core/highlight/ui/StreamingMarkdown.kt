@@ -25,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.mikepenz.markdown.compose.Markdown
 import com.mikepenz.markdown.compose.components.markdownComponents
@@ -68,6 +69,12 @@ fun StreamingMarkdown(
         colors = markdownColor(),
         typography =
             markdownTypography(
+                h1 = MaterialTheme.typography.titleLarge,
+                h2 = MaterialTheme.typography.titleMedium,
+                h3 = MaterialTheme.typography.titleSmall,
+                h4 = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
+                h5 = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                h6 = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
                 text = MaterialTheme.typography.bodyMedium,
                 paragraph = MaterialTheme.typography.bodyMedium,
             ),
