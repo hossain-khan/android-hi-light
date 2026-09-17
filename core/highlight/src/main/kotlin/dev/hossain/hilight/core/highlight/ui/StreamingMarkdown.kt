@@ -130,6 +130,19 @@ private fun CodeBlockContainer(
             code = code.ifEmpty { "// ..." },
             language = language.ifEmpty { "text" },
             appearanceSettings = appearanceSettings,
+            onCopyClick =
+                if (onShowSnackbar != null) {
+                    { copiedCode ->
+                        coroutineScope.launch {
+                            clipboard.setClipEntry(
+                                ClipEntry(ClipData.newPlainText("Code", copiedCode)),
+                            )
+                        }
+                        onShowSnackbar("Copied to clipboard")
+                    }
+                } else {
+                    null
+                },
         )
 
         if (code.isNotBlank()) {
@@ -138,20 +151,6 @@ private fun CodeBlockContainer(
                 horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                TextButton(
-                    onClick = {
-                        coroutineScope.launch {
-                            clipboard.setClipEntry(
-                                ClipEntry(ClipData.newPlainText("Code", code)),
-                            )
-                        }
-                        onShowSnackbar?.invoke("Copied to clipboard")
-                    },
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                ) {
-                    Text("Copy", style = MaterialTheme.typography.labelSmall)
-                }
-
                 if (onSaveToNotebook != null) {
                     val isSaved = isSnippetSaved?.invoke(code) == true
                     TextButton(
