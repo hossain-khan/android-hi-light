@@ -1,6 +1,5 @@
 package dev.hossain.hilight.feature.chat
 
-import android.content.ClipData
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -71,8 +70,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.ClipEntry
-import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -116,6 +113,13 @@ fun ChatContent(
     val coroutineScope = rememberCoroutineScope()
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
+    // Each assistant message is rendered as one item per segment (see buildChatItems), so the
+    // last list index is derived from the flattened items, not from state.messages.size.
+    // NOTE: A single assistant message produces multiple rows (prose + code blocks). Scrolling
+    // to messages.size - 1 would only scroll to the start of the response instead of the bottom.
+    val chatItems = remember(state.messages) { buildChatItems(state.messages) }
+    val lastItemIndex = chatItems.lastIndex.coerceAtLeast(0)
+
     val isAtBottom by remember {
         derivedStateOf {
             val layoutInfo = listState.layoutInfo
@@ -153,8 +157,8 @@ fun ChatContent(
     LaunchedEffect(state.messages.size) {
         if (lastMessage?.isUser == true) {
             userScrolledUp = false
-            if (state.messages.isNotEmpty()) {
-                listState.animateScrollToItem(state.messages.size - 1, scrollOffset = 100_000)
+            if (chatItems.isNotEmpty()) {
+                listState.animateScrollToItem(lastItemIndex, scrollOffset = 100_000)
             }
         }
     }
@@ -172,13 +176,12 @@ fun ChatContent(
     // Auto-scroll to bottom as new content streams in, unless user is reading history (detached mode)
     val lastItemLength = lastMessage?.rawText?.length ?: 0
     LaunchedEffect(state.messages.size, lastItemLength) {
-        if (state.messages.isNotEmpty() && !userScrolledUp && !isDragged) {
-            val lastIndex = state.messages.size - 1
+        if (chatItems.isNotEmpty() && !userScrolledUp && !isDragged) {
             if (state.isStreaming) {
                 // Instant scroll anchors the bottom edge without launching jittery animations on each token
-                listState.scrollToItem(lastIndex, scrollOffset = 100_000)
+                listState.scrollToItem(lastItemIndex, scrollOffset = 100_000)
             } else {
-                listState.animateScrollToItem(lastIndex, scrollOffset = 100_000)
+                listState.animateScrollToItem(lastItemIndex, scrollOffset = 100_000)
             }
         }
     }
@@ -265,27 +268,39 @@ fun ChatContent(
                         state = listState,
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         items(
-                            items = state.messages,
-                            key = { it.id },
-                        ) { message ->
-                            ChatMessageItem(
-                                message = message,
-                                appearanceSettings = state.appearanceSettings,
-                                isSnippetSaved = { code ->
-                                    snippetFingerprint(code) in state.savedSnippetFingerprints
-                                },
-                                onSaveToNotebook = { code, lang ->
-                                    state.eventSink(ChatEvent.SaveToNotebook(code, lang))
-                                },
-                                onOpenInEditor = { state.eventSink(ChatEvent.OpenInEditor(it)) },
-                                onExportImage = { code, lang ->
-                                    exportSegment = code to lang
-                                },
-                                onShowSnackbar = { state.eventSink(ChatEvent.ShowSnackbar(it)) },
-                            )
+                            items = chatItems,
+                            key = { it.key },
+                        ) { item ->
+                            when (item) {
+                                is ChatListItem.UserBubble -> {
+                                    UserMessageBubble(text = item.message.rawText)
+                                }
+
+                                is ChatListItem.Thinking -> {
+                                    AssistantThinkingRow()
+                                }
+
+                                is ChatListItem.AssistantSegmentItem -> {
+                                    AssistantSegment(
+                                        segment = item.segment,
+                                        appearanceSettings = state.appearanceSettings,
+                                        isSnippetSaved = { code ->
+                                            snippetFingerprint(code) in state.savedSnippetFingerprints
+                                        },
+                                        onSaveToNotebook = { code, lang ->
+                                            state.eventSink(ChatEvent.SaveToNotebook(code, lang))
+                                        },
+                                        onOpenInEditor = { state.eventSink(ChatEvent.OpenInEditor(it)) },
+                                        onExportImage = { code, lang ->
+                                            exportSegment = code to lang
+                                        },
+                                        onShowSnackbar = { state.eventSink(ChatEvent.ShowSnackbar(it)) },
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -304,7 +319,7 @@ fun ChatContent(
                     onClick = {
                         coroutineScope.launch {
                             userScrolledUp = false
-                            listState.animateScrollToItem(state.messages.size - 1, scrollOffset = 100_000)
+                            listState.animateScrollToItem(lastItemIndex, scrollOffset = 100_000)
                         }
                     },
                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
@@ -380,10 +395,121 @@ private fun LanguageSelectorChip(
     }
 }
 
+/**
+ * A single row rendered by the chat [LazyColumn].
+ *
+ * An assistant response is intentionally split into one item **per segment** (prose vs. code)
+ * rather than rendered as a single item. A whole response can be far taller than the viewport,
+ * and Compose stops delivering touch events to interactive children (the code-block
+ * Save/Edit/Export buttons) buried deep inside an over-tall layout node — leaving them visible
+ * but unresponsive. Keeping every code block in its own small item avoids that.
+ */
+private sealed interface ChatListItem {
+    val key: String
+
+    data class UserBubble(
+        val message: ChatUiMessage,
+    ) : ChatListItem {
+        override val key: String get() = message.id
+    }
+
+    data class Thinking(
+        val messageId: String,
+    ) : ChatListItem {
+        override val key: String get() = "$messageId-thinking"
+    }
+
+    data class AssistantSegmentItem(
+        val messageId: String,
+        val index: Int,
+        val segment: ChatSegment,
+    ) : ChatListItem {
+        override val key: String get() = "$messageId-seg-$index"
+    }
+}
+
+/** Flattens messages into per-segment list items (see [ChatListItem]). */
+private fun buildChatItems(messages: List<ChatUiMessage>): List<ChatListItem> =
+    buildList {
+        messages.forEach { message ->
+            when {
+                message.isUser -> {
+                    add(ChatListItem.UserBubble(message))
+                }
+
+                message.isStreaming && message.rawText.isEmpty() -> {
+                    add(ChatListItem.Thinking(message.id))
+                }
+
+                // Fallback: when segments have not been parsed yet (e.g. before MarkdownStreamSegmenter
+                // emits the first fence or in tests/previews), emit rawText as prose so text remains visible.
+                message.segments.isEmpty() -> {
+                    if (message.rawText.isNotBlank()) {
+                        add(ChatListItem.AssistantSegmentItem(message.id, 0, ChatSegment.Prose(message.rawText)))
+                    }
+                }
+
+                else -> {
+                    message.segments.forEachIndexed { index, segment ->
+                        add(ChatListItem.AssistantSegmentItem(message.id, index, segment))
+                    }
+                }
+            }
+        }
+    }
+
+@Composable
+private fun UserMessageBubble(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.End,
+    ) {
+        Surface(
+            shape = RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp, bottomStart = 18.dp, bottomEnd = 4.dp),
+            color = MaterialTheme.colorScheme.primaryContainer,
+            modifier = Modifier.widthIn(max = 300.dp),
+        ) {
+            Text(
+                text = text,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            )
+        }
+    }
+}
+
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun ChatMessageItem(
-    message: ChatUiMessage,
+private fun AssistantThinkingRow(modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier.fillMaxWidth().padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        CircularWavyProgressIndicator(
+            modifier = Modifier.size(16.dp),
+            color = MaterialTheme.colorScheme.primary,
+        )
+        Text(
+            text = "Thinking...",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+/**
+ * Renders a single assistant [ChatSegment]. Prose is rendered as Markdown text; a code segment
+ * reuses [StreamingMarkdown] (via a fenced block) so it keeps the existing syntax-highlighted
+ * code block plus its Save/Edit/Export action row — now confined to a small, tappable item.
+ */
+@Composable
+private fun AssistantSegment(
+    segment: ChatSegment,
     isSnippetSaved: (String) -> Boolean,
     onSaveToNotebook: (String, String?) -> Unit,
     onOpenInEditor: (String) -> Unit,
@@ -392,80 +518,33 @@ private fun ChatMessageItem(
     modifier: Modifier = Modifier,
     appearanceSettings: AppearanceSettings = AppearanceSettings.Default,
 ) {
-    val alignment = if (message.isUser) Alignment.End else Alignment.Start
-    val clipboard = LocalClipboard.current
-    val coroutineScope = rememberCoroutineScope()
-
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        horizontalAlignment = alignment,
-    ) {
-        if (message.isUser) {
-            Surface(
-                shape = RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp, bottomStart = 18.dp, bottomEnd = 4.dp),
-                color = MaterialTheme.colorScheme.primaryContainer,
-                modifier = Modifier.widthIn(max = 300.dp),
-            ) {
-                Text(
-                    text = message.rawText,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+    when (segment) {
+        is ChatSegment.Prose -> {
+            if (segment.text.isNotBlank()) {
+                StreamingMarkdown(
+                    content = segment.text,
+                    modifier = modifier.fillMaxWidth().padding(horizontal = 4.dp),
+                    appearanceSettings = appearanceSettings,
                 )
             }
-        } else {
-            Card(
-                shape = RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp, bottomStart = 4.dp, bottomEnd = 18.dp),
-                colors =
-                    CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    ),
-                border =
-                    BorderStroke(
-                        1.dp,
-                        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
-                    ),
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .ambientRadialScrim(
-                            color = MaterialTheme.colorScheme.primary,
-                            alpha = 0.04f,
-                        ),
-            ) {
-                Column(
-                    modifier = Modifier.padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    if (message.isStreaming && message.rawText.isEmpty()) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            modifier = Modifier.padding(vertical = 4.dp),
-                        ) {
-                            CircularWavyProgressIndicator(
-                                modifier = Modifier.size(16.dp),
-                                color = MaterialTheme.colorScheme.primary,
-                            )
-                            Text(
-                                text = "Thinking...",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    } else {
-                        StreamingMarkdown(
-                            content = message.rawText,
-                            appearanceSettings = appearanceSettings,
-                            isSnippetSaved = isSnippetSaved,
-                            onSaveToNotebook = onSaveToNotebook,
-                            onOpenInEditor = onOpenInEditor,
-                            onExportImage = onExportImage,
-                            onShowSnackbar = onShowSnackbar,
-                        )
-                    }
-                }
-            }
+        }
+
+        is ChatSegment.Code -> {
+            // Re-wrap code in fenced backticks so StreamingMarkdown's AST parses it into StreamingCodeBlock,
+            // automatically wiring language badge chips, syntax theme selection, and the full action row
+            // (Save to Notebook, Open in Editor, Export Image) without duplicating code block UI chrome.
+            val fence = "```${segment.language.orEmpty()}\n${segment.code}\n```"
+            StreamingMarkdown(
+                content = fence,
+                modifier = modifier.fillMaxWidth(),
+                appearanceSettings = appearanceSettings,
+                fallbackLanguage = segment.language,
+                isSnippetSaved = isSnippetSaved,
+                onSaveToNotebook = onSaveToNotebook,
+                onOpenInEditor = onOpenInEditor,
+                onExportImage = onExportImage,
+                onShowSnackbar = onShowSnackbar,
+            )
         }
     }
 }

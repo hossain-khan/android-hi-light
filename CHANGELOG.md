@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Fixed unresponsive **Save / Edit / Export** buttons under code blocks in long AI chat responses (`:feature:chat`). An entire assistant response was rendered as a single `LazyColumn` item; when a response was taller than the viewport, Compose stopped delivering touch events to the code-block action buttons buried deep inside that over-tall item (they appeared normal and were reported clickable by accessibility, but taps never reached them — verified by the absence of any press ripple). `ChatContent` now renders each message **per segment** (prose vs. code) as its own list item, so every code block — with its action row — lives in a small, fully tappable item regardless of the overall response length or scroll position. As a side effect, assistant responses now render as inline prose with each code block in its own card (rather than one enclosing bubble); the user-message bubble is unchanged.
+
 ## [0.8.0] - 2026-09-16
 
 ### Added
