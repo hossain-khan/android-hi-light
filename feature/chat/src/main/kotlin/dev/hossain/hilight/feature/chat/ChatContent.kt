@@ -258,10 +258,7 @@ fun ChatContent(
                         onSuggestionClicked = { prompt, lang ->
                             state.eventSink(ChatEvent.SuggestionClicked(prompt, lang))
                         },
-                        modifier =
-                            Modifier
-                                .fillMaxSize()
-                                .padding(16.dp),
+                        modifier = Modifier.fillMaxSize(),
                     )
                 } else {
                     LazyColumn(
@@ -564,8 +561,11 @@ private fun EmptyStateView(
         }
 
     Column(
-        modifier = modifier.verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        modifier =
+            modifier
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         OutlinedCard(
@@ -581,8 +581,8 @@ private fun EmptyStateView(
                     .ambientRadialScrim(MaterialTheme.colorScheme.primary, alpha = 0.08f),
         ) {
             Column(
-                modifier = Modifier.padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Text(
                     text = "Ask a Programming Question",

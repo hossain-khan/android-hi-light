@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Replaced the generic ℹ️ icon on the first-launch empty state with a ✏️ edit icon to better reflect the notebook metaphor (`:feature:snippet-list`).
 - Removed the redundant "Explore Library Showcase" action card from the first-launch empty state — the live `HighlightPreviewStrip` replaces its purpose.
 - Updated Google Play store listing, privacy policy document, and project documentation to link to the official hosted URLs on `liquidlabs.ca`; removed inaccurate open-source claims and private repo links.
+- Fixed edge padding in the AI chat empty state view (`:feature:chat`) by moving padding inside the scrollable container so content scrolls edge-to-edge under the top app bar and bottom input bar without clipping or dead space.
 - Toned down AI Tutor settings screen copy (`:feature:settings`): replaced salesy `HeroIntroCard` headline and body, removed speculative future model names from provider subtitles and quick-pick lists, removed `"ACTIVE READY"` / `"DEV OPTIMIZED"` marketing badges, and removed `"(Recommended BYOK)"` suffix from the OpenRouter card title.
 
 ## [0.7.0] - 2026-09-14
