@@ -139,9 +139,15 @@ Once the GitHub release is published, GitHub Actions automatically executes the 
 4. **Asset Attachment:** Automatically uploads and attaches `app-v<version>.apk` and `app-v<version>.aab` directly to the published GitHub release.
 5. **Workflow Artifacts:** Saves the built APK and AAB in GitHub Actions run artifacts with 90-day retention.
 
-> [!NOTE]
-> **Manual Local Build Fallback:** If you ever need to produce release artifacts locally without CI:
+> [!IMPORTANT]
+> **Release Signing Fails Closed:** Release builds (`assembleRelease`, `bundleRelease`) strictly require production signing credentials and fail closed—they will **never** fall back to `debug.keystore` or default passwords.
+> Furthermore, R8 minification (`isMinifyEnabled = true`) and resource shrinking (`isShrinkResources = true`) are enforced for production artifacts.
+>
+> **Manual Local Build:** If producing release artifacts locally without CI, provide credentials via environment variables or Gradle properties (`-P`):
 > ```bash
+> KEYSTORE_FILE=path/to/release.keystore \
+> KEYSTORE_PASSWORD=your-keystore-password \
+> KEY_ALIAS=your-key-alias \
 > ./gradlew :app:bundleRelease :app:assembleRelease
 > ```
 > Artifacts will be generated in `app/build/outputs/bundle/release/` and `app/build/outputs/apk/release/`.

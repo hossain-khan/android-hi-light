@@ -3,7 +3,7 @@
 This guide walks you through setting up automated release builds and signing for your Android app template.
 
 > [!IMPORTANT]  
-> **Note:** The release workflow will work without secrets configured by using the debug keystore as a fallback. However, for production releases, you **must** configure the secrets to use a proper production keystore.
+> **Note:** Release builds fail closed and will **never** use the debug keystore as a fallback. You **must** configure repository secrets (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`) for automated release builds and artifact signing to succeed.
 
 
 

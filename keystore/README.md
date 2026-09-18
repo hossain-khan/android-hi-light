@@ -9,7 +9,7 @@ For local development and CI builds without production keystore configured, a de
 - Key Alias: `androiddebugkey`
 - Key Password: `android`
 
-**Note:** The release workflow automatically falls back to this debug keystore when production secrets are not configured, allowing the template to build successfully out of the box.
+**Note:** The debug keystore is strictly used for debug builds (`assembleDebug`). Release builds fail closed and will **never** fall back to this debug keystore.
 
 See https://developer.android.com/studio/publish/app-signing#debug-mode
 
