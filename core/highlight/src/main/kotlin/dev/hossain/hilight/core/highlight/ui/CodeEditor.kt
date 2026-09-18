@@ -1,7 +1,9 @@
 package dev.hossain.hilight.core.highlight.ui
 
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -20,6 +22,7 @@ import dev.hossain.hilight.core.model.AppearanceSettings
  * Wraps [SyntaxHighlightedTextEditor] for code editing in HiLight.
  *
  * Configures typography and styling according to [AppearanceSettings].
+ * Disables line wrapping and enables horizontal scrolling when [horizontalScrollState] is provided.
  */
 @OptIn(ExperimentalHighlightApi::class)
 @Composable
@@ -29,6 +32,7 @@ fun CodeEditor(
     language: String,
     modifier: Modifier = Modifier,
     appearanceSettings: AppearanceSettings = LocalAppearanceSettings.current,
+    horizontalScrollState: ScrollState? = rememberScrollState(),
 ) {
     val fontSize = appearanceSettings.fontSize.sp
     val lineHeight = (appearanceSettings.fontSize * 1.45f).sp
@@ -53,8 +57,7 @@ fun CodeEditor(
         modifier = modifier.fillMaxWidth(),
         textStyle = effectiveTextStyle,
         shape = MaterialTheme.shapes.medium,
-        contentPadding =
-            androidx.compose.foundation.layout
-                .PaddingValues(16.dp),
+        contentPadding = PaddingValues(16.dp),
+        horizontalScrollState = horizontalScrollState,
     )
 }
