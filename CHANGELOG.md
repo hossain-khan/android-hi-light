@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Disabled line numbers in the home screen `HighlightPreviewStrip` (`:feature:snippet-list`) preview tiles to keep code previews clean regardless of user appearance settings, and re-recorded Roborazzi screenshot baselines.
 - Modernized the Theme Mode selector on the Settings screen (`:feature:settings`, `:core:designsystem`):
   - Moved theme vector drawables (`light_mode_auto_24dp`, `light_mode_24dp`, `dark_mode_24dp`) to `:core:designsystem` for shared accessibility across modules.
   - Replaced the `FilterChip` group with Material 3 Expressive `SingleChoiceSegmentedButtonRow` featuring dedicated icons and labels for **System**, **Light**, and **Dark** options.
