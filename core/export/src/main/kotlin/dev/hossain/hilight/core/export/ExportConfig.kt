@@ -72,5 +72,4 @@ data class ExportConfig(
     val showWindowControls: Boolean = true,
     val showTitle: Boolean = true,
     val showLanguage: Boolean = true,
-    val showCopyButton: Boolean = false,
 )

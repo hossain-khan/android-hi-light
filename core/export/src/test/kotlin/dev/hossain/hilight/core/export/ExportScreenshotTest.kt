@@ -47,7 +47,6 @@ class ExportScreenshotTest {
                                 showTitleBar = true,
                                 showWindowControls = true,
                                 showTitle = true,
-                                showCopyButton = true,
                             ),
                     )
                 }
@@ -86,7 +85,6 @@ class ExportScreenshotTest {
                                 showTitleBar = true,
                                 showWindowControls = true,
                                 showTitle = true,
-                                showCopyButton = true,
                             ),
                     )
                 }
@@ -122,7 +120,6 @@ class ExportScreenshotTest {
                                 showTitleBar = true,
                                 showWindowControls = true,
                                 showTitle = true,
-                                showCopyButton = true,
                             ),
                     )
                 }
@@ -152,7 +149,6 @@ class ExportScreenshotTest {
                                 showLineNumbers = false,
                                 showTitleBar = false,
                                 showLanguage = false,
-                                showCopyButton = false,
                             ),
                     )
                 }
@@ -182,7 +178,6 @@ class ExportScreenshotTest {
                                 showLineNumbers = true,
                                 showTitleBar = false,
                                 showLanguage = true,
-                                showCopyButton = false,
                             ),
                     )
                 }
@@ -213,7 +208,6 @@ class ExportScreenshotTest {
                                 showTitleBar = true,
                                 showWindowControls = true,
                                 showTitle = true,
-                                showCopyButton = true,
                             ),
                     )
                 }

@@ -275,7 +275,7 @@ fun ExportableSnippetCard(
                                 cardShape
                             },
                         showLanguage = config.showLanguage,
-                        showCopyButton = config.showCopyButton,
+                        showCopyButton = false,
                     )
                 }
             }
@@ -295,7 +295,7 @@ fun ExportableSnippetCard(
                     prebuiltHighlight = prebuiltHighlight,
                     shape = cardShape,
                     showLanguage = config.showLanguage,
-                    showCopyButton = config.showCopyButton,
+                    showCopyButton = false,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }

@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Added floating drop shadows (`16.dp` elevation) to exported snippet cards for Ray.so / Carbon-style depth.
   - Added visual gradient swatches on background selection filter chips and introduced a `Transparent` background export option.
   - Removed the watermark / branding option entirely from image exports and export options.
+  - Disabled the copy button on exported cards and removed it from display element options.
   - Modernized Card Padding controls with Material 3 Expressive `SingleChoiceSegmentedButtonRow` (Compact, Standard, Spacious).
   - Docked the bottom action bar with a new "Save Image" option directly saving to device gallery (`Pictures/Snippet`) alongside "Share".
   - Updated and re-recorded Roborazzi screenshot baselines in `:core:export`.

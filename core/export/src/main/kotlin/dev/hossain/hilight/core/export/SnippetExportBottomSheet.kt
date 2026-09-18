@@ -90,7 +90,6 @@ fun SnippetExportBottomSheet(
                 showWindowControls = true,
                 showTitle = !title.isNullOrBlank(),
                 showLanguage = true,
-                showCopyButton = false,
             ),
         )
     }
@@ -275,11 +274,6 @@ fun SnippetExportBottomSheet(
                             selected = config.showLanguage,
                             onClick = { config = config.copy(showLanguage = !config.showLanguage) },
                             label = { Text("Language") },
-                        )
-                        FilterChip(
-                            selected = config.showCopyButton,
-                            onClick = { config = config.copy(showCopyButton = !config.showCopyButton) },
-                            label = { Text("Copy Button") },
                         )
                         if (config.showTitleBar) {
                             FilterChip(
