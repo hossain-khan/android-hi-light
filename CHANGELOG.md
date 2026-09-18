@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Redesigned and polished the snippet image export sheet and cards (`:core:export`, `:core:highlight`, `:core:designsystem`):
+  - Fixed the off-center title bar bug in `ExportableSnippetCard`, centering the window title with a balanced full-width layout.
+  - Removed the horizontal dividing line under the title bar and seamlessly matched the rounded corner shapes of the code block (`16.dp`) and container background (`24.dp`), eliminating double borders and inner seams.
+  - Added floating drop shadows (`16.dp` elevation) to exported snippet cards for Ray.so / Carbon-style depth.
+  - Added visual gradient swatches on background selection filter chips and introduced a `Transparent` background export option.
+  - Removed the watermark / branding option entirely from image exports and export options.
+  - Disabled the copy button on exported cards and removed it from display element options.
+  - Modernized Card Padding controls with Material 3 Expressive `SingleChoiceSegmentedButtonRow` (Compact, Standard, Spacious).
+  - Docked the bottom action bar with a new "Save Image" option directly saving to device gallery (`Pictures/Snippet`) alongside "Share".
+  - Updated and re-recorded Roborazzi screenshot baselines in `:core:export`.
 - Polished the snippet detail / preview screen (`:feature:snippet-detail`):
   - Cleaned up the crowded top app bar by moving secondary and destructive actions (`Export to GitHub Gist` and `Delete snippet`) into an overflow dropdown menu, leaving prominent `Share (image)` and `Favorite` actions with plenty of room to avoid title truncation.
   - Eliminated visual redundancy by collapsing the top app bar title when the page's headline title is visible at the top of scroll, smoothly fading in the top bar title only when scrolled past the header.

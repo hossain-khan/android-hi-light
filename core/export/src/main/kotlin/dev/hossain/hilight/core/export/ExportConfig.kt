@@ -9,7 +9,13 @@ import androidx.compose.ui.graphics.Color
 enum class ExportBackground(
     val displayName: String,
     val brush: Brush,
+    val isTransparent: Boolean = false,
 ) {
+    TRANSPARENT(
+        displayName = "Transparent",
+        brush = Brush.linearGradient(listOf(Color.Transparent, Color.Transparent)),
+        isTransparent = true,
+    ),
     BREEZE(
         displayName = "Breeze",
         brush =
@@ -64,8 +70,6 @@ data class ExportConfig(
     val showLineNumbers: Boolean = true,
     val showTitleBar: Boolean = false,
     val showWindowControls: Boolean = true,
-    val showWatermark: Boolean = false,
     val showTitle: Boolean = true,
     val showLanguage: Boolean = true,
-    val showCopyButton: Boolean = false,
 )
