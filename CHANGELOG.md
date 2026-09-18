@@ -21,6 +21,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Removed `BODY`-level `HttpLoggingInterceptor` from release builds in `NetworkBindings.kt` so no HTTP logging occurs in production, preventing authorization tokens, source code, and prompts from leaking to Logcat.
   - Configured debug builds to use scoped `BASIC` logging with strict redaction for sensitive headers (`Authorization`, `X-Api-Key`, `api-key`, `Cookie`, `Set-Cookie`).
   - Added unit test coverage in `NetworkLoggingTest` verifying that release clients contain no logging interceptors and debug logging redacts credentials and suppresses body contents.
+- **Hardened Release Signing & Shrinking (Issue #14)**:
+  - Made release signing fail closed: removed fallback to `debug.keystore` and default debug passwords (`android`, `androiddebugkey`).
+  - Enabled R8 full minification (`isMinifyEnabled = true`) and resource shrinking (`isShrinkResources = true`) for production release builds, reducing release APK size to 3.2MB.
+  - Added `:app:checkReleaseConfiguration` Gradle task and wired to `:app:check` and `validateSigningRelease` to reject unsafe configurations (debug keystores, default debug passwords, or disabled minification/shrinking).
+  - Preserved stack trace symbols (`-keepattributes SourceFile,LineNumberTable`, `-renamesourcefileattribute SourceFile`) and documented framework ProGuard rules in `app/proguard-rules.pro`.
+  - Added `ReleaseConfigurationTest` in `:app` unit tests to enforce release signing and shrinking invariants.
+  - Updated CI release workflow (`android-release.yml`), `RELEASE.md`, `keystore/RELEASE-SETUP.md`, and `keystore/README.md`.
 
 ## [0.10.0] - 2026-09-18
 
