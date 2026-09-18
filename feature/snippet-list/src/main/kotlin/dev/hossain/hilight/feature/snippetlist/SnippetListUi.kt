@@ -112,16 +112,18 @@ fun SnippetList(
                     },
                     scrollBehavior = scrollBehavior,
                     actions = {
-                        IconButton(onClick = {
-                            isSearchActive = !isSearchActive
-                            if (!isSearchActive) {
-                                state.eventSink(SnippetListEvent.UpdateSearchQuery(""))
+                        if (state.hasSnippets) {
+                            IconButton(onClick = {
+                                isSearchActive = !isSearchActive
+                                if (!isSearchActive) {
+                                    state.eventSink(SnippetListEvent.UpdateSearchQuery(""))
+                                }
+                            }) {
+                                Icon(
+                                    imageVector = if (isSearchActive) Icons.Default.Clear else Icons.Default.Search,
+                                    contentDescription = if (isSearchActive) "Close search" else "Search snippets",
+                                )
                             }
-                        }) {
-                            Icon(
-                                imageVector = if (isSearchActive) Icons.Default.Clear else Icons.Default.Search,
-                                contentDescription = if (isSearchActive) "Close search" else "Search snippets",
-                            )
                         }
                         IconButton(onClick = {
                             state.eventSink(SnippetListEvent.OpenSettingsClicked)
@@ -138,7 +140,7 @@ fun SnippetList(
                         ),
                 )
 
-                AnimatedVisibility(visible = isSearchActive) {
+                AnimatedVisibility(visible = isSearchActive && state.hasSnippets) {
                     Box(
                         modifier =
                             Modifier

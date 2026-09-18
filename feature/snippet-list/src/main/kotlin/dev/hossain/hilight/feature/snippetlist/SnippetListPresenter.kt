@@ -73,6 +73,7 @@ fun SnippetListPresenter(
         snippets = snippets,
         availableLanguages = availableLanguages,
         availableTags = availableTags,
+        hasSnippets = baseSnippets.isNotEmpty(),
         isLoading = false,
         appearanceSettings = appearanceSettings,
         eventSink = { event ->

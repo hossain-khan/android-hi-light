@@ -56,8 +56,22 @@ class SnippetListPresenterTest {
 
                 val state = awaitItem()
                 assertThat(state.snippets).hasSize(2)
+                assertThat(state.hasSnippets).isTrue()
                 assertThat(state.availableLanguages).containsExactly("kotlin", "python")
                 assertThat(state.availableTags).containsExactly("android", "compose", "backend")
+            }
+        }
+
+    @Test
+    fun `empty repository sets hasSnippets to false`() =
+        runTest {
+            val repository = FakeSnippetRepository(emptyList())
+            val navigator = FakeNavigator(root = SnippetListScreen)
+
+            presenterTestOf({ SnippetListPresenter(navigator, repository, settingsRepository) }) {
+                val state = awaitItem()
+                assertThat(state.snippets).isEmpty()
+                assertThat(state.hasSnippets).isFalse()
             }
         }
 
@@ -82,6 +96,7 @@ class SnippetListPresenterTest {
                 state = awaitItem() // query updated
                 state = awaitItem() // flow filtered
                 assertThat(state.snippets).isEmpty()
+                assertThat(state.hasSnippets).isTrue()
             }
         }
 

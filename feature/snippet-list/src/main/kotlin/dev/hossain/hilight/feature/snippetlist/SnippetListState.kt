@@ -14,6 +14,7 @@ data class SnippetListState(
     val snippets: List<Snippet> = emptyList(),
     val availableLanguages: List<String> = emptyList(),
     val availableTags: List<String> = emptyList(),
+    val hasSnippets: Boolean = snippets.isNotEmpty(),
     val isLoading: Boolean = false,
     val appearanceSettings: AppearanceSettings = AppearanceSettings.Default,
     val eventSink: (SnippetListEvent) -> Unit = {},
