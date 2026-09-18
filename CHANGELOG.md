@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-09-18
+
 ### Security
 - **Hardware-Backed Credential Storage (Issue #11)**:
   - Migrated GitHub Personal Access Tokens and BYOK AI API keys out of plaintext DataStore Preferences into Android Keystore-backed AES-256-GCM encrypted private storage via `SecureCredentialStore` and `AndroidKeyStoreCipher`.
