@@ -1,0 +1,304 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" width="100%" height="100%">
+  <defs>
+    <!-- Gaussian Blur Filters for Ambient Glows & Neon Bloom -->
+    <filter id="glow-ambient-extreme" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="90" />
+    </filter>
+    <filter id="glow-ambient-large" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="45" />
+    </filter>
+    <filter id="glow-medium" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="22" />
+    </filter>
+    <filter id="glow-small" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="8" />
+    </filter>
+
+    <!-- Icon & Symbol Glows -->
+    <filter id="neon-glow-icon" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="18" result="blur1" />
+      <feGaussianBlur stdDeviation="8" result="blur2" />
+      <feMerge>
+        <feMergeNode in="blur1" />
+        <feMergeNode in="blur2" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+
+    <filter id="neon-glow-bracket" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+
+    <!-- 3D Card Drop Shadow -->
+    <filter id="card-depth-shadow" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="-10" dy="30" stdDeviation="35" flood-color="#020408" flood-opacity="0.9" />
+    </filter>
+
+    <!-- Radial Gradients for Realistic Atmospheric Lighting -->
+    <radialGradient id="ambient-cyan-center" cx="38%" cy="52%" r="42%">
+      <stop offset="0%" stop-color="#0099ff" stop-opacity="0.32" />
+      <stop offset="35%" stop-color="#0066cc" stop-opacity="0.18" />
+      <stop offset="70%" stop-color="#031633" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#05070e" stop-opacity="0" />
+    </radialGradient>
+
+    <radialGradient id="ambient-purple-right" cx="80%" cy="26%" r="38%">
+      <stop offset="0%" stop-color="#c026d3" stop-opacity="0.38" />
+      <stop offset="30%" stop-color="#9333ea" stop-opacity="0.22" />
+      <stop offset="65%" stop-color="#4c1d95" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#05070e" stop-opacity="0" />
+    </radialGradient>
+
+    <radialGradient id="ambient-cyan-bottom" cx="50%" cy="75%" r="35%">
+      <stop offset="0%" stop-color="#00d2ff" stop-opacity="0.25" />
+      <stop offset="45%" stop-color="#0284c7" stop-opacity="0.10" />
+      <stop offset="100%" stop-color="#05070e" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- App Icon Gradients -->
+    <radialGradient id="icon-halo-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#00e5ff" stop-opacity="0.8" />
+      <stop offset="35%" stop-color="#0088ff" stop-opacity="0.45" />
+      <stop offset="70%" stop-color="#7c3aed" stop-opacity="0.15" />
+      <stop offset="100%" stop-color="#05070e" stop-opacity="0" />
+    </radialGradient>
+
+    <linearGradient id="icon-body-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#151d30" />
+      <stop offset="45%" stop-color="#0d1424" />
+      <stop offset="100%" stop-color="#070a12" />
+    </linearGradient>
+
+    <linearGradient id="icon-border-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00f0ff" stop-opacity="0.95" />
+      <stop offset="35%" stop-color="#38bdf8" stop-opacity="0.65" />
+      <stop offset="70%" stop-color="#818cf8" stop-opacity="0.5" />
+      <stop offset="100%" stop-color="#c084fc" stop-opacity="0.85" />
+    </linearGradient>
+
+    <!-- Bracket Colors -->
+    <linearGradient id="bracket-cyan" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#00f0ff" />
+    </linearGradient>
+
+    <linearGradient id="slash-indigo-purple" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3b82f6" />
+      <stop offset="50%" stop-color="#6366f1" />
+      <stop offset="100%" stop-color="#a855f7" />
+    </linearGradient>
+
+    <!-- Code Window Gradients -->
+    <linearGradient id="window-body-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f1526" stop-opacity="0.97" />
+      <stop offset="100%" stop-color="#090d18" stop-opacity="0.98" />
+    </linearGradient>
+
+    <!-- Two-tone Dual Neon Border Glow for 3D Card -->
+    <linearGradient id="window-border-dual" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00f0ff" stop-opacity="0.9" />
+      <stop offset="30%" stop-color="#00d2ff" stop-opacity="0.75" />
+      <stop offset="60%" stop-color="#818cf8" stop-opacity="0.65" />
+      <stop offset="85%" stop-color="#d946ef" stop-opacity="0.85" />
+      <stop offset="100%" stop-color="#a855f7" stop-opacity="0.95" />
+    </linearGradient>
+
+    <!-- Kotlin Flag Geometric Gradients -->
+    <linearGradient id="kt-top-poly" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#c711e1" />
+      <stop offset="100%" stop-color="#7f52ff" />
+    </linearGradient>
+    <linearGradient id="kt-bot-poly" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e4485d" />
+      <stop offset="100%" stop-color="#c711e1" />
+    </linearGradient>
+    <linearGradient id="kt-mid-poly" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f88909" />
+      <stop offset="100%" stop-color="#e4485d" />
+    </linearGradient>
+  </defs>
+
+  <style>
+    .font-sans {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    }
+    .font-mono {
+      font-family: "JetBrains Mono", "Fira Code", "Cascadia Code", "Roboto Mono", Menlo, Monaco, Consolas, monospace;
+    }
+    .brand-title {
+      font-size: 64px;
+      font-weight: 700;
+      fill: #ffffff;
+      letter-spacing: -0.5px;
+    }
+    .brand-sub {
+      font-size: 22px;
+      font-weight: 500;
+      fill: #94a3b8;
+      letter-spacing: 0.15px;
+    }
+    .syntax-kw { fill: #f472b6; font-weight: 600; } /* keywords like fun, @Composable */
+    .syntax-fn { fill: #67e8f9; } /* functions like CodeSnippetCard, Card */
+    .syntax-ty { fill: #5eead4; } /* types like Snippet, RoundedCornerShape */
+    .syntax-pa { fill: #93c5fd; } /* parameters like shape, colors, code */
+    .syntax-nm { fill: #c084fc; } /* dimensions like 16.dp */
+    .syntax-id { fill: #f8fafc; } /* identifiers, braces */
+    .syntax-op { fill: #94a3b8; } /* operators =, . */
+    .syntax-cs { fill: #fde047; } /* theme constant Dracula */
+    .syntax-ln { fill: #475569; font-size: 12.5px; text-anchor: end; }
+  </style>
+
+  <!-- ================= 1. BASE BACKGROUND ================= -->
+  <rect width="1200" height="600" fill="#060810" />
+
+  <!-- ================= 2. ATMOSPHERIC LIGHTING & GLOWS ================= -->
+  <!-- Center/Left Electric Cyan Bloom -->
+  <circle cx="430" cy="300" r="340" fill="url(#ambient-cyan-center)" />
+  <ellipse cx="200" cy="275" rx="220" ry="190" fill="#00d2ff" opacity="0.18" filter="url(#glow-ambient-extreme)" />
+
+  <!-- Bottom Blue Spotlight under Code Card -->
+  <ellipse cx="610" cy="510" rx="360" ry="170" fill="url(#ambient-cyan-bottom)" />
+
+  <!-- Upper Right Neon Purple/Magenta Atmosphere -->
+  <circle cx="970" cy="200" r="300" fill="url(#ambient-purple-right)" />
+  <circle cx="950" cy="180" r="180" fill="#c026d3" opacity="0.28" filter="url(#glow-ambient-extreme)" />
+  <circle cx="980" cy="240" r="110" fill="#7928ca" opacity="0.32" filter="url(#glow-ambient-large)" />
+
+  <!-- ================= 3. LEFT BRANDING SECTION ================= -->
+  <g transform="translate(125, 205)">
+    <!-- App Icon Outer Halo Bloom -->
+    <rect x="-18" y="-18" width="174" height="174" rx="44" fill="url(#icon-halo-glow)" filter="url(#glow-medium)" />
+    <rect x="-6" y="-6" width="150" height="150" rx="38" fill="#00e5ff" opacity="0.32" filter="url(#glow-small)" />
+
+    <!-- App Icon Main Squircle Container -->
+    <rect x="0" y="0" width="138" height="138" rx="34" fill="url(#icon-body-grad)" stroke="url(#icon-border-grad)" stroke-width="2.5" filter="url(#neon-glow-icon)" />
+
+    <!-- Subtle Inset Specular Bevel -->
+    <rect x="2" y="2" width="134" height="134" rx="32" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.12" />
+
+    <!-- Brackets & Slash </> Inside Icon -->
+    <g filter="url(#neon-glow-bracket)">
+      <!-- Left Bracket < -->
+      <path d="M 53 47 L 27 69 L 53 91" fill="none" stroke="url(#bracket-cyan)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
+      <!-- Center Slash / -->
+      <path d="M 76 42 L 62 96" fill="none" stroke="url(#slash-indigo-purple)" stroke-width="11" stroke-linecap="round" />
+      <!-- Right Bracket > -->
+      <path d="M 85 47 L 111 69 L 85 91" fill="none" stroke="url(#bracket-orange)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+
+    <!-- Typography: App Name & Description -->
+    <g class="font-sans">
+      <text x="170" y="66" class="brand-title">Snippet</text>
+      <text x="172" y="106" class="brand-sub">Personal Code Notebook</text>
+      <text x="172" y="136" class="brand-sub">for Android</text>
+    </g>
+  </g>
+
+  <!-- ================= 4. RIGHT 3D FLOATING CODE WINDOW ================= -->
+  <!-- 3D rotation and perspective transformation -->
+  <g transform="translate(630, 95) rotate(-3.5) skewY(2.2) skewX(-1.2)">
+    <!-- Neon Outer Halo around the Card -->
+    <rect x="-5" y="-5" width="478" height="364" rx="21" fill="none" stroke="url(#window-border-dual)" stroke-width="10" opacity="0.35" filter="url(#glow-medium)" />
+    <rect x="-2" y="-2" width="472" height="358" rx="19" fill="none" stroke="url(#window-border-dual)" stroke-width="3.5" opacity="0.75" filter="url(#glow-small)" />
+
+    <!-- Window Surface with Drop Shadow -->
+    <rect x="0" y="0" width="468" height="354" rx="18" fill="url(#window-body-grad)" stroke="url(#window-border-dual)" stroke-width="1.8" filter="url(#card-depth-shadow)" />
+
+    <!-- Inset Rim Lighting -->
+    <rect x="1" y="1" width="466" height="352" rx="17" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.07" />
+
+    <!-- Window Header -->
+    <g>
+      <!-- Horizontal Header Divider -->
+      <line x1="0" y1="42" x2="468" y2="42" stroke="#1e293b" stroke-width="1" stroke-opacity="0.8" />
+
+      <!-- Traffic Lights (macOS / Linux Window Controls) -->
+      <circle cx="25" cy="21" r="5" fill="#ff5f56" />
+      <circle cx="42" cy="21" r="5" fill="#ffbd2e" />
+      <circle cx="59" cy="21" r="5" fill="#27c93f" />
+
+      <!-- Tab File Item with Kotlin Logo -->
+      <g transform="translate(80, 13)">
+        <!-- Kotlin Geometric Flag Icon -->
+        <g transform="translate(0, 1) scale(0.9)">
+          <polygon points="0,0 7.5,0 0,7.5" fill="url(#kt-top-poly)" />
+          <polygon points="0,7.5 7.5,0 15,0 0,15" fill="url(#kt-bot-poly)" />
+          <polygon points="15,0 15,15 0,15 7.5,7.5" fill="url(#kt-mid-poly)" />
+        </g>
+        <text x="21" y="12.5" class="font-mono" font-size="12.5" font-weight="500" fill="#e2e8f0" letter-spacing="0.2px">CodeSnippetCard.kt</text>
+      </g>
+
+      <!-- Kotlin Language Tag Badge -->
+      <g transform="translate(394, 11)">
+        <rect width="58" height="20" rx="10" fill="#1e293b" fill-opacity="0.85" stroke="#334155" stroke-width="1" />
+        <text x="29" y="14" class="font-sans" font-size="11" font-weight="500" fill="#94a3b8" text-anchor="middle">Kotlin</text>
+      </g>
+    </g>
+
+    <!-- Code Editor Body Area -->
+    <g transform="translate(0, 48)" class="font-mono">
+      <!-- Line Numbers Column (1 to 13) -->
+      <g class="syntax-ln">
+        <text x="32" y="20">1</text>
+        <text x="32" y="42">2</text>
+        <text x="32" y="64">3</text>
+        <text x="32" y="86">4</text>
+        <text x="32" y="108">5</text>
+        <text x="32" y="130">6</text>
+        <text x="32" y="152">7</text>
+        <text x="32" y="174">8</text>
+        <text x="32" y="196">9</text>
+        <text x="32" y="218">10</text>
+        <text x="32" y="240">11</text>
+        <text x="32" y="262">12</text>
+        <text x="32" y="284">13</text>
+      </g>
+
+      <!-- Code Text with Accurate Syntax Highlighting -->
+      <g transform="translate(48, 0)" font-size="12.5" letter-spacing="0.2px">
+        <!-- Line 1: @Composable -->
+        <text x="0" y="20"><tspan class="syntax-kw">@Composable</tspan></text>
+
+        <!-- Line 2: fun CodeSnippetCard(snippet: Snippet) { -->
+        <text x="0" y="42"><tspan class="syntax-kw">fun</tspan> <tspan class="syntax-fn">CodeSnippetCard</tspan><tspan class="syntax-id">(</tspan><tspan class="syntax-id">snippet</tspan><tspan class="syntax-op">: </tspan><tspan class="syntax-ty">Snippet</tspan><tspan class="syntax-id">) {</tspan></text>
+
+        <!-- Line 3: Card( -->
+        <text x="18" y="64"><tspan class="syntax-fn">Card</tspan><tspan class="syntax-id">(</tspan></text>
+
+        <!-- Line 4: shape = RoundedCornerShape(16.dp), -->
+        <text x="36" y="86"><tspan class="syntax-pa">shape</tspan> <tspan class="syntax-op">=</tspan> <tspan class="syntax-ty">RoundedCornerShape</tspan><tspan class="syntax-id">(</tspan><tspan class="syntax-nm">16.dp</tspan><tspan class="syntax-id">),</tspan></text>
+
+        <!-- Line 5: colors = CardDefaults.surfaceCardColors() -->
+        <text x="36" y="108"><tspan class="syntax-pa">colors</tspan> <tspan class="syntax-op">=</tspan> <tspan class="syntax-ty">CardDefaults</tspan><tspan class="syntax-op">.</tspan><tspan class="syntax-fn">surfaceCardColors</tspan><tspan class="syntax-id">()</tspan></text>
+
+        <!-- Line 6: ) { -->
+        <text x="18" y="130"><tspan class="syntax-id">) {</tspan></text>
+
+        <!-- Line 7: SyntaxHighlightedCode( -->
+        <text x="36" y="152"><tspan class="syntax-fn">SyntaxHighlightedCode</tspan><tspan class="syntax-id">(</tspan></text>
+
+        <!-- Line 8: code = snippet.content, -->
+        <text x="54" y="174"><tspan class="syntax-pa">code</tspan> <tspan class="syntax-op">=</tspan> <tspan class="syntax-id">snippet</tspan><tspan class="syntax-op">.</tspan><tspan class="syntax-id">content</tspan><tspan class="syntax-op">,</tspan></text>
+
+        <!-- Line 9: language = snippet.language, -->
+        <text x="54" y="196"><tspan class="syntax-pa">language</tspan> <tspan class="syntax-op">=</tspan> <tspan class="syntax-id">snippet</tspan><tspan class="syntax-op">.</tspan><tspan class="syntax-id">language</tspan><tspan class="syntax-op">,</tspan></text>
+
+        <!-- Line 10: theme = HighlightTheme.Dracula -->
+        <text x="54" y="218"><tspan class="syntax-pa">theme</tspan> <tspan class="syntax-op">=</tspan> <tspan class="syntax-ty">HighlightTheme</tspan><tspan class="syntax-op">.</tspan><tspan class="syntax-cs">Dracula</tspan></text>
+
+        <!-- Line 11: ) -->
+        <text x="36" y="240"><tspan class="syntax-id">)</tspan></text>
+
+        <!-- Line 12: } -->
+        <text x="18" y="262"><tspan class="syntax-id">}</tspan></text>
+
+        <!-- Line 13: } -->
+        <text x="0" y="284"><tspan class="syntax-id">}</tspan></text>
+      </g>
+    </g>
+  </g>
+</svg>
