@@ -105,10 +105,10 @@ Keep project documentation aligned with the new version:
 git add -A
 
 # Commit release metadata
-git commit -m "release: v0.5.0 - <brief summary of highlights>"
+git commit -m "release: v0.9.0 - <brief summary of highlights>"
 
-# Tag the release (use semver without 'v' prefix to match repo tags: 0.1.0, 0.2.0, 0.3.0, 0.4.0)
-git tag -a 0.5.0 -m "HiLight 0.5.0 Release"
+# Tag the release (use semver without 'v' prefix to match repo tags: 0.1.0, 0.2.0, etc.)
+git tag -a 0.9.0 -m "HiLight 0.9.0 Release"
 
 # Push commit and tags to GitHub
 git push origin main --tags
@@ -116,39 +116,50 @@ git push origin main --tags
 
 ---
 
-### 7. Build Production Release Artifacts
-Build the signed release Android App Bundle (`.aab`) and universal APK (`.apk`):
+### 7. Publish GitHub Release
+Publish the release on GitHub using the GitHub CLI or GitHub Web UI.
 
 ```bash
-./gradlew :app:bundleRelease :app:assembleRelease
+gh release create 0.9.0 \
+  --title "0.9.0" \
+  --notes-file <path-to-release-notes.md>
 ```
 
-Artifact output locations:
-- **AAB (for Google Play):** `app/build/outputs/bundle/release/app-release.aab`
-- **APK (for direct testing/install):** `app/build/outputs/apk/release/app-release.apk`
+> [!TIP]
+> **No manual artifact upload needed!** You no longer need to build release artifacts locally or supply `.apk` and `.aab` file arguments. Creating the GitHub release automatically triggers the [Android Release Build](.github/workflows/android-release.yml) GitHub Actions workflow.
 
 ---
 
-### 8. Publish GitHub Release
-Create the GitHub release and attach the packaged artifacts using the GitHub CLI:
+### 8. Automated CI Release Build & Asset Attachment
+Once the GitHub release is published, GitHub Actions automatically executes the release pipeline:
 
-```bash
-gh release create 0.5.0 \
-  app/build/outputs/apk/release/app-release.apk \
-  app/build/outputs/bundle/release/app-release.aab \
-  --title "0.5.0" \
-  --notes-file <path-to-release-notes.md>
-```
+1. **Production Keystore Setup:** Decodes the secure release keystore from repository secrets (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`).
+2. **Release Build:** Executes `./gradlew assembleRelease bundleRelease`.
+3. **Cryptographic Signature Verification:** Verifies the APK's cryptographic signature against the production keystore's SHA-256 fingerprint using `apksigner`.
+4. **Asset Attachment:** Automatically uploads and attaches `app-v<version>.apk` and `app-v<version>.aab` directly to the published GitHub release.
+5. **Workflow Artifacts:** Saves the built APK and AAB in GitHub Actions run artifacts with 90-day retention.
+
+> [!NOTE]
+> **Manual Local Build Fallback:** If you ever need to produce release artifacts locally without CI:
+> ```bash
+> ./gradlew :app:bundleRelease :app:assembleRelease
+> ```
+> Artifacts will be generated in `app/build/outputs/bundle/release/` and `app/build/outputs/apk/release/`.
 
 ---
 
 ### 9. Google Play Console Upload
-1. Log in to the [Google Play Console](https://play.google.com/console).
-2. Select **Snippet** (`dev.hossain.codesnippet`).
-3. Navigate to **Release > Internal testing** (or **Closed testing** / **Production**).
-4. Create a new release and drag & drop `app/build/outputs/bundle/release/app-release.aab`.
-5. Enter user-facing release notes extracted from `CHANGELOG.md`.
-6. Review and roll out release.
+1. Download the signed release `.aab` bundle directly from the published GitHub release:
+   ```bash
+   gh release download 0.9.0 -p "*.aab"
+   ```
+   *(Or download `app-v0.9.0.aab` directly from the release page on GitHub).*
+2. Log in to the [Google Play Console](https://play.google.com/console).
+3. Select **Snippet** (`dev.hossain.codesnippet`).
+4. Navigate to **Release > Internal testing** (or **Closed testing** / **Production**).
+5. Create a new release and drag & drop the downloaded `app-v0.9.0.aab`.
+6. Enter user-facing release notes extracted from `CHANGELOG.md`.
+7. Review and roll out release.
 
 ---
 
@@ -157,7 +168,10 @@ gh release create 0.5.0 \
 | Action | Command |
 | :--- | :--- |
 | **Full Validation** | `./gradlew formatKotlin lintKotlin checkModuleBoundaries testDebugUnitTest` |
-| **Build Release AAB & APK** | `./gradlew :app:bundleRelease :app:assembleRelease` |
+| **Publish GitHub Release** | `gh release create <tag> --title "<tag>" --notes-file <notes.md>` |
+| **Download Release AAB** | `gh release download <tag> -p "*.aab"` |
+| **Local Release Build (Optional)** | `./gradlew :app:bundleRelease :app:assembleRelease` |
 | **Generate Baseline Profile** | `./gradlew :app:generateReleaseBaselineProfile -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.suppressErrors=EMULATOR` |
 | **Record Screenshot Goldens** | `./gradlew recordRoborazziDebug` |
 | **Check Module Boundaries** | `./gradlew checkModuleBoundaries` |
+
