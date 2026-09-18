@@ -2,7 +2,7 @@
 
 > **Application Name:** `Snippet`  
 > **Google Play Application ID:** `dev.hossain.codesnippet`  
-> **Current Version:** `0.9.0` (versionCode `9`)  
+> **Current Version:** `0.10.0` (versionCode `10`)  
 > **Target SDK:** `compileSdk = 37`, `targetSdk = 37`, `minSdk = 24`  
 
 This directory contains all documentation, marketing copy, graphics specifications, and release notes required to publish and maintain **Snippet** on the Google Play Store Console.
@@ -24,7 +24,8 @@ project-resources/google-play/
 │   ├── 6-v0.6.0-release-notes.txt     # Release notes for v0.6.0 (under 500 characters)
 │   ├── 7-v0.7.0-release-notes.txt     # Release notes for v0.7.0 (under 500 characters)
 │   ├── 8-v0.8.0-release-notes.txt     # Release notes for v0.8.0 (under 500 characters)
-│   └── 9-v0.9.0-release-notes.txt     # Release notes for v0.9.0 (under 500 characters)
+│   ├── 9-v0.9.0-release-notes.txt     # Release notes for v0.9.0 (under 500 characters)
+│   └── 10-v0.10.0-release-notes.txt   # Release notes for v0.10.0 (under 500 characters)
 └── graphics/
     ├── README.md                      # Graphic asset specifications (App icon, Feature Graphic, Screenshots)
     └── screenshot-storyboard.md       # Visual storyboard & marketing copy for 6-8 store screenshots
@@ -60,10 +61,15 @@ Use this step-by-step checklist when preparing a new release in the [Google Play
 - [ ] **7-inch & 10-inch Tablet Screenshots:** At least 1 screenshot per form factor.
 
 ### 4. Build & Release
-- [ ] Generate signed Android App Bundle (AAB):
+- [ ] Obtain signed Android App Bundle (AAB):
   ```bash
+  # Option A (Recommended): Download from GitHub Release
+  gh release download 0.10.0 -p "*.aab"
+
+  # Option B (Manual local build fallback):
   ./gradlew bundleRelease
   ```
-- [ ] Create release in **Production** (or **Closed Testing**).
-- [ ] Paste release notes from [`release-notes/9-v0.9.0-release-notes.txt`](release-notes/9-v0.9.0-release-notes.txt).
+- [ ] Create release in **Production** (or **Closed Testing** / **Internal Testing**).
+- [ ] Paste release notes from [`release-notes/10-v0.10.0-release-notes.txt`](release-notes/10-v0.10.0-release-notes.txt).
 - [ ] Review rollout percentage and submit for review.
+

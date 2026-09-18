@@ -44,8 +44,8 @@ Update the version code and name in [`app/build.gradle.kts`](app/build.gradle.kt
 ```kotlin
 android {
     defaultConfig {
-        versionCode = 5        // Increment by 1
-        versionName = "0.5.0"  // Semantic versioning (Major.Minor.Patch)
+        versionCode = 11        // Increment by 1
+        versionName = "0.11.0"  // Semantic versioning (Major.Minor.Patch)
     }
 }
 ```
@@ -58,7 +58,7 @@ In [`CHANGELOG.md`](CHANGELOG.md):
    ```markdown
    ## [Unreleased]
 
-   ## [0.5.0] - 2026-09-15
+   ## [0.11.0] - 2026-09-20
    ```
 2. Ensure all user-facing features, architecture changes, and bug fixes are accurately cataloged following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
@@ -105,10 +105,10 @@ Keep project documentation aligned with the new version:
 git add -A
 
 # Commit release metadata
-git commit -m "release: v0.9.0 - <brief summary of highlights>"
+git commit -m "release: v0.10.0 - <brief summary of highlights>"
 
 # Tag the release (use semver without 'v' prefix to match repo tags: 0.1.0, 0.2.0, etc.)
-git tag -a 0.9.0 -m "HiLight 0.9.0 Release"
+git tag -a 0.10.0 -m "HiLight 0.10.0 Release"
 
 # Push commit and tags to GitHub
 git push origin main --tags
@@ -120,8 +120,8 @@ git push origin main --tags
 Publish the release on GitHub using the GitHub CLI or GitHub Web UI.
 
 ```bash
-gh release create 0.9.0 \
-  --title "0.9.0" \
+gh release create 0.10.0 \
+  --title "0.10.0" \
   --notes-file <path-to-release-notes.md>
 ```
 
@@ -151,13 +151,13 @@ Once the GitHub release is published, GitHub Actions automatically executes the 
 ### 9. Google Play Console Upload
 1. Download the signed release `.aab` bundle directly from the published GitHub release:
    ```bash
-   gh release download 0.9.0 -p "*.aab"
+   gh release download 0.10.0 -p "*.aab"
    ```
-   *(Or download `app-v0.9.0.aab` directly from the release page on GitHub).*
+   *(Or download `app-v0.10.0.aab` directly from the release page on GitHub).*
 2. Log in to the [Google Play Console](https://play.google.com/console).
 3. Select **Snippet** (`dev.hossain.codesnippet`).
 4. Navigate to **Release > Internal testing** (or **Closed testing** / **Production**).
-5. Create a new release and drag & drop the downloaded `app-v0.9.0.aab`.
+5. Create a new release and drag & drop the downloaded `app-v0.10.0.aab`.
 6. Enter user-facing release notes extracted from `CHANGELOG.md`.
 7. Review and roll out release.
 

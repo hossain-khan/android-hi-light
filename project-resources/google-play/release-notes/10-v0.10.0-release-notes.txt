@@ -1,0 +1,5 @@
+Snippet v0.10.0:
+
+• Code Editor Horizontal Scrolling: Disabled soft line wrapping, enabling smooth horizontal panning across long code lines
+• Automated Release Pipeline: Continuous cryptographic signing and verification via apksigner
+• Performance & Stability: Enhanced editor scrolling responsiveness and general bug fixes
