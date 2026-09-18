@@ -2,56 +2,56 @@
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
 <svg width="100%" height="100%" viewBox="0 0 2048 2048" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:serif="http://www.serif.com/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linecap:round;">
     <g id="beams">
-        <path d="M-10,1103L500,985" style="fill:none;fill-rule:nonzero;stroke:url(#_Linear1);stroke-width:48px;"/>
+        <path d="M-10,1103L500,985" style="fill:none;fill-rule:nonzero;stroke:white;stroke-opacity:0.2;stroke-width:48px;"/>
         <path d="M-10,1103L500,985" style="fill:none;fill-rule:nonzero;stroke:white;stroke-opacity:0.6;stroke-width:22px;"/>
-        <path d="M-10,1103L500,985" style="fill:none;fill-rule:nonzero;stroke:url(#_Linear2);stroke-width:12px;"/>
-        <path d="M495,985L850,860L850,1110L495,985Z" style="fill:url(#_Linear3);fill-rule:nonzero;"/>
+        <g transform="matrix(1,0,0,1,0,-8)">
+            <path d="M-10,1103L500,985" style="fill:none;fill-rule:nonzero;stroke:url(#_Linear1);stroke-width:34px;"/>
+        </g>
         <path d="M500,985L2058,409" style="fill:none;fill-rule:nonzero;stroke:rgb(0,240,255);stroke-opacity:0.2;stroke-width:40px;stroke-linecap:butt;"/>
         <path d="M500,985L2058,409" style="fill:none;fill-rule:nonzero;stroke:rgb(56,189,248);stroke-opacity:0.6;stroke-width:20px;stroke-linecap:butt;"/>
-        <path d="M500,985L2058,409" style="fill:none;fill-rule:nonzero;stroke:url(#_Linear4);stroke-width:10px;"/>
-        <path d="M500,985L2058,409" style="fill:none;fill-rule:nonzero;stroke:white;stroke-opacity:0.9;stroke-width:4px;"/>
+        <path d="M500,985L2058,409" style="fill:none;fill-rule:nonzero;stroke:url(#_Linear2);stroke-width:31px;"/>
+        <path d="M500,985L2058,409" style="fill:none;fill-rule:nonzero;stroke:white;stroke-opacity:0.9;stroke-width:6.5px;"/>
         <path d="M500,985L2058,689" style="fill:none;fill-rule:nonzero;stroke:rgb(250,204,21);stroke-opacity:0.2;stroke-width:40px;stroke-linecap:butt;"/>
-        <path d="M500,985L2058,689" style="fill:none;fill-rule:nonzero;stroke:rgb(253,224,71);stroke-opacity:0.6;stroke-width:20px;stroke-linecap:butt;"/>
-        <path d="M500,985L2058,689" style="fill:none;fill-rule:nonzero;stroke:url(#_Linear5);stroke-width:10px;"/>
+        <path d="M500,985L2058,689" style="fill:none;fill-rule:nonzero;stroke:rgb(253,224,71);stroke-opacity:0.6;stroke-width:35px;stroke-linecap:butt;"/>
+        <path d="M500,985L2058,689" style="fill:none;fill-rule:nonzero;stroke:url(#_Linear3);stroke-width:14px;"/>
         <path d="M500,985L2058,689" style="fill:none;fill-rule:nonzero;stroke:white;stroke-opacity:0.9;stroke-width:4px;"/>
         <path d="M500,985L2058,961" style="fill:none;fill-rule:nonzero;stroke:rgb(249,115,22);stroke-opacity:0.2;stroke-width:40px;stroke-linecap:butt;"/>
         <path d="M500,985L2058,961" style="fill:none;fill-rule:nonzero;stroke:rgb(251,146,60);stroke-opacity:0.6;stroke-width:20px;stroke-linecap:butt;"/>
-        <path d="M500,985L2058,961" style="fill:none;fill-rule:nonzero;stroke:url(#_Linear6);stroke-width:10px;"/>
+        <path d="M500,985L2058,961" style="fill:none;fill-rule:nonzero;stroke:url(#_Linear4);stroke-width:10px;"/>
         <path d="M500,985L2058,961" style="fill:none;fill-rule:nonzero;stroke:white;stroke-opacity:0.9;stroke-width:4px;"/>
         <path d="M500,985L2058,1233" style="fill:none;fill-rule:nonzero;stroke:rgb(147,51,234);stroke-opacity:0.2;stroke-width:40px;stroke-linecap:butt;"/>
-        <path d="M500,985L2058,1233" style="fill:none;fill-rule:nonzero;stroke:rgb(192,132,252);stroke-opacity:0.6;stroke-width:20px;stroke-linecap:butt;"/>
-        <path d="M500,985L2058,1233" style="fill:none;fill-rule:nonzero;stroke:url(#_Linear7);stroke-width:10px;"/>
+        <path d="M500,985L2058,1233" style="fill:none;fill-rule:nonzero;stroke:rgb(192,132,252);stroke-opacity:0.6;stroke-width:31px;stroke-linecap:butt;"/>
+        <path d="M500,985L2058,1233" style="fill:none;fill-rule:nonzero;stroke:url(#_Linear5);stroke-width:17px;"/>
         <path d="M500,985L2058,1233" style="fill:none;fill-rule:nonzero;stroke:white;stroke-opacity:0.9;stroke-width:4px;"/>
         <path d="M500,985L2058,1515" style="fill:none;fill-rule:nonzero;stroke:rgb(22,163,74);stroke-opacity:0.2;stroke-width:40px;stroke-linecap:butt;"/>
-        <path d="M500,985L2058,1515" style="fill:none;fill-rule:nonzero;stroke:rgb(74,222,128);stroke-opacity:0.6;stroke-width:20px;stroke-linecap:butt;"/>
-        <path d="M500,985L2058,1515" style="fill:none;fill-rule:nonzero;stroke:url(#_Linear8);stroke-width:10px;"/>
-        <path d="M500,985L2058,1515" style="fill:none;fill-rule:nonzero;stroke:white;stroke-opacity:0.9;stroke-width:4px;"/>
+        <path d="M500,985L2058,1515" style="fill:none;fill-rule:nonzero;stroke:rgb(74,222,128);stroke-opacity:0.6;stroke-width:42px;stroke-linecap:butt;"/>
+        <path d="M500,985L2058,1515" style="fill:none;fill-rule:nonzero;stroke:url(#_Linear6);stroke-width:19px;"/>
+        <path d="M500,985L2058,1515" style="fill:none;fill-rule:nonzero;stroke:white;stroke-opacity:0.9;stroke-width:5.5px;"/>
     </g>
     <g id="glassGlyphs">
-        <path d="M685,690L405,985L685,1280" style="fill:none;fill-rule:nonzero;stroke:url(#_Linear9);stroke-width:110px;stroke-linejoin:round;"/>
-        <path d="M685,690L405,985L685,1280" style="fill:none;fill-rule:nonzero;stroke:url(#_Linear10);stroke-width:112px;stroke-linejoin:round;"/>
+        <path d="M685,690L405,985L685,1280" style="fill:none;fill-rule:nonzero;stroke:url(#_Linear7);stroke-width:110px;stroke-linejoin:round;"/>
+        <path d="M685,690L405,985L685,1280" style="fill:none;fill-rule:nonzero;stroke:url(#_Linear8);stroke-width:112px;stroke-linejoin:round;"/>
         <path d="M685,690L405,985L685,1280" style="fill:none;fill-rule:nonzero;stroke:white;stroke-opacity:0.8;stroke-width:3px;stroke-linejoin:round;"/>
-        <path d="M1155,550L852,1420" style="fill:none;fill-rule:nonzero;stroke:url(#_Linear11);stroke-width:115px;"/>
-        <path d="M1155,550L852,1420" style="fill:none;fill-rule:nonzero;stroke:url(#_Linear12);stroke-width:118px;"/>
-        <path d="M1155,550L852,1420" style="fill:none;fill-rule:nonzero;stroke:white;stroke-opacity:0.7;stroke-width:3px;"/>
-        <path d="M1363,690L1643,985L1363,1280" style="fill:none;fill-rule:nonzero;stroke:url(#_Linear13);stroke-width:110px;stroke-linejoin:round;"/>
-        <path d="M1363,690L1643,985L1363,1280" style="fill:none;fill-rule:nonzero;stroke:url(#_Linear14);stroke-width:112px;stroke-linejoin:round;"/>
+        <path d="M1155,550L852,1420" style="fill:none;fill-rule:nonzero;stroke:url(#_Linear9);stroke-width:115px;"/>
+        <path d="M1155,550L852,1420" style="fill:none;fill-rule:nonzero;stroke:url(#_Linear10);stroke-width:118px;"/>
+        <path d="M1155,550L852,1420" style="fill:none;fill-rule:nonzero;stroke:url(#_Linear11);stroke-width:3px;"/>
+        <path d="M1363,690L1643,985L1363,1280" style="fill:none;fill-rule:nonzero;stroke:url(#_Linear12);stroke-width:110px;stroke-linejoin:round;"/>
+        <path d="M1363,690L1643,985L1363,1280" style="fill:none;fill-rule:nonzero;stroke:url(#_Linear13);stroke-width:112px;stroke-linejoin:round;"/>
         <path d="M1363,690L1643,985L1363,1280" style="fill:none;fill-rule:nonzero;stroke:white;stroke-opacity:0.8;stroke-width:3px;stroke-linejoin:round;"/>
     </g>
     <defs>
-        <linearGradient id="_Linear1" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse" gradientTransform="matrix(510,0,0,118,-10,1044)"><stop offset="0" style="stop-color:white;stop-opacity:1"/><stop offset="1" style="stop-color:rgb(0,255,250);stop-opacity:1"/></linearGradient>
-        <linearGradient id="_Linear2" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse" gradientTransform="matrix(510,0,0,510,-10,985)"><stop offset="0" style="stop-color:white;stop-opacity:0.7"/><stop offset="0.6" style="stop-color:white;stop-opacity:0.95"/><stop offset="1" style="stop-color:white;stop-opacity:1"/></linearGradient>
-        <linearGradient id="_Linear3" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse" gradientTransform="matrix(355,0,0,355,495,985)"><stop offset="0" style="stop-color:white;stop-opacity:0.62"/><stop offset="0.3" style="stop-color:rgb(250,204,21);stop-opacity:0.39"/><stop offset="0.6" style="stop-color:rgb(251,146,60);stop-opacity:0.32"/><stop offset="1" style="stop-color:rgb(56,189,248);stop-opacity:0.26"/></linearGradient>
-        <linearGradient id="_Linear4" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse" gradientTransform="matrix(1558,0,0,1558,500,697)"><stop offset="0" style="stop-color:white;stop-opacity:0.9"/><stop offset="0.15" style="stop-color:rgb(56,189,248);stop-opacity:1"/><stop offset="1" style="stop-color:rgb(0,240,255);stop-opacity:1"/></linearGradient>
-        <linearGradient id="_Linear5" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse" gradientTransform="matrix(1558,0,0,1558,500,837)"><stop offset="0" style="stop-color:white;stop-opacity:0.9"/><stop offset="0.15" style="stop-color:rgb(253,224,71);stop-opacity:1"/><stop offset="1" style="stop-color:rgb(245,158,11);stop-opacity:1"/></linearGradient>
-        <linearGradient id="_Linear6" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse" gradientTransform="matrix(1558,0,0,1558,500,973)"><stop offset="0" style="stop-color:white;stop-opacity:0.9"/><stop offset="0.15" style="stop-color:rgb(251,146,60);stop-opacity:1"/><stop offset="1" style="stop-color:rgb(249,115,22);stop-opacity:1"/></linearGradient>
-        <linearGradient id="_Linear7" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse" gradientTransform="matrix(1558,0,0,1558,500,1109)"><stop offset="0" style="stop-color:white;stop-opacity:0.9"/><stop offset="0.15" style="stop-color:rgb(192,132,252);stop-opacity:1"/><stop offset="1" style="stop-color:rgb(147,51,234);stop-opacity:1"/></linearGradient>
-        <linearGradient id="_Linear8" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse" gradientTransform="matrix(1558,0,0,1558,500,1250)"><stop offset="0" style="stop-color:white;stop-opacity:0.9"/><stop offset="0.15" style="stop-color:rgb(74,222,128);stop-opacity:1"/><stop offset="1" style="stop-color:rgb(22,163,74);stop-opacity:1"/></linearGradient>
-        <linearGradient id="_Linear9" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse" gradientTransform="matrix(168,590,-590,168,461,690)"><stop offset="0" style="stop-color:white;stop-opacity:0.24"/><stop offset="0.5" style="stop-color:rgb(224,242,254);stop-opacity:0.14"/><stop offset="1" style="stop-color:rgb(148,163,184);stop-opacity:0.08"/></linearGradient>
-        <linearGradient id="_Linear10" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse" gradientTransform="matrix(224,590,-590,224,433,690)"><stop offset="0" style="stop-color:rgb(255,0,222);stop-opacity:1"/><stop offset="0.4" style="stop-color:rgb(255,91,0);stop-opacity:1"/><stop offset="0.7" style="stop-color:rgb(225,219,203);stop-opacity:1"/><stop offset="1" style="stop-color:rgb(228,255,0);stop-opacity:1"/></linearGradient>
-        <linearGradient id="_Linear11" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse" gradientTransform="matrix(181.8,870,-870,181.8,912.6,550)"><stop offset="0" style="stop-color:white;stop-opacity:0.24"/><stop offset="0.5" style="stop-color:rgb(224,242,254);stop-opacity:0.14"/><stop offset="1" style="stop-color:rgb(148,163,184);stop-opacity:0.08"/></linearGradient>
-        <linearGradient id="_Linear12" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse" gradientTransform="matrix(242.4,870,-870,242.4,882.3,550)"><stop offset="0" style="stop-color:rgb(0,84,255);stop-opacity:1"/><stop offset="0.4" style="stop-color:rgb(0,255,173);stop-opacity:1"/><stop offset="0.7" style="stop-color:rgb(203,208,225);stop-opacity:1"/><stop offset="1" style="stop-color:rgb(109,0,255);stop-opacity:1"/></linearGradient>
-        <linearGradient id="_Linear13" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse" gradientTransform="matrix(168,590,-590,168,1419,690)"><stop offset="0" style="stop-color:white;stop-opacity:0.24"/><stop offset="0.5" style="stop-color:rgb(224,242,254);stop-opacity:0.14"/><stop offset="1" style="stop-color:rgb(148,163,184);stop-opacity:0.08"/></linearGradient>
-        <linearGradient id="_Linear14" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse" gradientTransform="matrix(224,590,-590,224,1391,690)"><stop offset="0" style="stop-color:rgb(0,255,51);stop-opacity:1"/><stop offset="0.4" style="stop-color:rgb(219,255,0);stop-opacity:1"/><stop offset="0.7" style="stop-color:rgb(225,203,223);stop-opacity:1"/><stop offset="1" style="stop-color:rgb(0,138,255);stop-opacity:1"/></linearGradient>
+        <linearGradient id="_Linear1" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse" gradientTransform="matrix(510,0,0,510,-10,985)"><stop offset="0" style="stop-color:white;stop-opacity:0.7"/><stop offset="0.6" style="stop-color:white;stop-opacity:0.95"/><stop offset="1" style="stop-color:white;stop-opacity:1"/></linearGradient>
+        <linearGradient id="_Linear2" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse" gradientTransform="matrix(1558,0,0,1558,500,697)"><stop offset="0" style="stop-color:white;stop-opacity:0.9"/><stop offset="0.15" style="stop-color:rgb(56,189,248);stop-opacity:1"/><stop offset="1" style="stop-color:rgb(0,240,255);stop-opacity:1"/></linearGradient>
+        <linearGradient id="_Linear3" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse" gradientTransform="matrix(1558,0,0,1558,500,837)"><stop offset="0" style="stop-color:white;stop-opacity:0.9"/><stop offset="0.15" style="stop-color:rgb(253,224,71);stop-opacity:1"/><stop offset="1" style="stop-color:rgb(245,158,11);stop-opacity:1"/></linearGradient>
+        <linearGradient id="_Linear4" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse" gradientTransform="matrix(1558,0,0,1558,500,973)"><stop offset="0" style="stop-color:white;stop-opacity:0.9"/><stop offset="0.15" style="stop-color:rgb(251,146,60);stop-opacity:1"/><stop offset="1" style="stop-color:rgb(249,115,22);stop-opacity:1"/></linearGradient>
+        <linearGradient id="_Linear5" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse" gradientTransform="matrix(1558,0,0,1558,500,1109)"><stop offset="0" style="stop-color:white;stop-opacity:0.9"/><stop offset="0.15" style="stop-color:rgb(192,132,252);stop-opacity:1"/><stop offset="1" style="stop-color:rgb(147,51,234);stop-opacity:1"/></linearGradient>
+        <linearGradient id="_Linear6" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse" gradientTransform="matrix(1558,0,0,1558,500,1250)"><stop offset="0" style="stop-color:white;stop-opacity:0.9"/><stop offset="0.15" style="stop-color:rgb(74,222,128);stop-opacity:1"/><stop offset="1" style="stop-color:rgb(22,163,74);stop-opacity:1"/></linearGradient>
+        <linearGradient id="_Linear7" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse" gradientTransform="matrix(168,590,-590,168,461,690)"><stop offset="0" style="stop-color:white;stop-opacity:0.24"/><stop offset="0.5" style="stop-color:rgb(224,242,254);stop-opacity:0.14"/><stop offset="1" style="stop-color:rgb(148,163,184);stop-opacity:0.08"/></linearGradient>
+        <linearGradient id="_Linear8" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse" gradientTransform="matrix(224,590,-590,224,433,690)"><stop offset="0" style="stop-color:white;stop-opacity:1"/><stop offset="1" style="stop-color:white;stop-opacity:1"/></linearGradient>
+        <linearGradient id="_Linear9" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse" gradientTransform="matrix(181.8,870,-870,181.8,912.6,550)"><stop offset="0" style="stop-color:white;stop-opacity:0.24"/><stop offset="0.5" style="stop-color:rgb(224,242,254);stop-opacity:0.14"/><stop offset="1" style="stop-color:rgb(148,163,184);stop-opacity:0.08"/></linearGradient>
+        <linearGradient id="_Linear10" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse" gradientTransform="matrix(242.4,870,-870,242.4,882.3,550)"><stop offset="0" style="stop-color:white;stop-opacity:1"/><stop offset="0.4" style="stop-color:white;stop-opacity:0.89"/><stop offset="0.7" style="stop-color:white;stop-opacity:0.8"/><stop offset="1" style="stop-color:white;stop-opacity:1"/></linearGradient>
+        <linearGradient id="_Linear11" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse" gradientTransform="matrix(303,0,0,870,852,985)"><stop offset="0" style="stop-color:white;stop-opacity:1"/><stop offset="1" style="stop-color:white;stop-opacity:1"/></linearGradient>
+        <linearGradient id="_Linear12" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse" gradientTransform="matrix(168,590,-590,168,1419,690)"><stop offset="0" style="stop-color:white;stop-opacity:0.24"/><stop offset="0.5" style="stop-color:rgb(224,242,254);stop-opacity:0.14"/><stop offset="1" style="stop-color:rgb(148,163,184);stop-opacity:0.08"/></linearGradient>
+        <linearGradient id="_Linear13" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse" gradientTransform="matrix(224,590,-590,224,1391,690)"><stop offset="0" style="stop-color:white;stop-opacity:1"/><stop offset="0.4" style="stop-color:white;stop-opacity:0.74"/><stop offset="0.7" style="stop-color:white;stop-opacity:0.84"/><stop offset="1" style="stop-color:white;stop-opacity:0.85"/></linearGradient>
     </defs>
 </svg>
