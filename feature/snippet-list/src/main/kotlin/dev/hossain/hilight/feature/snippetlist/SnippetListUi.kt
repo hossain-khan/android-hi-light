@@ -59,6 +59,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -82,6 +83,7 @@ import dev.zacsweers.metro.AppScope
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import dev.hossain.hilight.core.designsystem.R as DesignR
 
 @OptIn(ExperimentalMaterial3Api::class)
 @CircuitInject(SnippetListScreen::class, AppScope::class)
@@ -90,7 +92,9 @@ fun SnippetList(
     state: SnippetListState,
     modifier: Modifier = Modifier,
 ) {
-    var isSearchActive by remember { mutableStateOf(false) }
+    var isSearchActive by remember {
+        mutableStateOf(state.searchQuery.isNotBlank() || state.selectedLanguage != null || state.selectedTag != null)
+    }
 
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val gridState = rememberLazyGridState()
@@ -117,12 +121,21 @@ fun SnippetList(
                                 isSearchActive = !isSearchActive
                                 if (!isSearchActive) {
                                     state.eventSink(SnippetListEvent.UpdateSearchQuery(""))
+                                    state.eventSink(SnippetListEvent.SelectLanguage(null))
+                                    state.eventSink(SnippetListEvent.SelectTag(null))
                                 }
                             }) {
-                                Icon(
-                                    imageVector = if (isSearchActive) Icons.Default.Clear else Icons.Default.Search,
-                                    contentDescription = if (isSearchActive) "Close search" else "Search snippets",
-                                )
+                                if (isSearchActive) {
+                                    Icon(
+                                        imageVector = Icons.Default.Clear,
+                                        contentDescription = "Close search and filter",
+                                    )
+                                } else {
+                                    Icon(
+                                        painter = painterResource(DesignR.drawable.search_filter_24dp),
+                                        contentDescription = "Search and filter snippets",
+                                    )
+                                }
                             }
                         }
                         IconButton(onClick = {
@@ -141,85 +154,89 @@ fun SnippetList(
                 )
 
                 AnimatedVisibility(visible = isSearchActive && state.hasSnippets) {
-                    Box(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 8.dp),
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
                     ) {
-                        OutlinedTextField(
-                            value = state.searchQuery,
-                            onValueChange = { state.eventSink(SnippetListEvent.UpdateSearchQuery(it)) },
-                            placeholder = { Text("Search title or code…") },
-                            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                            trailingIcon = {
-                                if (state.searchQuery.isNotEmpty()) {
-                                    IconButton(onClick = { state.eventSink(SnippetListEvent.UpdateSearchQuery("")) }) {
-                                        Icon(Icons.Default.Clear, contentDescription = "Clear query")
+                        Box(
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                        ) {
+                            OutlinedTextField(
+                                value = state.searchQuery,
+                                onValueChange = { state.eventSink(SnippetListEvent.UpdateSearchQuery(it)) },
+                                placeholder = { Text("Search title or code…") },
+                                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                                trailingIcon = {
+                                    if (state.searchQuery.isNotEmpty()) {
+                                        IconButton(onClick = { state.eventSink(SnippetListEvent.UpdateSearchQuery("")) }) {
+                                            Icon(Icons.Default.Clear, contentDescription = "Clear query")
+                                        }
                                     }
-                                }
-                            },
-                            singleLine = true,
-                            shape = RoundedCornerShape(12.dp),
-                            colors =
-                                OutlinedTextFieldDefaults.colors(
-                                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                ),
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
-                }
-
-                if (state.availableLanguages.isNotEmpty() || state.availableTags.isNotEmpty() || state.selectedLanguage != null ||
-                    state.selectedTag != null
-                ) {
-                    Row(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .horizontalScroll(rememberScrollState())
-                                .padding(horizontal = 16.dp, vertical = 8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        if (state.selectedLanguage != null || state.selectedTag != null) {
-                            SuggestionChip(
-                                onClick = {
-                                    state.eventSink(SnippetListEvent.SelectLanguage(null))
-                                    state.eventSink(SnippetListEvent.SelectTag(null))
                                 },
-                                label = { Text("Clear filter") },
-                                icon = {
-                                    Icon(
-                                        Icons.Default.Clear,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(16.dp),
+                                singleLine = true,
+                                shape = RoundedCornerShape(12.dp),
+                                colors =
+                                    OutlinedTextFieldDefaults.colors(
+                                        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                    ),
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+
+                        if (state.availableLanguages.isNotEmpty() || state.availableTags.isNotEmpty() || state.selectedLanguage != null ||
+                            state.selectedTag != null
+                        ) {
+                            Row(
+                                modifier =
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .horizontalScroll(rememberScrollState())
+                                        .padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                if (state.selectedLanguage != null || state.selectedTag != null) {
+                                    SuggestionChip(
+                                        onClick = {
+                                            state.eventSink(SnippetListEvent.SelectLanguage(null))
+                                            state.eventSink(SnippetListEvent.SelectTag(null))
+                                        },
+                                        label = { Text("Clear filter") },
+                                        icon = {
+                                            Icon(
+                                                Icons.Default.Clear,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(16.dp),
+                                            )
+                                        },
                                     )
-                                },
-                            )
-                        }
+                                }
 
-                        state.availableLanguages.forEach { language ->
-                            FilterChip(
-                                selected = state.selectedLanguage == language,
-                                onClick = {
-                                    val next = if (state.selectedLanguage == language) null else language
-                                    state.eventSink(SnippetListEvent.SelectLanguage(next))
-                                },
-                                label = { Text(language.uppercase()) },
-                            )
-                        }
+                                state.availableLanguages.forEach { language ->
+                                    FilterChip(
+                                        selected = state.selectedLanguage == language,
+                                        onClick = {
+                                            val next = if (state.selectedLanguage == language) null else language
+                                            state.eventSink(SnippetListEvent.SelectLanguage(next))
+                                        },
+                                        label = { Text(language.uppercase()) },
+                                    )
+                                }
 
-                        state.availableTags.forEach { tag ->
-                            FilterChip(
-                                selected = state.selectedTag == tag,
-                                onClick = {
-                                    val next = if (state.selectedTag == tag) null else tag
-                                    state.eventSink(SnippetListEvent.SelectTag(next))
-                                },
-                                label = { Text("#$tag") },
-                            )
+                                state.availableTags.forEach { tag ->
+                                    FilterChip(
+                                        selected = state.selectedTag == tag,
+                                        onClick = {
+                                            val next = if (state.selectedTag == tag) null else tag
+                                            state.eventSink(SnippetListEvent.SelectTag(next))
+                                        },
+                                        label = { Text("#$tag") },
+                                    )
+                                }
+                            }
                         }
                     }
                 }

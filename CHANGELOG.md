@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Maximized vertical screen space on the snippet home screen (`:feature:snippet-list`, `:core:designsystem`) by combining the language and tag filter chips inside the collapsible search container directly below the search input field:
+  - Replaced the top app bar search icon with `search_filter_24dp` from `:core:designsystem` to clearly signal unified search and filtering.
+  - Kept the search and filter bar collapsed by default, reclaiming ~56dp of vertical height for snippet cards and code previews.
+  - Closing search now smoothly resets both the search query and any active language/tag filters.
+  - Added Roborazzi screenshot test coverage for the expanded search & filter state and re-recorded baselines.
 - Hidden the search action button and search input field on the home screen (`:feature:snippet-list`) when no snippets are saved in the notebook, streamlining the first-time user onboarding experience, added unit test coverage in `SnippetListPresenterTest`, and re-recorded Roborazzi screenshot baselines.
 - Disabled line numbers in the home screen `HighlightPreviewStrip` (`:feature:snippet-list`) preview tiles to keep code previews clean regardless of user appearance settings, and re-recorded Roborazzi screenshot baselines.
 - Modernized the Theme Mode selector on the Settings screen (`:feature:settings`, `:core:designsystem`):
