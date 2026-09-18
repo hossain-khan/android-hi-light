@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Modernized the Theme Mode selector on the Settings screen (`:feature:settings`, `:core:designsystem`):
+  - Moved theme vector drawables (`light_mode_auto_24dp`, `light_mode_24dp`, `dark_mode_24dp`) to `:core:designsystem` for shared accessibility across modules.
+  - Replaced the `FilterChip` group with Material 3 Expressive `SingleChoiceSegmentedButtonRow` featuring dedicated icons and labels for **System**, **Light**, and **Dark** options.
+  - Re-recorded Roborazzi screenshot baselines in `:feature:settings`.
 - Redesigned and polished the snippet image export sheet and cards (`:core:export`, `:core:highlight`, `:core:designsystem`):
   - Fixed the off-center title bar bug in `ExportableSnippetCard`, centering the window title with a balanced full-width layout.
   - Removed the horizontal dividing line under the title bar and seamlessly matched the rounded corner shapes of the code block (`16.dp`) and container background (`24.dp`), eliminating double borders and inner seams.
