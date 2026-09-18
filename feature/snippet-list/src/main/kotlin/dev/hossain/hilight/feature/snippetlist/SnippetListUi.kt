@@ -72,6 +72,7 @@ import dev.hossain.hilight.core.designsystem.component.languageThemeColor
 import dev.hossain.hilight.core.designsystem.theme.DevicePreviews
 import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
 import dev.hossain.hilight.core.designsystem.theme.ThemePreviews
+import dev.hossain.hilight.core.highlight.provider.LocalAppearanceSettings
 import dev.hossain.hilight.core.highlight.theme.HiLightThemeRegistry
 import dev.hossain.hilight.core.highlight.ui.CodeBlock
 import dev.hossain.hilight.core.model.Snippet
@@ -585,10 +586,12 @@ private fun HighlightPreviewStrip(
                     val activeTheme = if (isDark) tile.darkTheme else tile.lightTheme
 
                     // CodeBlock already renders the language chip in its header —
-                    // no separate label row needed.
+                    // no separate label row needed. Line numbers are explicitly disabled
+                    // regardless of user settings to keep the compact preview tiles clean.
                     CodeBlock(
                         code = tile.code,
                         language = tile.language,
+                        appearanceSettings = LocalAppearanceSettings.current.copy(showLineNumbers = false),
                         highlightTheme = activeTheme,
                         showCopyButton = false,
                         onLanguageClick = onOpenShowcase,
