@@ -22,12 +22,10 @@ on:
 
 jobs:
   build-release:
-    # Disabled for now
-    if: false
     runs-on: ubuntu-latest
     permissions:
       contents: write  # Required to upload release assets
-      actions: read    # Required to read workflow artifacts
+      actions: write   # Required to upload workflow artifacts
       
     steps:
       - uses: actions/checkout@v7
@@ -158,68 +156,14 @@ jobs:
       - name: Attach APK and AAB to GitHub Release
         if: github.event_name == 'release'
         env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          echo "Attaching APK and AAB to GitHub release..."
-          
-          # Get release information
-          RELEASE_ID=$(curl -s -H "Authorization: Bearer $GITHUB_TOKEN" \
-            "https://api.github.com/repos/${{ github.repository }}/releases/tags/${{ github.ref_name }}" | \
-            jq -r .id)
-          
-          if [ "$RELEASE_ID" = "null" ] || [ -z "$RELEASE_ID" ]; then
-            echo "❌ Could not find release for tag ${{ github.ref_name }}"
-            exit 1
-          fi
-          
-          echo "Found release ID: $RELEASE_ID"
-          
-          # Upload APK to the release
+          echo "Attaching APK and AAB to GitHub release ${{ github.ref_name }}..."
           APK_FILE="artifact/app-v${{ steps.version.outputs.VERSION }}.apk"
-          APK_NAME="app-v${{ steps.version.outputs.VERSION }}.apk"
-          
-          echo "Uploading $APK_NAME to release..."
-          
-          UPLOAD_RESPONSE=$(curl -s -w "%{http_code}" -o upload_response.json \
-            -X POST \
-            -H "Authorization: Bearer $GITHUB_TOKEN" \
-            -H "Content-Type: application/octet-stream" \
-            --data-binary @"$APK_FILE" \
-            "https://uploads.github.com/repos/${{ github.repository }}/releases/$RELEASE_ID/assets?name=$APK_NAME")
-          
-          HTTP_CODE="${UPLOAD_RESPONSE: -3}"
-          
-          if [ "$HTTP_CODE" = "201" ]; then
-            echo "✅ Successfully attached APK to GitHub release"
-            DOWNLOAD_URL=$(jq -r .browser_download_url upload_response.json)
-            echo "APK download URL: $DOWNLOAD_URL"
-          else
-            echo "❌ Failed to upload APK (HTTP $HTTP_CODE)"
-            cat upload_response.json
-            exit 1
-          fi
-          
-          # Upload AAB to the release
           AAB_FILE="artifact/app-v${{ steps.version.outputs.VERSION }}.aab"
-          AAB_NAME="app-v${{ steps.version.outputs.VERSION }}.aab"
           
-          echo "Uploading $AAB_NAME to release..."
-          
-          UPLOAD_RESPONSE=$(curl -s -w "%{http_code}" -o upload_response_aab.json \
-            -X POST \
-            -H "Authorization: Bearer $GITHUB_TOKEN" \
-            -H "Content-Type: application/octet-stream" \
-            --data-binary @"$AAB_FILE" \
-            "https://uploads.github.com/repos/${{ github.repository }}/releases/$RELEASE_ID/assets?name=$AAB_NAME")
-          
-          HTTP_CODE="${UPLOAD_RESPONSE: -3}"
-          
-          if [ "$HTTP_CODE" = "201" ]; then
-            echo "✅ Successfully attached AAB to GitHub release"
-            DOWNLOAD_URL=$(jq -r .browser_download_url upload_response_aab.json)
-            echo "AAB download URL: $DOWNLOAD_URL"
-          else
-            echo "❌ Failed to upload AAB (HTTP $HTTP_CODE)"
-            cat upload_response_aab.json
-            exit 1
-          fi
+          echo "Uploading $APK_FILE and $AAB_FILE to release ${{ github.ref_name }}..."
+          gh release upload "${{ github.ref_name }}" "$APK_FILE" "$AAB_FILE" --clobber
+          echo "✅ Successfully attached APK and AAB to GitHub release ${{ github.ref_name }}"
+

@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Activated automated GitHub Actions release build workflow (`.github/workflows/android-release.yml`), automatically building, cryptographically verifying, and attaching production-signed APK and AAB assets upon GitHub release publication without manual uploads.
+- Streamlined the release process documentation in `RELEASE.md` to leverage automated CI builds and asset publishing.
 - Disabled soft line wrapping in the code editor (`:core:highlight`, `:feature:snippet-editor`), enabling horizontal panning across long code lines by connecting a hoisted `ScrollState` to `SyntaxHighlightedTextEditor`.
 
 ## [0.9.0] - 2026-09-18
