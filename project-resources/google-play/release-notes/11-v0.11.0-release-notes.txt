@@ -1,0 +1,9 @@
+Welcome to Snippet! 🎉
+Your personal code notebook for Android:
+
+• Desktop-Grade Syntax Highlighting: 190+ languages & popular themes
+• Instant Search: Lightning-fast full-text search across snippets & tags
+• GitHub Gists: 2-way sync & multi-file gist management
+• AI Assistant: Chat & debug code with streaming AI (BYOK)
+• Code Card Export: Generate stylish code images for social sharing
+• Private & Offline: Android Keystore security, zero tracking, no ads
