@@ -76,6 +76,7 @@ import androidx.compose.ui.unit.dp
 import com.slack.circuit.codegen.annotations.CircuitInject
 import dev.hossain.hilight.core.designsystem.component.TopicEmblem
 import dev.hossain.hilight.core.designsystem.component.ambientRadialScrim
+import dev.hossain.hilight.core.designsystem.component.languageThemeColor
 import dev.hossain.hilight.core.designsystem.theme.DevicePreviews
 import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
 import dev.hossain.hilight.core.designsystem.theme.ThemePreviews
@@ -239,11 +240,17 @@ fun ChatContent(
             )
         },
     ) { innerPadding ->
+        val canvasGlowColor =
+            state.selectedLanguage?.let {
+                languageThemeColor(it, MaterialTheme.colorScheme)
+            } ?: MaterialTheme.colorScheme.tertiary
+
         Box(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .padding(innerPadding),
+                    .padding(innerPadding)
+                    .ambientRadialScrim(color = canvasGlowColor),
         ) {
             Column(
                 modifier = Modifier.fillMaxSize(),
@@ -647,6 +654,11 @@ private fun EmptyStateView(
         verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        val cardGlowColor =
+            selectedLanguage?.let {
+                languageThemeColor(it, MaterialTheme.colorScheme)
+            } ?: MaterialTheme.colorScheme.tertiary
+
         OutlinedCard(
             shape = RoundedCornerShape(20.dp),
             colors =
@@ -654,13 +666,14 @@ private fun EmptyStateView(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                 ),
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .ambientRadialScrim(MaterialTheme.colorScheme.primary, alpha = 0.08f),
+            modifier = Modifier.fillMaxWidth(),
         ) {
             Column(
-                modifier = Modifier.padding(16.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .ambientRadialScrim(cardGlowColor)
+                        .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Text(

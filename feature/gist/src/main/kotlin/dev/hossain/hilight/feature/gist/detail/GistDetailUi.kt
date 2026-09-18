@@ -55,6 +55,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.slack.circuit.codegen.annotations.CircuitInject
+import dev.hossain.hilight.core.designsystem.component.ambientRadialScrim
 import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
 import dev.hossain.hilight.core.designsystem.theme.ThemePreviews
 import dev.hossain.hilight.core.highlight.ui.CodeBlock
@@ -146,6 +147,7 @@ fun GistDetailUi(
                     Modifier
                         .fillMaxSize()
                         .padding(innerPadding)
+                        .ambientRadialScrim(color = MaterialTheme.colorScheme.secondary)
                         .verticalScroll(rememberScrollState())
                         .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),

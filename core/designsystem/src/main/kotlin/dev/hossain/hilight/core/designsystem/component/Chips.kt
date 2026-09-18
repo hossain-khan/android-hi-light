@@ -5,12 +5,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -132,6 +134,27 @@ fun languageDisplayName(language: String): String =
     }
 
 /**
+ * Resolves a semantic theme color for a programming language to support
+ * contextual badge tinting, card lighting, and atmospheric radial scrims.
+ */
+fun languageThemeColor(
+    language: String?,
+    colorScheme: ColorScheme,
+): Color =
+    when (language?.lowercase()?.trim()) {
+        "kotlin", "kt" -> colorScheme.primary
+        "typescript", "ts", "javascript", "js" -> colorScheme.secondary
+        "go", "golang" -> colorScheme.tertiary
+        "python", "py" -> colorScheme.primary
+        "rust", "rs" -> colorScheme.error
+        "swift", "sw" -> colorScheme.secondary
+        "sql" -> colorScheme.tertiary
+        "json" -> colorScheme.secondary
+        "html", "css" -> colorScheme.tertiary
+        else -> colorScheme.primary
+    }
+
+/**
  * Expressive emblem badge showcasing language monogram and label with theme-adaptive tinting.
  */
 @Composable
@@ -142,18 +165,7 @@ fun TopicEmblem(
     displayName: String = languageDisplayName(language),
     showLabel: Boolean = true,
 ) {
-    val colorScheme = MaterialTheme.colorScheme
-    val tintColor =
-        when (language.lowercase()) {
-            "kotlin", "kt" -> colorScheme.primary
-            "typescript", "ts" -> colorScheme.secondary
-            "go", "golang" -> colorScheme.tertiary
-            "python", "py" -> colorScheme.primary
-            "rust", "rs" -> colorScheme.error
-            "swift", "sw" -> colorScheme.secondary
-            "sql" -> colorScheme.tertiary
-            else -> colorScheme.primary
-        }
+    val tintColor = languageThemeColor(language, MaterialTheme.colorScheme)
 
     Row(
         modifier = modifier,

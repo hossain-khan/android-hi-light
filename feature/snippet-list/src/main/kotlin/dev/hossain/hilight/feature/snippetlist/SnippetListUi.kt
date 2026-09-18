@@ -66,7 +66,9 @@ import com.slack.circuit.codegen.annotations.CircuitInject
 import dev.hossain.highlight.engine.HighlightTheme
 import dev.hossain.hilight.core.designsystem.component.ExpressiveEmptyState
 import dev.hossain.hilight.core.designsystem.component.SnippetCard
+import dev.hossain.hilight.core.designsystem.component.ambientRadialScrim
 import dev.hossain.hilight.core.designsystem.component.isScrollingUp
+import dev.hossain.hilight.core.designsystem.component.languageThemeColor
 import dev.hossain.hilight.core.designsystem.theme.DevicePreviews
 import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
 import dev.hossain.hilight.core.designsystem.theme.ThemePreviews
@@ -233,11 +235,17 @@ fun SnippetList(
             )
         },
     ) { innerPadding ->
+        val canvasGlowColor =
+            state.selectedLanguage?.let {
+                languageThemeColor(it, MaterialTheme.colorScheme)
+            } ?: MaterialTheme.colorScheme.primary
+
         Box(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .padding(innerPadding),
+                    .padding(innerPadding)
+                    .ambientRadialScrim(color = canvasGlowColor),
         ) {
             val hasActiveFilter =
                 state.searchQuery.isNotBlank() ||

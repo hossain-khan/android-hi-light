@@ -123,11 +123,19 @@ fun ShowcaseContent(
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
+        val sectionGlow =
+            when (state.selectedSection) {
+                ShowcaseSection.THEMES -> MaterialTheme.colorScheme.primary
+                ShowcaseSection.LANGUAGES -> MaterialTheme.colorScheme.secondary
+                ShowcaseSection.STREAMING -> MaterialTheme.colorScheme.tertiary
+            }
+
         Column(
             modifier =
                 Modifier
                     .fillMaxSize()
                     .padding(innerPadding)
+                    .ambientRadialScrim(color = sectionGlow)
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
