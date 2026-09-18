@@ -24,4 +24,14 @@ object DataStoreBindings {
     @Provides
     @SingleIn(AppScope::class)
     fun provideDataStore(application: Application): DataStore<Preferences> = application.userPreferencesDataStore
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideSecureCredentialStore(application: Application): SecureCredentialStore {
+        val storageDir = application.filesDir.resolve("credentials")
+        return EncryptedSecureCredentialStore(
+            storageDir = storageDir,
+            cipher = AndroidKeyStoreCipher(),
+        )
+    }
 }

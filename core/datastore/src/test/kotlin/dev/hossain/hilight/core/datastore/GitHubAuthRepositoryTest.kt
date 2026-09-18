@@ -1,11 +1,14 @@
 package dev.hossain.hilight.core.datastore
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import dev.hossain.hilight.core.model.GitHubAuthState
 import dev.hossain.hilight.core.model.GitHubUser
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -22,6 +25,7 @@ class GitHubAuthRepositoryTest {
     private val testDispatcher = UnconfinedTestDispatcher()
     private val testScope = TestScope(testDispatcher)
 
+    private lateinit var secureCredentialStore: InMemorySecureCredentialStore
     private lateinit var repository: GitHubAuthRepository
     private lateinit var dataStore: androidx.datastore.core.DataStore<androidx.datastore.preferences.core.Preferences>
 
@@ -32,7 +36,8 @@ class GitHubAuthRepositoryTest {
                 scope = testScope,
                 produceFile = { tmpFolder.newFile("github_auth_test.preferences_pb") },
             )
-        repository = GitHubAuthRepositoryImpl(dataStore)
+        secureCredentialStore = InMemorySecureCredentialStore()
+        repository = GitHubAuthRepositoryImpl(dataStore, secureCredentialStore)
     }
 
     @Test
@@ -47,7 +52,7 @@ class GitHubAuthRepositoryTest {
         }
 
     @Test
-    fun saveAuth_persistsTokenAndUser() =
+    fun saveAuth_persistsTokenInSecureStoreAndNotInDataStore() =
         testScope.runTest {
             val user =
                 GitHubUser(
@@ -70,11 +75,19 @@ class GitHubAuthRepositoryTest {
                 assertThat(updated.user?.name).isEqualTo("The Octocat")
                 assertThat(updated.user?.publicGists).isEqualTo(10)
                 assertThat(updated.user?.totalPrivateGists).isEqualTo(3)
+
+                // Verify token is in SecureCredentialStore
+                assertThat(secureCredentialStore.read(CredentialKey.GITHUB_TOKEN)).isEqualTo("ghp_test_token_123")
+
+                // Verify token is NOT stored as plaintext in DataStore
+                val rawPrefs = dataStore.data.first()
+                val legacyTokenKey = stringPreferencesKey("github_token")
+                assertThat(rawPrefs[legacyTokenKey]).isNull()
             }
         }
 
     @Test
-    fun clearAuth_resetsToUnauthenticated() =
+    fun clearAuth_resetsToUnauthenticatedAndRemovesFromSecureStore() =
         testScope.runTest {
             val user =
                 GitHubUser(
@@ -95,6 +108,46 @@ class GitHubAuthRepositoryTest {
                 assertThat(cleared.isAuthenticated).isFalse()
                 assertThat(cleared.token).isNull()
                 assertThat(cleared.user).isNull()
+
+                // Verify removed from SecureCredentialStore
+                assertThat(secureCredentialStore.read(CredentialKey.GITHUB_TOKEN)).isNull()
+            }
+        }
+
+    @Test
+    fun legacyPlaintextToken_migratesToSecureStoreAndDeletesFromDataStore() =
+        testScope.runTest {
+            val legacyTokenKey = stringPreferencesKey("github_token")
+            val loginKey = stringPreferencesKey("github_login")
+
+            // Seed legacy plaintext token into DataStore
+            dataStore.edit { prefs ->
+                prefs[legacyTokenKey] = "ghp_legacy_plaintext_secret"
+                prefs[loginKey] = "legacy_user"
+            }
+
+            // Verify secure store starts empty
+            assertThat(secureCredentialStore.read(CredentialKey.GITHUB_TOKEN)).isNull()
+
+            // When authState is read, migration triggers
+            repository.authState.test {
+                val state = awaitItem()
+                assertThat(state.isAuthenticated).isTrue()
+                assertThat(state.token).isEqualTo("ghp_legacy_plaintext_secret")
+                assertThat(state.user?.login).isEqualTo("legacy_user")
+
+                // After migration deletes the legacy key from DataStore, second emission confirms state from secure store
+                val migratedState = awaitItem()
+                assertThat(migratedState.isAuthenticated).isTrue()
+                assertThat(migratedState.token).isEqualTo("ghp_legacy_plaintext_secret")
+
+                // Verify token was copied to SecureCredentialStore
+                assertThat(secureCredentialStore.read(CredentialKey.GITHUB_TOKEN))
+                    .isEqualTo("ghp_legacy_plaintext_secret")
+
+                // Verify plaintext token was removed from DataStore
+                val rawPrefs = dataStore.data.first()
+                assertThat(rawPrefs[legacyTokenKey]).isNull()
             }
         }
 }

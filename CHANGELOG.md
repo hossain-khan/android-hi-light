@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- **Hardware-Backed Credential Storage (Issue #11)**:
+  - Migrated GitHub Personal Access Tokens and BYOK AI API keys out of plaintext DataStore Preferences into Android Keystore-backed AES-256-GCM encrypted private storage via `SecureCredentialStore` and `AndroidKeyStoreCipher`.
+  - Implemented automatic, idempotent one-time migration from legacy plaintext DataStore keys, deleting the old plaintext values only after successful encrypted writes.
+  - Ensured credentials are never written to ordinary DataStore preferences on login, update, or clear-auth.
+  - Added unit test suites in `:core:datastore` covering `EncryptedSecureCredentialStoreTest`, `GitHubAuthRepositoryTest`, and `ChatSettingsRepositoryTest`.
+- **Hardened Backup & Data Extraction Policy (Issue #12)**:
+  - Configured `backup_rules.xml` (Android < 12) and `data_extraction_rules.xml` (Android 12+) to unconditionally exclude Keystore-encrypted credentials (`files/credentials/`) from cloud backup and device-to-device transfers, preventing key decryption failures on new devices and avoiding token exposure.
+  - Explicitly included user SQLite snippet database (`databases/`) and appearance/theme preferences (`files/datastore/`) so personal notes and settings persist across backups.
+  - Added `BackupRulesTest` in `:app` unit tests to enforce backup rule integrity.
+
 ## [0.10.0] - 2026-09-18
 
 ### Changed

@@ -76,7 +76,7 @@ HiLight is architected as an offline-first, highly modular Android application a
 | **`:core:model`** | JVM Library | Pure Kotlin domain models (Snippets, Tags, Gists, Settings) with zero Android dependencies |
 | **`:core:data`** | Android Library | Repository implementations coordinating Room, DataStore, and Retrofit network |
 | **`:core:database`** | Android Library | SQLite Room database with FTS4 full-text search, entities, and migrations |
-| **`:core:datastore`** | Android Library | Preferences DataStore storing appearance, GitHub tokens, and BYOK settings |
+| **`:core:datastore`** | Android Library | Preferences DataStore (appearance, non-sensitive settings) and Keystore-backed encrypted credential store |
 | **`:core:network`** | Android Library | OkHttp SSE client for AI streaming, Retrofit `GitHubGistApi`, and DTOs |
 | **`:core:designsystem`** | Android Library | Material 3 Expressive theme tokens, typography, colors, and reusable components |
 | **`:core:export`** | Android Library | Publication-quality code image rendering, gradients, and `FileProvider` sharing |
@@ -145,6 +145,15 @@ HiLight utilizes **Profile-Guided Optimization (PGO)** via Baseline Profiles to 
   cp app/src/release/generated/baselineProfiles/baseline-prof.txt app/src/main/baseline-prof.txt
   cp app/src/release/generated/baselineProfiles/startup-prof.txt app/src/main/startup-prof.txt
   ```
+
+---
+
+## 🔐 Credential Storage & Backup Policy
+
+- **Credential Security**: Sensitive developer credentials (GitHub PATs and BYOK AI API keys) are **never** stored in plaintext DataStore Preferences. They are encrypted at rest using AES-256-GCM via `AndroidKeyStoreCipher` and stored in isolated private app storage (`files/credentials/`) managed by `SecureCredentialStore`. Non-sensitive configuration (themes, active provider, model name) remains in `user_preferences.preferences_pb`.
+- **Backup & Data Extraction Policy**:
+  - `backup_rules.xml` (API < 31) and `data_extraction_rules.xml` (API 31+) explicitly **exclude** `files/credentials/` from both cloud backup and device-to-device transfers. Hardware-bound Keystore keys cannot transfer across devices, preventing decryption errors and token leakage.
+  - User snippet database (`databases/`) and appearance/theme preferences (`files/datastore/`) are safely included so user notes and preferences persist across backups.
 
 ---
 
