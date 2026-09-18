@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-09-18
+
 ### Changed
 - Activated automated GitHub Actions release build workflow (`.github/workflows/android-release.yml`), configured to run strictly on GitHub release tag publication and manual `workflow_dispatch` (not on branch pushes or pull requests), automatically building, cryptographically verifying, and attaching production-signed APK and AAB assets to the release without manual uploads.
 - Streamlined the release process documentation in `RELEASE.md` to leverage automated CI builds and asset publishing.
