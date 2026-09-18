@@ -66,9 +66,10 @@ When using **AI Code Assistant** or **GitHub Gists**, Snippet interacts with thi
 
 1. **GitHub Gists (`api.github.com`):**
    - If the user provides a GitHub Personal Access Token (PAT), Snippet queries GitHub to fetch or export Gists.
-   - The token is stored locally in Android's encrypted DataStore and never sent to any intermediary server.
+   - The token is encrypted at rest using Android Keystore (AES-256-GCM) in secure private storage, excluded from cloud backups and device transfers, and never sent to any intermediary server.
 2. **AI Code Assistant (Cloudflare / OpenRouter BYOK):**
    - The user's prompt text and API key are transmitted directly to the chosen provider via HTTPS.
+   - API keys are encrypted at rest with Android Keystore, excluded from backups, and stored solely on the device.
    - Snippet operates on a **BYOK (Bring Your Own Key)** model; the developer runs no proxy or user tracking backend.
 
 ---

@@ -4,6 +4,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import dev.hossain.hilight.core.model.ChatProvider
 import dev.hossain.hilight.core.model.ChatSettings
@@ -21,12 +22,14 @@ import java.io.IOException
 @ContributesBinding(AppScope::class)
 class ChatSettingsRepositoryImpl(
     private val dataStore: DataStore<Preferences>,
+    private val secureCredentialStore: SecureCredentialStore,
 ) : ChatSettingsRepository {
     private object Keys {
         val CHAT_PROVIDER = stringPreferencesKey("chat_provider")
         val CHAT_API_KEY = stringPreferencesKey("chat_api_key")
         val CHAT_CUSTOM_MODEL = stringPreferencesKey("chat_custom_model")
         val CHAT_CUSTOM_ENDPOINT = stringPreferencesKey("chat_custom_endpoint")
+        val CHAT_CREDENTIALS_REVISION = intPreferencesKey("chat_credentials_revision")
     }
 
     override val settings: Flow<ChatSettings> =
@@ -43,7 +46,21 @@ class ChatSettingsRepositoryImpl(
                         prefs[Keys.CHAT_PROVIDER]?.let { ChatProvider.valueOf(it) }
                     }.getOrNull() ?: ChatSettings.Default.provider
 
-                val apiKey = prefs[Keys.CHAT_API_KEY] ?: ChatSettings.Default.apiKey
+                val legacyApiKey = prefs[Keys.CHAT_API_KEY]
+                val apiKey: String =
+                    if (!legacyApiKey.isNullOrBlank()) {
+                        runCatching {
+                            secureCredentialStore.write(CredentialKey.CHAT_API_KEY, legacyApiKey)
+                            dataStore.edit { it.remove(Keys.CHAT_API_KEY) }
+                            legacyApiKey
+                        }.getOrElse {
+                            // Migration failure leaves the old value intact
+                            legacyApiKey
+                        }
+                    } else {
+                        secureCredentialStore.read(CredentialKey.CHAT_API_KEY) ?: ChatSettings.Default.apiKey
+                    }
+
                 val customModel = prefs[Keys.CHAT_CUSTOM_MODEL] ?: ChatSettings.Default.customModel
                 val customEndpoint = prefs[Keys.CHAT_CUSTOM_ENDPOINT] ?: ChatSettings.Default.customEndpointUrl
 
@@ -62,8 +79,15 @@ class ChatSettingsRepositoryImpl(
     }
 
     override suspend fun setApiKey(apiKey: String) {
+        if (apiKey.isBlank()) {
+            secureCredentialStore.remove(CredentialKey.CHAT_API_KEY)
+        } else {
+            secureCredentialStore.write(CredentialKey.CHAT_API_KEY, apiKey)
+        }
         dataStore.edit { prefs ->
-            prefs[Keys.CHAT_API_KEY] = apiKey
+            prefs.remove(Keys.CHAT_API_KEY)
+            val currentRev = prefs[Keys.CHAT_CREDENTIALS_REVISION] ?: 0
+            prefs[Keys.CHAT_CREDENTIALS_REVISION] = currentRev + 1
         }
     }
 
@@ -80,9 +104,16 @@ class ChatSettingsRepositoryImpl(
     }
 
     override suspend fun updateSettings(settings: ChatSettings) {
+        if (settings.apiKey.isBlank()) {
+            secureCredentialStore.remove(CredentialKey.CHAT_API_KEY)
+        } else {
+            secureCredentialStore.write(CredentialKey.CHAT_API_KEY, settings.apiKey)
+        }
         dataStore.edit { prefs ->
             prefs[Keys.CHAT_PROVIDER] = settings.provider.name
-            prefs[Keys.CHAT_API_KEY] = settings.apiKey
+            prefs.remove(Keys.CHAT_API_KEY)
+            val currentRev = prefs[Keys.CHAT_CREDENTIALS_REVISION] ?: 0
+            prefs[Keys.CHAT_CREDENTIALS_REVISION] = currentRev + 1
             prefs[Keys.CHAT_CUSTOM_MODEL] = settings.customModel
             prefs[Keys.CHAT_CUSTOM_ENDPOINT] = settings.customEndpointUrl
         }

@@ -22,6 +22,7 @@ import java.io.IOException
 @ContributesBinding(AppScope::class)
 class GitHubAuthRepositoryImpl(
     private val dataStore: DataStore<Preferences>,
+    private val secureCredentialStore: SecureCredentialStore,
 ) : GitHubAuthRepository {
     private object Keys {
         val GITHUB_TOKEN = stringPreferencesKey("github_token")
@@ -31,6 +32,7 @@ class GitHubAuthRepositoryImpl(
         val GITHUB_HTML_URL = stringPreferencesKey("github_html_url")
         val GITHUB_PUBLIC_GISTS = intPreferencesKey("github_public_gists")
         val GITHUB_PRIVATE_GISTS = intPreferencesKey("github_private_gists")
+        val GITHUB_CREDENTIALS_REVISION = intPreferencesKey("github_credentials_revision")
     }
 
     override val authState: Flow<GitHubAuthState> =
@@ -42,7 +44,21 @@ class GitHubAuthRepositoryImpl(
                     throw exception
                 }
             }.map { prefs ->
-                val token = prefs[Keys.GITHUB_TOKEN]?.takeIf { it.isNotBlank() }
+                val legacyToken = prefs[Keys.GITHUB_TOKEN]?.takeIf { it.isNotBlank() }
+                val token =
+                    if (legacyToken != null) {
+                        runCatching {
+                            secureCredentialStore.write(CredentialKey.GITHUB_TOKEN, legacyToken)
+                            dataStore.edit { it.remove(Keys.GITHUB_TOKEN) }
+                            legacyToken
+                        }.getOrElse {
+                            // Migration failure leaves the old value intact and surfaces recoverable state
+                            legacyToken
+                        }
+                    } else {
+                        secureCredentialStore.read(CredentialKey.GITHUB_TOKEN)
+                    }
+
                 val login = prefs[Keys.GITHUB_LOGIN]
 
                 if (token != null && login != null) {
@@ -69,8 +85,11 @@ class GitHubAuthRepositoryImpl(
         token: String,
         user: GitHubUser,
     ) {
+        secureCredentialStore.write(CredentialKey.GITHUB_TOKEN, token)
         dataStore.edit { prefs ->
-            prefs[Keys.GITHUB_TOKEN] = token
+            prefs.remove(Keys.GITHUB_TOKEN)
+            val currentRev = prefs[Keys.GITHUB_CREDENTIALS_REVISION] ?: 0
+            prefs[Keys.GITHUB_CREDENTIALS_REVISION] = currentRev + 1
             prefs[Keys.GITHUB_LOGIN] = user.login
             user.name?.let { prefs[Keys.GITHUB_NAME] = it } ?: prefs.remove(Keys.GITHUB_NAME)
             user.avatarUrl?.let { prefs[Keys.GITHUB_AVATAR_URL] = it } ?: prefs.remove(Keys.GITHUB_AVATAR_URL)
@@ -81,8 +100,11 @@ class GitHubAuthRepositoryImpl(
     }
 
     override suspend fun clearAuth() {
+        secureCredentialStore.remove(CredentialKey.GITHUB_TOKEN)
         dataStore.edit { prefs ->
             prefs.remove(Keys.GITHUB_TOKEN)
+            val currentRev = prefs[Keys.GITHUB_CREDENTIALS_REVISION] ?: 0
+            prefs[Keys.GITHUB_CREDENTIALS_REVISION] = currentRev + 1
             prefs.remove(Keys.GITHUB_LOGIN)
             prefs.remove(Keys.GITHUB_NAME)
             prefs.remove(Keys.GITHUB_AVATAR_URL)

@@ -1,13 +1,15 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-   Sample backup rules file; uncomment and customize as necessary.
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Backup rules for Android 11 (API 30) and below.
    See https://developer.android.com/guide/topics/data/autobackup
-   for details.
-   Note: This file is ignored for devices older that API 31
-   See https://developer.android.com/about/versions/12/backup-restore
 -->
 <full-backup-content>
-    <!--
-   <include domain="sharedpref" path="."/>
-   <exclude domain="sharedpref" path="device.xml"/>
--->
+    <!-- Include Room database containing offline snippets and tags -->
+    <include domain="database" path="." />
+
+    <!-- Include user preferences containing themes and non-sensitive settings -->
+    <include domain="file" path="datastore" />
+
+    <!-- Exclude hardware-backed Keystore-encrypted credentials -->
+    <exclude domain="file" path="credentials" />
 </full-backup-content>
