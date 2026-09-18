@@ -46,7 +46,6 @@ class ExportScreenshotTest {
                                 showLineNumbers = true,
                                 showTitleBar = true,
                                 showWindowControls = true,
-                                showWatermark = true,
                                 showTitle = true,
                                 showCopyButton = true,
                             ),
@@ -86,7 +85,6 @@ class ExportScreenshotTest {
                                 showLineNumbers = true,
                                 showTitleBar = true,
                                 showWindowControls = true,
-                                showWatermark = true,
                                 showTitle = true,
                                 showCopyButton = true,
                             ),
@@ -123,7 +121,6 @@ class ExportScreenshotTest {
                                 showLineNumbers = true,
                                 showTitleBar = true,
                                 showWindowControls = true,
-                                showWatermark = true,
                                 showTitle = true,
                                 showCopyButton = true,
                             ),
@@ -154,7 +151,6 @@ class ExportScreenshotTest {
                                 paddingDp = 24,
                                 showLineNumbers = false,
                                 showTitleBar = false,
-                                showWatermark = false,
                                 showLanguage = false,
                                 showCopyButton = false,
                             ),
@@ -185,7 +181,6 @@ class ExportScreenshotTest {
                                 paddingDp = 24,
                                 showLineNumbers = true,
                                 showTitleBar = false,
-                                showWatermark = false,
                                 showLanguage = true,
                                 showCopyButton = false,
                             ),
@@ -194,5 +189,36 @@ class ExportScreenshotTest {
             }
         }
         composeTestRule.onRoot().captureRoboImage("src/test/screenshots/export_card_containerless_emerald_python.png")
+    }
+
+    @Test
+    fun exportCard_transparent_kotlin() {
+        composeTestRule.setContent {
+            HiLightTheme(darkTheme = true, dynamicColor = false) {
+                Box(modifier = Modifier.padding(16.dp)) {
+                    ExportableSnippetCard(
+                        code =
+                            """
+                            val isTransparent = true
+                            println("No gradient background!")
+                            """.trimIndent(),
+                        language = "kotlin",
+                        title = "Transparent.kt",
+                        config =
+                            ExportConfig(
+                                background = ExportBackground.TRANSPARENT,
+                                themeId = "atom-one-dark",
+                                paddingDp = 24,
+                                showLineNumbers = true,
+                                showTitleBar = true,
+                                showWindowControls = true,
+                                showTitle = true,
+                                showCopyButton = true,
+                            ),
+                    )
+                }
+            }
+        }
+        composeTestRule.onRoot().captureRoboImage("src/test/screenshots/export_card_transparent_kotlin.png")
     }
 }

@@ -6,16 +6,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,6 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -156,7 +154,7 @@ fun ExportableSnippetCard(
     val effectiveCardWidth = cardWidth ?: rememberExportCardWidth(code, config)
     val resolvedTheme =
         remember(config.themeId) {
-            HiLightThemeRegistry.resolve(config.themeId)
+            HiLightThemeRegistry.resolveOrDefault(config.themeId, isDark = true)
         }
 
     val effectiveAppearanceSettings =
@@ -168,26 +166,34 @@ fun ExportableSnippetCard(
             )
         }
 
-    val showContainer = config.showTitleBar || config.showWatermark
+    val showContainer = config.showTitleBar
+    val cardShape = RoundedCornerShape(16.dp)
 
-    // Outer gradient container
-    Box(
-        modifier =
+    // Outer container (gradient or transparent)
+    val outerModifier =
+        if (config.background.isTransparent) {
+            modifier.padding(config.paddingDp.dp)
+        } else {
             modifier
                 .background(
                     brush = config.background.brush,
-                    shape = RoundedCornerShape(20.dp),
-                ).padding(config.paddingDp.dp),
+                    shape = RoundedCornerShape(24.dp),
+                ).padding(config.paddingDp.dp)
+        }
+
+    Box(
+        modifier = outerModifier,
     ) {
         if (showContainer) {
             // Inner card with window frame and code
             Card(
-                shape = RoundedCornerShape(12.dp),
+                shape = cardShape,
                 colors =
                     CardDefaults.cardColors(
-                        containerColor = Color(0xFF1E1E2E),
+                        containerColor = resolvedTheme.backgroundColor,
                     ),
-                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.15f)),
+                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.12f)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 16.dp),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(
@@ -195,19 +201,18 @@ fun ExportableSnippetCard(
                 ) {
                     // Window title bar
                     if (config.showTitleBar && (config.showWindowControls || (config.showTitle && !title.isNullOrBlank()))) {
-                        Row(
+                        Box(
                             modifier =
                                 Modifier
                                     .fillMaxWidth()
-                                    .padding(horizontal = 14.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween,
+                                    .padding(horizontal = 14.dp, vertical = 12.dp),
                         ) {
                             // Left: Window dots
                             if (config.showWindowControls) {
                                 Row(
                                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                                     verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.align(Alignment.CenterStart),
                                 ) {
                                     Box(
                                         modifier =
@@ -231,11 +236,9 @@ fun ExportableSnippetCard(
                                                 .background(DOT_GREEN),
                                     )
                                 }
-                            } else {
-                                Spacer(Modifier.width(10.dp))
                             }
 
-                            // Center: Title
+                            // Center: Perfectly centered Title
                             if (config.showTitle && !title.isNullOrBlank()) {
                                 Text(
                                     text = title,
@@ -244,68 +247,58 @@ fun ExportableSnippetCard(
                                     fontWeight = FontWeight.Medium,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.padding(horizontal = 8.dp),
+                                    modifier =
+                                        Modifier
+                                            .align(Alignment.Center)
+                                            .padding(horizontal = 48.dp),
+                                )
+                            }
+                        }
+                    }
+
+                    // Syntax-highlighted code block seamlessly attached to the title bar
+                    CodeBlock(
+                        code = code,
+                        language = language,
+                        appearanceSettings = effectiveAppearanceSettings,
+                        highlightTheme = resolvedTheme,
+                        prebuiltHighlight = prebuiltHighlight,
+                        shape =
+                            if (config.showTitleBar) {
+                                RoundedCornerShape(
+                                    topStart = 0.dp,
+                                    topEnd = 0.dp,
+                                    bottomStart = 16.dp,
+                                    bottomEnd = 16.dp,
                                 )
                             } else {
-                                Spacer(Modifier.width(10.dp))
-                            }
-
-                            Spacer(Modifier.width(10.dp))
-                        }
-
-                        HorizontalDivider(
-                            color = Color.White.copy(alpha = 0.08f),
-                            thickness = 1.dp,
-                        )
-                    }
-
-                    // Syntax-highlighted code block
-                    Box(
-                        modifier = Modifier.padding(vertical = 4.dp),
-                    ) {
-                        CodeBlock(
-                            code = code,
-                            language = language,
-                            appearanceSettings = effectiveAppearanceSettings,
-                            highlightTheme = resolvedTheme,
-                            prebuiltHighlight = prebuiltHighlight,
-                            showLanguage = config.showLanguage,
-                            showCopyButton = config.showCopyButton,
-                        )
-                    }
-
-                    // Watermark footer
-                    if (config.showWatermark) {
-                        Row(
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 14.dp, vertical = 8.dp),
-                            horizontalArrangement = Arrangement.End,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                text = "Snippet • compose-highlight",
-                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
-                                fontFamily = FontFamily.Monospace,
-                                color = Color.White.copy(alpha = 0.35f),
-                            )
-                        }
-                    }
+                                cardShape
+                            },
+                        showLanguage = config.showLanguage,
+                        showCopyButton = config.showCopyButton,
+                    )
                 }
             }
         } else {
-            // Containerless: CodeBlock sits directly on the gradient canvas
-            CodeBlock(
-                code = code,
-                language = language,
-                appearanceSettings = effectiveAppearanceSettings,
-                highlightTheme = resolvedTheme,
-                prebuiltHighlight = prebuiltHighlight,
-                showLanguage = config.showLanguage,
-                showCopyButton = config.showCopyButton,
-                modifier = Modifier.fillMaxWidth(),
-            )
+            // Containerless: CodeBlock sits directly on the canvas with smooth cardShape and drop shadow
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .shadow(16.dp, cardShape, clip = false),
+            ) {
+                CodeBlock(
+                    code = code,
+                    language = language,
+                    appearanceSettings = effectiveAppearanceSettings,
+                    highlightTheme = resolvedTheme,
+                    prebuiltHighlight = prebuiltHighlight,
+                    shape = cardShape,
+                    showLanguage = config.showLanguage,
+                    showCopyButton = config.showCopyButton,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
         }
     }
 }

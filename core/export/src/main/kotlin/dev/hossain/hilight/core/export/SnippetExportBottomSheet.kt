@@ -1,5 +1,8 @@
 package dev.hossain.hilight.core.export
 
+import android.widget.Toast
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,9 +15,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Done
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -24,6 +30,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -33,7 +43,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
@@ -76,7 +88,6 @@ fun SnippetExportBottomSheet(
                 showLineNumbers = initialShowLineNumbers,
                 showTitleBar = false,
                 showWindowControls = true,
-                showWatermark = false,
                 showTitle = !title.isNullOrBlank(),
                 showLanguage = true,
                 showCopyButton = false,
@@ -89,17 +100,14 @@ fun SnippetExportBottomSheet(
         modifier = modifier,
     ) {
         Column(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
-                    .padding(bottom = 32.dp)
-                    .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = Modifier.fillMaxWidth(),
         ) {
-            // Header
+            // Pinned Header
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
@@ -113,211 +121,264 @@ fun SnippetExportBottomSheet(
                 }
             }
 
-            // Live Preview Card (attached to graphicsLayer for export)
-            //
-            // ARCHITECTURAL PATTERN: Decoupling Viewport Constraints from Offscreen Capture
-            //
-            // 1. Natural Sizing: `cardWidth` calculates the unconstrained width needed to render
-            //    the longest code line without horizontal scrolling or clipping.
-            // 2. Outer Viewport: The outer Box uses `horizontalScroll(rememberScrollState())` inside
-            //    the phone's modal sheet. This allows users on mobile screens (~360dp–412dp) to
-            //    smoothly inspect wide cards (e.g. 600dp–800dp) before sharing.
-            // 3. Inner Capture Layer: The inner Box enforces `Modifier.width(cardWidth)`. Because
-            //    Compose's `GraphicsLayer.record` captures the full measured layout dimensions of
-            //    the composable it decorates, calling `graphicsLayer.toImageBitmap()` captures the
-            //    complete, high-resolution code card without truncating long lines.
-            val cardWidth = rememberExportCardWidth(code = code, config = config)
-            Box(
+            // Scrollable Content
+            Column(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                contentAlignment = Alignment.Center,
+                        .weight(1f, fill = false)
+                        .padding(horizontal = 16.dp)
+                        .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
+                // Live Preview Card (attached to graphicsLayer for export)
+                val cardWidth = rememberExportCardWidth(code = code, config = config)
                 Box(
                     modifier =
                         Modifier
-                            .width(cardWidth)
-                            .drawWithContent {
-                                graphicsLayer.record {
-                                    this@drawWithContent.drawContent()
-                                }
-                                drawLayer(graphicsLayer)
-                            },
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                    contentAlignment = Alignment.Center,
                 ) {
-                    ExportableSnippetCard(
-                        code = code,
-                        language = language,
-                        title = title,
-                        config = config,
-                        cardWidth = cardWidth,
-                        appearanceSettings = appearanceSettings,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-            }
-
-            // Customization: Background Gradients
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(
-                    text = "Background Style",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    ExportBackground.entries.forEach { bg ->
-                        FilterChip(
-                            selected = config.background == bg,
-                            onClick = { config = config.copy(background = bg) },
-                            label = { Text(bg.displayName) },
+                    Box(
+                        modifier =
+                            Modifier
+                                .width(cardWidth)
+                                .drawWithContent {
+                                    graphicsLayer.record {
+                                        this@drawWithContent.drawContent()
+                                    }
+                                    drawLayer(graphicsLayer)
+                                },
+                    ) {
+                        ExportableSnippetCard(
+                            code = code,
+                            language = language,
+                            title = title,
+                            config = config,
+                            cardWidth = cardWidth,
+                            appearanceSettings = appearanceSettings,
+                            modifier = Modifier.fillMaxWidth(),
                         )
                     }
                 }
-            }
 
-            // Customization: Syntax Highlighting Theme
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(
-                    text = "Syntax Theme",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    HiLightThemeRegistry.themes.forEach { theme ->
-                        FilterChip(
-                            selected = config.themeId == theme.id,
-                            onClick = { config = config.copy(themeId = theme.id) },
-                            label = { Text(theme.displayName) },
-                        )
-                    }
-                }
-            }
-
-            // Customization: Card Padding
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(
-                    text = "Card Padding",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    FilterChip(
-                        selected = config.paddingDp == 16,
-                        onClick = { config = config.copy(paddingDp = 16) },
-                        label = { Text("Compact") },
+                // Customization: Background Gradients
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = "Background Style",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    FilterChip(
-                        selected = config.paddingDp == 24,
-                        onClick = { config = config.copy(paddingDp = 24) },
-                        label = { Text("Standard") },
-                    )
-                    FilterChip(
-                        selected = config.paddingDp == 32,
-                        onClick = { config = config.copy(paddingDp = 32) },
-                        label = { Text("Spacious") },
-                    )
-                }
-            }
-
-            // Customization: Display Elements
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(
-                    text = "Display Elements",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    FilterChip(
-                        selected = config.showTitleBar,
-                        onClick = { config = config.copy(showTitleBar = !config.showTitleBar) },
-                        label = { Text("Title Bar") },
-                    )
-                    FilterChip(
-                        selected = config.showWatermark,
-                        onClick = { config = config.copy(showWatermark = !config.showWatermark) },
-                        label = { Text("Branding") },
-                    )
-                    FilterChip(
-                        selected = config.showLineNumbers,
-                        onClick = { config = config.copy(showLineNumbers = !config.showLineNumbers) },
-                        label = { Text("Line Numbers") },
-                    )
-                    FilterChip(
-                        selected = config.showLanguage,
-                        onClick = { config = config.copy(showLanguage = !config.showLanguage) },
-                        label = { Text("Language") },
-                    )
-                    FilterChip(
-                        selected = config.showCopyButton,
-                        onClick = { config = config.copy(showCopyButton = !config.showCopyButton) },
-                        label = { Text("Copy Button") },
-                    )
-                    if (config.showTitleBar) {
-                        FilterChip(
-                            selected = config.showWindowControls,
-                            onClick = { config = config.copy(showWindowControls = !config.showWindowControls) },
-                            label = { Text("Window Dots") },
-                        )
-                    }
-                }
-            }
-
-            Spacer(Modifier.height(8.dp))
-
-            // Action: Share Image
-            Button(
-                onClick = {
-                    coroutineScope.launch {
-                        val bitmap = graphicsLayer.toImageBitmap().asAndroidBitmap()
-                        val uri =
-                            SnippetImageExporter.saveBitmapToCache(
-                                context = context,
-                                bitmap = bitmap,
-                                filename = "hilight_snippet_${System.currentTimeMillis()}.png",
+                    Row(
+                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        ExportBackground.entries.forEach { bg ->
+                            FilterChip(
+                                selected = config.background == bg,
+                                onClick = { config = config.copy(background = bg) },
+                                leadingIcon = {
+                                    if (bg.isTransparent) {
+                                        Box(
+                                            modifier =
+                                                Modifier
+                                                    .size(16.dp)
+                                                    .clip(CircleShape)
+                                                    .border(
+                                                        width = 1.dp,
+                                                        color = MaterialTheme.colorScheme.outline,
+                                                        shape = CircleShape,
+                                                    ),
+                                        )
+                                    } else {
+                                        Box(
+                                            modifier =
+                                                Modifier
+                                                    .size(16.dp)
+                                                    .clip(CircleShape)
+                                                    .background(bg.brush),
+                                        )
+                                    }
+                                },
+                                label = { Text(bg.displayName) },
                             )
-                        SnippetImageExporter.shareImage(context, uri, title)
-                        onDismissRequest()
+                        }
                     }
-                },
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Share,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                )
-                Spacer(Modifier.width(8.dp))
-                Text("Share Image")
+                }
+
+                // Customization: Syntax Highlighting Theme
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = "Syntax Theme",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Row(
+                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        HiLightThemeRegistry.themes.forEach { theme ->
+                            FilterChip(
+                                selected = config.themeId == theme.id,
+                                onClick = { config = config.copy(themeId = theme.id) },
+                                label = { Text(theme.displayName) },
+                            )
+                        }
+                    }
+                }
+
+                // Customization: Card Padding
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = "Card Padding",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    val paddingOptions = listOf(16 to "Compact", 24 to "Standard", 32 to "Spacious")
+                    SingleChoiceSegmentedButtonRow(
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        paddingOptions.forEachIndexed { index, (padding, label) ->
+                            SegmentedButton(
+                                shape = SegmentedButtonDefaults.itemShape(index = index, count = paddingOptions.size),
+                                onClick = { config = config.copy(paddingDp = padding) },
+                                selected = config.paddingDp == padding,
+                                label = { Text(label) },
+                            )
+                        }
+                    }
+                }
+
+                // Customization: Display Elements
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = "Display Elements",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Row(
+                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        FilterChip(
+                            selected = config.showTitleBar,
+                            onClick = { config = config.copy(showTitleBar = !config.showTitleBar) },
+                            label = { Text("Title Bar") },
+                        )
+                        FilterChip(
+                            selected = config.showLineNumbers,
+                            onClick = { config = config.copy(showLineNumbers = !config.showLineNumbers) },
+                            label = { Text("Line Numbers") },
+                        )
+                        FilterChip(
+                            selected = config.showLanguage,
+                            onClick = { config = config.copy(showLanguage = !config.showLanguage) },
+                            label = { Text("Language") },
+                        )
+                        FilterChip(
+                            selected = config.showCopyButton,
+                            onClick = { config = config.copy(showCopyButton = !config.showCopyButton) },
+                            label = { Text("Copy Button") },
+                        )
+                        if (config.showTitleBar) {
+                            FilterChip(
+                                selected = config.showWindowControls,
+                                onClick = { config = config.copy(showWindowControls = !config.showWindowControls) },
+                                label = { Text("Window Dots") },
+                            )
+                        }
+                    }
+                }
+
+                Spacer(Modifier.height(8.dp))
             }
 
-            if (onExportGist != null) {
-                Spacer(Modifier.height(8.dp))
-                OutlinedButton(
-                    onClick = {
-                        onDismissRequest()
-                        onExportGist()
-                    },
-                    modifier = Modifier.fillMaxWidth(),
+            // Docked Bottom Actions
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                tonalElevation = 3.dp,
+            ) {
+                Column(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Icon(
-                        painter = painterResource(dev.hossain.hilight.core.designsystem.R.drawable.ic_github_gist_24dp),
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text("Export as GitHub Gist")
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        // Save to Device Gallery
+                        OutlinedButton(
+                            onClick = {
+                                coroutineScope.launch {
+                                    val bitmap = graphicsLayer.toImageBitmap().asAndroidBitmap()
+                                    val filename = "Snippet_${System.currentTimeMillis()}.png"
+                                    val saved = SnippetImageExporter.saveBitmapToPictures(context, bitmap, filename)
+                                    if (saved) {
+                                        Toast.makeText(context, "Saved to Pictures/Snippet", Toast.LENGTH_SHORT).show()
+                                    } else {
+                                        Toast.makeText(context, "Failed to save image", Toast.LENGTH_SHORT).show()
+                                    }
+                                }
+                            },
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Icon(
+                                painter = painterResource(dev.hossain.hilight.core.designsystem.R.drawable.ic_save_24dp),
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text("Save Image")
+                        }
+
+                        // Share Image
+                        Button(
+                            onClick = {
+                                coroutineScope.launch {
+                                    val bitmap = graphicsLayer.toImageBitmap().asAndroidBitmap()
+                                    val uri =
+                                        SnippetImageExporter.saveBitmapToCache(
+                                            context = context,
+                                            bitmap = bitmap,
+                                            filename = "hilight_snippet_${System.currentTimeMillis()}.png",
+                                        )
+                                    SnippetImageExporter.shareImage(context, uri, title)
+                                    onDismissRequest()
+                                }
+                            },
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Share,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text("Share")
+                        }
+                    }
+
+                    if (onExportGist != null) {
+                        OutlinedButton(
+                            onClick = {
+                                onDismissRequest()
+                                onExportGist()
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Icon(
+                                painter = painterResource(dev.hossain.hilight.core.designsystem.R.drawable.ic_github_gist_24dp),
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text("Export as GitHub Gist")
+                        }
+                    }
                 }
             }
         }

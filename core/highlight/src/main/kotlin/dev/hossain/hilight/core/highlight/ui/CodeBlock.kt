@@ -41,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.testTag
@@ -93,6 +94,7 @@ fun CodeBlock(
     appearanceSettings: AppearanceSettings = LocalAppearanceSettings.current,
     highlightTheme: HighlightTheme? = null,
     prebuiltHighlight: AnnotatedString? = null,
+    shape: Shape? = null,
     isDegradedOverride: Boolean = false,
     isLoadingOverride: Boolean = false,
     showLanguage: Boolean = true,
@@ -113,7 +115,7 @@ fun CodeBlock(
     val softWrap = appearanceSettings.softWrap
     val fontSize = appearanceSettings.fontSize.sp
     val lineHeight = (appearanceSettings.fontSize * 1.45f).sp
-    val containerShape = MaterialTheme.shapes.medium
+    val containerShape = shape ?: MaterialTheme.shapes.medium
     val fontFamily =
         remember(appearanceSettings.monospaceFamily) {
             resolveMonospaceFontFamily(appearanceSettings.monospaceFamily)
