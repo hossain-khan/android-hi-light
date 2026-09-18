@@ -9,7 +9,7 @@ Language: English (United States) (en-US)
 --------------------------------------------------------------------------------
 APP TITLE (Max 30 characters)
 --------------------------------------------------------------------------------
-Snippet — Code Notebook & AI
+Snippet — Code Notebook
 
 [Length: 28 / 30 characters]
 
