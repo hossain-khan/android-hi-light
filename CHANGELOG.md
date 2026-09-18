@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Disabled soft line wrapping in the code editor (`:core:highlight`, `:feature:snippet-editor`), enabling horizontal panning across long code lines by connecting a hoisted `ScrollState` to `SyntaxHighlightedTextEditor`.
+
 ## [0.9.0] - 2026-09-18
 
 ### Changed

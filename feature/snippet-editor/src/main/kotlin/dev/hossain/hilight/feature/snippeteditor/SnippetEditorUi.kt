@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
@@ -315,6 +316,8 @@ fun SnippetEditorContent(
                     }
                 }
 
+                val horizontalScrollState = rememberScrollState()
+
                 CodeEditor(
                     value = textFieldValue,
                     onValueChange = { newValue ->
@@ -323,6 +326,7 @@ fun SnippetEditorContent(
                     },
                     language = state.language.ifBlank { "plaintext" },
                     appearanceSettings = state.appearanceSettings,
+                    horizontalScrollState = horizontalScrollState,
                     modifier = Modifier.fillMaxSize(),
                 )
             }
