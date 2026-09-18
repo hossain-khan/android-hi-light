@@ -29,6 +29,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Added `ReleaseConfigurationTest` in `:app` unit tests to enforce release signing and shrinking invariants.
   - Updated CI release workflow (`android-release.yml`), `RELEASE.md`, `keystore/RELEASE-SETUP.md`, and `keystore/README.md`.
 
+### Changed
+- Updated application launcher icons with new adaptive icon assets, including foreground, background, monochrome themed icon support for Android 13+, legacy round launcher icons, and 512x512 Google Play Store graphic.
+
 ## [0.10.0] - 2026-09-18
 
 ### Changed
