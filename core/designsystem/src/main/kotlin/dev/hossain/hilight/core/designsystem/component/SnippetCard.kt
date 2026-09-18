@@ -65,13 +65,13 @@ fun SnippetCard(
             ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
+        val glowColor = languageThemeColor(language, MaterialTheme.colorScheme)
         Column(
             modifier =
                 Modifier
                     .fillMaxWidth()
                     .ambientRadialScrim(
-                        color = MaterialTheme.colorScheme.primary,
-                        alpha = 0.08f,
+                        color = glowColor,
                     ).padding(16.dp),
         ) {
             Row(

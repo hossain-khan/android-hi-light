@@ -73,6 +73,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.slack.circuit.codegen.annotations.CircuitInject
+import dev.hossain.hilight.core.designsystem.component.ambientRadialScrim
 import dev.hossain.hilight.core.designsystem.theme.DevicePreviews
 import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
 import dev.hossain.hilight.core.designsystem.theme.ThemePreviews
@@ -150,6 +151,7 @@ fun SettingsContent(
                 Modifier
                     .fillMaxSize()
                     .padding(innerPadding)
+                    .ambientRadialScrim(color = MaterialTheme.colorScheme.primary)
                     .verticalScroll(rememberScrollState())
                     .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp),

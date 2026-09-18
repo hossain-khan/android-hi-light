@@ -56,6 +56,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.slack.circuit.codegen.annotations.CircuitInject
+import dev.hossain.hilight.core.designsystem.component.ambientRadialScrim
 import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
 import dev.hossain.hilight.core.designsystem.theme.ThemePreviews
 import dev.hossain.hilight.core.model.Gist
@@ -163,7 +164,8 @@ fun GistListUi(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .padding(innerPadding),
+                    .padding(innerPadding)
+                    .ambientRadialScrim(color = MaterialTheme.colorScheme.secondary),
         ) {
             if (isSearchActive && state.authState.isAuthenticated) {
                 OutlinedTextField(

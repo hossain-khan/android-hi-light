@@ -62,6 +62,7 @@ import dev.hossain.hilight.core.designsystem.component.TopicEmblem
 import dev.hossain.hilight.core.designsystem.component.ambientRadialScrim
 import dev.hossain.hilight.core.designsystem.component.isScrollingUp
 import dev.hossain.hilight.core.designsystem.component.languageDisplayName
+import dev.hossain.hilight.core.designsystem.component.languageThemeColor
 import dev.hossain.hilight.core.designsystem.theme.DevicePreviews
 import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
 import dev.hossain.hilight.core.designsystem.theme.ThemePreviews
@@ -266,14 +267,14 @@ fun SnippetDetailContent(
             }
 
             else -> {
+                val canvasGlowColor = languageThemeColor(snippet.language, MaterialTheme.colorScheme)
                 Column(
                     modifier =
                         Modifier
                             .fillMaxSize()
                             .padding(innerPadding)
                             .ambientRadialScrim(
-                                color = MaterialTheme.colorScheme.primary,
-                                alpha = 0.08f,
+                                color = canvasGlowColor,
                             ).verticalScroll(scrollState)
                             .padding(horizontal = 16.dp, vertical = 16.dp),
                 ) {

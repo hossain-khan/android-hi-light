@@ -53,6 +53,8 @@ import androidx.compose.ui.unit.dp
 import com.slack.circuit.codegen.annotations.CircuitInject
 import dev.hossain.highlight.ui.rememberHighlightEngine
 import dev.hossain.hilight.core.designsystem.component.LanguagePickerSheet
+import dev.hossain.hilight.core.designsystem.component.ambientRadialScrim
+import dev.hossain.hilight.core.designsystem.component.languageThemeColor
 import dev.hossain.hilight.core.designsystem.theme.DevicePreviews
 import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
 import dev.hossain.hilight.core.designsystem.theme.ThemePreviews
@@ -148,11 +150,13 @@ fun SnippetEditorContent(
             )
         },
     ) { paddingValues ->
+        val canvasGlowColor = languageThemeColor(state.language, MaterialTheme.colorScheme)
         Column(
             modifier =
                 Modifier
                     .fillMaxSize()
                     .padding(paddingValues)
+                    .ambientRadialScrim(color = canvasGlowColor)
                     .padding(horizontal = 16.dp),
         ) {
             OutlinedTextField(
