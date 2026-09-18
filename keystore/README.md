@@ -19,15 +19,15 @@ See https://developer.android.com/studio/publish/app-signing#debug-mode
 
 Once configured:
 - Release builds are automatically signed with your production keystore
-- APK and AAB files are built on every push to main branch
-- When a GitHub release is created, signed APK/AAB are automatically attached
+- When a GitHub release is published, signed APK/AAB are automatically built and attached
+- Releases can also be built on demand via manual trigger (`workflow_dispatch`)
 
 
 ### Workflows
 
 Two GitHub Actions workflows are available for testing and building releases:
 
-1. **[android-release.yml](https://github.com/hossain-khan/android-compose-app-template/blob/main/.github/workflows/android-release.yml)**: Builds release APK on main branch pushes and GitHub releases
+1. **[android-release.yml](https://github.com/hossain-khan/android-compose-app-template/blob/main/.github/workflows/android-release.yml)**: Builds release APK and AAB on GitHub releases and manual triggers
 2. **[test-keystore-apk-signing.yml](https://github.com/hossain-khan/android-compose-app-template/blob/main/.github/workflows/test-keystore-apk-signing.yml)**: Validates keystore configuration and APK signing
 
 See [Release Setup](RELEASE-SETUP.md) for details on how to setup the workflows with secrets.

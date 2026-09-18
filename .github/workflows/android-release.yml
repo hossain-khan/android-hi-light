@@ -1,22 +1,18 @@
 name: Android Release Build
 
 # Workflow that builds release APK and AAB for:
-# 1. Snapshot builds: Each time code changes on main branch
-# 2. Release builds: When a GitHub release is published (automatically attaches APK and AAB to release)
-# This allows developers and testers to easily download the latest release APK.
-# AAB (Android App Bundle) is provided for Google Play Store distribution.
+# 1. Release builds: When a GitHub release is published (automatically attaches APK and AAB to release)
+# 2. Manual builds: When manually triggered via workflow_dispatch
+# This provides APK for testing and AAB for Google Play Store distribution.
 #
 # See:
 # - https://github.com/${{ github.repository }}/tree/main/keystore
 # - https://github.com/${{ github.repository }}/blob/main/app/build.gradle.kts (signing configuration)
 
 on:
-  push:
-    branches: [ "main" ]
-  # This allows manual triggering of the workflow, which results in making Android Release APK build
-  # Go to the "Actions" tab in the repository, select this workflow, and click the "Run workflow" button to run it manually.
+  # Allows manual triggering of the workflow from the "Actions" tab
   workflow_dispatch:
-  # This is triggered when a release is published
+  # Triggered when a GitHub release is published
   release:
     types: [published]
 
@@ -48,7 +44,7 @@ jobs:
           if [ "${{ github.event_name }}" = "release" ]; then
             echo "🎉 Building for GitHub release: ${{ github.ref_name }}"
           else
-            echo "📦 Building snapshot from main branch"
+            echo "📦 Building manual release via workflow_dispatch"
           fi
 
       - name: Setup keystore
@@ -65,7 +61,7 @@ jobs:
             echo "❌ ERROR: Production release build triggered but KEYSTORE_BASE64 secret is missing!"
             exit 1
           else
-            echo "⚠️ Production keystore not configured, falling back to debug keystore for snapshot"
+            echo "⚠️ Production keystore not configured, falling back to debug keystore for manual build"
             # Don't set KEYSTORE_FILE - let build.gradle.kts fall back to debug keystore
             # The build.gradle.kts checks System.getenv("KEYSTORE_FILE") and uses debug keystore when null
           fi
