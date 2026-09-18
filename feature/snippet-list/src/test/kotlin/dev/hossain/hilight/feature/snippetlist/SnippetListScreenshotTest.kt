@@ -128,4 +128,24 @@ class SnippetListScreenshotTest {
         }
         composeTestRule.onRoot().captureRoboImage("src/test/screenshots/snippet_list_populated_dark.png")
     }
+
+    @Test
+    fun snippetList_searchFilterExpanded_light() {
+        composeTestRule.setContent {
+            HiLightTheme(darkTheme = false, dynamicColor = false) {
+                HiLightHighlightProvider(appearanceSettings = AppearanceSettings.Default, darkTheme = false) {
+                    SnippetList(
+                        state =
+                            SnippetListState(
+                                searchQuery = "quick",
+                                snippets = sampleSnippets,
+                                availableLanguages = listOf("kotlin", "python"),
+                                availableTags = listOf("algorithms", "android", "compose"),
+                            ),
+                    )
+                }
+            }
+        }
+        composeTestRule.onRoot().captureRoboImage("src/test/screenshots/snippet_list_search_filter_expanded_light.png")
+    }
 }
