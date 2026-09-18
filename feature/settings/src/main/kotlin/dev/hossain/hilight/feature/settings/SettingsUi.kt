@@ -46,6 +46,9 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Surface
@@ -227,29 +230,34 @@ private fun AppearanceSection(
                 )
                 Spacer(modifier = Modifier.height(12.dp))
 
-                Row(
+                SingleChoiceSegmentedButtonRow(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    ThemeMode.entries.forEach { mode ->
+                    val themeModes = ThemeMode.entries
+                    themeModes.forEachIndexed { index, mode ->
                         val isSelected = settings.themeMode == mode
-                        FilterChip(
-                            selected = isSelected,
+                        val (label, iconRes) =
+                            when (mode) {
+                                ThemeMode.SYSTEM -> "System" to DesignR.drawable.light_mode_auto_24dp
+                                ThemeMode.LIGHT -> "Light" to DesignR.drawable.light_mode_24dp
+                                ThemeMode.DARK -> "Dark" to DesignR.drawable.dark_mode_24dp
+                            }
+                        SegmentedButton(
+                            shape =
+                                SegmentedButtonDefaults.itemShape(
+                                    index = index,
+                                    count = themeModes.size,
+                                ),
                             onClick = { eventSink(SettingsEvent.SetThemeMode(mode)) },
-                            label = {
-                                Text(
-                                    when (mode) {
-                                        ThemeMode.SYSTEM -> "System"
-                                        ThemeMode.LIGHT -> "Light"
-                                        ThemeMode.DARK -> "Dark"
-                                    },
+                            selected = isSelected,
+                            icon = {
+                                Icon(
+                                    painter = painterResource(iconRes),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(SegmentedButtonDefaults.IconSize),
                                 )
                             },
-                            colors =
-                                FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                ),
+                            label = { Text(label) },
                         )
                     }
                 }
