@@ -201,9 +201,7 @@ class MainActivity
                                                 icon = {
                                                     Icon(
                                                         painter =
-                                                            painterResource(
-                                                                dev.hossain.hilight.core.designsystem.R.drawable.ic_github_gist_24dp,
-                                                            ),
+                                                            painterResource(R.drawable.github_outline_bold_24),
                                                         contentDescription = "Gists",
                                                     )
                                                 },
