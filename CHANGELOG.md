@@ -17,6 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Configured `backup_rules.xml` (Android < 12) and `data_extraction_rules.xml` (Android 12+) to unconditionally exclude Keystore-encrypted credentials (`files/credentials/`) from cloud backup and device-to-device transfers, preventing key decryption failures on new devices and avoiding token exposure.
   - Explicitly included user SQLite snippet database (`databases/`) and appearance/theme preferences (`files/datastore/`) so personal notes and settings persist across backups.
   - Added `BackupRulesTest` in `:app` unit tests to enforce backup rule integrity.
+- **Removed Sensitive Production Network Logging (Issue #13)**:
+  - Removed `BODY`-level `HttpLoggingInterceptor` from release builds in `NetworkBindings.kt` so no HTTP logging occurs in production, preventing authorization tokens, source code, and prompts from leaking to Logcat.
+  - Configured debug builds to use scoped `BASIC` logging with strict redaction for sensitive headers (`Authorization`, `X-Api-Key`, `api-key`, `Cookie`, `Set-Cookie`).
+  - Added unit test coverage in `NetworkLoggingTest` verifying that release clients contain no logging interceptors and debug logging redacts credentials and suppresses body contents.
 
 ## [0.10.0] - 2026-09-18
 
