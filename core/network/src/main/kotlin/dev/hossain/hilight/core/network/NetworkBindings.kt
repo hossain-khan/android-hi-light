@@ -1,5 +1,7 @@
 package dev.hossain.hilight.core.network
 
+import android.app.Application
+import android.content.pm.ApplicationInfo
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
@@ -23,23 +25,66 @@ import java.util.concurrent.TimeUnit
 @ContributesTo(AppScope::class)
 @BindingContainer
 object NetworkBindings {
+    val SENSITIVE_HEADERS_TO_REDACT =
+        setOf(
+            "Authorization",
+            "X-Api-Key",
+            "api-key",
+            "Cookie",
+            "Set-Cookie",
+        )
+
     /**
-     * Provides a configured [OkHttpClient] with:
-     * - HTTP request/response logging (body level)
-     * - 30-second connect and read timeouts
+     * Creates a configured [HttpLoggingInterceptor] with sensitive authorization and cookie
+     * headers strictly redacted.
+     */
+    fun createLoggingInterceptor(
+        level: HttpLoggingInterceptor.Level = HttpLoggingInterceptor.Level.BASIC,
+        logger: HttpLoggingInterceptor.Logger = HttpLoggingInterceptor.Logger.DEFAULT,
+    ): HttpLoggingInterceptor =
+        HttpLoggingInterceptor(logger).apply {
+            this.level = level
+            SENSITIVE_HEADERS_TO_REDACT.forEach { redactHeader(it) }
+        }
+
+    /**
+     * Creates an [OkHttpClient] instance.
+     *
+     * In release builds ([isDebuggable] is `false`), no HTTP logging interceptor is attached
+     * to prevent sensitive authorization tokens, source code, and prompts from leaking into logs.
+     *
+     * In debug builds ([isDebuggable] is `true`), an [HttpLoggingInterceptor] is attached with
+     * [loggingLevel] (defaults to [HttpLoggingInterceptor.Level.BASIC]) and sensitive authentication
+     * headers are strictly redacted.
+     */
+    fun createOkHttpClient(
+        isDebuggable: Boolean = false,
+        loggingLevel: HttpLoggingInterceptor.Level = HttpLoggingInterceptor.Level.BASIC,
+        logger: HttpLoggingInterceptor.Logger = HttpLoggingInterceptor.Logger.DEFAULT,
+    ): OkHttpClient {
+        val builder =
+            OkHttpClient
+                .Builder()
+                .connectTimeout(30, TimeUnit.SECONDS)
+                .readTimeout(30, TimeUnit.SECONDS)
+
+        if (isDebuggable) {
+            builder.addInterceptor(createLoggingInterceptor(loggingLevel, logger))
+        }
+
+        return builder.build()
+    }
+
+    /**
+     * Provides a configured [OkHttpClient] singleton for the application.
+     * Detects debuggability from [application] to determine whether logging should be attached.
      */
     @Provides
     @SingleIn(AppScope::class)
-    fun provideOkHttpClient(): OkHttpClient =
-        OkHttpClient
-            .Builder()
-            .addInterceptor(
-                HttpLoggingInterceptor().apply {
-                    level = HttpLoggingInterceptor.Level.BODY
-                },
-            ).connectTimeout(30, TimeUnit.SECONDS)
-            .readTimeout(30, TimeUnit.SECONDS)
-            .build()
+    fun provideOkHttpClient(application: Application): OkHttpClient {
+        val isDebuggable = (application.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        return createOkHttpClient(isDebuggable = isDebuggable)
+    }
 
     /**
      * Provides a [Json] instance configured to be lenient with unknown keys,

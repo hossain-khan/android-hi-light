@@ -7,8 +7,8 @@
     <!-- Include Room database containing offline snippets and tags -->
     <include domain="database" path="." />
 
-    <!-- Include user preferences containing themes and non-sensitive settings -->
-    <include domain="file" path="datastore" />
+    <!-- Include user files (DataStore preferences, settings) -->
+    <include domain="file" path="." />
 
     <!-- Exclude hardware-backed Keystore-encrypted credentials -->
     <exclude domain="file" path="credentials" />

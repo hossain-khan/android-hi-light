@@ -41,7 +41,7 @@ class BackupRulesTest {
 
         // Database and datastore must be included
         assertTrue(includePaths.contains("database" to "."))
-        assertTrue(includePaths.contains("file" to "datastore"))
+        assertTrue(includePaths.contains("file" to "."))
     }
 
     @Test
@@ -70,11 +70,11 @@ class BackupRulesTest {
         // Cloud backup
         assertTrue(getRules(cloudBackup, "exclude").contains("file" to "credentials"))
         assertTrue(getRules(cloudBackup, "include").contains("database" to "."))
-        assertTrue(getRules(cloudBackup, "include").contains("file" to "datastore"))
+        assertTrue(getRules(cloudBackup, "include").contains("file" to "."))
 
         // Device transfer
         assertTrue(getRules(deviceTransfer, "exclude").contains("file" to "credentials"))
         assertTrue(getRules(deviceTransfer, "include").contains("database" to "."))
-        assertTrue(getRules(deviceTransfer, "include").contains("file" to "datastore"))
+        assertTrue(getRules(deviceTransfer, "include").contains("file" to "."))
     }
 }
