@@ -1,0 +1,8 @@
+Snippet v0.9.0:
+
+• Unified Search & Filter: Combined search & chips into a collapsible panel
+• Redesigned Image Export: Carbon-style drop shadows, gallery saving & transparent exports
+• Expressive Theme Selector: Modern segmented button row in Settings
+• Streamlined Snippet Detail: Overflow action menu & scroll-reactive top bar
+• Dynamic Lighting: Contextual atmospheric glow adapted to programming languages
+• AI Chat Touch Fix: Instant responsiveness for code block actions

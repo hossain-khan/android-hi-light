@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-09-18
+
 ### Changed
 - Maximized vertical screen space on the snippet home screen (`:feature:snippet-list`, `:core:designsystem`) by combining the language and tag filter chips inside the collapsible search container directly below the search input field:
   - Replaced the top app bar search icon with `search_filter_24dp` from `:core:designsystem` to clearly signal unified search and filtering.
