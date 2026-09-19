@@ -1,9 +1,10 @@
 Welcome to Snippet! 🎉
-Your personal code notebook for Android:
+Official demo app for the compose-highlight Jetpack Compose library.
 
-• Desktop-Grade Syntax Highlighting: 190+ languages & popular themes
-• Instant Search: Lightning-fast full-text search across snippets & tags
-• GitHub Gists: 2-way sync & multi-file gist management
+Experience desktop-grade syntax highlighting on mobile:
+• Live Library Showcase: 190+ languages & editor themes
+• Code Notebook: Organize, tag, & search snippets offline
+• GitHub Gists: Two-way sync & multi-file gist viewer
 • AI Assistant: Chat & debug code with streaming AI (BYOK)
-• Code Card Export: Generate stylish code images for social sharing
-• Private & Offline: Android Keystore security, zero tracking, no ads
+• Code Card Export: Generate stylish snippet images
+• 100% Private: Offline-first, Keystore security, no ads
