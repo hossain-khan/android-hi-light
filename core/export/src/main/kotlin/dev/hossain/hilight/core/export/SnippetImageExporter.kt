@@ -28,7 +28,7 @@ object SnippetImageExporter {
     fun saveBitmapToCache(
         context: Context,
         bitmap: Bitmap,
-        filename: String = "hilight_${System.currentTimeMillis()}.png",
+        filename: String = "snippet_${System.currentTimeMillis()}.png",
     ): Uri {
         val exportsDir = File(context.cacheDir, "exports").apply { mkdirs() }
         val file = File(exportsDir, filename)

@@ -338,7 +338,7 @@ fun SnippetExportBottomSheet(
                                         SnippetImageExporter.saveBitmapToCache(
                                             context = context,
                                             bitmap = bitmap,
-                                            filename = "hilight_snippet_${System.currentTimeMillis()}.png",
+                                            filename = "snippet_${System.currentTimeMillis()}.png",
                                         )
                                     SnippetImageExporter.shareImage(context, uri, title)
                                     onDismissRequest()

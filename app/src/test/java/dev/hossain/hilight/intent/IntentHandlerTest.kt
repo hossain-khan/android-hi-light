@@ -14,7 +14,7 @@ import java.io.ByteArrayInputStream
 class IntentHandlerTest {
     @Test
     fun readInputStreamContent_success() {
-        val content = "fun helloWorld() = println(\"HiLight\")"
+        val content = "fun helloWorld() = println(\"Snippet\")"
         val stream = ByteArrayInputStream(content.toByteArray(Charsets.UTF_8))
 
         val result = IntentHandler.readInputStreamContent(stream)

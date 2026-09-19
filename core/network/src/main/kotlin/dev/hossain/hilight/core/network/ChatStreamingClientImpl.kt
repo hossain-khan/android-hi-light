@@ -113,12 +113,12 @@ class ChatStreamingClientImpl(
             }
             if (endpointUrl.contains("openrouter.ai")) {
                 requestBuilder.addHeader("HTTP-Referer", "https://github.com/hossain-khan/android-hi-light")
-                requestBuilder.addHeader("X-Title", "HiLight")
+                requestBuilder.addHeader("X-Title", "Snippet")
             }
             if (endpointUrl.contains("opencode.ai")) {
                 requestBuilder.addHeader(
                     "x-opencode-session",
-                    "hilight-" +
+                    "snippet-" +
                         java.util.UUID
                             .randomUUID()
                             .toString(),

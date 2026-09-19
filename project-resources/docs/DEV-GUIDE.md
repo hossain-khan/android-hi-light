@@ -1,12 +1,12 @@
-# HiLight — Developer & Architecture Guide
+# Snippet — Developer & Architecture Guide
 
-This guide provides deep technical documentation for developers, contributors, and agents working on the **HiLight** Android codebase.
+This guide provides deep technical documentation for developers, contributors, and agents working on the **Snippet** Android codebase.
 
 ---
 
 ## 🏗️ Architecture Overview
 
-HiLight is architected as an offline-first, highly modular Android application adhering to strict Unidirectional Data Flow (UDF) and compile-time dependency injection across **19 decoupled modules**.
+Snippet is architected as an offline-first, highly modular Android application adhering to strict Unidirectional Data Flow (UDF) and compile-time dependency injection across **19 decoupled modules**.
 
 ```text
                                        :app
@@ -103,7 +103,7 @@ cd android-hi-light
 ```
 
 ### Running Verification & Quality Gates
-HiLight enforces strict quality gates. All of the following must pass before committing:
+Snippet enforces strict quality gates. All of the following must pass before committing:
 
 ```bash
 # 1. Format Kotlin source code
@@ -129,7 +129,7 @@ HiLight enforces strict quality gates. All of the following must pass before com
 
 ## ⚡ Performance & Baseline Profiles
 
-HiLight utilizes **Profile-Guided Optimization (PGO)** via Baseline Profiles to achieve sub-second cold starts and 120Hz frame rates on first install:
+Snippet utilizes **Profile-Guided Optimization (PGO)** via Baseline Profiles to achieve sub-second cold starts and 120Hz frame rates on first install:
 
 - **Source Profiles**: [`app/src/main/baseline-prof.txt`](../../app/src/main/baseline-prof.txt) and [`app/src/main/startup-prof.txt`](../../app/src/main/startup-prof.txt).
 - **Benchmarking Engine**: Defined in [`:benchmark`](../../benchmark) with `BaselineProfileGenerator.kt`, `StartupBenchmark.kt`, and `ScrollBenchmark.kt`.

@@ -1,6 +1,6 @@
-# HiLight Release Guide
+# Snippet Release Guide
 
-This document outlines the standard end-to-end process for cutting and publishing a new release of the **HiLight** Android application to GitHub and Google Play.
+This document outlines the standard end-to-end process for cutting and publishing a new release of the **Snippet** Android application to GitHub and Google Play.
 
 ---
 
@@ -108,7 +108,7 @@ git add -A
 git commit -m "release: v0.10.0 - <brief summary of highlights>"
 
 # Tag the release (use semver without 'v' prefix to match repo tags: 0.1.0, 0.2.0, etc.)
-git tag -a 0.10.0 -m "HiLight 0.10.0 Release"
+git tag -a 0.11.0 -m "Snippet 0.11.0 Release"
 
 # Push commit and tags to GitHub
 git push origin main --tags
