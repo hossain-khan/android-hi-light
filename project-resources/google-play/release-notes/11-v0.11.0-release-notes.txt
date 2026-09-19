@@ -1,10 +1,7 @@
-Welcome to Snippet! 🎉
-Official demo app for the compose-highlight Jetpack Compose library.
+Snippet v0.11.0:
 
-Experience desktop-grade syntax highlighting on mobile:
-• Live Library Showcase: 190+ languages & editor themes
-• Code Notebook: Organize, tag, & search snippets offline
-• GitHub Gists: Two-way sync & multi-file gist viewer
-• AI Assistant: Chat & debug code with streaming AI (BYOK)
-• Code Card Export: Generate stylish snippet images
-• 100% Private: Offline-first, Keystore security, no ads
+• Brand New App Icon: Modern adaptive icon with Android 13+ monochrome themed icon support
+• Hardware-Backed Security: Encrypted GitHub tokens and AI API keys using Android Keystore (AES-256-GCM)
+• Privacy & Network Hardening: Removed production network logs and redacted sensitive auth headers
+• Hardened Backup Policy: Safe device backups excluding credentials while preserving notes
+• Optimized Build: Full R8 minification and resource shrinking for smaller download size

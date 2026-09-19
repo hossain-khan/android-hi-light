@@ -2,7 +2,7 @@
 
 > **Application Name:** `Snippet`  
 > **Google Play Application ID:** `dev.hossain.codesnippet`  
-> **Current Version:** `0.10.0` (versionCode `10`)  
+> **Current Version:** `0.11.0` (versionCode `11`)  
 > **Target SDK:** `compileSdk = 37`, `targetSdk = 37`, `minSdk = 24`  
 
 This directory contains all documentation, marketing copy, graphics specifications, and release notes required to publish and maintain **Snippet** on the Google Play Store Console.
@@ -64,12 +64,12 @@ Use this step-by-step checklist when preparing a new release in the [Google Play
 - [ ] Obtain signed Android App Bundle (AAB):
   ```bash
   # Option A (Recommended): Download from GitHub Release
-  gh release download 0.10.0 -p "*.aab"
+  gh release download 0.11.0 -p "*.aab"
 
   # Option B (Manual local build fallback):
   ./gradlew bundleRelease
   ```
 - [ ] Create release in **Production** (or **Closed Testing** / **Internal Testing**).
-- [ ] Paste release notes from [`release-notes/10-v0.10.0-release-notes.txt`](release-notes/10-v0.10.0-release-notes.txt).
+- [ ] Paste release notes from [`release-notes/11-v0.11.0-release-notes.txt`](release-notes/11-v0.11.0-release-notes.txt).
 - [ ] Review rollout percentage and submit for review.
 
