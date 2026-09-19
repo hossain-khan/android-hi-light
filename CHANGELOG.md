@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Replaced internal codename "HiLight" with public application name "Snippet" across user-visible UI (`AppInfoOverlay`), cached image export filenames (`SnippetImageExporter`), AI network headers (`ChatStreamingClientImpl`), showcase sample catalog (`ShowcaseSamples`), and release documentation (`RELEASE.md`, `DEV-GUIDE.md`).
+
 ## [0.11.0] - 2026-09-18
 
 ### Security

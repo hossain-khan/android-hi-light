@@ -217,7 +217,7 @@ object ShowcaseSamples {
                 """
                 {
                   "${'$'}schema": "https://json-schema.org/draft/2020-12/schema",
-                  "app": "HiLight",
+                  "app": "Snippet",
                   "version": "1.0.0",
                   "features": {
                     "syntaxHighlighting": true,

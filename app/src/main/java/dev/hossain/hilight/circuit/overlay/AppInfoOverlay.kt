@@ -92,7 +92,7 @@ private fun AppInfoContent(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        InfoRow(label = "App Name", value = "HiLight")
+        InfoRow(label = "App Name", value = "Snippet")
         InfoRow(label = "Version", value = BuildConfig.VERSION_NAME)
         InfoRow(label = "Package", value = BuildConfig.APPLICATION_ID)
         InfoRow(label = "Built Type", value = BuildConfig.BUILD_TYPE)
