@@ -1,6 +1,7 @@
 package dev.hossain.hilight.core.highlight
 
 import com.google.common.truth.Truth.assertThat
+import dev.hossain.highlight.engine.HighlightTheme
 import dev.hossain.hilight.core.highlight.theme.HiLightThemeRegistry
 import org.junit.Test
 
@@ -18,6 +19,18 @@ class HiLightThemeRegistryTest {
     fun `unknown theme id returns null`() {
         assertThat(HiLightThemeRegistry.resolve("non-existent-theme")).isNull()
         assertThat(HiLightThemeRegistry.resolve("")).isNull()
+    }
+
+    @Test
+    fun `legacy theme id aliases resolve to canonical themes`() {
+        // Legacy IDs stored in user preferences
+        assertThat(HiLightThemeRegistry.resolve("github-light")?.name).isEqualTo("github")
+        assertThat(HiLightThemeRegistry.resolve("dracula-dark")?.name).isEqualTo("dracula")
+        assertThat(HiLightThemeRegistry.resolve("alucard-light")?.name).isEqualTo("alucard")
+
+        assertThat(HiLightThemeRegistry.findDescriptor("github-light")?.id).isEqualTo("github")
+        assertThat(HiLightThemeRegistry.findDescriptor("dracula-dark")?.id).isEqualTo("dracula")
+        assertThat(HiLightThemeRegistry.findDescriptor("alucard-light")?.id).isEqualTo("alucard")
     }
 
     @Test
@@ -69,5 +82,12 @@ class HiLightThemeRegistryTest {
         assertThat(light.all { !it.isDark }).isTrue()
         assertThat(dark.all { it.isDark }).isTrue()
         assertThat(light.size + dark.size).isEqualTo(HiLightThemeRegistry.themes.size)
+    }
+
+    @Test
+    fun `delegates directly to HighlightTheme bundled collections`() {
+        assertThat(HiLightThemeRegistry.themes).isEqualTo(HighlightTheme.bundled)
+        assertThat(HiLightThemeRegistry.lightThemes).isEqualTo(HighlightTheme.bundledLight)
+        assertThat(HiLightThemeRegistry.darkThemes).isEqualTo(HighlightTheme.bundledDark)
     }
 }

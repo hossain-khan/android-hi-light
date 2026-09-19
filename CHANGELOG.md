@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Upstream compose-highlight 0.37.0 Integration (Issues #21, #22)**:
+  - Upgraded `dev.hossain:compose-highlight` from `0.36.0` to `0.37.0`.
+  - Replaced custom theme registry in `HiLightThemeRegistry` with upstream first-party `HighlightTheme.bundled`, `bundledLight`, `bundledDark`, and `HighlightThemeDescriptor`, maintaining backward compatibility for legacy persisted IDs (`github-light`, `dracula-dark`, `alucard-light`).
+  - Replaced custom language catalogs and manual alias maps in `LanguageCatalog` with upstream `HighlightLanguage.all`, `HighlightLanguage.primary`, `HighlightLanguage.isSupported()`, and `HighlightLanguage.canonicalName()`.
+
 ### Fixed
 - Replaced internal codename "HiLight" with public application name "Snippet" across user-visible UI (`AppInfoOverlay`), cached image export filenames (`SnippetImageExporter`), AI network headers (`ChatStreamingClientImpl`), showcase sample catalog (`ShowcaseSamples`), and release documentation (`RELEASE.md`, `DEV-GUIDE.md`).
 

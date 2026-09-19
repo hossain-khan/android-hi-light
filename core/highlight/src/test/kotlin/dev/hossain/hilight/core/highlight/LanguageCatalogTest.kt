@@ -54,4 +54,15 @@ class LanguageCatalogTest {
         assertThat(LanguageCatalog.isSupported("brainfuck")).isTrue()
         assertThat(LanguageCatalog.isSupported("nonexistent_lang")).isFalse()
     }
+
+    @Test
+    fun `canonicalName maps aliases to canonical grammar names`() {
+        assertThat(LanguageCatalog.canonicalName("kt")).isEqualTo("kotlin")
+        assertThat(LanguageCatalog.canonicalName("js")).isEqualTo("javascript")
+        assertThat(LanguageCatalog.canonicalName("ts")).isEqualTo("typescript")
+        assertThat(LanguageCatalog.canonicalName("py")).isEqualTo("python")
+        assertThat(LanguageCatalog.canonicalName("sh")).isEqualTo("bash")
+        assertThat(LanguageCatalog.canonicalName("html")).isEqualTo("html")
+        assertThat(LanguageCatalog.canonicalName("unknown")).isNull()
+    }
 }

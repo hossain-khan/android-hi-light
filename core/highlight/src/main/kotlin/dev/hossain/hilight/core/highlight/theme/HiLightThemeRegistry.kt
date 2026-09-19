@@ -1,100 +1,72 @@
 package dev.hossain.hilight.core.highlight.theme
 
 import dev.hossain.highlight.engine.HighlightTheme
+import dev.hossain.highlight.engine.HighlightThemeDescriptor
 
 /**
- * Descriptor for a syntax highlighting theme bundled with HiLight.
- *
- * @property id Stable string identifier persisted in user preferences (e.g. "tomorrow", "atom-one-dark").
- * @property displayName Human-readable name displayed in theme pickers.
- * @property isDark True if the theme is designed for dark mode, false for light mode.
- * @property factory Factory function constructing the [HighlightTheme].
+ * Typealias for [HighlightThemeDescriptor] from `compose-highlight`.
+ * Retained for backward source compatibility across feature modules.
  */
-data class HiLightThemeDescriptor(
-    val id: String,
-    val displayName: String,
-    val isDark: Boolean,
-    val factory: () -> HighlightTheme,
-)
+typealias HiLightThemeDescriptor = HighlightThemeDescriptor
 
 /**
- * Registry of available syntax highlighting themes in HiLight.
+ * Registry of available syntax highlighting themes in Snippet.
  *
- * Persisted theme IDs must be stable strings — never [HighlightTheme.name], and never enum
- * ordinals or list indices, which break if the library renames or reorders themes.
+ * Backed directly by compose-highlight's first-party [HighlightTheme.bundled],
+ * [HighlightTheme.bundledLight], and [HighlightTheme.bundledDark] APIs.
+ *
+ * Provides backward-compatible alias mapping for legacy persisted theme IDs
+ * ("github-light", "dracula-dark", "alucard-light").
  */
 object HiLightThemeRegistry {
     const val DEFAULT_LIGHT_ID = "tomorrow"
     const val DEFAULT_DARK_ID = "tomorrow-night"
 
-    val themes: List<HiLightThemeDescriptor> =
-        listOf(
-            HiLightThemeDescriptor(
-                id = "tomorrow",
-                displayName = "Tomorrow Light",
-                isDark = false,
-                factory = { HighlightTheme.tomorrow() },
-            ),
-            HiLightThemeDescriptor(
-                id = "tomorrow-night",
-                displayName = "Tomorrow Night",
-                isDark = true,
-                factory = { HighlightTheme.tomorrowNight() },
-            ),
-            HiLightThemeDescriptor(
-                id = "atom-one-dark",
-                displayName = "Atom One Dark",
-                isDark = true,
-                factory = { HighlightTheme.atomOneDark() },
-            ),
-            HiLightThemeDescriptor(
-                id = "atom-one-light",
-                displayName = "Atom One Light",
-                isDark = false,
-                factory = { HighlightTheme.atomOneLight() },
-            ),
-            HiLightThemeDescriptor(
-                id = "github-dark",
-                displayName = "GitHub Dark",
-                isDark = true,
-                factory = { HighlightTheme.githubDark() },
-            ),
-            HiLightThemeDescriptor(
-                id = "github-light",
-                displayName = "GitHub Light",
-                isDark = false,
-                factory = { HighlightTheme.githubLight() },
-            ),
-            HiLightThemeDescriptor(
-                id = "dracula-dark",
-                displayName = "Dracula",
-                isDark = true,
-                factory = { HighlightTheme.draculaDark() },
-            ),
-            HiLightThemeDescriptor(
-                id = "alucard-light",
-                displayName = "Alucard Light",
-                isDark = false,
-                factory = { HighlightTheme.alucardLight() },
-            ),
+    /**
+     * Map of legacy or alternate theme IDs previously used in Snippet to their canonical
+     * upstream IDs in [HighlightTheme.bundled].
+     */
+    private val legacyIdAliases: Map<String, String> =
+        mapOf(
+            "github-light" to "github",
+            "dracula-dark" to "dracula",
+            "alucard-light" to "alucard",
         )
 
-    private val themeMap = themes.associateBy { it.id }
-
-    val lightThemes: List<HiLightThemeDescriptor> = themes.filter { !it.isDark }
-    val darkThemes: List<HiLightThemeDescriptor> = themes.filter { it.isDark }
+    /**
+     * Resolves a theme ID to its canonical upstream identifier.
+     */
+    fun canonicalId(id: String): String = legacyIdAliases[id] ?: id
 
     /**
-     * Resolves a theme by its stable ID.
+     * All bundled themes in canonical order. Backed by [HighlightTheme.bundled].
+     */
+    val themes: List<HighlightThemeDescriptor>
+        get() = HighlightTheme.bundled
+
+    /**
+     * Bundled themes designed for light backgrounds. Backed by [HighlightTheme.bundledLight].
+     */
+    val lightThemes: List<HighlightThemeDescriptor>
+        get() = HighlightTheme.bundledLight
+
+    /**
+     * Bundled themes designed for dark backgrounds. Backed by [HighlightTheme.bundledDark].
+     */
+    val darkThemes: List<HighlightThemeDescriptor>
+        get() = HighlightTheme.bundledDark
+
+    /**
+     * Resolves a theme by its stable ID (supporting legacy aliases).
      * Returns null if the ID is unknown or unrecognized.
      */
-    fun resolve(id: String): HighlightTheme? = themeMap[id]?.factory?.invoke()
+    fun resolve(id: String): HighlightTheme? = HighlightTheme.findBundledById(canonicalId(id))?.theme
 
     /**
-     * Resolves a theme descriptor by its stable ID.
+     * Resolves a theme descriptor by its stable ID (supporting legacy aliases).
      * Returns null if the ID is unknown.
      */
-    fun findDescriptor(id: String): HiLightThemeDescriptor? = themeMap[id]
+    fun findDescriptor(id: String): HighlightThemeDescriptor? = HighlightTheme.findBundledById(canonicalId(id))
 
     /**
      * Resolves a theme by its stable ID, or falls back to the default theme for the current mode.
@@ -112,9 +84,9 @@ object HiLightThemeRegistry {
         // Unknown theme ID encountered
         onUnknownId?.invoke()
         return if (isDark) {
-            themeMap.getValue(DEFAULT_DARK_ID).factory()
+            HighlightTheme.findBundledById(DEFAULT_DARK_ID)?.theme ?: HighlightTheme.tomorrowNight()
         } else {
-            themeMap.getValue(DEFAULT_LIGHT_ID).factory()
+            HighlightTheme.findBundledById(DEFAULT_LIGHT_ID)?.theme ?: HighlightTheme.tomorrow()
         }
     }
 }
