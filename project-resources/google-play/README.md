@@ -3,7 +3,7 @@
 > **Application Name:** `Snippet`  
 > **Google Play Application ID:** `dev.hossain.codesnippet`  
 > **Google Play Store URL:** [dev.hossain.codesnippet](https://play.google.com/store/apps/details?id=dev.hossain.codesnippet)  
-> **Current Version:** `0.13.0` (versionCode `13`)  
+> **Current Version:** `0.14.0` (versionCode `14`)  
 > **Target SDK:** `compileSdk = 37`, `targetSdk = 37`, `minSdk = 24`  
 
 This directory contains all documentation, marketing copy, graphics specifications, and release notes required to publish and maintain **Snippet** on the Google Play Store Console.
@@ -22,8 +22,8 @@ project-resources/google-play/
 │   └── content-rating-answers.md      # Questionnaire answers for IARC rating (Everyone / PEGI 3)
 ├── release-notes/
 │   ├── README.md                      # Release notes naming convention & rules
-│   ├── 12-v0.12.0-release-notes.txt   # Release notes for v0.12.0 (under 500 characters)
-│   └── 13-v0.13.0-release-notes.txt   # Release notes for v0.13.0 (under 500 characters)
+│   ├── 13-v0.13.0-release-notes.txt   # Release notes for v0.13.0 (under 500 characters)
+│   └── 14-v0.14.0-release-notes.txt   # Release notes for v0.14.0 (under 500 characters)
 └── graphics/
     ├── README.md                      # Graphic asset specifications (App icon, Feature Graphic, Screenshots)
     └── screenshot-storyboard.md       # Visual storyboard & marketing copy for 6-8 store screenshots
