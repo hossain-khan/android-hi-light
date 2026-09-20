@@ -295,7 +295,7 @@ private fun ShowcaseHeroCard(
                     text =
                         "High-performance, fully offline syntax highlighting powered by Highlight.js " +
                             "with native Compose AnnotatedString rendering. Explore bundled themes, 190+ " +
-                            "languages, and streaming support below.",
+                            "languages, and streaming demo below.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -335,7 +335,7 @@ private fun ShowcaseHeroCard(
                         modifier = Modifier.weight(1f),
                     ) {
                         Icon(
-                            painter = painterResource(DesignR.drawable.info_24dp),
+                            painter = painterResource(DesignR.drawable.book_ribbon_24dp),
                             contentDescription = null,
                             modifier = Modifier.size(16.dp),
                         )
