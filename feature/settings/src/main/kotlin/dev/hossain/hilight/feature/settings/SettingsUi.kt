@@ -437,6 +437,7 @@ private fun AppearanceSection(
 }
 
 private const val COMPOSE_HIGHLIGHT_GITHUB_URL = "https://github.com/hossain-khan/android-compose-highlight"
+private const val COMPOSE_HIGHLIGHT_GITHUB_PAGES_DOCS_URL = "https://hossain-khan.github.io/android-compose-highlight/"
 private const val COMPOSE_HIGHLIGHT_MAVEN_URL = "https://central.sonatype.com/artifact/dev.hossain/compose-highlight"
 private const val APP_WEBSITE_URL = "https://liquidlabs.ca/android/snippet/"
 private const val APP_PRIVACY_URL = "https://liquidlabs.ca/android/snippet/privacy.html"
@@ -568,10 +569,10 @@ private fun AboutSection(
                         Text("GitHub", style = MaterialTheme.typography.labelMedium)
                     }
                     OutlinedButton(
-                        onClick = { uriHandler.openUri(COMPOSE_HIGHLIGHT_MAVEN_URL) },
+                        onClick = { uriHandler.openUri(COMPOSE_HIGHLIGHT_GITHUB_PAGES_DOCS_URL) },
                         modifier = Modifier.weight(1f),
                     ) {
-                        Text("Maven Central", style = MaterialTheme.typography.labelMedium)
+                        Text("Library Docs", style = MaterialTheme.typography.labelMedium)
                     }
                 }
 

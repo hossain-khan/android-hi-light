@@ -1,8 +1,5 @@
 package dev.hossain.hilight.feature.showcase
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -22,9 +19,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -55,7 +50,6 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.slack.circuit.codegen.annotations.CircuitInject
@@ -68,12 +62,13 @@ import dev.hossain.hilight.core.highlight.ui.CodeBlock
 import dev.hossain.hilight.core.highlight.ui.StreamingCodeBlock
 import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.screens.ShowcaseScreen
+import dev.hossain.hilight.feature.showcase.model.ShowcaseSample
 import dev.hossain.hilight.feature.showcase.model.ShowcaseSamples
 import dev.zacsweers.metro.AppScope
 
 private const val GITHUB_URL = "https://github.com/hossain-khan/android-compose-highlight"
-private const val MAVEN_URL = "https://central.sonatype.com/artifact/dev.hossain/compose-highlight"
-private const val LIBRARY_VERSION = "0.36.0"
+private const val LIBRARY_DOCS_URL = "https://hossain-khan.github.io/android-compose-highlight/"
+private const val LIBRARY_VERSION = "0.37.0"
 
 @CircuitInject(ShowcaseScreen::class, AppScope::class)
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -143,7 +138,7 @@ fun ShowcaseContent(
             // Hero Card crediting compose-highlight
             ShowcaseHeroCard(
                 onOpenGitHub = { uriHandler.openUri(GITHUB_URL) },
-                onOpenMaven = { uriHandler.openUri(MAVEN_URL) },
+                onOpenLibDocs = { uriHandler.openUri(LIBRARY_DOCS_URL) },
             )
 
             // Primary Navigation Tabs
@@ -197,7 +192,7 @@ fun ShowcaseContent(
 @Composable
 private fun ShowcaseHeroCard(
     onOpenGitHub: () -> Unit,
-    onOpenMaven: () -> Unit,
+    onOpenLibDocs: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Surface(
@@ -271,10 +266,10 @@ private fun ShowcaseHeroCard(
                         Text("GitHub", style = MaterialTheme.typography.labelMedium)
                     }
                     OutlinedButton(
-                        onClick = onOpenMaven,
+                        onClick = onOpenLibDocs,
                         modifier = Modifier.weight(1f),
                     ) {
-                        Text("Maven Central", style = MaterialTheme.typography.labelMedium)
+                        Text("Library Docs", style = MaterialTheme.typography.labelMedium)
                     }
                 }
             }
@@ -708,7 +703,7 @@ private fun MetricItem(
 
 @Composable
 private fun SampleActionsBar(
-    sample: dev.hossain.hilight.feature.showcase.model.ShowcaseSample,
+    sample: ShowcaseSample,
     onOpenInEditor: () -> Unit,
     onSaveToNotebook: () -> Unit,
     modifier: Modifier = Modifier,
