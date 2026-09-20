@@ -12,7 +12,7 @@ enum class ShowcaseSection(
 ) {
     THEMES("Themes"),
     LANGUAGES("Languages"),
-    STREAMING("Streaming Replay"),
+    STREAMING("Streaming"),
 }
 
 data class ShowcaseState(
