@@ -99,6 +99,7 @@ fun CodeBlock(
     isLoadingOverride: Boolean = false,
     showLanguage: Boolean = true,
     showCopyButton: Boolean = true,
+    isAutoDetected: Boolean = false,
     onCopyClick: ((String) -> Unit)? = null,
     onLanguageClick: (() -> Unit)? = null,
     onHighlightComplete: ((HighlightResult) -> Unit)? = null,
@@ -161,6 +162,7 @@ fun CodeBlock(
             softWrap = softWrap,
             showLanguage = showLanguage,
             showCopyButton = showCopyButton,
+            isAutoDetected = isAutoDetected,
             style = style,
             onCopyClick = handleCopy,
             onLanguageClick = onLanguageClick,
@@ -183,7 +185,15 @@ fun CodeBlock(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        LanguageChip(language = language, onClick = onLanguageClick)
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            LanguageChip(language = language, onClick = onLanguageClick)
+                            if (isAutoDetected) {
+                                AutoDetectedBadge()
+                            }
+                        }
                         CircularWavyProgressIndicator(modifier = Modifier.size(20.dp))
                     }
                     Spacer(modifier = Modifier.size(16.dp))
@@ -217,7 +227,15 @@ fun CodeBlock(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         if (showLanguage) {
-                            LanguageChip(language = language, onClick = onLanguageClick)
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                LanguageChip(language = language, onClick = onLanguageClick)
+                                if (isAutoDetected) {
+                                    AutoDetectedBadge()
+                                }
+                            }
                         } else {
                             Spacer(Modifier.width(1.dp))
                         }
@@ -324,7 +342,17 @@ fun CodeBlock(
 
     val languageLabel: (@Composable () -> Unit)? =
         if (showLanguage) {
-            { LanguageChip(language = language, onClick = onLanguageClick) }
+            {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    LanguageChip(language = language, onClick = onLanguageClick)
+                    if (isAutoDetected) {
+                        AutoDetectedBadge()
+                    }
+                }
+            }
         } else {
             null
         }
@@ -372,6 +400,7 @@ private fun StaticCodeBlock(
     softWrap: Boolean,
     showLanguage: Boolean,
     showCopyButton: Boolean,
+    isAutoDetected: Boolean = false,
     style: CodeBlockStyle,
     onCopyClick: () -> Unit,
     onLanguageClick: (() -> Unit)?,
@@ -393,7 +422,15 @@ private fun StaticCodeBlock(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (showLanguage) {
-                        LanguageChip(language = language, onClick = onLanguageClick)
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            LanguageChip(language = language, onClick = onLanguageClick)
+                            if (isAutoDetected) {
+                                AutoDetectedBadge()
+                            }
+                        }
                     } else {
                         Spacer(Modifier.width(1.dp))
                     }
@@ -431,5 +468,22 @@ private fun StaticCodeBlock(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun AutoDetectedBadge(modifier: Modifier = Modifier) {
+    Surface(
+        modifier = modifier,
+        shape = MaterialTheme.shapes.extraSmall,
+        color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.7f),
+        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+    ) {
+        Text(
+            text = "Auto-detected",
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Medium,
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+        )
     }
 }

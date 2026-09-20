@@ -13,6 +13,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Added markdown code fence parsing and fast content-based language guessing in `IntentParser` and `IntentHandler` for shared code (`ACTION_SEND`).
   - Replaced bare `.getOrNull()` on `HighlightEngine` auto-highlight result with safe `.fold(...)` in `LanguageDetector`.
 
+### Changed
+- **Snippet Detail Metadata & Auto-Detection Layout**:
+  - Separated squished single-row header in `SnippetDetailScreen` into a clean two-tier visual hierarchy: a muted timeline & size subtitle (`Sep 20, 2026 • 407 lines`) and a responsive `FlowRow` for categorical badges (`TopicEmblem`, source pill, and user tags).
+  - Relocated the `[Auto-detected]` pill badge directly into the `CodeBlock` top bar next to the language chip (`JAVASCRIPT`), preventing text wrapping and horizontal squishing on compact mobile displays.
+
 ### Removed
 - Removed `DefaultCodeLanguageDetector` and `CodeLanguageDetector` interface in `:feature:snippet-editor`, delegating all language auto-detection directly to upstream `dev.hossain:compose-highlight`.
 
