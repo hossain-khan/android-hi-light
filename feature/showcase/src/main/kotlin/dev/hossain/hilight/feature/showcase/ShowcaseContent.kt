@@ -125,6 +125,17 @@ fun ShowcaseContent(
                                 )
                             }
                         },
+                        actions = {
+                            IconButton(
+                                onClick = { state.eventSink(ShowcaseEvent.SetApiRecipesSheetVisible(true)) },
+                                modifier = Modifier.testTag("showcase-api-recipes-action"),
+                            ) {
+                                Icon(
+                                    painter = painterResource(DesignR.drawable.code_24dp),
+                                    contentDescription = "API Recipes",
+                                )
+                            }
+                        },
                         scrollBehavior = scrollBehavior,
                         colors =
                             TopAppBarDefaults.topAppBarColors(
@@ -190,6 +201,7 @@ fun ShowcaseContent(
                     ShowcaseHeroCard(
                         onOpenGitHub = { uriHandler.openUri(GITHUB_URL) },
                         onOpenLibDocs = { uriHandler.openUri(LIBRARY_DOCS_URL) },
+                        onOpenApiRecipes = { state.eventSink(ShowcaseEvent.SetApiRecipesSheetVisible(true)) },
                     )
 
                     // Active Tab Content with directional animated transition
@@ -232,12 +244,20 @@ fun ShowcaseContent(
             }
         }
     }
+
+    if (state.isApiRecipesSheetVisible) {
+        ShowcaseApiRecipesSheet(
+            state = state,
+            onDismiss = { state.eventSink(ShowcaseEvent.SetApiRecipesSheetVisible(false)) },
+        )
+    }
 }
 
 @Composable
 private fun ShowcaseHeroCard(
     onOpenGitHub: () -> Unit,
     onOpenLibDocs: () -> Unit,
+    onOpenApiRecipes: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Surface(
@@ -318,9 +338,21 @@ private fun ShowcaseHeroCard(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
+                    Button(
+                        onClick = onOpenApiRecipes,
+                        modifier = Modifier.weight(1.1f),
+                    ) {
+                        Icon(
+                            painter = painterResource(DesignR.drawable.code_24dp),
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("API Recipes", style = MaterialTheme.typography.labelMedium)
+                    }
                     OutlinedButton(
                         onClick = onOpenGitHub,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(0.9f),
                     ) {
                         Icon(
                             painter = painterResource(DesignR.drawable.ic_github_gist_24dp),
@@ -332,7 +364,7 @@ private fun ShowcaseHeroCard(
                     }
                     OutlinedButton(
                         onClick = onOpenLibDocs,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(0.9f),
                     ) {
                         Icon(
                             painter = painterResource(DesignR.drawable.book_ribbon_24dp),
@@ -340,7 +372,7 @@ private fun ShowcaseHeroCard(
                             modifier = Modifier.size(16.dp),
                         )
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Library Docs", style = MaterialTheme.typography.labelMedium)
+                        Text("Docs", style = MaterialTheme.typography.labelMedium)
                     }
                 }
             }

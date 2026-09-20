@@ -1,5 +1,6 @@
 package dev.hossain.hilight.feature.showcase
 
+import androidx.compose.ui.text.input.TextFieldValue
 import com.google.common.truth.Truth.assertThat
 import com.slack.circuit.test.FakeNavigator
 import com.slack.circuit.test.presenterTestOf
@@ -7,6 +8,7 @@ import dev.hossain.hilight.core.screens.ShowcaseScreen
 import dev.hossain.hilight.core.screens.SnippetEditorScreen
 import dev.hossain.hilight.core.testing.FakeSettingsRepository
 import dev.hossain.hilight.core.testing.FakeSnippetRepository
+import dev.hossain.hilight.feature.showcase.model.ComposableRecipeId
 import dev.hossain.hilight.feature.showcase.model.ShowcaseSamples
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -171,6 +173,102 @@ class ShowcasePresenterTest {
                 initial.eventSink(ShowcaseEvent.NavigateUp)
 
                 assertThat(navigator.awaitPop()).isNotNull()
+            }
+        }
+
+    @Test
+    fun `initial state emits expected defaults for api recipes`() =
+        runTest {
+            val navigator = FakeNavigator(root = ShowcaseScreen)
+            val snippetRepo = FakeSnippetRepository()
+            val settingsRepo = FakeSettingsRepository()
+
+            presenterTestOf({ ShowcasePresenter(navigator, snippetRepo, settingsRepo) }) {
+                val state = awaitItem()
+                assertThat(state.isApiRecipesSheetVisible).isFalse()
+                assertThat(state.selectedRecipeId).isEqualTo(ComposableRecipeId.SYNTAX_HIGHLIGHTED_CODE)
+                assertThat(state.recipeEditorCode.text).isNotEmpty()
+            }
+        }
+
+    @Test
+    fun `toggling api recipes sheet visibility updates state`() =
+        runTest {
+            val navigator = FakeNavigator(root = ShowcaseScreen)
+            val snippetRepo = FakeSnippetRepository()
+            val settingsRepo = FakeSettingsRepository()
+
+            presenterTestOf({ ShowcasePresenter(navigator, snippetRepo, settingsRepo) }) {
+                val initial = awaitItem()
+                assertThat(initial.isApiRecipesSheetVisible).isFalse()
+
+                initial.eventSink(ShowcaseEvent.SetApiRecipesSheetVisible(true))
+                val opened = awaitItem()
+                assertThat(opened.isApiRecipesSheetVisible).isTrue()
+
+                opened.eventSink(ShowcaseEvent.SetApiRecipesSheetVisible(false))
+                val closed = awaitItem()
+                assertThat(closed.isApiRecipesSheetVisible).isFalse()
+            }
+        }
+
+    @Test
+    fun `selecting api recipe updates selectedRecipeId`() =
+        runTest {
+            val navigator = FakeNavigator(root = ShowcaseScreen)
+            val snippetRepo = FakeSnippetRepository()
+            val settingsRepo = FakeSettingsRepository()
+
+            presenterTestOf({ ShowcasePresenter(navigator, snippetRepo, settingsRepo) }) {
+                val initial = awaitItem()
+
+                initial.eventSink(
+                    ShowcaseEvent.SelectApiRecipe(ComposableRecipeId.SYNTAX_HIGHLIGHTED_TEXT_EDITOR),
+                )
+                val updated = awaitItem()
+
+                assertThat(updated.selectedRecipeId)
+                    .isEqualTo(ComposableRecipeId.SYNTAX_HIGHLIGHTED_TEXT_EDITOR)
+            }
+        }
+
+    @Test
+    fun `updating recipe editor code updates state`() =
+        runTest {
+            val navigator = FakeNavigator(root = ShowcaseScreen)
+            val snippetRepo = FakeSnippetRepository()
+            val settingsRepo = FakeSettingsRepository()
+
+            presenterTestOf({ ShowcasePresenter(navigator, snippetRepo, settingsRepo) }) {
+                val initial = awaitItem()
+
+                val newCode =
+                    androidx.compose.ui.text.input
+                        .TextFieldValue("fun custom() = 1")
+                initial.eventSink(ShowcaseEvent.UpdateRecipeEditorCode(newCode))
+                val updated = awaitItem()
+
+                assertThat(updated.recipeEditorCode.text).isEqualTo("fun custom() = 1")
+            }
+        }
+
+    @Test
+    fun `show message displays user message and dismiss clears it`() =
+        runTest {
+            val navigator = FakeNavigator(root = ShowcaseScreen)
+            val snippetRepo = FakeSnippetRepository()
+            val settingsRepo = FakeSettingsRepository()
+
+            presenterTestOf({ ShowcasePresenter(navigator, snippetRepo, settingsRepo) }) {
+                val initial = awaitItem()
+
+                initial.eventSink(ShowcaseEvent.ShowMessage("Copied to clipboard"))
+                val updated = awaitItem()
+                assertThat(updated.userMessage).isEqualTo("Copied to clipboard")
+
+                updated.eventSink(ShowcaseEvent.DismissMessage)
+                val cleared = awaitItem()
+                assertThat(cleared.userMessage).isNull()
             }
         }
 }

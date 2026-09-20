@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Library Public Composable API Recipes (Issue #46)**:
+  - Added dedicated **API Recipes** bottom sheet (`ShowcaseApiRecipesSheet`) in `:feature:showcase` accessible from the top app bar `code_24dp` action icon and hero card action button.
+  - Showcases all 3 public composables provided by `dev.hossain:compose-highlight` with live interactive demos and copyable recipes:
+    - `SyntaxHighlightedCode`: Static code block with line numbering, theme palettes, and copy action.
+    - `StreamingSyntaxHighlightedCode`: Progressive token streaming with debounced background parsing.
+    - `SyntaxHighlightedTextEditor`: Live editable input field with real-time syntax coloring and keyboard IME consideration.
+  - Embedded one-tap copyable Gradle dependency coordinate (`dev.hossain:compose-highlight:0.37.0`) and ready-to-use Compose integration snippets.
+  - Built-in parameter dictionary explaining key arguments (`code`, `language`, `theme`, `debounceMs`, `minThrottleMs`, `horizontalScrollState`).
+  - Robust soft keyboard and IME inset handling (`Modifier.imePadding()`, height constraints, and focus/keyboard clearing on tab changes and dismissal).
+
 ### Documentation
 - **Store Listing Accuracy Update**:
   - Updated `store-listing.txt` to align with v0.14.0 features and capabilities.
