@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-09-19
+
 ### Changed
 - Made the chat title bar header and provider subtitle tappable, navigating directly to the AI Coding Tutor settings screen (`AiTutorSettingsScreen`).
 - Consolidated light and dark syntax highlight theme selectors in Settings into paired Theme Sets (Tomorrow, GitHub, Atom One, Dracula), saving vertical screen space and synchronizing palettes across light and dark modes.

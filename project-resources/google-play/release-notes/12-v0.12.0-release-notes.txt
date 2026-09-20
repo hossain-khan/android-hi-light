@@ -1,0 +1,7 @@
+Snippet v0.12.0:
+
+• AI Tutor Navigation: Tap the chat title or provider to jump straight into AI Tutor settings
+• Paired Theme Sets: Consolidated light and dark syntax themes into unified palette pairs
+• Hero Code Preview: Moved live preview to the top of Appearance settings for instant feedback
+• Vector Theme Icons: Refined showcase theme chips with crisp Material vector indicators
+• Library Upgrade: Updated compose-highlight to 0.37.0 with native theme descriptors
