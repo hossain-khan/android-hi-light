@@ -39,7 +39,10 @@ class DefaultCodeLanguageDetector : CodeLanguageDetector {
                 }
 
                 trimmed.contains("package ") || trimmed.contains("fun ") ||
-                    trimmed.contains("val ") || trimmed.contains("data class ") -> {
+                    trimmed.contains("val ") || trimmed.contains("var ") ||
+                    trimmed.contains("data class ") || trimmed.contains("@Composable") ||
+                    trimmed.contains("by remember") || trimmed.contains("remember {") ||
+                    trimmed.contains("HighlightThemeProvider") -> {
                     "kotlin"
                 }
 

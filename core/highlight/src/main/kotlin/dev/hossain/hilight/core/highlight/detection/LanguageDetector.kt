@@ -62,8 +62,10 @@ object LanguageDetector {
         }
 
         val result =
-            engine.highlightAuto(code, theme).getOrNull()
-                ?: return DetectionResult(language = null, confidence = 0.0f)
+            engine.highlightAuto(code, theme).fold(
+                onSuccess = { it },
+                onFailure = { return DetectionResult(language = null, confidence = 0.0f) },
+            )
 
         val confidence =
             computeConfidence(

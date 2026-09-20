@@ -93,6 +93,15 @@ class SnippetDetailPresenter(
                     SnippetDetailEvent.NavigateBack -> {
                         navigator.pop()
                     }
+
+                    is SnippetDetailEvent.LanguageAutoDetected -> {
+                        scope.launch {
+                            val current = snippet
+                            if (current != null && current.language == null && current.detectedLanguage != event.language) {
+                                snippetRepository.updateSnippet(current.copy(detectedLanguage = event.language))
+                            }
+                        }
+                    }
                 }
             },
         )

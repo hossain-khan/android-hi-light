@@ -139,7 +139,7 @@ class SnippetRepositoryImpl(
                     title = draft.title.orEmpty(),
                     code = draft.code,
                     language = draft.language,
-                    detectedLanguage = null,
+                    detectedLanguage = draft.detectedLanguage,
                     source = draft.source,
                     sourceUrl = draft.sourceUrl,
                     isSaved = isSaved,

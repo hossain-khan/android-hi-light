@@ -217,4 +217,41 @@ class SnippetDetailPresenterTest {
                 navigator.awaitPop()
             }
         }
+
+    @Test
+    fun presenter_handles_language_auto_detected() =
+        runTest {
+            val unassignedSnippet =
+                testSnippet.copy(
+                    id = 43L,
+                    language = null,
+                    detectedLanguage = null,
+                )
+            val navigator = FakeNavigator(SnippetDetailScreen(43L))
+            val snippetRepo = FakeSnippetRepository(listOf(unassignedSnippet))
+            val settingsRepo = FakeSettingsRepository()
+            val presenter =
+                SnippetDetailPresenter(
+                    screen = SnippetDetailScreen(43L),
+                    navigator = navigator,
+                    snippetRepository = snippetRepo,
+                    settingsRepository = settingsRepo,
+                )
+
+            presenterTestOf({ presenter.present() }) {
+                awaitItem() // loading
+                val loaded = awaitItem()
+                val loadedSnippet = checkNotNull(loaded.snippet)
+                assertNull(loadedSnippet.language)
+                assertNull(loadedSnippet.detectedLanguage)
+
+                loaded.eventSink(SnippetDetailEvent.LanguageAutoDetected("kotlin"))
+                val updated = awaitItem()
+                val updatedSnippet = checkNotNull(updated.snippet)
+                assertEquals("kotlin", updatedSnippet.detectedLanguage)
+
+                val stored = checkNotNull(snippetRepo.getSnippetSync(43L))
+                assertEquals("kotlin", stored.detectedLanguage)
+            }
+        }
 }
