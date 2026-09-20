@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- **Proper Save Action Icon (Issue #32)**:
+  - Replaced ambiguous checkmark icon (`Icons.Default.Check`) on the editor top app bar in `SnippetEditorUi` and `GistEditorUi` with the standard Material 3 save vector drawable (`save_24dp`).
+  - Unified image export dialog in `SnippetExportBottomSheet` to use `save_24dp`.
 - **Chat Back Navigation UX (Issue #33)**:
   - Added predictive `BackHandler` to `ChatContent` that intercepts system back presses when an active chat conversation or AI token streaming is in progress, cancelling active generation and returning the user to the chat landing page with curated language suggestions.
   - Added root-level `BackHandler` in `MainActivity` when on non-primary top-level tabs (`ChatScreen`, `GistListScreen`) to smoothly navigate back to `SnippetListScreen` via `SaveAndRestore` instead of exiting the app.
