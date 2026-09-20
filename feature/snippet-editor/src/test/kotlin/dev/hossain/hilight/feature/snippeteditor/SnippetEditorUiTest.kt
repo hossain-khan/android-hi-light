@@ -3,6 +3,8 @@ package dev.hossain.hilight.feature.snippeteditor
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
@@ -82,5 +84,31 @@ class SnippetEditorUiTest {
 
         // Verify the node exists and is ready for editing
         composeTestRule.onAllNodes(hasSetTextAction())[1].assertExists()
+    }
+
+    @Test
+    fun tapping_language_chip_dispatches_open_language_picker_event() {
+        val receivedEvents = mutableListOf<SnippetEditorEvent>()
+        val state =
+            SnippetEditorState(
+                title = "Test",
+                code = "val x = 1",
+                language = "kotlin",
+                eventSink = { receivedEvents.add(it) },
+            )
+
+        composeTestRule.setContent {
+            HiLightTheme {
+                HiLightHighlightProvider(appearanceSettings = AppearanceSettings.Default) {
+                    SnippetEditorContent(state = state)
+                }
+            }
+        }
+
+        composeTestRule.onNodeWithText("kotlin").performClick()
+        assertTrue(
+            "Expected OpenLanguagePicker event to be dispatched",
+            receivedEvents.contains(SnippetEditorEvent.OpenLanguagePicker),
+        )
     }
 }
