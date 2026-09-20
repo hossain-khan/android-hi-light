@@ -77,6 +77,7 @@ import dev.hossain.hilight.core.highlight.provider.LocalAppearanceSettings
 import dev.hossain.hilight.core.highlight.theme.HiLightThemeRegistry
 import dev.hossain.hilight.core.highlight.ui.CodeBlock
 import dev.hossain.hilight.core.model.Snippet
+import dev.hossain.hilight.core.model.SnippetSource
 import dev.hossain.hilight.core.model.Tag
 import dev.hossain.hilight.core.screens.SnippetListScreen
 import dev.zacsweers.metro.AppScope
@@ -315,9 +316,24 @@ fun SnippetList(
                         verticalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
                         items(state.snippets, key = { it.id }) { snippet ->
+                            val effectiveLanguage = snippet.language ?: snippet.detectedLanguage.orEmpty()
+                            val sourceLabel =
+                                if (snippet.source != SnippetSource.AUTHORED) {
+                                    when (snippet.source) {
+                                        SnippetSource.SHARED -> "Shared"
+                                        SnippetSource.FILE -> "Imported"
+                                        SnippetSource.CHAT -> "AI"
+                                        SnippetSource.URL -> "Web"
+                                        SnippetSource.AUTHORED -> null
+                                    }
+                                } else {
+                                    null
+                                }
+
                             SnippetCard(
                                 title = snippet.title.ifBlank { "Untitled Snippet" },
-                                language = snippet.language.orEmpty(),
+                                language = effectiveLanguage,
+                                sourceLabel = sourceLabel,
                                 updatedAtFormatted = formatTimestamp(snippet.updatedAt),
                                 tags = snippet.tags.map { it.name },
                                 isFavorite = snippet.isSaved,
@@ -326,8 +342,10 @@ fun SnippetList(
                                 codePreview = {
                                     CodeBlock(
                                         code = snippet.code.take(400),
-                                        language = snippet.language.orEmpty(),
+                                        language = effectiveLanguage.ifBlank { "plaintext" },
                                         appearanceSettings = state.appearanceSettings,
+                                        showLanguage = false,
+                                        showCopyButton = false,
                                     )
                                 },
                             )
