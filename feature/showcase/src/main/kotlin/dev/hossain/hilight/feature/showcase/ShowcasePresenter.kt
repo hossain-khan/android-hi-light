@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.input.TextFieldValue
 import com.slack.circuit.codegen.annotations.CircuitInject
 import com.slack.circuit.runtime.Navigator
 import dev.hossain.hilight.core.data.SettingsRepository
@@ -20,6 +21,8 @@ import dev.hossain.hilight.core.model.SnippetDraft
 import dev.hossain.hilight.core.model.SnippetSource
 import dev.hossain.hilight.core.screens.ShowcaseScreen
 import dev.hossain.hilight.core.screens.SnippetEditorScreen
+import dev.hossain.hilight.feature.showcase.model.ComposableApiRecipes
+import dev.hossain.hilight.feature.showcase.model.ComposableRecipeId
 import dev.hossain.hilight.feature.showcase.model.ShowcaseSample
 import dev.hossain.hilight.feature.showcase.model.ShowcaseSamples
 import dev.zacsweers.metro.AppScope
@@ -47,6 +50,16 @@ fun ShowcasePresenter(
 
     var parseDurationMs by remember { mutableStateOf<Long?>(null) }
     var userMessage by remember { mutableStateOf<String?>(null) }
+
+    var isApiRecipesSheetVisible by remember { mutableStateOf(false) }
+    var selectedRecipeId by remember { mutableStateOf(ComposableRecipeId.SYNTAX_HIGHLIGHTED_CODE) }
+    var recipeEditorCode by remember {
+        mutableStateOf(
+            TextFieldValue(
+                ComposableApiRecipes.getRecipe(ComposableRecipeId.SYNTAX_HIGHLIGHTED_TEXT_EDITOR).sampleCode,
+            ),
+        )
+    }
 
     // Streaming simulation loop
     LaunchedEffect(isStreamingActive, streamingSpeed, streamingProgressIndex) {
@@ -84,6 +97,9 @@ fun ShowcasePresenter(
         streamingSpeedMultiplier = streamingSpeed,
         parseDurationMs = parseDurationMs,
         isEngineWarmed = true,
+        isApiRecipesSheetVisible = isApiRecipesSheetVisible,
+        selectedRecipeId = selectedRecipeId,
+        recipeEditorCode = recipeEditorCode,
         userMessage = userMessage,
         eventSink = { event ->
             when (event) {
@@ -144,6 +160,22 @@ fun ShowcasePresenter(
                         )
                         userMessage = "Saved \"${sample.title}\" to notebook!"
                     }
+                }
+
+                is ShowcaseEvent.SetApiRecipesSheetVisible -> {
+                    isApiRecipesSheetVisible = event.visible
+                }
+
+                is ShowcaseEvent.SelectApiRecipe -> {
+                    selectedRecipeId = event.recipeId
+                }
+
+                is ShowcaseEvent.UpdateRecipeEditorCode -> {
+                    recipeEditorCode = event.code
+                }
+
+                is ShowcaseEvent.ShowMessage -> {
+                    userMessage = event.message
                 }
 
                 ShowcaseEvent.DismissMessage -> {

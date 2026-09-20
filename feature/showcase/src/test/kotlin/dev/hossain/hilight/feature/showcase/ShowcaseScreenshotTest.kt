@@ -110,4 +110,40 @@ class ShowcaseScreenshotTest {
 
         composeTestRule.onRoot().captureRoboImage()
     }
+
+    @Test
+    fun showcase_api_recipes_sheet_dark() {
+        val state =
+            ShowcaseState(
+                availableThemes = HiLightThemeRegistry.themes,
+                selectedThemeId = "tomorrow-night",
+                activeHighlightTheme = HiLightThemeRegistry.resolveOrDefault("tomorrow-night", isDark = true),
+                availableSamples = ShowcaseSamples.allSamples,
+                selectedSample = ShowcaseSamples.pythonSample,
+                appearanceSettings = AppearanceSettings.Default,
+                streamingCode = ShowcaseSamples.streamingSample.take(180),
+                isStreamingActive = false,
+                isApiRecipesSheetVisible = true,
+                selectedRecipeId = dev.hossain.hilight.feature.showcase.model.ComposableRecipeId.SYNTAX_HIGHLIGHTED_CODE,
+                eventSink = {},
+            )
+
+        composeTestRule.setContent {
+            HiLightTheme(darkTheme = true, dynamicColor = false) {
+                HiLightHighlightProvider(appearanceSettings = AppearanceSettings.Default, darkTheme = true) {
+                    androidx.compose.material3.Surface(
+                        color = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerLow,
+                    ) {
+                        ShowcaseApiRecipesSheetContent(
+                            state = state,
+                            onDismiss = {},
+                            onSelectRecipe = {},
+                        )
+                    }
+                }
+            }
+        }
+
+        composeTestRule.onRoot().captureRoboImage()
+    }
 }

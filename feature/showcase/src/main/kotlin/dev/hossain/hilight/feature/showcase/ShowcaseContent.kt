@@ -78,7 +78,6 @@ import dev.hossain.hilight.feature.showcase.model.ShowcaseSamples
 import dev.zacsweers.metro.AppScope
 import dev.hossain.hilight.core.designsystem.R as DesignR
 
-private const val GITHUB_URL = "https://github.com/hossain-khan/android-compose-highlight"
 private const val LIBRARY_DOCS_URL = "https://hossain-khan.github.io/android-compose-highlight/"
 private const val LIBRARY_VERSION = "0.37.0"
 
@@ -122,6 +121,17 @@ fun ShowcaseContent(
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                                     contentDescription = "Navigate back",
+                                )
+                            }
+                        },
+                        actions = {
+                            IconButton(
+                                onClick = { state.eventSink(ShowcaseEvent.SetApiRecipesSheetVisible(true)) },
+                                modifier = Modifier.testTag("showcase-api-recipes-action"),
+                            ) {
+                                Icon(
+                                    painter = painterResource(DesignR.drawable.code_24dp),
+                                    contentDescription = "API Recipes",
                                 )
                             }
                         },
@@ -188,8 +198,8 @@ fun ShowcaseContent(
                 ) {
                     // Hero Card crediting compose-highlight
                     ShowcaseHeroCard(
-                        onOpenGitHub = { uriHandler.openUri(GITHUB_URL) },
                         onOpenLibDocs = { uriHandler.openUri(LIBRARY_DOCS_URL) },
+                        onOpenApiRecipes = { state.eventSink(ShowcaseEvent.SetApiRecipesSheetVisible(true)) },
                     )
 
                     // Active Tab Content with directional animated transition
@@ -232,12 +242,19 @@ fun ShowcaseContent(
             }
         }
     }
+
+    if (state.isApiRecipesSheetVisible) {
+        ShowcaseApiRecipesSheet(
+            state = state,
+            onDismiss = { state.eventSink(ShowcaseEvent.SetApiRecipesSheetVisible(false)) },
+        )
+    }
 }
 
 @Composable
 private fun ShowcaseHeroCard(
-    onOpenGitHub: () -> Unit,
     onOpenLibDocs: () -> Unit,
+    onOpenApiRecipes: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Surface(
@@ -318,17 +335,17 @@ private fun ShowcaseHeroCard(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    OutlinedButton(
-                        onClick = onOpenGitHub,
+                    Button(
+                        onClick = onOpenApiRecipes,
                         modifier = Modifier.weight(1f),
                     ) {
                         Icon(
-                            painter = painterResource(DesignR.drawable.ic_github_gist_24dp),
+                            painter = painterResource(DesignR.drawable.code_24dp),
                             contentDescription = null,
                             modifier = Modifier.size(16.dp),
                         )
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("GitHub", style = MaterialTheme.typography.labelMedium)
+                        Text("API Recipes", style = MaterialTheme.typography.labelMedium)
                     }
                     OutlinedButton(
                         onClick = onOpenLibDocs,
