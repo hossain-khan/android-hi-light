@@ -1,5 +1,13 @@
 package dev.hossain.hilight.feature.showcase
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -13,6 +21,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -95,28 +105,54 @@ fun ShowcaseContent(
     Scaffold(
         modifier = modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection).testTag("showcase-screen"),
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = "Showcase",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
+            Surface(
+                color = MaterialTheme.colorScheme.surfaceContainer,
+            ) {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    TopAppBar(
+                        title = {
+                            Text(
+                                text = "Showcase",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                            )
+                        },
+                        navigationIcon = {
+                            IconButton(onClick = { state.eventSink(ShowcaseEvent.NavigateUp) }) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                    contentDescription = "Navigate back",
+                                )
+                            }
+                        },
+                        scrollBehavior = scrollBehavior,
+                        colors =
+                            TopAppBarDefaults.topAppBarColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                            ),
                     )
-                },
-                navigationIcon = {
-                    IconButton(onClick = { state.eventSink(ShowcaseEvent.NavigateUp) }) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Navigate back",
-                        )
-                    }
-                },
-                scrollBehavior = scrollBehavior,
-                colors =
-                    TopAppBarDefaults.topAppBarColors(
+                    PrimaryTabRow(
+                        selectedTabIndex = state.selectedSection.ordinal,
                         containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    ),
-            )
+                        contentColor = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        ShowcaseSection.entries.forEach { section ->
+                            Tab(
+                                selected = state.selectedSection == section,
+                                onClick = { state.eventSink(ShowcaseEvent.SelectSection(section)) },
+                                text = {
+                                    Text(
+                                        text = section.label,
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = if (state.selectedSection == section) FontWeight.Bold else FontWeight.Normal,
+                                    )
+                                },
+                            )
+                        }
+                    }
+                }
+            }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
@@ -127,66 +163,73 @@ fun ShowcaseContent(
                 ShowcaseSection.STREAMING -> MaterialTheme.colorScheme.tertiary
             }
 
-        Column(
+        Box(
             modifier =
                 Modifier
                     .fillMaxSize()
                     .padding(innerPadding)
-                    .ambientRadialScrim(color = sectionGlow)
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                    .ambientRadialScrim(color = sectionGlow),
+            contentAlignment = Alignment.TopCenter,
         ) {
-            // Hero Card crediting compose-highlight
-            ShowcaseHeroCard(
-                onOpenGitHub = { uriHandler.openUri(GITHUB_URL) },
-                onOpenLibDocs = { uriHandler.openUri(LIBRARY_DOCS_URL) },
-            )
-
-            // Primary Navigation Tabs
-            PrimaryTabRow(
-                selectedTabIndex = state.selectedSection.ordinal,
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                contentColor = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.fillMaxWidth(),
+            Column(
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                ShowcaseSection.entries.forEach { section ->
-                    Tab(
-                        selected = state.selectedSection == section,
-                        onClick = { state.eventSink(ShowcaseEvent.SelectSection(section)) },
-                        text = {
-                            Text(
-                                text = section.label,
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = if (state.selectedSection == section) FontWeight.Bold else FontWeight.Normal,
-                            )
+                Column(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .widthIn(max = 840.dp)
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    // Hero Card crediting compose-highlight
+                    ShowcaseHeroCard(
+                        onOpenGitHub = { uriHandler.openUri(GITHUB_URL) },
+                        onOpenLibDocs = { uriHandler.openUri(LIBRARY_DOCS_URL) },
+                    )
+
+                    // Active Tab Content with directional animated transition
+                    AnimatedContent(
+                        targetState = state.selectedSection,
+                        transitionSpec = {
+                            if (targetState.ordinal > initialState.ordinal) {
+                                (slideInHorizontally { width -> width / 3 } + fadeIn(animationSpec = tween(220)))
+                                    .togetherWith(slideOutHorizontally { width -> -width / 3 } + fadeOut(animationSpec = tween(180)))
+                            } else {
+                                (slideInHorizontally { width -> -width / 3 } + fadeIn(animationSpec = tween(220)))
+                                    .togetherWith(slideOutHorizontally { width -> width / 3 } + fadeOut(animationSpec = tween(180)))
+                            }.using(SizeTransform(clip = false))
                         },
-                    )
+                        label = "ShowcaseSectionAnimation",
+                    ) { section ->
+                        when (section) {
+                            ShowcaseSection.THEMES -> {
+                                ThemeGallerySection(
+                                    state = state,
+                                )
+                            }
+
+                            ShowcaseSection.LANGUAGES -> {
+                                LanguageMatrixSection(
+                                    state = state,
+                                )
+                            }
+
+                            ShowcaseSection.STREAMING -> {
+                                StreamingReplaySection(
+                                    state = state,
+                                )
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(16.dp))
                 }
             }
-
-            // Active Tab Content
-            when (state.selectedSection) {
-                ShowcaseSection.THEMES -> {
-                    ThemeGallerySection(
-                        state = state,
-                    )
-                }
-
-                ShowcaseSection.LANGUAGES -> {
-                    LanguageMatrixSection(
-                        state = state,
-                    )
-                }
-
-                ShowcaseSection.STREAMING -> {
-                    StreamingReplaySection(
-                        state = state,
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
         }
     }
 }
@@ -212,7 +255,7 @@ private fun ShowcaseHeroCard(
         ) {
             Column(
                 modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -252,10 +295,24 @@ private fun ShowcaseHeroCard(
                     text =
                         "High-performance, fully offline syntax highlighting powered by Highlight.js " +
                             "with native Compose AnnotatedString rendering. Explore bundled themes, 190+ " +
-                            "languages, and streaming support below.",
+                            "languages, and streaming demo below.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+
+                // Feature highlight badges row
+                Row(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    HeroFeatureBadge(label = "Highlight.js Core")
+                    HeroFeatureBadge(label = "190+ Languages")
+                    HeroFeatureBadge(label = "8 Bundled Themes")
+                    HeroFeatureBadge(label = "100% Offline")
+                }
 
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -265,17 +322,49 @@ private fun ShowcaseHeroCard(
                         onClick = onOpenGitHub,
                         modifier = Modifier.weight(1f),
                     ) {
+                        Icon(
+                            painter = painterResource(DesignR.drawable.ic_github_gist_24dp),
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
                         Text("GitHub", style = MaterialTheme.typography.labelMedium)
                     }
                     OutlinedButton(
                         onClick = onOpenLibDocs,
                         modifier = Modifier.weight(1f),
                     ) {
+                        Icon(
+                            painter = painterResource(DesignR.drawable.book_ribbon_24dp),
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
                         Text("Library Docs", style = MaterialTheme.typography.labelMedium)
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun HeroFeatureBadge(
+    label: String,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier,
+        shape = MaterialTheme.shapes.small,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f)),
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+        )
     }
 }
 
@@ -585,43 +674,55 @@ private fun StreamingReplaySection(
                 if (state.isStreamingActive) {
                     LinearWavyProgressIndicator(
                         progress = { progressFraction },
-                        modifier = Modifier.fillMaxWidth().height(4.dp),
+                        modifier = Modifier.fillMaxWidth().height(6.dp),
                         color = MaterialTheme.colorScheme.primary,
                         trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                     )
                 } else {
                     LinearProgressIndicator(
                         progress = { progressFraction },
-                        modifier = Modifier.fillMaxWidth().height(4.dp),
+                        modifier = Modifier.fillMaxWidth().height(6.dp),
                         color = MaterialTheme.colorScheme.primary,
                         trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                     )
                 }
 
-                Text(
-                    text =
-                        when {
-                            state.isStreamingActive -> "Streaming... (${(progressFraction * 100).toInt()}%)"
-                            progressFraction >= 1f -> "Stream completed (${state.streamingCode.length} chars)"
-                            state.streamingCode.isEmpty() -> "Ready to stream"
-                            else -> "Paused (${(progressFraction * 100).toInt()}%)"
-                        },
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text =
+                            when {
+                                state.isStreamingActive -> "Streaming... (${(progressFraction * 100).toInt()}%)"
+                                progressFraction >= 1f -> "Stream completed"
+                                state.streamingCode.isEmpty() -> "Ready to stream"
+                                else -> "Paused (${(progressFraction * 100).toInt()}%)"
+                            },
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        text = "${state.streamingCode.length} / ${fullTargetCode.length} chars",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontFamily = FontFamily.Monospace,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
 
         // Live StreamingCodeBlock
         val displayCode =
             if (state.streamingCode.isEmpty()) {
-                "// Press 'Play Stream' above to start token simulation"
+                "# Press 'Play Stream' above to start token simulation"
             } else {
                 state.streamingCode
             }
         StreamingCodeBlock(
             code = displayCode,
-            language = "kotlin",
+            language = "python",
             appearanceSettings = state.appearanceSettings,
             highlightTheme = state.activeHighlightTheme,
         )
@@ -629,23 +730,23 @@ private fun StreamingReplaySection(
         // Action Buttons Row
         SampleActionsBar(
             sample =
-                ShowcaseSamples.kotlinSample.copy(
-                    title = "Streaming Fibonacci Sample",
+                ShowcaseSamples.pythonSample.copy(
+                    title = "Streaming Python Pipeline",
                     code = fullTargetCode,
                 ),
             onOpenInEditor = {
                 state.eventSink(
                     ShowcaseEvent.OpenInEditor(
                         code = fullTargetCode,
-                        language = "kotlin",
+                        language = "python",
                     ),
                 )
             },
             onSaveToNotebook = {
                 state.eventSink(
                     ShowcaseEvent.SaveToNotebook(
-                        ShowcaseSamples.kotlinSample.copy(
-                            title = "Streaming Fibonacci Sample",
+                        ShowcaseSamples.pythonSample.copy(
+                            title = "Streaming Python Pipeline",
                             code = fullTargetCode,
                         ),
                     ),
@@ -779,7 +880,7 @@ private fun ShowcaseContentPreview() {
                     selectedThemeId = "tomorrow-night",
                     activeHighlightTheme = HiLightThemeRegistry.resolveOrDefault("tomorrow-night", isDark = true),
                     availableSamples = ShowcaseSamples.allSamples,
-                    selectedSample = ShowcaseSamples.kotlinSample,
+                    selectedSample = ShowcaseSamples.pythonSample,
                     appearanceSettings = AppearanceSettings.Default,
                     streamingCode = ShowcaseSamples.streamingSample.take(120),
                     isStreamingActive = true,

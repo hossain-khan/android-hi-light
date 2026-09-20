@@ -8,8 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Showcase Screen Modernization & Polish (Issue #39)**:
+  - **Pinned Navigation Tabs**: Pinned `PrimaryTabRow` inside the top bar surface below `TopAppBar`, keeping section navigation tabs accessible at all times without scrolling back to the top of long code samples or theme palettes.
+  - **Fluid Section Transitions**: Added directional `AnimatedContent` slide and fade transitions (`slideInHorizontally` + `fadeIn` / `slideOutHorizontally` + `fadeOut`) based on tab order when switching between *Themes*, *Languages*, and *Streaming*.
+  - **Expressive Hero Card**: Upgraded `ShowcaseHeroCard` with Material 3 Expressive metadata badges (*Highlight.js Core*, *190+ Languages*, *8 Bundled Themes*, *100% Offline*) and added vector icons (`ic_github_gist_24dp`, `info_24dp`) to GitHub and documentation action buttons.
+  - **Streaming Simulator Polish**: Enhanced `StreamingReplaySection` with real-time character throughput readouts (`${streamed} / ${total} chars`), responsive state labels, and increased `LinearWavyProgressIndicator` track height (6.dp).
+  - **Tablet & Wide Screen Optimization**: Centered and constrained content width to `widthIn(max = 840.dp)` with atmospheric radial lighting for foldables, tablets, and landscape orientations.
+  - **Python Showcase Snippet**: Adopted a comprehensive Python 3.12+ user analytics pipeline (`dataclass`, `match/case`, `async def`, comprehensions, and type annotations) as the primary showcase snippet for theme palette exploration and token streaming simulation.
 - **AI Chat Disclaimer Notice (Issue #37)**:
-  - Added an animated AI verification notice (*"AI can make mistakes. Verify important code and information."*) with a `chat_info_24dp` icon to `ChatInputBar` in `ChatContent`. The notice is prominently displayed on the landing view, smoothly collapses and hides away via `AnimatedVisibility` with `shrinkVertically() + fadeOut()` as soon as the user starts chatting to maximize screen space for code and messages, and smoothly re-expands if the conversation is cleared.
+  - Added an animated AI verification notice (*"AI can make mistakes. Verify responses."*) with a `chat_info_24dp` icon to `ChatInputBar` in `ChatContent`. The notice is prominently displayed on the landing view, smoothly collapses and hides away via `AnimatedVisibility` with `shrinkVertically() + fadeOut()` as soon as the user starts chatting to maximize screen space for code and messages, and smoothly re-expands if the conversation is cleared.
   - Refined `EmptyStateView`'s hero card description to encourage reviewing and verifying AI-generated code before running.
 
 ### Fixed

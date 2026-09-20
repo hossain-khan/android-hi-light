@@ -38,7 +38,7 @@ fun ShowcasePresenter(
 
     var selectedSection by remember { mutableStateOf(ShowcaseSection.THEMES) }
     var selectedThemeId by remember { mutableStateOf(HiLightThemeRegistry.DEFAULT_DARK_ID) }
-    var selectedSample by remember { mutableStateOf<ShowcaseSample>(ShowcaseSamples.kotlinSample) }
+    var selectedSample by remember { mutableStateOf<ShowcaseSample>(ShowcaseSamples.pythonSample) }
 
     val fullStreamingCode = remember { ShowcaseSamples.streamingSample }
     var streamingProgressIndex by remember { mutableIntStateOf(0) }
