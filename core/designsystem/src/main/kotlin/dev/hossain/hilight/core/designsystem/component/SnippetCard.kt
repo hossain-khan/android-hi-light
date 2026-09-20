@@ -38,6 +38,7 @@ fun SnippetCard(
     modifier: Modifier = Modifier,
     tags: List<String> = emptyList(),
     isFavorite: Boolean = false,
+    sourceLabel: String? = null,
     onClick: (() -> Unit)? = null,
     onFavoriteClick: (() -> Unit)? = null,
     codePreview: (@Composable () -> Unit)? = null,
@@ -84,7 +85,23 @@ fun SnippetCard(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier.weight(1f),
                 ) {
-                    LanguageChip(language = language)
+                    if (language.isNotBlank()) {
+                        LanguageChip(language = language)
+                    }
+                    if (!sourceLabel.isNullOrBlank()) {
+                        Surface(
+                            shape = MaterialTheme.shapes.extraSmall,
+                            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f),
+                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                        ) {
+                            Text(
+                                text = sourceLabel,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Medium,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                            )
+                        }
+                    }
                     if (!isFavorite) {
                         Surface(
                             shape = MaterialTheme.shapes.extraSmall,

@@ -25,6 +25,8 @@ fun LanguageChip(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
 ) {
+    if (language.isBlank()) return
+
     Surface(
         modifier = modifier,
         shape = MaterialTheme.shapes.small,

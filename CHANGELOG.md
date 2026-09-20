@@ -21,6 +21,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Removed
 - Removed `DefaultCodeLanguageDetector` and `CodeLanguageDetector` interface in `:feature:snippet-editor`, delegating all language auto-detection directly to upstream `dev.hossain:compose-highlight`.
 
+### Fixed
+- **Snippet List Card Preview & Badge UX**:
+  - Resolved effective language fallback (`snippet.language ?: snippet.detectedLanguage`) so cards and code previews display the correct syntax language and ambient color glow instead of an empty string.
+  - Added blank string guard in `LanguageChip` to prevent rendering phantom blank pills when language is unspecified.
+  - Suppressed redundant top toolbar (`showLanguage = false, showCopyButton = false`) on embedded `CodeBlock` previews inside `SnippetCard`, presenting clean code content without duplicate chips or copy icons.
+  - Added optional `sourceLabel` support to `SnippetCard` to display origin badges (e.g. `[Shared]`, `[Imported]`, `[AI]`, `[Web]`) alongside status badges.
+
 ## [0.12.0] - 2026-09-19
 
 ### Changed
