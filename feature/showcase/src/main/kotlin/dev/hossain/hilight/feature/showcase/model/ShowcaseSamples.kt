@@ -45,32 +45,48 @@ object ShowcaseSamples {
             id = "python",
             language = "python",
             displayName = "Python",
-            title = "Async Context Manager & Decorator",
-            description = "Type hints, dataclasses, and async generator patterns",
+            title = "User Analytics Pipeline",
+            description = "Dataclasses, pattern matching, async handlers, and comprehensions",
             code =
                 """
-                # Modern Python 3.12+ Async Pipeline
-                from dataclasses import dataclass, field
-                from typing import AsyncGenerator, Optional
-                import asyncio
+                from dataclasses import dataclass
+                from enum import Enum
+                from typing import Iterable
 
-                @dataclass(frozen=True, slots=True)
-                class MetricEvent:
-                    timestamp: float
-                    key: str
-                    value: float
-                    metadata: dict[str, str] = field(default_factory=dict)
+                class Status(Enum):
+                    ACTIVE = "active"
+                    PAUSED = "paused"
 
-                async def event_stream(source: str) -> AsyncGenerator[MetricEvent, None]:
-                    '''Yields synthetic telemetry events at regular intervals.'''
-                    for idx in range(10):
-                        await asyncio.sleep(0.05)
-                        yield MetricEvent(
-                            timestamp=asyncio.get_running_loop().time(),
-                            key=f"{source}.latency",
-                            value=idx * 1.5,
-                            metadata={"env": "production"}
-                        )
+                @dataclass
+                class User:
+                    name: str
+                    score: float
+                    status: Status = Status.ACTIVE
+
+                def normalize(users: Iterable[User]) -> list[User]:
+                    return [
+                        User(u.name.strip().title(), round(u.score, 2), u.status)
+                        for u in users if u.score >= 0
+                    ]
+
+                async def process(users: list[User]) -> dict[str, float]:
+                    try:
+                        active = [u for u in normalize(users) if u.status is Status.ACTIVE]
+                        scores = {u.name: u.score for u in active}
+                        average = sum(scores.values()) / len(scores) if scores else 0.0
+
+                        match average:
+                            case x if x >= 90:
+                                label = "excellent"
+                            case x if x >= 70:
+                                label = "good"
+                            case _:
+                                label = "needs work"
+
+                        print(f"Processed {len(active)} users — {label}")
+                        return {"average": average, "count": len(active)}
+                    except ZeroDivisionError:
+                        return {"average": 0.0, "count": 0}
                 """.trimIndent(),
         )
 
@@ -286,18 +302,43 @@ object ShowcaseSamples {
 
     val streamingSample =
         """
-        // Streaming Token Simulation
-        fun calculateFibonacci(n: Int): Long {
-            require(n >= 0) { "Index must be non-negative" }
-            if (n <= 1) return n.toLong()
-            var prev = 0L
-            var current = 1L
-            for (i in 2..n) {
-                val next = prev + current
-                prev = current
-                current = next
-            }
-            return current
-        }
+        from dataclasses import dataclass
+        from enum import Enum
+        from typing import Iterable
+
+        class Status(Enum):
+            ACTIVE = "active"
+            PAUSED = "paused"
+
+        @dataclass
+        class User:
+            name: str
+            score: float
+            status: Status = Status.ACTIVE
+
+        def normalize(users: Iterable[User]) -> list[User]:
+            return [
+                User(u.name.strip().title(), round(u.score, 2), u.status)
+                for u in users if u.score >= 0
+            ]
+
+        async def process(users: list[User]) -> dict[str, float]:
+            try:
+                active = [u for u in normalize(users) if u.status is Status.ACTIVE]
+                scores = {u.name: u.score for u in active}
+                average = sum(scores.values()) / len(scores) if scores else 0.0
+
+                match average:
+                    case x if x >= 90:
+                        label = "excellent"
+                    case x if x >= 70:
+                        label = "good"
+                    case _:
+                        label = "needs work"
+
+                print(f"Processed {len(active)} users — {label}")
+                return {"average": average, "count": len(active)}
+            except ZeroDivisionError:
+                return {"average": 0.0, "count": 0}
         """.trimIndent()
 }

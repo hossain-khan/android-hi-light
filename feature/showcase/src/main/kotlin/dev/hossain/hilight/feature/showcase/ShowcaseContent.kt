@@ -716,13 +716,13 @@ private fun StreamingReplaySection(
         // Live StreamingCodeBlock
         val displayCode =
             if (state.streamingCode.isEmpty()) {
-                "// Press 'Play Stream' above to start token simulation"
+                "# Press 'Play Stream' above to start token simulation"
             } else {
                 state.streamingCode
             }
         StreamingCodeBlock(
             code = displayCode,
-            language = "kotlin",
+            language = "python",
             appearanceSettings = state.appearanceSettings,
             highlightTheme = state.activeHighlightTheme,
         )
@@ -730,23 +730,23 @@ private fun StreamingReplaySection(
         // Action Buttons Row
         SampleActionsBar(
             sample =
-                ShowcaseSamples.kotlinSample.copy(
-                    title = "Streaming Fibonacci Sample",
+                ShowcaseSamples.pythonSample.copy(
+                    title = "Streaming Python Pipeline",
                     code = fullTargetCode,
                 ),
             onOpenInEditor = {
                 state.eventSink(
                     ShowcaseEvent.OpenInEditor(
                         code = fullTargetCode,
-                        language = "kotlin",
+                        language = "python",
                     ),
                 )
             },
             onSaveToNotebook = {
                 state.eventSink(
                     ShowcaseEvent.SaveToNotebook(
-                        ShowcaseSamples.kotlinSample.copy(
-                            title = "Streaming Fibonacci Sample",
+                        ShowcaseSamples.pythonSample.copy(
+                            title = "Streaming Python Pipeline",
                             code = fullTargetCode,
                         ),
                     ),
@@ -880,7 +880,7 @@ private fun ShowcaseContentPreview() {
                     selectedThemeId = "tomorrow-night",
                     activeHighlightTheme = HiLightThemeRegistry.resolveOrDefault("tomorrow-night", isDark = true),
                     availableSamples = ShowcaseSamples.allSamples,
-                    selectedSample = ShowcaseSamples.kotlinSample,
+                    selectedSample = ShowcaseSamples.pythonSample,
                     appearanceSettings = AppearanceSettings.Default,
                     streamingCode = ShowcaseSamples.streamingSample.take(120),
                     isStreamingActive = true,

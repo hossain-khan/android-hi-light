@@ -23,7 +23,7 @@ class ShowcasePresenterTest {
             presenterTestOf({ ShowcasePresenter(navigator, snippetRepo, settingsRepo) }) {
                 val state = awaitItem()
                 assertThat(state.selectedSection).isEqualTo(ShowcaseSection.THEMES)
-                assertThat(state.selectedSample.id).isEqualTo("kotlin")
+                assertThat(state.selectedSample.id).isEqualTo("python")
                 assertThat(state.availableThemes).isNotEmpty()
                 assertThat(state.availableSamples).isNotEmpty()
                 assertThat(state.isStreamingActive).isFalse()
