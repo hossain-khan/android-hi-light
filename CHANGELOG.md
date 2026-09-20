@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation
+- **Store Listing Accuracy Update**:
+  - Updated `store-listing.txt` to align with v0.14.0 features and capabilities.
+  - Replaced references to unbundled themes (Monokai, Nord, Solarized, Material Ocean) with the 8 actual bundled themes (Tomorrow, GitHub, Atom One, Dracula).
+  - Clarified AI coding assistant capabilities, distinguishing between the zero-configuration Cloudflare Workers AI demo and BYOK OpenRouter support.
+  - Corrected Gist features to reflect on-demand browsing, creation, editing, and snippet importing/exporting without claiming background sync or revision history.
+  - Added highlights for real-time language auto-detection and the interactive token streaming simulator.
+
 ## [0.14.0] - 2026-09-20
 
 ### Added
