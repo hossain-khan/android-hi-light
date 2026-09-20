@@ -138,4 +138,65 @@ class IntentParserTest {
         assertThat(result.title).isEqualTo("Custom Title")
         assertThat(result.language).isEqualTo("python")
     }
+
+    @Test
+    fun parse_actionSend_fencedCodeBlock_extractsLanguageAndStripsFence() {
+        val markdown =
+            """
+            Here is a snippet:
+            ```kotlin
+            fun hello() = "world"
+            ```
+            """.trimIndent()
+        val result =
+            IntentParser.parse(
+                action = "android.intent.action.SEND",
+                mimeType = "text/plain",
+                text = markdown,
+                fileName = null,
+                subject = "Shared Code",
+            )
+
+        assertThat(result.code).isEqualTo("fun hello() = \"world\"")
+        assertThat(result.language).isNull()
+        assertThat(result.detectedLanguage).isEqualTo("kotlin")
+    }
+
+    @Test
+    fun parse_actionSend_composeDsl_detectsKotlinLanguage() {
+        val composeCode =
+            """
+            HighlightThemeProvider(
+                lightHighlightTheme = rememberTomorrowLightTheme(),
+            ) {
+                var editorValue by remember { mutableStateOf("") }
+            }
+            """.trimIndent()
+        val result =
+            IntentParser.parse(
+                action = "android.intent.action.SEND",
+                mimeType = "text/plain",
+                text = composeCode,
+                fileName = null,
+                subject = null,
+            )
+
+        assertThat(result.language).isNull()
+        assertThat(result.detectedLanguage).isEqualTo("kotlin")
+    }
+
+    @Test
+    fun parse_actionSend_ambiguousPlaintext_detectedLanguageIsNull() {
+        val result =
+            IntentParser.parse(
+                action = "android.intent.action.SEND",
+                mimeType = "text/plain",
+                text = "Buy groceries today: milk, bread, eggs",
+                fileName = null,
+                subject = null,
+            )
+
+        assertThat(result.language).isNull()
+        assertThat(result.detectedLanguage).isNull()
+    }
 }

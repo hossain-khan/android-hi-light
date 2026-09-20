@@ -43,6 +43,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -51,11 +52,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.slack.circuit.codegen.annotations.CircuitInject
+import dev.hossain.highlight.ui.LocalHighlightTheme
+import dev.hossain.highlight.ui.rememberHighlightEngine
 import dev.hossain.hilight.core.designsystem.component.ExpressiveEmptyState
 import dev.hossain.hilight.core.designsystem.component.TagChip
 import dev.hossain.hilight.core.designsystem.component.TopicEmblem
@@ -67,6 +71,7 @@ import dev.hossain.hilight.core.designsystem.theme.DevicePreviews
 import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
 import dev.hossain.hilight.core.designsystem.theme.ThemePreviews
 import dev.hossain.hilight.core.export.SnippetExportBottomSheet
+import dev.hossain.hilight.core.highlight.detection.LanguageDetector
 import dev.hossain.hilight.core.highlight.ui.CodeBlock
 import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.model.Snippet
@@ -101,6 +106,19 @@ fun SnippetDetailContent(
     modifier: Modifier = Modifier,
 ) {
     val snippet = state.snippet
+    val isInspection = LocalInspectionMode.current
+    if (!isInspection && snippet != null && snippet.language == null && snippet.detectedLanguage == null) {
+        val engine = rememberHighlightEngine()
+        val highlightTheme = LocalHighlightTheme.current
+        LaunchedEffect(snippet.id, snippet.code) {
+            val detection = LanguageDetector.detectLanguage(engine, snippet.code, highlightTheme)
+            val detected = detection.language
+            if (detected != null && detection.confidence >= LanguageDetector.CONFIDENCE_THRESHOLD) {
+                state.eventSink(SnippetDetailEvent.LanguageAutoDetected(detected))
+            }
+        }
+    }
+
     var showExportSheet by remember { mutableStateOf(false) }
     var showOverflowMenu by remember { mutableStateOf(false) }
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
@@ -345,6 +363,21 @@ fun SnippetDetailContent(
                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                                     )
                                 }
+                            }
+                        }
+
+                        if (snippet.language == null && snippet.detectedLanguage != null) {
+                            Surface(
+                                shape = MaterialTheme.shapes.extraSmall,
+                                color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.7f),
+                                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                            ) {
+                                Text(
+                                    text = "Auto-detected",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Medium,
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                )
                             }
                         }
                     }
