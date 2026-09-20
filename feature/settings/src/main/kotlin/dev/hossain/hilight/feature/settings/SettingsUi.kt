@@ -314,50 +314,26 @@ private fun AppearanceSection(
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(
-                    text = "Syntax Highlight Themes",
+                    text = "Syntax Highlight Theme",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Select active syntax palettes for light and dark themes",
+                    text = "Paired syntax palette that adapts to light and dark modes",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
 
                 Spacer(modifier = Modifier.height(12.dp))
-                Text(
-                    text = "Light Theme",
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(modifier = Modifier.height(6.dp))
-                Row(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    HiLightThemeRegistry.lightThemes.forEach { descriptor ->
-                        FilterChip(
-                            selected = settings.lightThemeId == descriptor.id,
-                            onClick = { eventSink(SettingsEvent.SetLightThemeId(descriptor.id)) },
-                            label = { Text(descriptor.displayName) },
-                        )
-                    }
-                }
 
-                Spacer(modifier = Modifier.height(12.dp))
-                Text(
-                    text = "Dark Theme",
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(modifier = Modifier.height(6.dp))
+                val selectedSet =
+                    HiLightThemeRegistry.findThemeSetFor(
+                        lightThemeId = settings.lightThemeId,
+                        darkThemeId = settings.darkThemeId,
+                    )
+
                 Row(
                     modifier =
                         Modifier
@@ -365,11 +341,19 @@ private fun AppearanceSection(
                             .horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    HiLightThemeRegistry.darkThemes.forEach { descriptor ->
+                    HiLightThemeRegistry.themeSets.forEach { themeSet ->
+                        val isSelected = selectedSet?.id == themeSet.id
                         FilterChip(
-                            selected = settings.darkThemeId == descriptor.id,
-                            onClick = { eventSink(SettingsEvent.SetDarkThemeId(descriptor.id)) },
-                            label = { Text(descriptor.displayName) },
+                            selected = isSelected,
+                            onClick = {
+                                eventSink(
+                                    SettingsEvent.SetThemePair(
+                                        lightThemeId = themeSet.lightThemeId,
+                                        darkThemeId = themeSet.darkThemeId,
+                                    ),
+                                )
+                            },
+                            label = { Text(themeSet.displayName) },
                         )
                     }
                 }

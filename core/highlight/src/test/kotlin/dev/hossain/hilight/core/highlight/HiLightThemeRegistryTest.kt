@@ -90,4 +90,33 @@ class HiLightThemeRegistryTest {
         assertThat(HiLightThemeRegistry.lightThemes).isEqualTo(HighlightTheme.bundledLight)
         assertThat(HiLightThemeRegistry.darkThemes).isEqualTo(HighlightTheme.bundledDark)
     }
+
+    @Test
+    fun `themeSets define valid light and dark theme ids that resolve in registry`() {
+        assertThat(HiLightThemeRegistry.themeSets).isNotEmpty()
+        HiLightThemeRegistry.themeSets.forEach { set ->
+            assertThat(HiLightThemeRegistry.resolve(set.lightThemeId)).isNotNull()
+            assertThat(HiLightThemeRegistry.resolve(set.darkThemeId)).isNotNull()
+            assertThat(HiLightThemeRegistry.findDescriptor(set.lightThemeId)?.isDark).isFalse()
+            assertThat(HiLightThemeRegistry.findDescriptor(set.darkThemeId)?.isDark).isTrue()
+        }
+    }
+
+    @Test
+    fun `findThemeSetFor resolves exact match, legacy aliases, and fallbacks`() {
+        // Exact match
+        val tomorrow = HiLightThemeRegistry.findThemeSetFor("tomorrow", "tomorrow-night")
+        assertThat(tomorrow?.id).isEqualTo("tomorrow")
+
+        // Legacy aliases
+        val github = HiLightThemeRegistry.findThemeSetFor("github-light", "github-dark")
+        assertThat(github?.id).isEqualTo("github")
+
+        val dracula = HiLightThemeRegistry.findThemeSetFor("alucard-light", "dracula-dark")
+        assertThat(dracula?.id).isEqualTo("dracula")
+
+        // Partial match
+        val partial = HiLightThemeRegistry.findThemeSetFor("atom-one-light", "unknown-dark")
+        assertThat(partial?.id).isEqualTo("atom-one")
+    }
 }

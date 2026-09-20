@@ -51,6 +51,13 @@ fun SettingsPresenter(
                     coroutineScope.launch { settingsRepository.setDarkThemeId(event.themeId) }
                 }
 
+                is SettingsEvent.SetThemePair -> {
+                    coroutineScope.launch {
+                        settingsRepository.setLightThemeId(event.lightThemeId)
+                        settingsRepository.setDarkThemeId(event.darkThemeId)
+                    }
+                }
+
                 is SettingsEvent.SetFontSize -> {
                     coroutineScope.launch { settingsRepository.setFontSize(event.fontSize) }
                 }

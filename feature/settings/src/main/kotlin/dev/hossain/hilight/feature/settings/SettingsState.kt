@@ -19,6 +19,11 @@ sealed interface SettingsEvent : CircuitUiEvent {
         val themeId: String,
     ) : SettingsEvent
 
+    data class SetThemePair(
+        val lightThemeId: String,
+        val darkThemeId: String,
+    ) : SettingsEvent
+
     data class SetFontSize(
         val fontSize: Int,
     ) : SettingsEvent

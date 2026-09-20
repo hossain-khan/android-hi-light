@@ -10,6 +10,16 @@ import dev.hossain.highlight.engine.HighlightThemeDescriptor
 typealias HiLightThemeDescriptor = HighlightThemeDescriptor
 
 /**
+ * A paired syntax highlight theme set containing matched light and dark palette variants.
+ */
+data class HiLightThemeSet(
+    val id: String,
+    val displayName: String,
+    val lightThemeId: String,
+    val darkThemeId: String,
+)
+
+/**
  * Registry of available syntax highlighting themes in Snippet.
  *
  * Backed directly by compose-highlight's first-party [HighlightTheme.bundled],
@@ -37,6 +47,51 @@ object HiLightThemeRegistry {
      * Resolves a theme ID to its canonical upstream identifier.
      */
     fun canonicalId(id: String): String = legacyIdAliases[id] ?: id
+
+    /**
+     * Cohesive syntax highlight theme pairs (light and dark palettes).
+     */
+    val themeSets: List<HiLightThemeSet> =
+        listOf(
+            HiLightThemeSet(
+                id = "tomorrow",
+                displayName = "Tomorrow",
+                lightThemeId = "tomorrow",
+                darkThemeId = "tomorrow-night",
+            ),
+            HiLightThemeSet(
+                id = "github",
+                displayName = "GitHub",
+                lightThemeId = "github",
+                darkThemeId = "github-dark",
+            ),
+            HiLightThemeSet(
+                id = "atom-one",
+                displayName = "Atom One",
+                lightThemeId = "atom-one-light",
+                darkThemeId = "atom-one-dark",
+            ),
+            HiLightThemeSet(
+                id = "dracula",
+                displayName = "Dracula",
+                lightThemeId = "alucard",
+                darkThemeId = "dracula",
+            ),
+        )
+
+    /**
+     * Finds the closest matching theme set for the given light and dark theme IDs.
+     */
+    fun findThemeSetFor(
+        lightThemeId: String,
+        darkThemeId: String,
+    ): HiLightThemeSet? {
+        val canonicalLight = canonicalId(lightThemeId)
+        val canonicalDark = canonicalId(darkThemeId)
+        return themeSets.firstOrNull { it.lightThemeId == canonicalLight && it.darkThemeId == canonicalDark }
+            ?: themeSets.firstOrNull { it.lightThemeId == canonicalLight || it.darkThemeId == canonicalDark }
+            ?: themeSets.firstOrNull()
+    }
 
     /**
      * All bundled themes in canonical order. Backed by [HighlightTheme.bundled].

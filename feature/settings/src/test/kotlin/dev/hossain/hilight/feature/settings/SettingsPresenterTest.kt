@@ -73,6 +73,31 @@ class SettingsPresenterTest {
         }
 
     @Test
+    fun `setting theme pair updates both light and dark theme ids in repository`() =
+        runTest {
+            val repository = FakeSettingsRepository()
+            val gistRepository = FakeGistRepository()
+            val navigator = FakeNavigator(root = SettingsScreen)
+
+            presenterTestOf({ SettingsPresenter(navigator, repository, gistRepository, appVersionService) }) {
+                val initial = awaitItem()
+
+                initial.eventSink(
+                    SettingsEvent.SetThemePair(
+                        lightThemeId = "atom-one-light",
+                        darkThemeId = "atom-one-dark",
+                    ),
+                )
+                var latest = awaitItem()
+                if (latest.settings.lightThemeId != "atom-one-light" || latest.settings.darkThemeId != "atom-one-dark") {
+                    latest = awaitItem()
+                }
+                assertThat(latest.settings.lightThemeId).isEqualTo("atom-one-light")
+                assertThat(latest.settings.darkThemeId).isEqualTo("atom-one-dark")
+            }
+        }
+
+    @Test
     fun `setting font size updates repository`() =
         runTest {
             val repository = FakeSettingsRepository()
