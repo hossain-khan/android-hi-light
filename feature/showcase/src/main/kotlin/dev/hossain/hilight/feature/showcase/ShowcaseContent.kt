@@ -110,11 +110,21 @@ fun ShowcaseContent(
                 Column(modifier = Modifier.fillMaxWidth()) {
                     TopAppBar(
                         title = {
-                            Text(
-                                text = "Showcase",
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold,
-                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Icon(
+                                    painter = painterResource(DesignR.drawable.slideshow_24dp),
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                )
+                                Text(
+                                    text = "Showcase",
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                            }
                         },
                         navigationIcon = {
                             IconButton(onClick = { state.eventSink(ShowcaseEvent.NavigateUp) }) {
