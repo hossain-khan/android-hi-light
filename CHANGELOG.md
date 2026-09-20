@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-09-20
+
 ### Added
 - **Automatic Language Detection & Selection**:
   - Implemented real-time language auto-detection in `SnippetDetailScreen` and `SnippetEditorScreen` powered by `compose-highlight`'s `HighlightEngine.highlightAuto` and `LanguageDetector`. When viewing unassigned or shared code, the engine detects the language, immediately applies syntax highlighting, persists `detectedLanguage` to the database, and displays an "Auto-detected" badge.

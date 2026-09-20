@@ -1,0 +1,6 @@
+Snippet v0.13.0:
+
+• Auto-Language Detection: Real-time syntax detection powered by compose-highlight for shared code and unassigned snippets
+• Detail Layout Redesign: Clean two-tier metadata header with responsive badge layout and inline auto-detection pill
+• List Card Improvements: Accurate language badges, origin pills (Shared, Imported, AI, Web), and clean preview cards
+• Performance & Stability: Enhanced syntax highlighting resilience across all 190+ supported languages
