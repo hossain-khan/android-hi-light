@@ -20,6 +20,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Refined `EmptyStateView`'s hero card description to encourage reviewing and verifying AI-generated code before running.
 
 ### Fixed
+- **Hide Navigation Bar on Secondary and Detail Screens (Issue #42)**:
+  - Enforced Material 3 navigation best practices by hiding the bottom navigation bar and navigation suite (`layoutType = NavigationSuiteType.None`) when navigating into secondary, detail, editor, showcase, or settings screens.
+  - Preserved the navigation suite exclusively for root top-level destinations (`SnippetListScreen`, `ChatScreen`, `GistListScreen`) at stack depth 1, reclaiming 80–104 dp of vertical screen space on content-heavy screens.
+  - Added unit test suite `NavigationSuiteHelperTest` covering top-level destinations, deep-linked screens, stack depths, and IME visibility.
 - **Language Picker Sheet Keyboard Occlusion (Issue #30)**:
   - Applied `Modifier.imePadding()` to `ModalBottomSheet` and `weight(1f, fill = false)` to the language `LazyColumn` in `LanguagePickerSheet` so the bottom sheet and filtered search results adaptively position and scroll above the software keyboard.
   - Added keyboard dismissal and focus clearing in `SnippetEditorUi` upon opening the language picker to prevent background editor inputs from keeping the keyboard active over the modal sheet.
