@@ -15,7 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     - `StreamingSyntaxHighlightedCode`: Progressive token streaming with debounced background parsing.
     - `SyntaxHighlightedTextEditor`: Live editable input field with real-time syntax coloring and keyboard IME consideration.
   - Embedded one-tap copyable Gradle dependency coordinate (`dev.hossain:compose-highlight:0.37.0`) and ready-to-use Compose integration snippets.
-  - Built-in parameter dictionary explaining key arguments (`code`, `language`, `theme`, `debounceMs`, `minThrottleMs`, `horizontalScrollState`).
+  - Built-in parameter dictionary explaining key arguments (`code`, `language`, `theme`, `debounceMs`, `minThrottleMs`, `triggerOnNewline`, `keyboardOptions`, `tabKeyInterceptionEnabled`, `horizontalScrollState`).
+  - Cross-referenced and aligned code snippets, parameter dictionaries, and official documentation deep links with the official `android-compose-highlight` reference documentation.
   - Robust soft keyboard and IME inset handling (`Modifier.imePadding()`, height constraints, and focus/keyboard clearing on tab changes and dismissal).
 
 ### Documentation
