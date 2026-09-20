@@ -23,6 +23,8 @@ import dev.hossain.hilight.core.designsystem.theme.ThemePreviews
 fun LanguageChip(
     language: String,
     modifier: Modifier = Modifier,
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHighest,
+    contentColor: Color = MaterialTheme.colorScheme.primary,
     onClick: (() -> Unit)? = null,
 ) {
     if (language.isBlank()) return
@@ -30,7 +32,7 @@ fun LanguageChip(
     Surface(
         modifier = modifier,
         shape = MaterialTheme.shapes.small,
-        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        color = containerColor,
         onClick = onClick ?: {},
         enabled = onClick != null,
     ) {
@@ -39,7 +41,7 @@ fun LanguageChip(
             style = MaterialTheme.typography.labelSmall,
             fontFamily = FontFamily.Monospace,
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary,
+            color = contentColor,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
         )
     }

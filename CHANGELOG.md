@@ -20,6 +20,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Refined `EmptyStateView`'s hero card description to encourage reviewing and verifying AI-generated code before running.
 
 ### Fixed
+- **CodeBlock & Export Card Language Chip Styling Disconnect**:
+  - Added `HighlightTheme.isDarkTheme()` luminance detection to dynamically determine whether a code highlighting theme is light or dark.
+  - Synchronized `LanguageChip` container and label colors in `CodeBlock` and `StreamingCodeBlock` by scoping internal block content within `HiLightTheme(darkTheme = isThemeDark, dynamicColor = false)`.
+  - Updated `ExportableSnippetCard` to adapt window header text, window border contrast, and `LanguageChip` to match the luminance of the resolved code theme, ensuring crisp legibility and preventing visual disconnects when exporting light-themed snippets in dark mode or vice versa.
 - **Language Picker Sheet Keyboard Occlusion (Issue #30)**:
   - Applied `Modifier.imePadding()` to `ModalBottomSheet` and `weight(1f, fill = false)` to the language `LazyColumn` in `LanguagePickerSheet` so the bottom sheet and filtered search results adaptively position and scroll above the software keyboard.
   - Added keyboard dismissal and focus clearing in `SnippetEditorUi` upon opening the language picker to prevent background editor inputs from keeping the keyboard active over the modal sheet.

@@ -33,9 +33,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.hossain.hilight.core.designsystem.component.LanguageChip
+import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
 import dev.hossain.hilight.core.designsystem.theme.MonospaceCodeStyle
 import dev.hossain.hilight.core.highlight.provider.LocalAppearanceSettings
 import dev.hossain.hilight.core.highlight.theme.HiLightThemeRegistry
+import dev.hossain.hilight.core.highlight.theme.isDarkTheme
 import dev.hossain.hilight.core.highlight.ui.CodeBlock
 import dev.hossain.hilight.core.model.AppearanceSettings
 
@@ -156,6 +158,7 @@ fun ExportableSnippetCard(
         remember(config.themeId) {
             HiLightThemeRegistry.resolveOrDefault(config.themeId, isDark = true)
         }
+    val isThemeDark = remember(resolvedTheme) { resolvedTheme.isDarkTheme() }
 
     val effectiveAppearanceSettings =
         remember(config.showLineNumbers, appearanceSettings) {
@@ -169,135 +172,137 @@ fun ExportableSnippetCard(
     val showContainer = config.showTitleBar
     val cardShape = RoundedCornerShape(16.dp)
 
-    // Outer container (gradient or transparent)
-    val outerModifier =
-        if (config.background.isTransparent) {
-            modifier.padding(config.paddingDp.dp)
-        } else {
-            modifier
-                .background(
-                    brush = config.background.brush,
-                    shape = RoundedCornerShape(24.dp),
-                ).padding(config.paddingDp.dp)
-        }
+    HiLightTheme(darkTheme = isThemeDark, dynamicColor = false) {
+        // Outer container (gradient or transparent)
+        val outerModifier =
+            if (config.background.isTransparent) {
+                modifier.padding(config.paddingDp.dp)
+            } else {
+                modifier
+                    .background(
+                        brush = config.background.brush,
+                        shape = RoundedCornerShape(24.dp),
+                    ).padding(config.paddingDp.dp)
+            }
 
-    Box(
-        modifier = outerModifier,
-    ) {
-        if (showContainer) {
-            // Inner card with window frame and code
-            Card(
-                shape = cardShape,
-                colors =
-                    CardDefaults.cardColors(
-                        containerColor = resolvedTheme.backgroundColor,
-                    ),
-                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.12f)),
-                elevation = CardDefaults.cardElevation(defaultElevation = 16.dp),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Column(
+        Box(
+            modifier = outerModifier,
+        ) {
+            if (showContainer) {
+                // Inner card with window frame and code
+                Card(
+                    shape = cardShape,
+                    colors =
+                        CardDefaults.cardColors(
+                            containerColor = resolvedTheme.backgroundColor,
+                        ),
+                    border = BorderStroke(1.dp, if (isThemeDark) Color.White.copy(alpha = 0.12f) else Color.Black.copy(alpha = 0.08f)),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 16.dp),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    // Window title bar
-                    if (config.showTitleBar && (config.showWindowControls || (config.showTitle && !title.isNullOrBlank()))) {
-                        Box(
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 14.dp, vertical = 12.dp),
-                        ) {
-                            // Left: Window dots
-                            if (config.showWindowControls) {
-                                Row(
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.align(Alignment.CenterStart),
-                                ) {
-                                    Box(
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        // Window title bar
+                        if (config.showTitleBar && (config.showWindowControls || (config.showTitle && !title.isNullOrBlank()))) {
+                            Box(
+                                modifier =
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                            ) {
+                                // Left: Window dots
+                                if (config.showWindowControls) {
+                                    Row(
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier.align(Alignment.CenterStart),
+                                    ) {
+                                        Box(
+                                            modifier =
+                                                Modifier
+                                                    .size(10.dp)
+                                                    .clip(CircleShape)
+                                                    .background(DOT_RED),
+                                        )
+                                        Box(
+                                            modifier =
+                                                Modifier
+                                                    .size(10.dp)
+                                                    .clip(CircleShape)
+                                                    .background(DOT_YELLOW),
+                                        )
+                                        Box(
+                                            modifier =
+                                                Modifier
+                                                    .size(10.dp)
+                                                    .clip(CircleShape)
+                                                    .background(DOT_GREEN),
+                                        )
+                                    }
+                                }
+
+                                // Center: Perfectly centered Title
+                                if (config.showTitle && !title.isNullOrBlank()) {
+                                    Text(
+                                        text = title,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = if (isThemeDark) Color.White.copy(alpha = 0.75f) else Color.Black.copy(alpha = 0.75f),
+                                        fontWeight = FontWeight.Medium,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
                                         modifier =
                                             Modifier
-                                                .size(10.dp)
-                                                .clip(CircleShape)
-                                                .background(DOT_RED),
-                                    )
-                                    Box(
-                                        modifier =
-                                            Modifier
-                                                .size(10.dp)
-                                                .clip(CircleShape)
-                                                .background(DOT_YELLOW),
-                                    )
-                                    Box(
-                                        modifier =
-                                            Modifier
-                                                .size(10.dp)
-                                                .clip(CircleShape)
-                                                .background(DOT_GREEN),
+                                                .align(Alignment.Center)
+                                                .padding(horizontal = 48.dp),
                                     )
                                 }
                             }
-
-                            // Center: Perfectly centered Title
-                            if (config.showTitle && !title.isNullOrBlank()) {
-                                Text(
-                                    text = title,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = Color.White.copy(alpha = 0.75f),
-                                    fontWeight = FontWeight.Medium,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier =
-                                        Modifier
-                                            .align(Alignment.Center)
-                                            .padding(horizontal = 48.dp),
-                                )
-                            }
                         }
-                    }
 
-                    // Syntax-highlighted code block seamlessly attached to the title bar
+                        // Syntax-highlighted code block seamlessly attached to the title bar
+                        CodeBlock(
+                            code = code,
+                            language = language,
+                            appearanceSettings = effectiveAppearanceSettings,
+                            highlightTheme = resolvedTheme,
+                            prebuiltHighlight = prebuiltHighlight,
+                            shape =
+                                if (config.showTitleBar) {
+                                    RoundedCornerShape(
+                                        topStart = 0.dp,
+                                        topEnd = 0.dp,
+                                        bottomStart = 16.dp,
+                                        bottomEnd = 16.dp,
+                                    )
+                                } else {
+                                    cardShape
+                                },
+                            showLanguage = config.showLanguage,
+                            showCopyButton = false,
+                        )
+                    }
+                }
+            } else {
+                // Containerless: CodeBlock sits directly on the canvas with smooth cardShape and drop shadow
+                Box(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .shadow(16.dp, cardShape, clip = false),
+                ) {
                     CodeBlock(
                         code = code,
                         language = language,
                         appearanceSettings = effectiveAppearanceSettings,
                         highlightTheme = resolvedTheme,
                         prebuiltHighlight = prebuiltHighlight,
-                        shape =
-                            if (config.showTitleBar) {
-                                RoundedCornerShape(
-                                    topStart = 0.dp,
-                                    topEnd = 0.dp,
-                                    bottomStart = 16.dp,
-                                    bottomEnd = 16.dp,
-                                )
-                            } else {
-                                cardShape
-                            },
+                        shape = cardShape,
                         showLanguage = config.showLanguage,
                         showCopyButton = false,
+                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
-            }
-        } else {
-            // Containerless: CodeBlock sits directly on the canvas with smooth cardShape and drop shadow
-            Box(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .shadow(16.dp, cardShape, clip = false),
-            ) {
-                CodeBlock(
-                    code = code,
-                    language = language,
-                    appearanceSettings = effectiveAppearanceSettings,
-                    highlightTheme = resolvedTheme,
-                    prebuiltHighlight = prebuiltHighlight,
-                    shape = cardShape,
-                    showLanguage = config.showLanguage,
-                    showCopyButton = false,
-                    modifier = Modifier.fillMaxWidth(),
-                )
             }
         }
     }

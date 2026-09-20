@@ -5,6 +5,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -52,9 +53,12 @@ import dev.hossain.highlight.ui.LocalHighlightTheme
 import dev.hossain.highlight.ui.StreamingSyntaxHighlightedCode
 import dev.hossain.highlight.ui.StreamingSyntaxHighlightedCodeDefaults
 import dev.hossain.hilight.core.designsystem.component.LanguageChip
+import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
 import dev.hossain.hilight.core.designsystem.theme.MonospaceCodeStyle
 import dev.hossain.hilight.core.designsystem.theme.resolveMonospaceFontFamily
 import dev.hossain.hilight.core.highlight.provider.LocalAppearanceSettings
+import dev.hossain.hilight.core.highlight.theme.HiLightThemeRegistry
+import dev.hossain.hilight.core.highlight.theme.isDarkTheme
 import dev.hossain.hilight.core.model.AppearanceSettings
 import kotlinx.coroutines.launch
 
@@ -72,6 +76,56 @@ import kotlinx.coroutines.launch
 )
 @Composable
 fun StreamingCodeBlock(
+    code: String,
+    language: String,
+    modifier: Modifier = Modifier,
+    appearanceSettings: AppearanceSettings = LocalAppearanceSettings.current,
+    highlightTheme: HighlightTheme? = null,
+    debounceMs: Long = StreamingSyntaxHighlightedCodeDefaults.DEBOUNCE_MS,
+    triggerOnNewline: Boolean = true,
+    minThrottleMs: Long = StreamingSyntaxHighlightedCodeDefaults.MIN_THROTTLE_MS,
+    isDegradedOverride: Boolean = false,
+    onCopyClick: ((String) -> Unit)? = null,
+    onLanguageClick: (() -> Unit)? = null,
+    onHighlightComplete: ((HighlightResult) -> Unit)? = null,
+    onError: ((HighlightException) -> Unit)? = null,
+) {
+    val isSystemDark = isSystemInDarkTheme()
+    val isThemeDark =
+        remember(highlightTheme, appearanceSettings, isSystemDark) {
+            if (highlightTheme != null) {
+                highlightTheme.isDarkTheme()
+            } else {
+                val themeId = if (isSystemDark) appearanceSettings.darkThemeId else appearanceSettings.lightThemeId
+                HiLightThemeRegistry.resolveOrDefault(themeId, isSystemDark).isDarkTheme()
+            }
+        }
+
+    HiLightTheme(darkTheme = isThemeDark, dynamicColor = false) {
+        StreamingCodeBlockContent(
+            code = code,
+            language = language,
+            modifier = modifier,
+            appearanceSettings = appearanceSettings,
+            highlightTheme = highlightTheme,
+            debounceMs = debounceMs,
+            triggerOnNewline = triggerOnNewline,
+            minThrottleMs = minThrottleMs,
+            isDegradedOverride = isDegradedOverride,
+            onCopyClick = onCopyClick,
+            onLanguageClick = onLanguageClick,
+            onHighlightComplete = onHighlightComplete,
+            onError = onError,
+        )
+    }
+}
+
+@OptIn(
+    ExperimentalMaterial3ExpressiveApi::class,
+    dev.hossain.highlight.ui.ExperimentalHighlightApi::class,
+)
+@Composable
+private fun StreamingCodeBlockContent(
     code: String,
     language: String,
     modifier: Modifier = Modifier,

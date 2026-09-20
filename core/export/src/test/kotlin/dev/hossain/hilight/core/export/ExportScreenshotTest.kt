@@ -215,4 +215,37 @@ class ExportScreenshotTest {
         }
         composeTestRule.onRoot().captureRoboImage("src/test/screenshots/export_card_transparent_kotlin.png")
     }
+
+    @Test
+    fun exportCard_breeze_light_tomorrow_python() {
+        composeTestRule.setContent {
+            // Ambient theme is dark, but the exported snippet uses a light theme (Tomorrow)
+            HiLightTheme(darkTheme = true, dynamicColor = false) {
+                Box(modifier = Modifier.padding(16.dp)) {
+                    ExportableSnippetCard(
+                        code =
+                            """
+                            class Status(Enum):
+                                ACTIVE = "active"
+                                PAUSED = "paused"
+                            """.trimIndent(),
+                        language = "python",
+                        title = "status.py",
+                        config =
+                            ExportConfig(
+                                background = ExportBackground.BREEZE,
+                                themeId = "tomorrow",
+                                paddingDp = 24,
+                                showLineNumbers = true,
+                                showTitleBar = true,
+                                showWindowControls = true,
+                                showTitle = true,
+                                showLanguage = true,
+                            ),
+                    )
+                }
+            }
+        }
+        composeTestRule.onRoot().captureRoboImage("src/test/screenshots/export_card_breeze_light_tomorrow_python.png")
+    }
 }
