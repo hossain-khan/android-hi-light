@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Showcase Top App Bar Branding**:
+  - Added `slideshow_24dp` vector icon in front of the "Showcase" title in `ShowcaseContent`'s top app bar, accented with the primary theme color.
 - **Library Public Composable API Recipes (Issue #46)**:
   - Added dedicated **API Recipes** bottom sheet (`ShowcaseApiRecipesSheet`) in `:feature:showcase` accessible from the top app bar `code_24dp` action icon and hero card action button.
   - Showcases all 3 public composables provided by `dev.hossain:compose-highlight` with live interactive demos and copyable recipes:
