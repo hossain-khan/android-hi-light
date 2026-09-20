@@ -2,7 +2,7 @@
 GOOGLE PLAY STORE LISTING — SNIPPET
 ================================================================================
 Package Name: dev.hossain.codesnippet
-Target Version: 0.9.0 (versionCode 9)
+Target Version: 0.14.0 (versionCode 14)
 Language: English (United States) (en-US)
 
 
@@ -28,14 +28,15 @@ FULL DESCRIPTION (Max 4,000 characters)
 --------------------------------------------------------------------------------
 Snippet is a personal code notebook for Android that serves as the official demonstration showcase for compose-highlight (dev.hossain:compose-highlight), a syntax highlighting library for Jetpack Compose.
 
-Built for developers, Snippet lets you explore syntax highlighting themes on mobile while serving as a fast, offline-first tool for keeping code snippets, syncing GitHub Gists, and sharing code images.
+Built for developers, Snippet lets you explore syntax highlighting themes on mobile while serving as a fast, offline-first tool for keeping code snippets, managing GitHub Gists, and sharing code images.
 
 
 COMPOSE-HIGHLIGHT SHOWCASE
 
-• Live Syntax Highlighting: See compose-highlight render syntax across Kotlin, Java, Rust, Python, TypeScript, Go, Swift, C/C++, SQL, JSON, YAML, Markdown, and more.
-• Theme Gallery: Preview popular editor color themes including Dracula, Monokai, GitHub Dark/Light, Nord, Solarized, and Material Ocean with full dark and light mode support.
-• Performance: Test real-time highlighting during typing and smooth scrolling on large code blocks.
+• Live Syntax Highlighting: See compose-highlight render syntax across 190+ supported languages including Kotlin, Java, Rust, Python, TypeScript, Go, Swift, C/C++, SQL, JSON, YAML, and Markdown.
+• Real-Time Language Auto-Detection: Automatically detects programming languages and applies matching syntax highlighting to shared or unassigned code snippets.
+• Theme Gallery: Preview 8 bundled editor themes with paired light and dark palettes: Tomorrow, GitHub, Atom One, and Dracula.
+• Streaming Simulator: Benchmark live token streaming with real-time character throughput readouts and progress indicators.
 • Styled Code Cards: Export high-resolution code images with customizable padding, gradient backgrounds, and window controls (Carbon / Ray.so style).
 
 
@@ -43,9 +44,9 @@ NOTEBOOK & UTILITY FEATURES
 
 • Offline-First Storage: Keep snippets organized locally with tags and language metadata.
 • Instant Search: Fast full-text search powered by SQLite Room and FTS4.
-• GitHub Gists Sync: Connect your GitHub Personal Access Token to browse multi-file Gists, view revisions, and import or export snippets.
-• AI Assistant (BYOK): Optional code assistant for explaining syntax or generating snippets using your own API key (Cloudflare Workers AI or OpenRouter).
-• System Share Target: Send code to Snippet from any browser or app via the Android share sheet.
+• GitHub Gist Integration: Connect your GitHub Personal Access Token to browse multi-file Gists, create or edit gists, and import or export snippets.
+• AI Coding Assistant: Built-in demo powered by Cloudflare Workers AI (zero configuration needed), with optional Bring-Your-Own-Key (BYOK) support for OpenRouter.
+• System Share Target: Send code to Snippet from any browser or app via the Android share sheet with automatic code extraction.
 
 
 PRIVACY & DATA SAFETY
