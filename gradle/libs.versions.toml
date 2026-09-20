@@ -6,11 +6,11 @@ targetSdk = "37"
 minSdk = "24"
 
 composeHighlight = "0.37.0"
-room = "2.7.0"
+room = "2.8.5"
 truth = "1.4.5"
-turbine = "1.2.0"
-androidxTestRunner = "1.6.2"
-androidxTestCore = "1.6.1"
+turbine = "1.2.1"
+androidxTestRunner = "1.7.0"
+androidxTestCore = "1.7.0"
 
 activityCompose = "1.13.0"
 # https://developer.android.com/build/releases/gradle-plugin
@@ -24,7 +24,7 @@ coreKtx = "1.19.0"
 # https://github.com/Kotlin/kotlinx.coroutines/releases
 kotlinxCoroutines = "1.11.0"
 espressoCore = "3.7.0"
-googleFonts = "1.12.0"
+googleFonts = "1.12.1"
 junit = "4.13.2"
 junitVersion = "1.3.0"
 
@@ -58,13 +58,13 @@ datastore = "1.2.1"
 koverPlugin = "0.9.9"
 
 # Roborazzi & Robolectric
-roborazzi = "1.73.0"
-robolectric = "4.16.1"
+roborazzi = "1.74.0"
+robolectric = "4.17"
 androidxWebkit = "1.17.0"
 markdownRenderer = "0.45.0"
 androidxBenchmark = "1.5.0"
 androidxProfileinstaller = "1.4.1"
-androidxUiautomator = "2.3.0"
+androidxUiautomator = "2.4.0"
 
 
 
@@ -176,10 +176,9 @@ hilight-jvm-library = { id = "hilight.jvm.library" }
 hilight-android-room = { id = "hilight.android.room" }
 
 android-application = { id = "com.android.application", version.ref = "agp" }
-android-library = { id = "com.android.library", version.ref = "agp" }
 android-test = { id = "com.android.test", version.ref = "agp" }
 androidx-baselineprofile = { id = "androidx.baselineprofile", version.ref = "androidxBenchmark" }
-kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+
 # kotlin-android plugin is no longer needed with AGP 9.1+ (built-in Kotlin support)
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-parcelize = { id = "org.jetbrains.kotlin.plugin.parcelize", version.ref = "kotlin" }
