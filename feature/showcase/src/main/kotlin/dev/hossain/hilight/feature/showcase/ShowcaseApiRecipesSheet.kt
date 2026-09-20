@@ -59,8 +59,6 @@ import dev.hossain.hilight.feature.showcase.model.ShowcaseSamples
 import kotlinx.coroutines.launch
 import dev.hossain.hilight.core.designsystem.R as DesignR
 
-private const val COMPOSE_HIGHLIGHT_DOCS_URL = "https://hossain-khan.github.io/android-compose-highlight/"
-
 /**
  * Modal bottom sheet displaying the three public composables of `dev.hossain:compose-highlight`:
  * - [dev.hossain.highlight.ui.SyntaxHighlightedCode]
@@ -367,9 +365,9 @@ internal fun ShowcaseApiRecipesSheetContent(
             }
         }
 
-        // Full Documentation Link
+        // Full Documentation Link to current recipe's specific page
         OutlinedButton(
-            onClick = { uriHandler.openUri(COMPOSE_HIGHLIGHT_DOCS_URL) },
+            onClick = { uriHandler.openUri(currentRecipe.docsUrl) },
             modifier = Modifier.fillMaxWidth(),
         ) {
             Icon(
@@ -378,7 +376,7 @@ internal fun ShowcaseApiRecipesSheetContent(
                 modifier = Modifier.size(16.dp),
             )
             Spacer(modifier = Modifier.width(8.dp))
-            Text("View Full API Reference", style = MaterialTheme.typography.labelMedium)
+            Text("View ${currentRecipe.id.composableName} Docs", style = MaterialTheme.typography.labelMedium)
         }
 
         Spacer(modifier = Modifier.height(16.dp))
