@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Replaced unicode emoji indicators (🌙/☀️) in showcase syntax theme filter chips with vector icons (`dark_mode_24dp` and `light_mode_24dp`) from `:core:designsystem`.
 - **Upstream compose-highlight 0.37.0 Integration (Issues #21, #22)**:
   - Upgraded `dev.hossain:compose-highlight` from `0.36.0` to `0.37.0`.
   - Replaced custom theme registry in `HiLightThemeRegistry` with upstream first-party `HighlightTheme.bundled`, `bundledLight`, `bundledDark`, and `HighlightThemeDescriptor`, maintaining backward compatibility for legacy persisted IDs (`github-light`, `dracula-dark`, `alucard-light`).

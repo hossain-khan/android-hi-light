@@ -48,6 +48,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -65,6 +66,7 @@ import dev.hossain.hilight.core.screens.ShowcaseScreen
 import dev.hossain.hilight.feature.showcase.model.ShowcaseSample
 import dev.hossain.hilight.feature.showcase.model.ShowcaseSamples
 import dev.zacsweers.metro.AppScope
+import dev.hossain.hilight.core.designsystem.R as DesignR
 
 private const val GITHUB_URL = "https://github.com/hossain-khan/android-compose-highlight"
 private const val LIBRARY_DOCS_URL = "https://hossain-khan.github.io/android-compose-highlight/"
@@ -306,9 +308,23 @@ private fun ThemeGallerySection(
                 FilterChip(
                     selected = isSelected,
                     onClick = { state.eventSink(ShowcaseEvent.SelectTheme(theme.id)) },
+                    leadingIcon = {
+                        Icon(
+                            painter =
+                                painterResource(
+                                    if (theme.isDark) {
+                                        DesignR.drawable.dark_mode_24dp
+                                    } else {
+                                        DesignR.drawable.light_mode_24dp
+                                    },
+                                ),
+                            contentDescription = null,
+                            modifier = Modifier.size(FilterChipDefaults.IconSize),
+                        )
+                    },
                     label = {
                         Text(
-                            text = "${theme.displayName} ${if (theme.isDark) "🌙" else "☀️"}",
+                            text = theme.displayName,
                             style = MaterialTheme.typography.labelMedium,
                         )
                     },
