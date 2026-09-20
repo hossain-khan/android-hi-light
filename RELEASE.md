@@ -154,18 +154,19 @@ Once the GitHub release is published, GitHub Actions automatically executes the 
 
 ---
 
-### 9. Google Play Console Upload
+### 9. Google Play Console Upload & Release Verification
 1. Download the signed release `.aab` bundle directly from the published GitHub release:
    ```bash
-   gh release download 0.10.0 -p "*.aab"
+   gh release download <tag> -p "*.aab"
    ```
-   *(Or download `app-v0.10.0.aab` directly from the release page on GitHub).*
+   *(Or download `app-v<version>.aab` directly from the release page on GitHub).*
 2. Log in to the [Google Play Console](https://play.google.com/console).
 3. Select **Snippet** (`dev.hossain.codesnippet`).
-4. Navigate to **Release > Internal testing** (or **Closed testing** / **Production**).
-5. Create a new release and drag & drop the downloaded `app-v0.10.0.aab`.
+4. Navigate to **Release > Production** (or **Internal testing** / **Closed testing**).
+5. Create a new release and drag & drop the downloaded `app-v<version>.aab`.
 6. Enter user-facing release notes extracted from `CHANGELOG.md`.
 7. Review and roll out release.
+8. **Live Store Verification:** Once Google Play completes review and publication, verify the live listing, screenshots, and installed app update on the [Google Play Store](https://play.google.com/store/apps/details?id=dev.hossain.codesnippet).
 
 ---
 

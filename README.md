@@ -4,7 +4,7 @@
 
 **A personal code notebook for Android and the flagship demonstration showcase for [`dev.hossain:compose-highlight`](https://github.com/hossain-khan/android-compose-highlight).**
 
-[Website](https://liquidlabs.ca/android/snippet/) • [Privacy](https://liquidlabs.ca/android/snippet/privacy.html) • [Terms](https://liquidlabs.ca/android/snippet/terms-of-service.html) • [Features](project-resources/docs/FEATURES.md) • [Developer Guide](project-resources/docs/DEV-GUIDE.md) • [Google Play Listing](project-resources/google-play/README.md)
+[Website](https://liquidlabs.ca/android/snippet/) • [Privacy](https://liquidlabs.ca/android/snippet/privacy.html) • [Terms](https://liquidlabs.ca/android/snippet/terms-of-service.html) • [Features](project-resources/docs/FEATURES.md) • [Developer Guide](project-resources/docs/DEV-GUIDE.md)
 
 </div>
 
