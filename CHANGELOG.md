@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-09-20
+
 ### Added
 - **Showcase Top App Bar Branding**:
   - Added `slideshow_24dp` vector icon in front of the "Showcase" title in `ShowcaseContent`'s top app bar, accented with the primary theme color.
