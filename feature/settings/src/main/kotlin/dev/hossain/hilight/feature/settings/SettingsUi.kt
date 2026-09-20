@@ -205,6 +205,44 @@ private fun AppearanceSection(
             color = MaterialTheme.colorScheme.primary,
         )
 
+        // Live Code Preview Hero
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "Live Code Preview",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Surface(
+                    shape = MaterialTheme.shapes.extraSmall,
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                ) {
+                    Text(
+                        text = "PREVIEW",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                    )
+                }
+            }
+            CodeBlock(
+                code = PREVIEW_CODE_SAMPLE,
+                language = "kotlin",
+                appearanceSettings = settings,
+                prebuiltHighlight = prebuiltHighlightSeam,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+
         // Theme Mode Selector
         Card(
             modifier = Modifier.fillMaxWidth(),
@@ -412,26 +450,6 @@ private fun AppearanceSection(
                     )
                 }
             }
-        }
-
-        // Live Preview
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Text(
-                text = "Live Code Preview",
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            CodeBlock(
-                code = PREVIEW_CODE_SAMPLE,
-                language = "kotlin",
-                appearanceSettings = settings,
-                prebuiltHighlight = prebuiltHighlightSeam,
-                modifier = Modifier.fillMaxWidth(),
-            )
         }
     }
 }
