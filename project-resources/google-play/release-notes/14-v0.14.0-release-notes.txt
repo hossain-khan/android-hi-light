@@ -1,0 +1,6 @@
+Snippet v0.14.0:
+
+• Showcase Modernization: Pinned navigation tabs, fluid animated transitions, expressive hero cards, and Python showcase pipeline
+• Full-Screen Immersion: Bottom navigation bar now hides on detail, editor, and settings screens for more vertical code space
+• AI Chat Experience: Added verification notice and improved back navigation from active conversations
+• Editor & Input Polish: Enhanced keyboard handling with proper IME padding and save action icons

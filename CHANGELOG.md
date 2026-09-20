@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-09-20
+
 ### Added
 - **Showcase Screen Modernization & Polish (Issue #39)**:
   - **Pinned Navigation Tabs**: Pinned `PrimaryTabRow` inside the top bar surface below `TopAppBar`, keeping section navigation tabs accessible at all times without scrolling back to the top of long code samples or theme palettes.
