@@ -78,7 +78,6 @@ import dev.hossain.hilight.feature.showcase.model.ShowcaseSamples
 import dev.zacsweers.metro.AppScope
 import dev.hossain.hilight.core.designsystem.R as DesignR
 
-private const val GITHUB_URL = "https://github.com/hossain-khan/android-compose-highlight"
 private const val LIBRARY_DOCS_URL = "https://hossain-khan.github.io/android-compose-highlight/"
 private const val LIBRARY_VERSION = "0.37.0"
 
@@ -199,7 +198,6 @@ fun ShowcaseContent(
                 ) {
                     // Hero Card crediting compose-highlight
                     ShowcaseHeroCard(
-                        onOpenGitHub = { uriHandler.openUri(GITHUB_URL) },
                         onOpenLibDocs = { uriHandler.openUri(LIBRARY_DOCS_URL) },
                         onOpenApiRecipes = { state.eventSink(ShowcaseEvent.SetApiRecipesSheetVisible(true)) },
                     )
@@ -255,7 +253,6 @@ fun ShowcaseContent(
 
 @Composable
 private fun ShowcaseHeroCard(
-    onOpenGitHub: () -> Unit,
     onOpenLibDocs: () -> Unit,
     onOpenApiRecipes: () -> Unit,
     modifier: Modifier = Modifier,
@@ -340,7 +337,7 @@ private fun ShowcaseHeroCard(
                 ) {
                     Button(
                         onClick = onOpenApiRecipes,
-                        modifier = Modifier.weight(1.1f),
+                        modifier = Modifier.weight(1f),
                     ) {
                         Icon(
                             painter = painterResource(DesignR.drawable.code_24dp),
@@ -351,20 +348,8 @@ private fun ShowcaseHeroCard(
                         Text("API Recipes", style = MaterialTheme.typography.labelMedium)
                     }
                     OutlinedButton(
-                        onClick = onOpenGitHub,
-                        modifier = Modifier.weight(0.9f),
-                    ) {
-                        Icon(
-                            painter = painterResource(DesignR.drawable.ic_github_gist_24dp),
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp),
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text("GitHub", style = MaterialTheme.typography.labelMedium)
-                    }
-                    OutlinedButton(
                         onClick = onOpenLibDocs,
-                        modifier = Modifier.weight(0.9f),
+                        modifier = Modifier.weight(1f),
                     ) {
                         Icon(
                             painter = painterResource(DesignR.drawable.book_ribbon_24dp),
@@ -372,7 +357,7 @@ private fun ShowcaseHeroCard(
                             modifier = Modifier.size(16.dp),
                         )
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Docs", style = MaterialTheme.typography.labelMedium)
+                        Text("Library Docs", style = MaterialTheme.typography.labelMedium)
                     }
                 }
             }
