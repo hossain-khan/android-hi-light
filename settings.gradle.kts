@@ -20,7 +20,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "HiLight"
+rootProject.name = "Snippet - HiLight"
 
 include(
     ":app",
