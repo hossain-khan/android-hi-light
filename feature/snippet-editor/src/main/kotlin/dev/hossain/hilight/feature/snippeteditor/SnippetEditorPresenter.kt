@@ -13,7 +13,6 @@ import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
 import dev.hossain.hilight.core.data.SettingsRepository
 import dev.hossain.hilight.core.data.SnippetRepository
-import dev.hossain.hilight.core.highlight.detection.LanguageDetector
 import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.model.Snippet
 import dev.hossain.hilight.core.model.SnippetDraft
@@ -31,7 +30,6 @@ class SnippetEditorPresenter(
     @Assisted private val screen: SnippetEditorScreen,
     @Assisted private val navigator: Navigator,
     private val snippetRepository: SnippetRepository,
-    private val languageDetector: CodeLanguageDetector,
     private val settingsRepository: SettingsRepository,
 ) : Presenter<SnippetEditorState> {
     @CircuitInject(SnippetEditorScreen::class, AppScope::class)
@@ -78,17 +76,10 @@ class SnippetEditorPresenter(
             }
         }
 
-        // When seeded with code, auto-detect language
+        // When seeded with code without explicit language, initialize to plaintext
         LaunchedEffect(seedCode) {
-            if (seedCode != null) {
-                val result = languageDetector.detect(seedCode)
-                if (result.confidence >= LanguageDetector.CONFIDENCE_THRESHOLD && result.language != null) {
-                    language = result.language ?: "plaintext"
-                    showLanguagePicker = false
-                } else {
-                    language = "plaintext"
-                    showLanguagePicker = true
-                }
+            if (seedCode != null && language.isEmpty()) {
+                language = "plaintext"
             }
         }
 
@@ -136,8 +127,10 @@ class SnippetEditorPresenter(
                     }
 
                     is SnippetEditorEvent.LanguageSelected -> {
-                        language = event.language
-                        showLanguagePicker = false
+                        androidx.compose.runtime.snapshots.Snapshot.withMutableSnapshot {
+                            language = event.language
+                            showLanguagePicker = false
+                        }
                     }
 
                     SnippetEditorEvent.OpenLanguagePicker -> {

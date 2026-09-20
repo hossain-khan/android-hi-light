@@ -9,10 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - **Automatic Language Detection & Selection**:
-  - Implemented real-time language auto-detection in `SnippetDetailScreen` powered by `compose-highlight`'s `HighlightEngine.highlightAuto` and `LanguageDetector`. When viewing unassigned or shared code, the engine detects the language, immediately applies syntax highlighting, persists `detectedLanguage` to the database, and displays an "Auto-detected" badge.
+  - Implemented real-time language auto-detection in `SnippetDetailScreen` and `SnippetEditorScreen` powered by `compose-highlight`'s `HighlightEngine.highlightAuto` and `LanguageDetector`. When viewing unassigned or shared code, the engine detects the language, immediately applies syntax highlighting, persists `detectedLanguage` to the database, and displays an "Auto-detected" badge.
   - Added markdown code fence parsing and fast content-based language guessing in `IntentParser` and `IntentHandler` for shared code (`ACTION_SEND`).
-  - Expanded heuristic detection in `DefaultCodeLanguageDetector` to recognize Compose DSL and modern Kotlin patterns, pre-selecting the language in `SnippetEditorScreen`.
   - Replaced bare `.getOrNull()` on `HighlightEngine` auto-highlight result with safe `.fold(...)` in `LanguageDetector`.
+
+### Removed
+- Removed `DefaultCodeLanguageDetector` and `CodeLanguageDetector` interface in `:feature:snippet-editor`, delegating all language auto-detection directly to upstream `dev.hossain:compose-highlight`.
 
 ## [0.12.0] - 2026-09-19
 
