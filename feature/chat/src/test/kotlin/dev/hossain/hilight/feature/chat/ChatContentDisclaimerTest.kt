@@ -46,7 +46,7 @@ class ChatContentDisclaimerTest {
         }
 
         composeTestRule
-            .onNodeWithText("AI can make mistakes. Verify important code and information.")
+            .onNodeWithText("AI can make mistakes. Verify responses.")
             .assertIsDisplayed()
     }
 
@@ -81,7 +81,7 @@ class ChatContentDisclaimerTest {
         }
 
         composeTestRule
-            .onNodeWithText("AI can make mistakes. Verify important code and information.")
+            .onNodeWithText("AI can make mistakes. Verify responses.")
             .assertDoesNotExist()
     }
 }
