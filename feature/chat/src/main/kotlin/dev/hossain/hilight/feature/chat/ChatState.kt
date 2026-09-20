@@ -54,6 +54,8 @@ sealed interface ChatEvent : CircuitUiEvent {
 
     data object DismissSnackbar : ChatEvent
 
+    data object OpenAiTutorSettings : ChatEvent
+
     data class ShowSnackbar(
         val message: String,
     ) : ChatEvent

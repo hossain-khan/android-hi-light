@@ -6,6 +6,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -69,6 +70,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -193,10 +195,19 @@ fun ChatContent(
         topBar = {
             TopAppBar(
                 title = {
-                    Column {
+                    Column(
+                        modifier =
+                            Modifier
+                                .clip(MaterialTheme.shapes.small)
+                                .clickable(
+                                    onClickLabel = "Open AI Coding Tutor settings",
+                                ) {
+                                    state.eventSink(ChatEvent.OpenAiTutorSettings)
+                                }.padding(horizontal = 4.dp, vertical = 2.dp),
+                    ) {
                         Text(
                             text = "AI Code Assistant",
-                            style = MaterialTheme.typography.titleMedium,
+                            style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                         )
                         Text(

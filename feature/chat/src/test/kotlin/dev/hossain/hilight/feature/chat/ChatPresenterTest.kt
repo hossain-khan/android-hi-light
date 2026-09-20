@@ -9,6 +9,7 @@ import dev.hossain.hilight.core.model.ChatMessage
 import dev.hossain.hilight.core.model.ChatSegment
 import dev.hossain.hilight.core.model.ChatSettings
 import dev.hossain.hilight.core.model.snippetFingerprint
+import dev.hossain.hilight.core.screens.AiTutorSettingsScreen
 import dev.hossain.hilight.core.screens.ChatScreen
 import dev.hossain.hilight.core.screens.SnippetEditorScreen
 import dev.hossain.hilight.core.testing.FakeSettingsRepository
@@ -288,6 +289,21 @@ class ChatPresenterTest {
                 val updatedState = awaitItem()
                 assertThat(updatedState.appearanceSettings.fontSize).isEqualTo(18)
                 assertThat(updatedState.appearanceSettings.showLineNumbers).isFalse()
+            }
+        }
+
+    @Test
+    fun openAiTutorSettings_navigatesToAiTutorSettingsScreen() =
+        runTest {
+            val navigator = FakeNavigator(root = ChatScreen)
+            val chatRepo = FakeChatRepository()
+            val snippetRepo = FakeSnippetRepository()
+
+            presenterTestOf({ ChatPresenter(navigator, chatRepo, snippetRepo, settingsRepo) }) {
+                val initial = awaitItem()
+                initial.eventSink(ChatEvent.OpenAiTutorSettings)
+
+                assertThat(navigator.awaitNextScreen()).isEqualTo(AiTutorSettingsScreen)
             }
         }
 }

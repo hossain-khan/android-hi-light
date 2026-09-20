@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Made the chat title bar header and provider subtitle tappable, navigating directly to the AI Coding Tutor settings screen (`AiTutorSettingsScreen`).
 - Consolidated light and dark syntax highlight theme selectors in Settings into paired Theme Sets (Tomorrow, GitHub, Atom One, Dracula), saving vertical screen space and synchronizing palettes across light and dark modes.
 - Elevated the Live Code Preview to the top of the Appearance settings section with an expressive hero badge, providing real-time visual feedback as users adjust theme mode, syntax palettes, font size, and line numbers without scrolling.
 - Replaced unicode emoji indicators (🌙/☀️) in showcase syntax theme filter chips with vector icons (`dark_mode_24dp` and `light_mode_24dp`) from `:core:designsystem`.

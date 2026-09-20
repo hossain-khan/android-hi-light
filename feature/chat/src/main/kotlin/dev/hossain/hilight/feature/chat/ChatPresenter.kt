@@ -22,6 +22,7 @@ import dev.hossain.hilight.core.model.MarkdownStreamSegmenter
 import dev.hossain.hilight.core.model.SnippetDraft
 import dev.hossain.hilight.core.model.SnippetSource
 import dev.hossain.hilight.core.model.snippetFingerprint
+import dev.hossain.hilight.core.screens.AiTutorSettingsScreen
 import dev.hossain.hilight.core.screens.ChatScreen
 import dev.hossain.hilight.core.screens.SnippetEditorScreen
 import dev.zacsweers.metro.AppScope
@@ -257,6 +258,10 @@ fun ChatPresenter(
 
             is ChatEvent.OpenInEditor -> {
                 navigator.goTo(SnippetEditorScreen(seedCode = event.code))
+            }
+
+            ChatEvent.OpenAiTutorSettings -> {
+                navigator.goTo(AiTutorSettingsScreen)
             }
         }
     }
