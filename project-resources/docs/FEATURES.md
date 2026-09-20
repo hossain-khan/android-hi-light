@@ -1,6 +1,6 @@
 # Snippet — Current Feature Tour & Inventory
 
-> **Version:** `0.14.0` (Current Release)  
+> **Version:** `0.15.0` (Current Release)  
 > **Last Verified:** September 2026  
 > This document details the **actual implemented and shipped features** currently present in the Snippet codebase.
 
@@ -159,6 +159,8 @@
   - Tests and validates syntax highlighting across 190+ languages.
 - **Streaming Simulation Replay**:
   - Deterministic replay simulator that streams code blocks token-by-token with configurable playback speeds (Slow, Normal, Fast, Instant) without requiring network connectivity or API keys.
+- **Library Public Composable API Recipes**:
+  - Dedicated bottom sheet showcasing all 3 public composables from `dev.hossain:compose-highlight` (`SyntaxHighlightedCode`, `StreamingSyntaxHighlightedCode`, `SyntaxHighlightedTextEditor`) with live interactive previews, copyable recipes, parameter dictionaries, and official doc links.
 
 ---
 
