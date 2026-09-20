@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - **AI Chat Disclaimer Notice (Issue #37)**:
-  - Added an animated AI verification notice (*"AI can make mistakes. Verify important code and information."*) to `ChatInputBar` in `ChatContent`. The notice is prominently displayed on the landing view, smoothly collapses and hides away via `AnimatedVisibility` with `shrinkVertically() + fadeOut()` as soon as the user starts chatting to maximize screen space for code and messages, and smoothly re-expands if the conversation is cleared.
+  - Added an animated AI verification notice (*"AI can make mistakes. Verify important code and information."*) with a `chat_info_24dp` icon to `ChatInputBar` in `ChatContent`. The notice is prominently displayed on the landing view, smoothly collapses and hides away via `AnimatedVisibility` with `shrinkVertically() + fadeOut()` as soon as the user starts chatting to maximize screen space for code and messages, and smoothly re-expands if the conversation is cleared.
   - Refined `EmptyStateView`'s hero card description to encourage reviewing and verifying AI-generated code before running.
 
 ### Fixed
