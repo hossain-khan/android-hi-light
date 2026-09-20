@@ -41,12 +41,14 @@ For in-depth design guidelines and implementation plans:
 - Every new composable gets `@ThemePreviews`; full-screen composables get `@DevicePreviews`.
 
 ### Development Workflow
+- **Branching & Pull Requests:** Always prefer to create a new dedicated branch (e.g. `feature/<name>` or `fix/<name>`) for feature work or bug fixes, and submit a GitHub Pull Request (using `gh pr create`) instead of pushing directly to `main`.
 - **Changelog Maintenance:** Always update [`CHANGELOG.md`](CHANGELOG.md) under the `[Unreleased]` section for user-facing features, bug fixes, or notable architectural updates, adhering to [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
-- **Before Committing:**
+- **Before Committing / Creating PR:**
   ```bash
   ./gradlew formatKotlin
   ./gradlew lintKotlin
   ./gradlew checkModuleBoundaries
+  ./gradlew testDebugUnitTest
   ./gradlew assembleDebug
   ```
 
