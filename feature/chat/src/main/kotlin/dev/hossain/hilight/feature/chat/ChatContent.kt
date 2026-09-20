@@ -1,5 +1,6 @@
 package dev.hossain.hilight.feature.chat
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -110,6 +111,13 @@ fun ChatContent(
     state: ChatState,
     modifier: Modifier = Modifier,
 ) {
+    BackHandler(enabled = state.messages.isNotEmpty() || state.isStreaming) {
+        if (state.isStreaming) {
+            state.eventSink(ChatEvent.StopStreaming)
+        }
+        state.eventSink(ChatEvent.ClearConversation)
+    }
+
     val listState = rememberLazyListState()
     val isDragged by listState.interactionSource.collectIsDraggedAsState()
     var userScrolledUp by remember { mutableStateOf(false) }
