@@ -669,13 +669,13 @@ private fun ChatInputBar(
                     Icon(
                         painter = painterResource(dev.hossain.hilight.core.designsystem.R.drawable.chat_info_24dp),
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                        modifier = Modifier.size(14.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                        modifier = Modifier.size(16.dp),
                     )
                     Text(
-                        text = "AI can make mistakes. Verify important code and information.",
+                        text = "AI can make mistakes. Verify responses.",
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
                         textAlign = TextAlign.Center,
                     )
                 }
