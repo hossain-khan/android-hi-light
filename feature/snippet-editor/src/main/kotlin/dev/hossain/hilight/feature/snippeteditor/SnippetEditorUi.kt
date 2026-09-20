@@ -52,6 +52,7 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import com.slack.circuit.codegen.annotations.CircuitInject
+import dev.hossain.highlight.ui.LocalHighlightTheme
 import dev.hossain.highlight.ui.rememberHighlightEngine
 import dev.hossain.hilight.core.designsystem.component.LanguagePickerSheet
 import dev.hossain.hilight.core.designsystem.component.ambientRadialScrim
@@ -60,6 +61,7 @@ import dev.hossain.hilight.core.designsystem.theme.DevicePreviews
 import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
 import dev.hossain.hilight.core.designsystem.theme.ThemePreviews
 import dev.hossain.hilight.core.highlight.catalog.LanguageCatalog
+import dev.hossain.hilight.core.highlight.detection.LanguageDetector
 import dev.hossain.hilight.core.highlight.ui.CodeEditor
 import dev.hossain.hilight.core.screens.SnippetEditorScreen
 import dev.zacsweers.metro.AppScope
@@ -94,10 +96,22 @@ fun SnippetEditorContent(
     var availableLanguages by remember { mutableStateOf(LanguageCatalog.allLanguages) }
     if (!isInspection) {
         val engine = rememberHighlightEngine()
+        val highlightTheme = LocalHighlightTheme.current
         LaunchedEffect(engine) {
             val languages = LanguageCatalog.supportedLanguages(engine)
             if (languages.isNotEmpty()) {
                 availableLanguages = languages
+            }
+        }
+
+        // Auto-detect language using Highlight.js when code is present and language is unassigned or plaintext
+        if (state.code.isNotBlank() && (state.language.isBlank() || state.language == "plaintext")) {
+            LaunchedEffect(state.code) {
+                val detection = LanguageDetector.detectLanguage(engine, state.code, highlightTheme)
+                val detected = detection.language
+                if (detected != null && detection.confidence >= LanguageDetector.CONFIDENCE_THRESHOLD) {
+                    state.eventSink(SnippetEditorEvent.LanguageSelected(detected))
+                }
             }
         }
     }

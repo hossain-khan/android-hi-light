@@ -2,7 +2,6 @@ package dev.hossain.hilight.feature.snippeteditor
 
 import com.slack.circuit.test.FakeNavigator
 import com.slack.circuit.test.presenterTestOf
-import dev.hossain.hilight.core.highlight.detection.DetectionResult
 import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.model.Snippet
 import dev.hossain.hilight.core.model.Tag
@@ -31,11 +30,6 @@ class SnippetEditorPresenterTest {
             lastViewedAt = 1000L,
         )
 
-    private val stubDetector =
-        CodeLanguageDetector {
-            DetectionResult(language = null, confidence = 0.0f)
-        }
-
     @Test
     fun editor_opened_on_existing_snippet_starts_clean_and_loads_content() =
         runTest {
@@ -46,7 +40,6 @@ class SnippetEditorPresenterTest {
                     screen = SnippetEditorScreen(id = 42L),
                     navigator = navigator,
                     snippetRepository = snippetRepo,
-                    languageDetector = stubDetector,
                     settingsRepository = settingsRepository,
                 )
 
@@ -77,7 +70,6 @@ class SnippetEditorPresenterTest {
                     screen = SnippetEditorScreen(seedCode = seed),
                     navigator = navigator,
                     snippetRepository = snippetRepo,
-                    languageDetector = stubDetector,
                     settingsRepository = settingsRepository,
                 )
 
@@ -90,60 +82,56 @@ class SnippetEditorPresenterTest {
         }
 
     @Test
-    fun low_confidence_language_detection_surfaces_picker_instead_of_committing_guess() =
+    fun language_selection_updates_language_and_dismisses_picker() =
         runTest {
-            val seed = "ambiguous = code"
-            val lowConfidenceDetector =
-                CodeLanguageDetector {
-                    DetectionResult(language = null, confidence = 0.25f)
-                }
-            val navigator = FakeNavigator(SnippetEditorScreen(seedCode = seed))
+            val navigator = FakeNavigator(SnippetEditorScreen())
             val snippetRepo = FakeSnippetRepository()
             val presenter =
                 SnippetEditorPresenter(
-                    screen = SnippetEditorScreen(seedCode = seed),
+                    screen = SnippetEditorScreen(),
                     navigator = navigator,
                     snippetRepository = snippetRepo,
-                    languageDetector = lowConfidenceDetector,
                     settingsRepository = settingsRepository,
                 )
 
             presenterTestOf({ presenter.present() }) {
-                // Initial state before LaunchedEffect completes
-                awaitItem()
+                val initial = awaitItem()
+                assertEquals("plaintext", initial.language)
+                assertFalse(initial.showLanguagePicker)
 
-                // Detection completes with low confidence
-                val detectedState = awaitItem()
-                assertTrue("Low confidence detection must surface language picker", detectedState.showLanguagePicker)
-                assertEquals("plaintext", detectedState.language)
+                initial.eventSink(SnippetEditorEvent.OpenLanguagePicker)
+                val pickerOpen = awaitItem()
+                assertTrue(pickerOpen.showLanguagePicker)
+
+                pickerOpen.eventSink(SnippetEditorEvent.LanguageSelected("kotlin"))
+                val languageSelected = awaitItem()
+                assertEquals("kotlin", languageSelected.language)
+                assertFalse(languageSelected.showLanguagePicker)
             }
         }
 
     @Test
-    fun high_confidence_language_detection_commits_language_without_surfacing_picker() =
+    fun dismiss_language_picker_hides_picker() =
         runTest {
-            val seed = "fun main() = println(\"Hello\")"
-            val highConfidenceDetector =
-                CodeLanguageDetector {
-                    DetectionResult(language = "kotlin", confidence = 0.85f)
-                }
-            val navigator = FakeNavigator(SnippetEditorScreen(seedCode = seed))
+            val navigator = FakeNavigator(SnippetEditorScreen())
             val snippetRepo = FakeSnippetRepository()
             val presenter =
                 SnippetEditorPresenter(
-                    screen = SnippetEditorScreen(seedCode = seed),
+                    screen = SnippetEditorScreen(),
                     navigator = navigator,
                     snippetRepository = snippetRepo,
-                    languageDetector = highConfidenceDetector,
                     settingsRepository = settingsRepository,
                 )
 
             presenterTestOf({ presenter.present() }) {
-                awaitItem()
+                val initial = awaitItem()
+                initial.eventSink(SnippetEditorEvent.OpenLanguagePicker)
+                val pickerOpen = awaitItem()
+                assertTrue(pickerOpen.showLanguagePicker)
 
-                val detectedState = awaitItem()
-                assertFalse("High confidence must not surface language picker", detectedState.showLanguagePicker)
-                assertEquals("kotlin", detectedState.language)
+                pickerOpen.eventSink(SnippetEditorEvent.DismissLanguagePicker)
+                val pickerDismissed = awaitItem()
+                assertFalse(pickerDismissed.showLanguagePicker)
             }
         }
 
@@ -157,7 +145,6 @@ class SnippetEditorPresenterTest {
                     screen = SnippetEditorScreen(id = 42L),
                     navigator = navigator,
                     snippetRepository = snippetRepo,
-                    languageDetector = stubDetector,
                     settingsRepository = settingsRepository,
                 )
 
@@ -190,7 +177,6 @@ class SnippetEditorPresenterTest {
                     screen = SnippetEditorScreen(),
                     navigator = navigator,
                     snippetRepository = snippetRepo,
-                    languageDetector = stubDetector,
                     settingsRepository = settingsRepository,
                 )
 
@@ -228,7 +214,6 @@ class SnippetEditorPresenterTest {
                     screen = SnippetEditorScreen(),
                     navigator = navigator,
                     snippetRepository = snippetRepo,
-                    languageDetector = stubDetector,
                     settingsRepository = settingsRepository,
                 )
 
@@ -269,7 +254,6 @@ class SnippetEditorPresenterTest {
                     screen = SnippetEditorScreen(),
                     navigator = navigator,
                     snippetRepository = snippetRepo,
-                    languageDetector = stubDetector,
                     settingsRepository = settingsRepository,
                 )
 
@@ -292,7 +276,6 @@ class SnippetEditorPresenterTest {
                     screen = SnippetEditorScreen(),
                     navigator = navigator,
                     snippetRepository = snippetRepo,
-                    languageDetector = stubDetector,
                     settingsRepository = settingsRepository,
                 )
 
@@ -323,7 +306,6 @@ class SnippetEditorPresenterTest {
                     screen = SnippetEditorScreen(),
                     navigator = navigator,
                     snippetRepository = snippetRepo,
-                    languageDetector = stubDetector,
                     settingsRepository = settingsRepository,
                 )
 
