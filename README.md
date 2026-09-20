@@ -16,6 +16,8 @@
 
 Capture code from anywhere — system share sheets, clipboard, local files, GitHub Gists, or AI coding conversations — and render it with publication-quality syntax highlighting, high-performance scrolling, and customizable editor themes.
 
+<a href="https://play.google.com/store/apps/details?id=dev.hossain.codesnippet&pcampaignid=web_share" target="_blank"><img src="https://liquidlabs.ca/img/google-play.svg" height="40"></a>
+
 ---
 
 ## ✨ Highlights
