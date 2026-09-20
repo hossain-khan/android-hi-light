@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Chat Back Navigation UX (Issue #33)**:
+  - Added predictive `BackHandler` to `ChatContent` that intercepts system back presses when an active chat conversation or AI token streaming is in progress, cancelling active generation and returning the user to the chat landing page with curated language suggestions.
+  - Added root-level `BackHandler` in `MainActivity` when on non-primary top-level tabs (`ChatScreen`, `GistListScreen`) to smoothly navigate back to `SnippetListScreen` via `SaveAndRestore` instead of exiting the app.
+
+
 ## [0.13.0] - 2026-09-20
 
 ### Added

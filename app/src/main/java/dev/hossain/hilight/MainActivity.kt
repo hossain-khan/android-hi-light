@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.ExperimentalSharedTransitionApi
@@ -121,6 +122,13 @@ class MainActivity
                             val navigator = rememberCircuitNavigator(navStack)
                             val currentDestination by remember {
                                 derivedStateOf { navStack.rootRecord?.screen ?: SnippetListScreen }
+                            }
+
+                            BackHandler(enabled = currentDestination != SnippetListScreen && navStack.size == 1) {
+                                navigator.resetRoot(
+                                    SnippetListScreen,
+                                    Navigator.StateOptions.SaveAndRestore,
+                                )
                             }
 
                             LaunchedEffect(pendingSnippetId) {
