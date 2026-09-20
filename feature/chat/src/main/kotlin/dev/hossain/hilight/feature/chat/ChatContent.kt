@@ -2,8 +2,10 @@ package dev.hossain.hilight.feature.chat
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
@@ -75,6 +77,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.slack.circuit.codegen.annotations.CircuitInject
 import dev.hossain.hilight.core.designsystem.component.TopicEmblem
@@ -253,6 +256,7 @@ fun ChatContent(
             ChatInputBar(
                 input = state.currentInput,
                 isStreaming = state.isStreaming,
+                showDisclaimer = state.messages.isEmpty(),
                 onInputChange = { state.eventSink(ChatEvent.UpdateInput(it)) },
                 onSend = { state.eventSink(ChatEvent.SendMessage) },
                 onStop = { state.eventSink(ChatEvent.StopStreaming) },
@@ -579,6 +583,7 @@ private fun AssistantSegment(
 private fun ChatInputBar(
     input: String,
     isStreaming: Boolean,
+    showDisclaimer: Boolean,
     onInputChange: (String) -> Unit,
     onSend: () -> Unit,
     onStop: () -> Unit,
@@ -593,55 +598,85 @@ private fun ChatInputBar(
         color = MaterialTheme.colorScheme.surfaceContainer,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
     ) {
-        Row(
+        Column(
             modifier =
                 Modifier
                     .padding(horizontal = 12.dp, vertical = 8.dp)
                     .fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            OutlinedTextField(
-                value = input,
-                onValueChange = onInputChange,
-                placeholder = {
-                    Text(
-                        "Ask any programming question...",
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                },
-                modifier = Modifier.weight(1f),
-                maxLines = 4,
-                shape = RoundedCornerShape(20.dp),
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                OutlinedTextField(
+                    value = input,
+                    onValueChange = onInputChange,
+                    placeholder = {
+                        Text(
+                            "Ask any programming question...",
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    },
+                    modifier = Modifier.weight(1f),
+                    maxLines = 4,
+                    shape = RoundedCornerShape(20.dp),
+                )
 
-            if (isStreaming) {
-                FilledIconButton(
-                    onClick = onStop,
-                    colors =
-                        IconButtonDefaults.filledIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.error,
-                            contentColor = MaterialTheme.colorScheme.onError,
-                        ),
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Close,
-                        contentDescription = "Stop Generation",
-                    )
+                if (isStreaming) {
+                    FilledIconButton(
+                        onClick = onStop,
+                        colors =
+                            IconButtonDefaults.filledIconButtonColors(
+                                containerColor = MaterialTheme.colorScheme.error,
+                                contentColor = MaterialTheme.colorScheme.onError,
+                            ),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Close,
+                            contentDescription = "Stop Generation",
+                        )
+                    }
+                } else {
+                    FilledIconButton(
+                        onClick = onSend,
+                        enabled = input.isNotBlank(),
+                        colors =
+                            IconButtonDefaults.filledIconButtonColors(
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary,
+                            ),
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.Send,
+                            contentDescription = "Send Prompt",
+                        )
+                    }
                 }
-            } else {
-                FilledIconButton(
-                    onClick = onSend,
-                    enabled = input.isNotBlank(),
-                    colors =
-                        IconButtonDefaults.filledIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.primary,
-                            contentColor = MaterialTheme.colorScheme.onPrimary,
-                        ),
+            }
+
+            AnimatedVisibility(
+                visible = showDisclaimer,
+                enter = fadeIn() + expandVertically(),
+                exit = fadeOut() + shrinkVertically(),
+            ) {
+                Row(
+                    modifier = Modifier.padding(top = 6.dp, bottom = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Icon(
-                        imageVector = Icons.AutoMirrored.Filled.Send,
-                        contentDescription = "Send Prompt",
+                        painter = painterResource(dev.hossain.hilight.core.designsystem.R.drawable.chat_info_24dp),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Text(
+                        text = "AI can make mistakes. Verify responses.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                        textAlign = TextAlign.Center,
                     )
                 }
             }
@@ -704,7 +739,8 @@ private fun EmptyStateView(
                 Text(
                     text =
                         "Chat with AI to explore syntax, solve coding challenges, " +
-                            "or generate code snippets you can save directly to your notebook.",
+                            "or generate code snippets you can save directly to your notebook. " +
+                            "Always review and verify generated code before running.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
