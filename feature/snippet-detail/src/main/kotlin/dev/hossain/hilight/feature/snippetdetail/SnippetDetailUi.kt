@@ -304,83 +304,48 @@ fun SnippetDetailContent(
                         color = MaterialTheme.colorScheme.onSurface,
                     )
 
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    val effectiveLanguage = snippet.language ?: snippet.detectedLanguage ?: "plaintext"
-
-                    // Metadata row
+                    // Secondary timeline & metrics subtitle
+                    val lineCount = remember(snippet.code) { snippet.code.lines().size }
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        TopicEmblem(language = effectiveLanguage)
-
-                        Text(
-                            text = "•",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.outlineVariant,
-                        )
-
                         Text(
                             text = formatDate(snippet.updatedAt),
-                            style = MaterialTheme.typography.labelMedium,
+                            style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
 
                         Text(
                             text = "•",
-                            style = MaterialTheme.typography.labelMedium,
+                            style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.outlineVariant,
                         )
 
-                        val lineCount = remember(snippet.code) { snippet.code.lines().size }
                         Text(
                             text = "$lineCount ${if (lineCount == 1) "line" else "lines"}",
-                            style = MaterialTheme.typography.labelMedium,
+                            style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-
-                        if (snippet.source != SnippetSource.AUTHORED) {
-                            val sourceLabel =
-                                when (snippet.source) {
-                                    SnippetSource.SHARED -> "Shared"
-                                    SnippetSource.FILE -> "Imported"
-                                    SnippetSource.CHAT -> "AI"
-                                    SnippetSource.URL -> "Web"
-                                    SnippetSource.AUTHORED -> ""
-                                }
-                            if (sourceLabel.isNotEmpty()) {
-                                Surface(
-                                    shape = MaterialTheme.shapes.extraSmall,
-                                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f),
-                                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                                ) {
-                                    Text(
-                                        text = sourceLabel,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.Medium,
-                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                    )
-                                }
-                            }
-                        }
-
-                        if (snippet.language == null && snippet.detectedLanguage != null) {
-                            Surface(
-                                shape = MaterialTheme.shapes.extraSmall,
-                                color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.7f),
-                                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-                            ) {
-                                Text(
-                                    text = "Auto-detected",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Medium,
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                )
-                            }
-                        }
                     }
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    val effectiveLanguage = snippet.language ?: snippet.detectedLanguage ?: "plaintext"
+                    val isAutoDetected = snippet.language == null && snippet.detectedLanguage != null
+
+                    val sourceLabel =
+                        if (snippet.source != SnippetSource.AUTHORED) {
+                            when (snippet.source) {
+                                SnippetSource.SHARED -> "Shared"
+                                SnippetSource.FILE -> "Imported"
+                                SnippetSource.CHAT -> "AI"
+                                SnippetSource.URL -> "Web"
+                                SnippetSource.AUTHORED -> ""
+                            }
+                        } else {
+                            ""
+                        }
 
                     val displayTags =
                         remember(snippet.tags, effectiveLanguage) {
@@ -392,15 +357,30 @@ fun SnippetDetailContent(
                             }
                         }
 
-                    if (displayTags.isNotEmpty()) {
-                        Spacer(modifier = Modifier.height(10.dp))
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp),
-                        ) {
-                            displayTags.forEach { tag ->
-                                TagChip(tag = tag.name)
+                    // Categorical badges and tags in a responsive wrapping layout
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        TopicEmblem(language = effectiveLanguage)
+
+                        if (sourceLabel.isNotEmpty()) {
+                            Surface(
+                                shape = MaterialTheme.shapes.extraSmall,
+                                color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f),
+                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                            ) {
+                                Text(
+                                    text = sourceLabel,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Medium,
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                )
                             }
+                        }
+
+                        displayTags.forEach { tag ->
+                            TagChip(tag = tag.name)
                         }
                     }
 
@@ -411,6 +391,7 @@ fun SnippetDetailContent(
                         code = snippet.code,
                         language = effectiveLanguage,
                         appearanceSettings = state.appearanceSettings,
+                        isAutoDetected = isAutoDetected,
                     )
 
                     Spacer(modifier = Modifier.height(88.dp))
@@ -489,6 +470,38 @@ private fun SnippetDetailPreview() {
             language = "kotlin",
             tags = listOf(Tag(name = "algorithms"), Tag(name = "search")),
             isSaved = true,
+            createdAt = 1700000000000L,
+            updatedAt = 1700000000000L,
+            lastViewedAt = 1700000000000L,
+        )
+
+    HiLightTheme {
+        SnippetDetailContent(
+            state =
+                SnippetDetailState(
+                    snippet = sampleSnippet,
+                ),
+        )
+    }
+}
+
+@ThemePreviews
+@Composable
+private fun SnippetDetailAutoDetectedPreview() {
+    val sampleSnippet =
+        Snippet(
+            id = 2L,
+            title = "Shared Snippet",
+            code =
+                """
+                const fs = require('fs').promises;
+                const path = require('path');
+                """.trimIndent(),
+            language = null,
+            detectedLanguage = "javascript",
+            tags = listOf(Tag(name = "node"), Tag(name = "fs")),
+            isSaved = false,
+            source = SnippetSource.SHARED,
             createdAt = 1700000000000L,
             updatedAt = 1700000000000L,
             lastViewedAt = 1700000000000L,
