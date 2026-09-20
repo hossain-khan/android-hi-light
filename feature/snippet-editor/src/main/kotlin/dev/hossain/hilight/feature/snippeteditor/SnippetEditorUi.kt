@@ -48,6 +48,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
@@ -148,7 +149,7 @@ fun SnippetEditorContent(
                             onClick = { state.eventSink(SnippetEditorEvent.SaveSnippet) },
                         ) {
                             Icon(
-                                imageVector = Icons.Default.Check,
+                                painter = painterResource(dev.hossain.hilight.core.designsystem.R.drawable.save_24dp),
                                 contentDescription = null,
                                 modifier = Modifier.size(18.dp),
                             )

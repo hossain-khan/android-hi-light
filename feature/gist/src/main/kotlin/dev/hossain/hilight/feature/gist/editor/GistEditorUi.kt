@@ -52,6 +52,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -109,7 +110,7 @@ fun GistEditorUi(
                             )
                         } else {
                             Icon(
-                                imageVector = Icons.Default.Check,
+                                painter = painterResource(dev.hossain.hilight.core.designsystem.R.drawable.save_24dp),
                                 contentDescription = "Save Gist",
                             )
                         }

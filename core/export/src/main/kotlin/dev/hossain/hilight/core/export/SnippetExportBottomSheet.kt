@@ -321,7 +321,7 @@ fun SnippetExportBottomSheet(
                             modifier = Modifier.weight(1f),
                         ) {
                             Icon(
-                                painter = painterResource(dev.hossain.hilight.core.designsystem.R.drawable.ic_save_24dp),
+                                painter = painterResource(dev.hossain.hilight.core.designsystem.R.drawable.save_24dp),
                                 contentDescription = null,
                                 modifier = Modifier.size(18.dp),
                             )
