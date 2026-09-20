@@ -50,6 +50,7 @@ import dev.hossain.hilight.core.screens.SnippetDetailScreen
 import dev.hossain.hilight.core.screens.SnippetListScreen
 import dev.hossain.hilight.di.ActivityKey
 import dev.hossain.hilight.intent.IntentHandler
+import dev.hossain.hilight.navigation.calculateNavigationSuiteType
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.binding
@@ -123,6 +124,9 @@ class MainActivity
                             val currentDestination by remember {
                                 derivedStateOf { navStack.rootRecord?.screen ?: SnippetListScreen }
                             }
+                            val currentTopScreen by remember {
+                                derivedStateOf { navStack.topRecord?.screen }
+                            }
 
                             BackHandler(enabled = currentDestination != SnippetListScreen && navStack.size == 1) {
                                 navigator.resetRoot(
@@ -142,14 +146,17 @@ class MainActivity
                             SharedElementTransitionLayout {
                                 ContentWithOverlays {
                                     val isImeVisible = WindowInsets.isImeVisible
+                                    val adaptiveLayoutType =
+                                        NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfo(
+                                            currentWindowAdaptiveInfoV2(),
+                                        )
                                     val layoutType =
-                                        if (isImeVisible) {
-                                            NavigationSuiteType.None
-                                        } else {
-                                            NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfo(
-                                                currentWindowAdaptiveInfoV2(),
-                                            )
-                                        }
+                                        calculateNavigationSuiteType(
+                                            topScreen = currentTopScreen,
+                                            stackSize = navStack.size,
+                                            isImeVisible = isImeVisible,
+                                            adaptiveLayoutType = adaptiveLayoutType,
+                                        )
 
                                     NavigationSuiteScaffold(
                                         layoutType = layoutType,
