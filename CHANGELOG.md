@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- **Language Picker Sheet Keyboard Occlusion (Issue #30)**:
+  - Applied `Modifier.imePadding()` to `ModalBottomSheet` and `weight(1f, fill = false)` to the language `LazyColumn` in `LanguagePickerSheet` so the bottom sheet and filtered search results adaptively position and scroll above the software keyboard.
+  - Added keyboard dismissal and focus clearing in `SnippetEditorUi` upon opening the language picker to prevent background editor inputs from keeping the keyboard active over the modal sheet.
+  - Applied `Modifier.imePadding()` and adaptive list weighting to the model picker bottom sheet in `AiTutorSettingsUi`.
+- **Code Editor IME Inset Handling & Cursor Occlusion (Issue #31)**:
+  - Added `.consumeWindowInsets(paddingValues).imePadding()` to `SnippetEditorUi` and `GistEditorUi` content containers so that when the software keyboard opens, the editor surface resizes to the visible viewport above the keyboard, keeping typing cursors and bottom lines visible and interactive.
 - **Proper Save Action Icon (Issue #32)**:
   - Replaced ambiguous checkmark icon (`Icons.Default.Check`) on the editor top app bar in `SnippetEditorUi` and `GistEditorUi` with the standard Material 3 save vector drawable (`save_24dp`).
   - Unified image export dialog in `SnippetExportBottomSheet` to use `save_24dp`.
