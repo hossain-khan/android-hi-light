@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Tag and Language Chip Vertical Alignment (Issue #52)**:
+  - Fixed visual misalignment where non-interactive tags (`TagChip`) and language chips (`LanguageChip`) were pushed down below adjacent metadata elements due to `Surface(onClick = ...)` unconditionally applying `Modifier.minimumInteractiveComponentSize()` (48.dp minimum touch target).
+  - Updated `TagChip` and `LanguageChip` in `:core:designsystem` to use non-interactive `Surface` when `onClick` is null.
+  - Added `itemVerticalAlignment = Alignment.CenterVertically` to `FlowRow` in `SnippetDetailScreen` ensuring badges and user tags align symmetrically along their center axis.
+
 ## [0.15.0] - 2026-09-20
 
 ### Added
