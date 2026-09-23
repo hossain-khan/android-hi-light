@@ -355,7 +355,7 @@ private fun ShowcaseHeroCard(
                             modifier = Modifier.size(16.dp),
                         )
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("API Recipes", style = MaterialTheme.typography.labelMedium)
+                        Text("Recipes", style = MaterialTheme.typography.labelMedium)
                     }
                     OutlinedButton(
                         onClick = onOpenLibDocs,
