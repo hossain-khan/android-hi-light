@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- **GitHub Integration Secret Gists Count**:
+  - Fixed field serialization in `GitHubUserDto` to map GitHub REST API's `private_gists` JSON property (with backward-compatible `total_private_gists` fallback), resolving an issue where secret gists count defaulted to 0.
+  - Derived secret and public gist statistics from locally synced and cached gists in `GitHubAuthPresenter` and `GistRepositoryImpl`, ensuring users whose Personal Access Tokens only contain the `gist` scope still see accurate secret and public gist counts on the GitHub Integration screen.
+  - Updated GitHub PAT generation link to pre-select `scopes=gist,read:user` and updated token guidance in `GitHubAuthUi`.
 - **Snippet & Gist Screens Landscape Edge-to-Edge Scrim Bleed**:
   - Decoupled `innerPadding` vertical and horizontal insets in `SnippetListUi`, `SnippetDetailUi`, `SnippetEditorUi`, `GistListUi`, and `GistDetailUi`.
   - Allowed `ambientRadialScrim` background containers to bleed edge-to-edge horizontally behind display cutouts in landscape orientation, avoiding unrendered black borders while preserving proper content safe insets for cards, grids, editors, and empty states.

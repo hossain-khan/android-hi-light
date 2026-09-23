@@ -53,13 +53,14 @@ class GistRepositoryImpl(
                     name = userDto.name,
                     avatarUrl = userDto.avatarUrl,
                     publicGists = userDto.publicGists,
-                    totalPrivateGists = userDto.totalPrivateGists,
+                    totalPrivateGists = userDto.effectivePrivateGists,
                     htmlUrl = userDto.htmlUrl,
                 )
             gitHubAuthRepository.saveAuth(token.trim(), domainUser)
-            // Trigger initial refresh in background
+            // Trigger initial refresh in background to populate gists and sync counts
             runCatching { refreshGists() }
-            domainUser
+            val updatedUser = gitHubAuthRepository.authState.firstOrNull()?.user
+            updatedUser ?: domainUser
         }
 
     override suspend fun clearAuth(): Result<Unit> =
@@ -74,6 +75,9 @@ class GistRepositoryImpl(
             val remoteGists = gitHubGistApi.listGists(authHeader = header, perPage = 100)
             val mapped = remoteGists.map { it.toEntities() }
             gistDao.replaceAllGists(mapped)
+            val publicCount = remoteGists.count { it.isPublic }
+            val secretCount = remoteGists.count { !it.isPublic }
+            gitHubAuthRepository.updateGistCounts(publicGists = publicCount, totalPrivateGists = secretCount)
         }
 
     override fun getGist(gistId: String): Flow<Gist?> = gistDao.getGistById(gistId).map { it?.toDomain() }

@@ -150,4 +150,26 @@ class GitHubAuthRepositoryTest {
                 assertThat(rawPrefs[legacyTokenKey]).isNull()
             }
         }
+
+    @Test
+    fun updateGistCounts_updatesCountsAndEmitsNewState() =
+        testScope.runTest {
+            val user =
+                GitHubUser(
+                    login = "octocat",
+                    name = "The Octocat",
+                    publicGists = 2,
+                    totalPrivateGists = 0,
+                )
+            repository.saveAuth("ghp_secret_token", user)
+
+            repository.updateGistCounts(publicGists = 2, totalPrivateGists = 3)
+
+            repository.authState.test {
+                val state = awaitItem()
+                assertThat(state.isAuthenticated).isTrue()
+                assertThat(state.user?.publicGists).isEqualTo(2)
+                assertThat(state.user?.totalPrivateGists).isEqualTo(3)
+            }
+        }
 }

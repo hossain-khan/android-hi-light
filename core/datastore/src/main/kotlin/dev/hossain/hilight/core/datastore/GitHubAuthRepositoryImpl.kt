@@ -99,6 +99,18 @@ class GitHubAuthRepositoryImpl(
         }
     }
 
+    override suspend fun updateGistCounts(
+        publicGists: Int,
+        totalPrivateGists: Int,
+    ) {
+        dataStore.edit { prefs ->
+            val currentPublic = prefs[Keys.GITHUB_PUBLIC_GISTS] ?: 0
+            val currentPrivate = prefs[Keys.GITHUB_PRIVATE_GISTS] ?: 0
+            prefs[Keys.GITHUB_PUBLIC_GISTS] = maxOf(currentPublic, publicGists)
+            prefs[Keys.GITHUB_PRIVATE_GISTS] = maxOf(currentPrivate, totalPrivateGists)
+        }
+    }
+
     override suspend fun clearAuth() {
         secureCredentialStore.remove(CredentialKey.GITHUB_TOKEN)
         dataStore.edit { prefs ->

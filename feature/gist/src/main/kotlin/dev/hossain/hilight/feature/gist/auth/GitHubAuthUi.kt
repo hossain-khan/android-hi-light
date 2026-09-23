@@ -57,7 +57,7 @@ import dev.hossain.hilight.core.screens.GitHubAuthScreen
 import dev.zacsweers.metro.AppScope
 
 private const val GITHUB_PAT_URL =
-    "https://github.com/settings/tokens/new?scopes=gist&description=Snippet%20Code%20Notebook"
+    "https://github.com/settings/tokens/new?scopes=gist,read:user&description=Snippet%20Code%20Notebook"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @CircuitInject(GitHubAuthScreen::class, AppScope::class)
@@ -303,7 +303,7 @@ private fun UnauthenticatedSetupCard(
             Text(
                 text =
                     "Snippet connects directly to the GitHub Gist REST API from your device. " +
-                        "Generate a token with the 'gist' scope to browse, edit, and sync your code snippets.",
+                        "Generate a token with 'gist' and 'read:user' scopes to browse, edit, and sync your code snippets and statistics.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

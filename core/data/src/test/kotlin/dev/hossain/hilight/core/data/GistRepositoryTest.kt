@@ -304,6 +304,22 @@ private class FakeGitHubAuthRepository : GitHubAuthRepository {
         state.value = GitHubAuthState(isAuthenticated = true, token = token, user = user)
     }
 
+    override suspend fun updateGistCounts(
+        publicGists: Int,
+        totalPrivateGists: Int,
+    ) {
+        val current = state.value
+        val currentUser = current.user
+        if (current.isAuthenticated && currentUser != null) {
+            val updatedUser =
+                currentUser.copy(
+                    publicGists = maxOf(currentUser.publicGists, publicGists),
+                    totalPrivateGists = maxOf(currentUser.totalPrivateGists, totalPrivateGists),
+                )
+            state.value = current.copy(user = updatedUser)
+        }
+    }
+
     override suspend fun clearAuth() {
         state.value = GitHubAuthState.Unauthenticated
     }
