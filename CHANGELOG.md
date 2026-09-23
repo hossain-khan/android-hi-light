@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-09-22
+
 ### Added
 - **GitHub Gists List UI Enhancements**:
   - Added dynamic counts to filter segment chips (`All (N)`, `Public (N)`, `Secret (N)`) to clearly indicate gist distribution across categories.
@@ -15,6 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Added distinct language chips across all files in a gist instead of only showing the first file's language.
   - Symmetrical visibility badges: added `🌐 Public` badge for public gists alongside `🔒 Secret` badge for secret gists.
   - Added `totalSize`, `distinctLanguages`, and `hasCustomDescription` helper extensions to domain `Gist` model with unit tests.
+
+### Changed
+- **Showcase Hero Card Action Button**:
+  - Compacted the recipes action button label to "Recipes" for improved layout on narrow displays.
 
 ### Fixed
 - **GitHub Integration Secret Gists Count**:
