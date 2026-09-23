@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -59,6 +61,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -261,12 +264,18 @@ fun SnippetList(
                 languageThemeColor(it, MaterialTheme.colorScheme)
             } ?: MaterialTheme.colorScheme.primary
 
+        val layoutDirection = LocalLayoutDirection.current
+        val startPadding = innerPadding.calculateStartPadding(layoutDirection)
+        val endPadding = innerPadding.calculateEndPadding(layoutDirection)
+
         Box(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .padding(innerPadding)
-                    .ambientRadialScrim(color = canvasGlowColor),
+                    .padding(
+                        top = innerPadding.calculateTopPadding(),
+                        bottom = innerPadding.calculateBottomPadding(),
+                    ).ambientRadialScrim(color = canvasGlowColor),
         ) {
             val hasActiveFilter =
                 state.searchQuery.isNotBlank() ||
@@ -278,7 +287,10 @@ fun SnippetList(
                         modifier =
                             Modifier
                                 .fillMaxSize()
-                                .verticalScroll(rememberScrollState())
+                                .padding(
+                                    start = startPadding,
+                                    end = endPadding,
+                                ).verticalScroll(rememberScrollState())
                                 .padding(24.dp),
                         contentAlignment = Alignment.Center,
                     ) {
@@ -302,7 +314,13 @@ fun SnippetList(
                         onPaste = { state.eventSink(SnippetListEvent.PasteSnippetClicked) },
                         onAskAi = { state.eventSink(SnippetListEvent.AskAiAssistantClicked) },
                         onOpenShowcase = { state.eventSink(SnippetListEvent.OpenShowcaseClicked) },
-                        modifier = Modifier.fillMaxSize(),
+                        modifier =
+                            Modifier
+                                .fillMaxSize()
+                                .padding(
+                                    start = startPadding,
+                                    end = endPadding,
+                                ),
                     )
                 }
 
@@ -311,7 +329,13 @@ fun SnippetList(
                         columns = GridCells.Adaptive(minSize = 320.dp),
                         modifier = Modifier.fillMaxSize(),
                         state = gridState,
-                        contentPadding = PaddingValues(16.dp),
+                        contentPadding =
+                            PaddingValues(
+                                start = 16.dp + startPadding,
+                                top = 16.dp,
+                                end = 16.dp + endPadding,
+                                bottom = 16.dp,
+                            ),
                         horizontalArrangement = Arrangement.spacedBy(16.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp),
                     ) {

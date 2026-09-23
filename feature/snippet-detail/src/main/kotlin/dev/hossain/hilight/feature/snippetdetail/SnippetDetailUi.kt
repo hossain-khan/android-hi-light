@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -53,6 +55,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -286,116 +289,127 @@ fun SnippetDetailContent(
 
             else -> {
                 val canvasGlowColor = languageThemeColor(snippet.language, MaterialTheme.colorScheme)
-                Column(
+                val layoutDirection = LocalLayoutDirection.current
+                Box(
                     modifier =
                         Modifier
                             .fillMaxSize()
-                            .padding(innerPadding)
-                            .ambientRadialScrim(
-                                color = canvasGlowColor,
-                            ).verticalScroll(scrollState)
-                            .padding(horizontal = 16.dp, vertical = 16.dp),
+                            .padding(
+                                top = innerPadding.calculateTopPadding(),
+                                bottom = innerPadding.calculateBottomPadding(),
+                            ).ambientRadialScrim(color = canvasGlowColor),
                 ) {
-                    // Header title
-                    Text(
-                        text = snippet.title,
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-
-                    // Secondary timeline & metrics subtitle
-                    val lineCount = remember(snippet.code) { snippet.code.lines().size }
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    Column(
+                        modifier =
+                            Modifier
+                                .fillMaxSize()
+                                .padding(
+                                    start = innerPadding.calculateStartPadding(layoutDirection),
+                                    end = innerPadding.calculateEndPadding(layoutDirection),
+                                ).verticalScroll(scrollState)
+                                .padding(horizontal = 16.dp, vertical = 16.dp),
                     ) {
+                        // Header title
                         Text(
-                            text = formatDate(snippet.updatedAt),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            text = snippet.title,
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface,
                         )
 
-                        Text(
-                            text = "•",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.outlineVariant,
+                        // Secondary timeline & metrics subtitle
+                        val lineCount = remember(snippet.code) { snippet.code.lines().size }
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Text(
+                                text = formatDate(snippet.updatedAt),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+
+                            Text(
+                                text = "•",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.outlineVariant,
+                            )
+
+                            Text(
+                                text = "$lineCount ${if (lineCount == 1) "line" else "lines"}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        val effectiveLanguage = snippet.language ?: snippet.detectedLanguage ?: "plaintext"
+                        val isAutoDetected = snippet.language == null && snippet.detectedLanguage != null
+
+                        val sourceLabel =
+                            if (snippet.source != SnippetSource.AUTHORED) {
+                                when (snippet.source) {
+                                    SnippetSource.SHARED -> "Shared"
+                                    SnippetSource.FILE -> "Imported"
+                                    SnippetSource.CHAT -> "AI"
+                                    SnippetSource.URL -> "Web"
+                                    SnippetSource.AUTHORED -> ""
+                                }
+                            } else {
+                                ""
+                            }
+
+                        val displayTags =
+                            remember(snippet.tags, effectiveLanguage) {
+                                val langLower = effectiveLanguage.lowercase()
+                                val langDisplayLower = languageDisplayName(effectiveLanguage).lowercase()
+                                snippet.tags.filterNot { tag ->
+                                    val tagNameLower = tag.name.lowercase().removePrefix("#")
+                                    tagNameLower == langLower || tagNameLower == langDisplayLower
+                                }
+                            }
+
+                        // Categorical badges and tags in a responsive wrapping layout
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                            itemVerticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            TopicEmblem(language = effectiveLanguage)
+
+                            if (sourceLabel.isNotEmpty()) {
+                                Surface(
+                                    shape = MaterialTheme.shapes.extraSmall,
+                                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f),
+                                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                ) {
+                                    Text(
+                                        text = sourceLabel,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Medium,
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                    )
+                                }
+                            }
+
+                            displayTags.forEach { tag ->
+                                TagChip(tag = tag.name)
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        // Main Code Block
+                        CodeBlock(
+                            code = snippet.code,
+                            language = effectiveLanguage,
+                            appearanceSettings = state.appearanceSettings,
+                            isAutoDetected = isAutoDetected,
                         )
 
-                        Text(
-                            text = "$lineCount ${if (lineCount == 1) "line" else "lines"}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        Spacer(modifier = Modifier.height(88.dp))
                     }
-
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    val effectiveLanguage = snippet.language ?: snippet.detectedLanguage ?: "plaintext"
-                    val isAutoDetected = snippet.language == null && snippet.detectedLanguage != null
-
-                    val sourceLabel =
-                        if (snippet.source != SnippetSource.AUTHORED) {
-                            when (snippet.source) {
-                                SnippetSource.SHARED -> "Shared"
-                                SnippetSource.FILE -> "Imported"
-                                SnippetSource.CHAT -> "AI"
-                                SnippetSource.URL -> "Web"
-                                SnippetSource.AUTHORED -> ""
-                            }
-                        } else {
-                            ""
-                        }
-
-                    val displayTags =
-                        remember(snippet.tags, effectiveLanguage) {
-                            val langLower = effectiveLanguage.lowercase()
-                            val langDisplayLower = languageDisplayName(effectiveLanguage).lowercase()
-                            snippet.tags.filterNot { tag ->
-                                val tagNameLower = tag.name.lowercase().removePrefix("#")
-                                tagNameLower == langLower || tagNameLower == langDisplayLower
-                            }
-                        }
-
-                    // Categorical badges and tags in a responsive wrapping layout
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
-                        itemVerticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        TopicEmblem(language = effectiveLanguage)
-
-                        if (sourceLabel.isNotEmpty()) {
-                            Surface(
-                                shape = MaterialTheme.shapes.extraSmall,
-                                color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f),
-                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                            ) {
-                                Text(
-                                    text = sourceLabel,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Medium,
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                )
-                            }
-                        }
-
-                        displayTags.forEach { tag ->
-                            TagChip(tag = tag.name)
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    // Main Code Block
-                    CodeBlock(
-                        code = snippet.code,
-                        language = effectiveLanguage,
-                        appearanceSettings = state.appearanceSettings,
-                        isAutoDetected = isAutoDetected,
-                    )
-
-                    Spacer(modifier = Modifier.height(88.dp))
                 }
             }
         }

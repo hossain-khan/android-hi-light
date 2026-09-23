@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -51,6 +53,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -142,52 +145,64 @@ fun GistDetailUi(
             }
         } else if (state.gist != null) {
             val gist = state.gist
-            Column(
+            val layoutDirection = LocalLayoutDirection.current
+            Box(
                 modifier =
                     Modifier
                         .fillMaxSize()
-                        .padding(innerPadding)
-                        .ambientRadialScrim(color = MaterialTheme.colorScheme.secondary)
-                        .verticalScroll(rememberScrollState())
-                        .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                        .padding(
+                            top = innerPadding.calculateTopPadding(),
+                            bottom = innerPadding.calculateBottomPadding(),
+                        ).ambientRadialScrim(color = MaterialTheme.colorScheme.secondary),
             ) {
-                // Header Metadata Card
-                GistHeaderCard(gist = gist)
+                Column(
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .padding(
+                                start = innerPadding.calculateStartPadding(layoutDirection),
+                                end = innerPadding.calculateEndPadding(layoutDirection),
+                            ).verticalScroll(rememberScrollState())
+                            .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    // Header Metadata Card
+                    GistHeaderCard(gist = gist)
 
-                // Multi-file Tabs
-                if (gist.files.size > 1) {
-                    SecondaryScrollableTabRow(
-                        selectedTabIndex = state.selectedFileIndex.coerceIn(0, gist.files.size - 1),
-                        edgePadding = 0.dp,
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    ) {
-                        gist.files.forEachIndexed { index, file ->
-                            Tab(
-                                selected = state.selectedFileIndex == index,
-                                onClick = { state.eventSink(GistDetailEvent.SelectFile(index)) },
-                                text = {
-                                    Text(
-                                        text = file.filename,
-                                        fontWeight = if (state.selectedFileIndex == index) FontWeight.Bold else FontWeight.Normal,
-                                    )
-                                },
-                            )
+                    // Multi-file Tabs
+                    if (gist.files.size > 1) {
+                        SecondaryScrollableTabRow(
+                            selectedTabIndex = state.selectedFileIndex.coerceIn(0, gist.files.size - 1),
+                            edgePadding = 0.dp,
+                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        ) {
+                            gist.files.forEachIndexed { index, file ->
+                                Tab(
+                                    selected = state.selectedFileIndex == index,
+                                    onClick = { state.eventSink(GistDetailEvent.SelectFile(index)) },
+                                    text = {
+                                        Text(
+                                            text = file.filename,
+                                            fontWeight = if (state.selectedFileIndex == index) FontWeight.Bold else FontWeight.Normal,
+                                        )
+                                    },
+                                )
+                            }
                         }
                     }
-                }
 
-                // Active File View
-                val activeFile = gist.files.getOrNull(state.selectedFileIndex) ?: gist.files.firstOrNull()
-                if (activeFile != null) {
-                    ActiveFileCard(
-                        file = activeFile,
-                        gist = gist,
-                        appearanceSettings = state.appearanceSettings,
-                        isImporting = state.isImporting,
-                        onImportFile = { state.eventSink(GistDetailEvent.ImportActiveFileToNotebook) },
-                        onImportAll = { state.eventSink(GistDetailEvent.ImportAllFilesToNotebook) },
-                    )
+                    // Active File View
+                    val activeFile = gist.files.getOrNull(state.selectedFileIndex) ?: gist.files.firstOrNull()
+                    if (activeFile != null) {
+                        ActiveFileCard(
+                            file = activeFile,
+                            gist = gist,
+                            appearanceSettings = state.appearanceSettings,
+                            isImporting = state.isImporting,
+                            onImportFile = { state.eventSink(GistDetailEvent.ImportActiveFileToNotebook) },
+                            onImportAll = { state.eventSink(GistDetailEvent.ImportAllFilesToNotebook) },
+                        )
+                    }
                 }
             }
         }
