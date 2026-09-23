@@ -22,7 +22,31 @@ fun GitHubAuthPresenter(
     gistRepository: GistRepository,
 ): GitHubAuthUiState {
     val authState by gistRepository.authState.collectAsState(initial = GitHubAuthState.Unauthenticated)
+    val gists by gistRepository.gists.collectAsState(initial = emptyList())
     val coroutineScope = rememberCoroutineScope()
+
+    val resolvedAuthState =
+        remember(authState, gists) {
+            val currentAuthState = authState
+            val user = currentAuthState.user
+            if (currentAuthState.isAuthenticated && user != null && gists.isNotEmpty()) {
+                val resolvedPublic = maxOf(user.publicGists, gists.count { it.isPublic })
+                val resolvedPrivate = maxOf(user.totalPrivateGists, gists.count { !it.isPublic })
+                if (resolvedPublic != user.publicGists || resolvedPrivate != user.totalPrivateGists) {
+                    currentAuthState.copy(
+                        user =
+                            user.copy(
+                                publicGists = resolvedPublic,
+                                totalPrivateGists = resolvedPrivate,
+                            ),
+                    )
+                } else {
+                    currentAuthState
+                }
+            } else {
+                currentAuthState
+            }
+        }
 
     var tokenInput by remember { mutableStateOf("") }
     var isTokenVisible by remember { mutableStateOf(false) }
@@ -31,7 +55,7 @@ fun GitHubAuthPresenter(
     var successMessage by remember { mutableStateOf<String?>(null) }
 
     return GitHubAuthUiState(
-        authState = authState,
+        authState = resolvedAuthState,
         tokenInput = tokenInput,
         isTokenVisible = isTokenVisible,
         isValidating = isValidating,

@@ -3,6 +3,7 @@ package dev.hossain.hilight.feature.gist.auth
 import com.google.common.truth.Truth.assertThat
 import com.slack.circuit.test.FakeNavigator
 import com.slack.circuit.test.presenterTestOf
+import dev.hossain.hilight.core.model.Gist
 import dev.hossain.hilight.core.model.GitHubAuthState
 import dev.hossain.hilight.core.model.GitHubUser
 import dev.hossain.hilight.core.screens.GitHubAuthScreen
@@ -121,6 +122,40 @@ class GitHubAuthPresenterTest {
                 state.eventSink(GitHubAuthEvent.NavigateBack)
 
                 navigator.awaitPop()
+            }
+        }
+
+    @Test
+    fun `authenticated user with cached gists resolves accurate secret and public counts`() =
+        runTest {
+            val user =
+                GitHubUser(
+                    login = "liquidlabsinc",
+                    name = "Liquid Labs",
+                    publicGists = 2,
+                    totalPrivateGists = 0,
+                )
+            val gists =
+                listOf(
+                    Gist(id = "1", description = "Public 1", isPublic = true, htmlUrl = "", createdAt = 0, updatedAt = 0),
+                    Gist(id = "2", description = "Public 2", isPublic = true, htmlUrl = "", createdAt = 0, updatedAt = 0),
+                    Gist(id = "3", description = "Secret 1", isPublic = false, htmlUrl = "", createdAt = 0, updatedAt = 0),
+                    Gist(id = "4", description = "Secret 2", isPublic = false, htmlUrl = "", createdAt = 0, updatedAt = 0),
+                    Gist(id = "5", description = "Secret 3", isPublic = false, htmlUrl = "", createdAt = 0, updatedAt = 0),
+                )
+            val repository =
+                FakeGistRepository(
+                    initialAuthState = GitHubAuthState(isAuthenticated = true, token = "ghp_token", user = user),
+                    initialGists = gists,
+                )
+            val navigator = FakeNavigator(root = GitHubAuthScreen)
+
+            presenterTestOf({ GitHubAuthPresenter(navigator, repository) }) {
+                awaitItem() // initial
+                val populated = awaitItem()
+                assertThat(populated.authState.isAuthenticated).isTrue()
+                assertThat(populated.authState.user?.publicGists).isEqualTo(2)
+                assertThat(populated.authState.user?.totalPrivateGists).isEqualTo(3)
             }
         }
 }

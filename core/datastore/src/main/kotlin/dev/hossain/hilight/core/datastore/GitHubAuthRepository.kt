@@ -12,5 +12,10 @@ interface GitHubAuthRepository {
         user: GitHubUser,
     )
 
+    suspend fun updateGistCounts(
+        publicGists: Int,
+        totalPrivateGists: Int,
+    )
+
     suspend fun clearAuth()
 }

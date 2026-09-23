@@ -29,7 +29,7 @@ class GitHubGistDtoTest {
               "html_url": "https://github.com/octocat",
               "name": "Mona Lisa Octocat",
               "public_gists": 12,
-              "total_private_gists": 5
+              "private_gists": 5
             }
             """.trimIndent()
 
@@ -37,8 +37,23 @@ class GitHubGistDtoTest {
         assertThat(user.login).isEqualTo("octocat")
         assertThat(user.name).isEqualTo("Mona Lisa Octocat")
         assertThat(user.publicGists).isEqualTo(12)
-        assertThat(user.totalPrivateGists).isEqualTo(5)
+        assertThat(user.effectivePrivateGists).isEqualTo(5)
         assertThat(user.avatarUrl).isEqualTo("https://github.com/images/error/octocat_happy.gif")
+    }
+
+    @Test
+    fun parseUserProfileJson_legacyTotalPrivateGists_deserializesCorrectly() {
+        val payload =
+            """
+            {
+              "login": "octocat",
+              "public_gists": 12,
+              "total_private_gists": 7
+            }
+            """.trimIndent()
+
+        val user = json.decodeFromString<GitHubUserDto>(payload)
+        assertThat(user.effectivePrivateGists).isEqualTo(7)
     }
 
     @Test

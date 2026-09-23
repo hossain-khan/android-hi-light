@@ -15,9 +15,14 @@ data class GitHubUserDto(
     val htmlUrl: String? = null,
     @SerialName("public_gists")
     val publicGists: Int = 0,
+    @SerialName("private_gists")
+    val privateGists: Int = 0,
     @SerialName("total_private_gists")
     val totalPrivateGists: Int = 0,
-)
+) {
+    val effectivePrivateGists: Int
+        get() = if (privateGists > 0) privateGists else totalPrivateGists
+}
 
 @Serializable
 data class GitHubGistOwnerDto(
