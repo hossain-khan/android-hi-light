@@ -3,11 +3,14 @@ package dev.hossain.hilight.feature.snippeteditor
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -51,6 +54,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextRange
@@ -173,189 +177,201 @@ fun SnippetEditorContent(
         },
     ) { paddingValues ->
         val canvasGlowColor = languageThemeColor(state.language, MaterialTheme.colorScheme)
-        Column(
+        val layoutDirection = LocalLayoutDirection.current
+        Box(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .padding(paddingValues)
-                    .consumeWindowInsets(paddingValues)
-                    .imePadding()
-                    .ambientRadialScrim(color = canvasGlowColor)
-                    .padding(horizontal = 16.dp),
+                    .padding(
+                        top = paddingValues.calculateTopPadding(),
+                        bottom = paddingValues.calculateBottomPadding(),
+                    ).ambientRadialScrim(color = canvasGlowColor),
         ) {
-            OutlinedTextField(
-                value = state.title,
-                onValueChange = { state.eventSink(SnippetEditorEvent.TitleChanged(it)) },
-                placeholder = { Text("Snippet title") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                shape = MaterialTheme.shapes.medium,
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // Metadata row: Language selector and Tag chips
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            Column(
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .padding(
+                            start = paddingValues.calculateStartPadding(layoutDirection),
+                            end = paddingValues.calculateEndPadding(layoutDirection),
+                        ).consumeWindowInsets(paddingValues)
+                        .imePadding()
+                        .padding(horizontal = 16.dp),
             ) {
-                AssistChip(
-                    onClick = {
-                        focusManager.clearFocus()
-                        keyboardController?.hide()
-                        state.eventSink(SnippetEditorEvent.OpenLanguagePicker)
-                    },
-                    label = {
-                        Text(
-                            text = state.language.ifBlank { "Select Language" },
-                            style = MaterialTheme.typography.labelMedium,
-                        )
-                    },
-                    trailingIcon = {
-                        Icon(
-                            imageVector = Icons.Default.ArrowDropDown,
-                            contentDescription = "Select language",
-                            modifier = Modifier.size(18.dp),
-                        )
-                    },
+                OutlinedTextField(
+                    value = state.title,
+                    onValueChange = { state.eventSink(SnippetEditorEvent.TitleChanged(it)) },
+                    placeholder = { Text("Snippet title") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                    shape = MaterialTheme.shapes.medium,
                 )
 
-                if (!isAddingTag) {
-                    AssistChip(
-                        onClick = { isAddingTag = true },
-                        label = { Text("Tag") },
-                        leadingIcon = {
-                            Icon(
-                                imageVector = Icons.Default.Add,
-                                contentDescription = "Add tag",
-                                modifier = Modifier.size(16.dp),
-                            )
-                        },
-                    )
-                }
-            }
+                Spacer(modifier = Modifier.height(8.dp))
 
-            // Inline Tag Creator or Tag flow row
-            if (isAddingTag) {
+                // Metadata row: Language selector and Tag chips
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                    modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    OutlinedTextField(
-                        value = newTagText,
-                        onValueChange = { newTagText = it },
-                        placeholder = { Text("Enter tag...") },
-                        singleLine = true,
-                        modifier = Modifier.weight(1f),
-                        shape = MaterialTheme.shapes.small,
+                    AssistChip(
+                        onClick = {
+                            focusManager.clearFocus()
+                            keyboardController?.hide()
+                            state.eventSink(SnippetEditorEvent.OpenLanguagePicker)
+                        },
+                        label = {
+                            Text(
+                                text = state.language.ifBlank { "Select Language" },
+                                style = MaterialTheme.typography.labelMedium,
+                            )
+                        },
+                        trailingIcon = {
+                            Icon(
+                                imageVector = Icons.Default.ArrowDropDown,
+                                contentDescription = "Select language",
+                                modifier = Modifier.size(18.dp),
+                            )
+                        },
                     )
-                    IconButton(
-                        onClick = {
-                            if (newTagText.isNotBlank()) {
-                                state.eventSink(SnippetEditorEvent.AddTag(newTagText.trim()))
-                                newTagText = ""
-                            }
-                            isAddingTag = false
-                        },
-                    ) {
-                        Icon(Icons.Default.Check, contentDescription = "Confirm tag")
-                    }
-                    IconButton(
-                        onClick = {
-                            newTagText = ""
-                            isAddingTag = false
-                        },
-                    ) {
-                        Icon(Icons.Default.Close, contentDescription = "Cancel tag")
-                    }
-                }
-            }
 
-            if (state.tags.isNotEmpty()) {
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    state.tags.forEach { tag ->
-                        InputChip(
-                            selected = false,
-                            onClick = { },
-                            label = { Text(tag) },
-                            trailingIcon = {
+                    if (!isAddingTag) {
+                        AssistChip(
+                            onClick = { isAddingTag = true },
+                            label = { Text("Tag") },
+                            leadingIcon = {
                                 Icon(
-                                    imageVector = Icons.Default.Close,
-                                    contentDescription = "Remove tag $tag",
-                                    modifier = Modifier.size(14.dp),
+                                    imageVector = Icons.Default.Add,
+                                    contentDescription = "Add tag",
+                                    modifier = Modifier.size(16.dp),
                                 )
                             },
                         )
                     }
                 }
-            }
 
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // Recessed Code Editor container
-            Surface(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .weight(1f)
-                        .padding(bottom = 16.dp),
-                shape = MaterialTheme.shapes.large,
-                color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                border =
-                    BorderStroke(
-                        width = 1.dp,
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
-                    ),
-            ) {
-                var textFieldValue by rememberSaveable(state.id, stateSaver = TextFieldValue.Saver) {
-                    mutableStateOf(
-                        TextFieldValue(
-                            text = state.code,
-                            selection = TextRange(state.code.length),
-                        ),
-                    )
-                }
-
-                // Synchronize textFieldValue when external state updates code (e.g. async load from database),
-                // while preserving the user's cursor position during active typing.
-                LaunchedEffect(state.code) {
-                    if (state.code != textFieldValue.text) {
-                        val newSelection =
-                            if (textFieldValue.text.isEmpty()) {
-                                TextRange(state.code.length)
-                            } else {
-                                TextRange(
-                                    start = textFieldValue.selection.start.coerceAtMost(state.code.length),
-                                    end = textFieldValue.selection.end.coerceAtMost(state.code.length),
-                                )
-                            }
-                        textFieldValue =
-                            textFieldValue.copy(
-                                text = state.code,
-                                selection = newSelection,
-                            )
+                // Inline Tag Creator or Tag flow row
+                if (isAddingTag) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        OutlinedTextField(
+                            value = newTagText,
+                            onValueChange = { newTagText = it },
+                            placeholder = { Text("Enter tag...") },
+                            singleLine = true,
+                            modifier = Modifier.weight(1f),
+                            shape = MaterialTheme.shapes.small,
+                        )
+                        IconButton(
+                            onClick = {
+                                if (newTagText.isNotBlank()) {
+                                    state.eventSink(SnippetEditorEvent.AddTag(newTagText.trim()))
+                                    newTagText = ""
+                                }
+                                isAddingTag = false
+                            },
+                        ) {
+                            Icon(Icons.Default.Check, contentDescription = "Confirm tag")
+                        }
+                        IconButton(
+                            onClick = {
+                                newTagText = ""
+                                isAddingTag = false
+                            },
+                        ) {
+                            Icon(Icons.Default.Close, contentDescription = "Cancel tag")
+                        }
                     }
                 }
 
-                val horizontalScrollState = rememberScrollState()
+                if (state.tags.isNotEmpty()) {
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        state.tags.forEach { tag ->
+                            InputChip(
+                                selected = false,
+                                onClick = { },
+                                label = { Text(tag) },
+                                trailingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Default.Close,
+                                        contentDescription = "Remove tag $tag",
+                                        modifier = Modifier.size(14.dp),
+                                    )
+                                },
+                            )
+                        }
+                    }
+                }
 
-                CodeEditor(
-                    value = textFieldValue,
-                    onValueChange = { newValue ->
-                        textFieldValue = newValue
-                        state.eventSink(SnippetEditorEvent.CodeChanged(newValue.text))
-                    },
-                    language = state.language.ifBlank { "plaintext" },
-                    appearanceSettings = state.appearanceSettings,
-                    horizontalScrollState = horizontalScrollState,
-                    modifier = Modifier.fillMaxSize(),
-                )
+                Spacer(modifier = Modifier.height(8.dp))
+
+                // Recessed Code Editor container
+                Surface(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .weight(1f)
+                            .padding(bottom = 16.dp),
+                    shape = MaterialTheme.shapes.large,
+                    color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                    border =
+                        BorderStroke(
+                            width = 1.dp,
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
+                        ),
+                ) {
+                    var textFieldValue by rememberSaveable(state.id, stateSaver = TextFieldValue.Saver) {
+                        mutableStateOf(
+                            TextFieldValue(
+                                text = state.code,
+                                selection = TextRange(state.code.length),
+                            ),
+                        )
+                    }
+
+                    // Synchronize textFieldValue when external state updates code (e.g. async load from database),
+                    // while preserving the user's cursor position during active typing.
+                    LaunchedEffect(state.code) {
+                        if (state.code != textFieldValue.text) {
+                            val newSelection =
+                                if (textFieldValue.text.isEmpty()) {
+                                    TextRange(state.code.length)
+                                } else {
+                                    TextRange(
+                                        start = textFieldValue.selection.start.coerceAtMost(state.code.length),
+                                        end = textFieldValue.selection.end.coerceAtMost(state.code.length),
+                                    )
+                                }
+                            textFieldValue =
+                                textFieldValue.copy(
+                                    text = state.code,
+                                    selection = newSelection,
+                                )
+                        }
+                    }
+
+                    val horizontalScrollState = rememberScrollState()
+
+                    CodeEditor(
+                        value = textFieldValue,
+                        onValueChange = { newValue ->
+                            textFieldValue = newValue
+                            state.eventSink(SnippetEditorEvent.CodeChanged(newValue.text))
+                        },
+                        language = state.language.ifBlank { "plaintext" },
+                        appearanceSettings = state.appearanceSettings,
+                        horizontalScrollState = horizontalScrollState,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
             }
         }
     }

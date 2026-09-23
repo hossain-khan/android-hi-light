@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -52,6 +54,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -160,55 +163,71 @@ fun GistListUi(
             }
         },
     ) { innerPadding ->
-        Column(
+        val layoutDirection = LocalLayoutDirection.current
+        val startPadding = innerPadding.calculateStartPadding(layoutDirection)
+        val endPadding = innerPadding.calculateEndPadding(layoutDirection)
+
+        Box(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .padding(innerPadding)
-                    .ambientRadialScrim(color = MaterialTheme.colorScheme.secondary),
+                    .padding(
+                        top = innerPadding.calculateTopPadding(),
+                        bottom = innerPadding.calculateBottomPadding(),
+                    ).ambientRadialScrim(color = MaterialTheme.colorScheme.secondary),
         ) {
-            if (isSearchActive && state.authState.isAuthenticated) {
-                OutlinedTextField(
-                    value = state.searchQuery,
-                    onValueChange = { state.eventSink(GistListEvent.UpdateSearchQuery(it)) },
-                    placeholder = { Text("Search by title, file name, or language...") },
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
-                    singleLine = true,
-                )
-            }
+            Column(
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .padding(
+                            start = startPadding,
+                            end = endPadding,
+                        ),
+            ) {
+                if (isSearchActive && state.authState.isAuthenticated) {
+                    OutlinedTextField(
+                        value = state.searchQuery,
+                        onValueChange = { state.eventSink(GistListEvent.UpdateSearchQuery(it)) },
+                        placeholder = { Text("Search by title, file name, or language...") },
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 8.dp),
+                        singleLine = true,
+                    )
+                }
 
-            if (state.authState.isAuthenticated) {
-                FilterSegmentRow(
-                    currentFilter = state.filter,
-                    onSelectFilter = { state.eventSink(GistListEvent.SelectFilter(it)) },
-                )
-            }
+                if (state.authState.isAuthenticated) {
+                    FilterSegmentRow(
+                        currentFilter = state.filter,
+                        onSelectFilter = { state.eventSink(GistListEvent.SelectFilter(it)) },
+                    )
+                }
 
-            if (!state.authState.isAuthenticated) {
-                UnauthenticatedHubState(
-                    onConnect = { state.eventSink(GistListEvent.ConnectAccountClicked) },
-                    modifier = Modifier.padding(16.dp),
-                )
-            } else if (state.gists.isEmpty()) {
-                EmptyGistsState(
-                    searchQuery = state.searchQuery,
-                    onCreateGist = { state.eventSink(GistListEvent.CreateGistClicked) },
-                    modifier = Modifier.padding(24.dp),
-                )
-            } else {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    items(state.gists, key = { it.id }) { gist ->
-                        GistItemCard(
-                            gist = gist,
-                            onClick = { state.eventSink(GistListEvent.GistClicked(gist.id)) },
-                        )
+                if (!state.authState.isAuthenticated) {
+                    UnauthenticatedHubState(
+                        onConnect = { state.eventSink(GistListEvent.ConnectAccountClicked) },
+                        modifier = Modifier.padding(16.dp),
+                    )
+                } else if (state.gists.isEmpty()) {
+                    EmptyGistsState(
+                        searchQuery = state.searchQuery,
+                        onCreateGist = { state.eventSink(GistListEvent.CreateGistClicked) },
+                        modifier = Modifier.padding(24.dp),
+                    )
+                } else {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        items(state.gists, key = { it.id }) { gist ->
+                            GistItemCard(
+                                gist = gist,
+                                onClick = { state.eventSink(GistListEvent.GistClicked(gist.id)) },
+                            )
+                        }
                     }
                 }
             }
