@@ -27,13 +27,7 @@ fun LanguageChip(
 ) {
     if (language.isBlank()) return
 
-    Surface(
-        modifier = modifier,
-        shape = MaterialTheme.shapes.small,
-        color = MaterialTheme.colorScheme.surfaceContainerHighest,
-        onClick = onClick ?: {},
-        enabled = onClick != null,
-    ) {
+    val content = @Composable {
         Text(
             text = language.uppercase(),
             style = MaterialTheme.typography.labelSmall,
@@ -43,6 +37,25 @@ fun LanguageChip(
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
         )
     }
+
+    if (onClick != null) {
+        Surface(
+            modifier = modifier,
+            shape = MaterialTheme.shapes.small,
+            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+            onClick = onClick,
+        ) {
+            content()
+        }
+    } else {
+        Surface(
+            modifier = modifier,
+            shape = MaterialTheme.shapes.small,
+            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        ) {
+            content()
+        }
+    }
 }
 
 @Composable
@@ -51,19 +64,32 @@ fun TagChip(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
 ) {
-    Surface(
-        modifier = modifier,
-        shape = MaterialTheme.shapes.small,
-        color = MaterialTheme.colorScheme.surfaceContainerHighest,
-        onClick = onClick ?: {},
-        enabled = onClick != null,
-    ) {
+    val content = @Composable {
         Text(
             text = if (tag.startsWith("#")) tag else "#$tag",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
         )
+    }
+
+    if (onClick != null) {
+        Surface(
+            modifier = modifier,
+            shape = MaterialTheme.shapes.small,
+            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+            onClick = onClick,
+        ) {
+            content()
+        }
+    } else {
+        Surface(
+            modifier = modifier,
+            shape = MaterialTheme.shapes.small,
+            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        ) {
+            content()
+        }
     }
 }
 

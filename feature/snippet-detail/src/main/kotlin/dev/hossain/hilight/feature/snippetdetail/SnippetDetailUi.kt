@@ -361,6 +361,7 @@ fun SnippetDetailContent(
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp),
+                        itemVerticalAlignment = Alignment.CenterVertically,
                     ) {
                         TopicEmblem(language = effectiveLanguage)
 
