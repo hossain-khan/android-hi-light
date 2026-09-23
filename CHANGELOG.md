@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- **Chat Screen Landscape Edge-to-Edge & Cutout Insets (Issue #51)**:
+  - Applied `Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))` to the content container in `ChatInputBar` within `:feature:chat`, preventing the input text field and action buttons from clipping into display cutouts or system bars in landscape.
+  - Decoupled horizontal and vertical insets on `ChatContent`'s body container so the ambient radial scrim background bleeds full-width behind display cutouts while keeping message and empty state content safely inset.
 - **Tag and Language Chip Vertical Alignment (Issue #52)**:
   - Fixed visual misalignment where non-interactive tags (`TagChip`) and language chips (`LanguageChip`) were pushed down below adjacent metadata elements due to `Surface(onClick = ...)` unconditionally applying `Modifier.minimumInteractiveComponentSize()` (48.dp minimum touch target).
   - Updated `TagChip` and `LanguageChip` in `:core:designsystem` to use non-interactive `Surface` when `onClick` is null.
