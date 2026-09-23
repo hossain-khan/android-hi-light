@@ -84,6 +84,9 @@ class GistListPresenterTest {
                 val state = awaitItem() // populated
                 assertThat(state.authState.isAuthenticated).isTrue()
                 assertThat(state.gists).hasSize(2)
+                assertThat(state.allCount).isEqualTo(2)
+                assertThat(state.publicCount).isEqualTo(1)
+                assertThat(state.secretCount).isEqualTo(1)
             }
         }
 
@@ -106,14 +109,23 @@ class GistListPresenterTest {
                 awaitItem() // initial
                 val initial = awaitItem() // populated
                 assertThat(initial.gists).hasSize(2)
+                assertThat(initial.allCount).isEqualTo(2)
+                assertThat(initial.publicCount).isEqualTo(1)
+                assertThat(initial.secretCount).isEqualTo(1)
 
                 initial.eventSink(GistListEvent.SelectFilter(GistFilter.PUBLIC))
                 val publicState = awaitItem()
                 assertThat(publicState.gists).containsExactly(sampleGist1)
+                assertThat(publicState.allCount).isEqualTo(2)
+                assertThat(publicState.publicCount).isEqualTo(1)
+                assertThat(publicState.secretCount).isEqualTo(1)
 
                 publicState.eventSink(GistListEvent.SelectFilter(GistFilter.SECRET))
                 val secretState = awaitItem()
                 assertThat(secretState.gists).containsExactly(sampleGist2)
+                assertThat(secretState.allCount).isEqualTo(2)
+                assertThat(secretState.publicCount).isEqualTo(1)
+                assertThat(secretState.secretCount).isEqualTo(1)
             }
         }
 
@@ -139,6 +151,7 @@ class GistListPresenterTest {
                 initial.eventSink(GistListEvent.UpdateSearchQuery("Coroutines"))
                 val searchedState = awaitItem()
                 assertThat(searchedState.gists).containsExactly(sampleGist1)
+                assertThat(searchedState.allCount).isEqualTo(2)
             }
         }
 
@@ -186,4 +199,15 @@ class GistListPresenterTest {
                 assertThat(navigator.awaitNextScreen()).isEqualTo(GistEditorScreen())
             }
         }
+
+    @Test
+    fun `formatFileSize formats byte units appropriately`() {
+        assertThat(formatFileSize(0L)).isEqualTo("0 B")
+        assertThat(formatFileSize(-5L)).isEqualTo("0 B")
+        assertThat(formatFileSize(512L)).isEqualTo("512 B")
+        assertThat(formatFileSize(1024L)).isEqualTo("1.0 KB")
+        assertThat(formatFileSize(1536L)).isEqualTo("1.5 KB")
+        assertThat(formatFileSize(1048576L)).isEqualTo("1.0 MB")
+        assertThat(formatFileSize(1073741824L)).isEqualTo("1.0 GB")
+    }
 }

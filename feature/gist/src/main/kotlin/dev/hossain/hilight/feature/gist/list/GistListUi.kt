@@ -55,6 +55,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -71,6 +73,7 @@ import dev.zacsweers.metro.AppScope
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import dev.hossain.hilight.core.designsystem.R as DesignR
 
 @OptIn(ExperimentalMaterial3Api::class)
 @CircuitInject(GistListScreen::class, AppScope::class)
@@ -201,6 +204,9 @@ fun GistListUi(
                 if (state.authState.isAuthenticated) {
                     FilterSegmentRow(
                         currentFilter = state.filter,
+                        allCount = state.allCount,
+                        publicCount = state.publicCount,
+                        secretCount = state.secretCount,
                         onSelectFilter = { state.eventSink(GistListEvent.SelectFilter(it)) },
                     )
                 }
@@ -238,6 +244,9 @@ fun GistListUi(
 @Composable
 private fun FilterSegmentRow(
     currentFilter: GistFilter,
+    allCount: Int,
+    publicCount: Int,
+    secretCount: Int,
     onSelectFilter: (GistFilter) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -249,18 +258,16 @@ private fun FilterSegmentRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         GistFilter.entries.forEach { filter ->
+            val label =
+                when (filter) {
+                    GistFilter.ALL -> "All ($allCount)"
+                    GistFilter.PUBLIC -> "Public ($publicCount)"
+                    GistFilter.SECRET -> "Secret ($secretCount)"
+                }
             FilterChip(
                 selected = currentFilter == filter,
                 onClick = { onSelectFilter(filter) },
-                label = {
-                    Text(
-                        when (filter) {
-                            GistFilter.ALL -> "All"
-                            GistFilter.PUBLIC -> "Public"
-                            GistFilter.SECRET -> "Secret"
-                        },
-                    )
-                },
+                label = { Text(label) },
             )
         }
     }
@@ -302,10 +309,35 @@ private fun GistItemCard(
                     modifier = Modifier.weight(1f),
                 )
 
-                if (!gist.isPublic) {
+                if (gist.isPublic) {
                     Surface(
                         shape = RoundedCornerShape(6.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        color = MaterialTheme.colorScheme.surfaceContainer,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            Icon(
+                                painter = painterResource(DesignR.drawable.public_24dp),
+                                contentDescription = "Public",
+                                modifier = Modifier.size(12.dp),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Text(
+                                text = "Public",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                } else {
+                    Surface(
+                        shape = RoundedCornerShape(6.dp),
+                        color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.45f),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.25f)),
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
@@ -316,15 +348,46 @@ private fun GistItemCard(
                                 imageVector = Icons.Default.Lock,
                                 contentDescription = "Secret",
                                 modifier = Modifier.size(12.dp),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                tint = MaterialTheme.colorScheme.onTertiaryContainer,
                             )
                             Text(
                                 text = "Secret",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontWeight = FontWeight.Medium,
+                                color = MaterialTheme.colorScheme.onTertiaryContainer,
                             )
                         }
                     }
+                }
+            }
+
+            if (gist.hasCustomDescription && gist.files.isNotEmpty()) {
+                val primaryFile = gist.files.first().filename
+                val additionalFiles = gist.filesCount - 1
+                val fileSubtitle =
+                    if (additionalFiles > 0) {
+                        "$primaryFile  +$additionalFiles more"
+                    } else {
+                        primaryFile
+                    }
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Icon(
+                        painter = painterResource(DesignR.drawable.description_24dp),
+                        contentDescription = null,
+                        modifier = Modifier.size(14.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        text = fileSubtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        fontFamily = FontFamily.Monospace,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
 
@@ -332,19 +395,21 @@ private fun GistItemCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+                val sizeString = remember(gist.totalSize) { formatFileSize(gist.totalSize) }
+                val fileCountText = if (gist.filesCount == 1) "1 file" else "${gist.filesCount} files"
                 Surface(
                     shape = RoundedCornerShape(6.dp),
                     color = MaterialTheme.colorScheme.secondaryContainer,
                 ) {
                     Text(
-                        text = "${gist.filesCount} ${if (gist.filesCount == 1) "file" else "files"}",
+                        text = "$fileCountText • $sizeString",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSecondaryContainer,
                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                     )
                 }
 
-                gist.primaryLanguage?.let { lang ->
+                gist.distinctLanguages.take(2).forEach { lang ->
                     Surface(
                         shape = RoundedCornerShape(6.dp),
                         color = MaterialTheme.colorScheme.primaryContainer,
@@ -372,6 +437,15 @@ private fun GistItemCard(
             }
         }
     }
+}
+
+internal fun formatFileSize(bytes: Long): String {
+    if (bytes <= 0L) return "0 B"
+    val units = arrayOf("B", "KB", "MB", "GB")
+    val digitGroups = (Math.log10(bytes.toDouble()) / Math.log10(1024.0)).toInt().coerceIn(0, units.size - 1)
+    if (digitGroups == 0) return "$bytes B"
+    val value = bytes / Math.pow(1024.0, digitGroups.toDouble())
+    return String.format(Locale.US, "%.1f %s", value, units[digitGroups])
 }
 
 @Composable
@@ -482,6 +556,9 @@ private fun GistListUiPreview() {
                             isAuthenticated = true,
                             user = GitHubUser("octocat"),
                         ),
+                    allCount = 2,
+                    publicCount = 1,
+                    secretCount = 1,
                     gists =
                         listOf(
                             Gist(
@@ -491,7 +568,11 @@ private fun GistListUiPreview() {
                                 htmlUrl = "https://gist.github.com/1",
                                 createdAt = System.currentTimeMillis(),
                                 updatedAt = System.currentTimeMillis(),
-                                files = listOf(GistFile(filename = "Flow.kt", language = "Kotlin")),
+                                files =
+                                    listOf(
+                                        GistFile(filename = "Flow.kt", language = "Kotlin", size = 1420L),
+                                        GistFile(filename = "FlowTest.kt", language = "Kotlin", size = 820L),
+                                    ),
                             ),
                             Gist(
                                 id = "2",
@@ -500,7 +581,7 @@ private fun GistListUiPreview() {
                                 htmlUrl = "https://gist.github.com/2",
                                 createdAt = System.currentTimeMillis(),
                                 updatedAt = System.currentTimeMillis(),
-                                files = listOf(GistFile(filename = "keys.json", language = "JSON")),
+                                files = listOf(GistFile(filename = "keys.json", language = "JSON", size = 512L)),
                             ),
                         ),
                 ),
