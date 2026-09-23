@@ -9,8 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - **Snippet & Gist Screens Landscape Edge-to-Edge Scrim Bleed**:
-  - Decoupled `innerPadding` vertical and horizontal insets in `SnippetListUi`, `SnippetDetailUi`, `GistListUi`, and `GistDetailUi`.
-  - Allowed `ambientRadialScrim` background containers to bleed edge-to-edge horizontally behind display cutouts in landscape orientation, avoiding unrendered black borders while preserving proper content safe insets for cards, grids, and empty states.
+  - Decoupled `innerPadding` vertical and horizontal insets in `SnippetListUi`, `SnippetDetailUi`, `SnippetEditorUi`, `GistListUi`, and `GistDetailUi`.
+  - Allowed `ambientRadialScrim` background containers to bleed edge-to-edge horizontally behind display cutouts in landscape orientation, avoiding unrendered black borders while preserving proper content safe insets for cards, grids, editors, and empty states.
 - **Chat Screen Landscape Edge-to-Edge & Cutout Insets (Issue #51)**:
   - Applied `Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))` to the content container in `ChatInputBar` within `:feature:chat`, preventing the input text field and action buttons from clipping into display cutouts or system bars in landscape.
   - Decoupled horizontal and vertical insets on `ChatContent`'s body container so the ambient radial scrim background bleeds full-width behind display cutouts while keeping message and empty state content safely inset.
