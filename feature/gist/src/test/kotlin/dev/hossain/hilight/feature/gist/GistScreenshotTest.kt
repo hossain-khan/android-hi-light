@@ -50,6 +50,7 @@ class GistScreenshotTest {
                     GistFile(
                         filename = "FlowExtensions.kt",
                         language = "Kotlin",
+                        size = 1420L,
                         content =
                             """// Reactive state transformations
 fun <T> Flow<T>.throttleFirst(windowDuration: Long): Flow<T> = flow {
@@ -67,6 +68,7 @@ fun <T> Flow<T>.throttleFirst(windowDuration: Long): Flow<T> = flow {
                     GistFile(
                         filename = "FlowTests.kt",
                         language = "Kotlin",
+                        size = 380L,
                         content = "@Test fun verifyThrottling() = runTest { }",
                     ),
                 ),
@@ -81,7 +83,7 @@ fun <T> Flow<T>.throttleFirst(windowDuration: Long): Flow<T> = flow {
             updatedAt = 1700001000000L,
             htmlUrl = "https://gist.github.com/octocat/gist-2",
             owner = GistOwner(login = "octocat"),
-            files = listOf(GistFile(filename = "vault_keys.json", language = "JSON", content = "{\n  \"env\": \"prod\"\n}")),
+            files = listOf(GistFile(filename = "vault_keys.json", language = "JSON", size = 512L, content = "{\n  \"env\": \"prod\"\n}")),
         )
 
     @Test
@@ -157,6 +159,9 @@ fun <T> Flow<T>.throttleFirst(windowDuration: Long): Flow<T> = flow {
                         user = GitHubUser(login = "octocat"),
                     ),
                 filter = GistFilter.ALL,
+                allCount = 2,
+                publicCount = 1,
+                secretCount = 1,
                 gists = listOf(sampleGist1, sampleGist2),
             )
 

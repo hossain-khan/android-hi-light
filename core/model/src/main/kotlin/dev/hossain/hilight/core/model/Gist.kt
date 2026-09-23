@@ -28,6 +28,24 @@ data class Gist(
      */
     val primaryLanguage: String?
         get() = files.firstOrNull { !it.language.isNullOrBlank() }?.language
+
+    /**
+     * Total aggregate size of all files in this gist in bytes.
+     */
+    val totalSize: Long
+        get() = files.sumOf { it.size }
+
+    /**
+     * Unique non-blank languages present across the gist files.
+     */
+    val distinctLanguages: List<String>
+        get() = files.mapNotNull { it.language?.takeIf { l -> l.isNotBlank() } }.distinct()
+
+    /**
+     * Whether this gist has a user-defined description.
+     */
+    val hasCustomDescription: Boolean
+        get() = !description.isNullOrBlank()
 }
 
 /**

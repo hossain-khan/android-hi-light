@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **GitHub Gists List UI Enhancements**:
+  - Added dynamic counts to filter segment chips (`All (N)`, `Public (N)`, `Secret (N)`) to clearly indicate gist distribution across categories.
+  - Added code file name subtitle row with document icon and monospace font for gists that have custom description titles, including `+N more` counter for multi-file gists.
+  - Displayed aggregated gist file size badge alongside file count (e.g., `2 files • 1.8 KB`, `1 file • 512 B`).
+  - Added distinct language chips across all files in a gist instead of only showing the first file's language.
+  - Symmetrical visibility badges: added `🌐 Public` badge for public gists alongside `🔒 Secret` badge for secret gists.
+  - Added `totalSize`, `distinctLanguages`, and `hasCustomDescription` helper extensions to domain `Gist` model with unit tests.
+
 ### Fixed
 - **GitHub Integration Secret Gists Count**:
   - Fixed field serialization in `GitHubUserDto` to map GitHub REST API's `private_gists` JSON property (with backward-compatible `total_private_gists` fallback), resolving an issue where secret gists count defaulted to 0.

@@ -54,11 +54,18 @@ fun GistListPresenter(
             }
         }
 
+    val allCount = remember(allGists) { allGists.size }
+    val publicCount = remember(allGists) { allGists.count { it.isPublic } }
+    val secretCount = remember(allGists) { allGists.count { !it.isPublic } }
+
     return GistListState(
         authState = authState,
         filter = filter,
         searchQuery = searchQuery,
         gists = filteredGists,
+        allCount = allCount,
+        publicCount = publicCount,
+        secretCount = secretCount,
         isRefreshing = isRefreshing,
         errorMessage = errorMessage,
     ) { event ->
