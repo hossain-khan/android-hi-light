@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-09-24
+
 ### Changed
 - **Dependency Upgrades**:
   - Upgraded `dev.hossain:compose-highlight` from `0.37.0` to `0.37.1`.
@@ -18,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Upgraded `androidx.webkit:webkit` from `1.17.0` to `1.17.1`.
   - Upgraded `androidx.compose.material3:material3` and `material3-adaptive-navigation-suite` from `1.5.0-alpha28` to `1.5.0-alpha29`.
   - Updated Compose highlight library version references and copyable recipe dependency coordinates in `:feature:showcase`.
+  - Refreshed Roborazzi screenshot baselines in `:feature:showcase` reflecting library version 0.37.1.
 
 ## [0.16.0] - 2026-09-22
 
