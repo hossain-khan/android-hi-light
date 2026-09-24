@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Dependency Upgrades**:
+  - Upgraded `dev.hossain:compose-highlight` from `0.37.0` to `0.37.1`.
+  - Upgraded `com.slack.circuit` from `0.38.0` to `0.39.0`.
+  - Upgraded `dev.zacsweers.metro` from `1.4.3` to `1.4.4`.
+  - Upgraded `androidx.work:work-runtime-ktx` from `2.11.2` to `2.12.0`.
+  - Upgraded `io.github.takahirom.roborazzi` from `1.74.0` to `1.75.0`.
+  - Upgraded `androidx.core:core-ktx` from `1.19.0` to `1.19.1`.
+  - Upgraded `androidx.webkit:webkit` from `1.17.0` to `1.17.1`.
+  - Upgraded `androidx.compose.material3:material3` and `material3-adaptive-navigation-suite` from `1.5.0-alpha28` to `1.5.0-alpha29`.
+  - Updated Compose highlight library version references and copyable recipe dependency coordinates in `:feature:showcase`.
+
 ## [0.16.0] - 2026-09-22
 
 ### Added
