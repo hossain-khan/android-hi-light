@@ -37,7 +37,7 @@ data class ComposableApiRecipe(
 )
 
 object ComposableApiRecipes {
-    const val GRADLE_DEPENDENCY_COORDINATE = "dev.hossain:compose-highlight:0.37.0"
+    const val GRADLE_DEPENDENCY_COORDINATE = "dev.hossain:compose-highlight:0.37.1"
     const val GRADLE_KOTLIN_DSL = "implementation(\"$GRADLE_DEPENDENCY_COORDINATE\")"
 
     val allRecipes: List<ComposableApiRecipe> =

@@ -79,7 +79,7 @@ import dev.zacsweers.metro.AppScope
 import dev.hossain.hilight.core.designsystem.R as DesignR
 
 private const val LIBRARY_DOCS_URL = "https://hossain-khan.github.io/android-compose-highlight/"
-private const val LIBRARY_VERSION = "0.37.0"
+private const val LIBRARY_VERSION = "0.37.1"
 
 @CircuitInject(ShowcaseScreen::class, AppScope::class)
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
