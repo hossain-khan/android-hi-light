@@ -6,6 +6,14 @@ plugins {
 android {
     namespace = "dev.hossain.hilight.core.highlight"
 
+    buildFeatures {
+        buildConfig = true
+    }
+
+    defaultConfig {
+        buildConfigField("String", "COMPOSE_HIGHLIGHT_VERSION", "\"${libs.versions.composeHighlight.get()}\"")
+    }
+
     testOptions {
         unitTests {
             isIncludeAndroidResources = true

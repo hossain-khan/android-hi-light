@@ -68,6 +68,7 @@ import dev.hossain.hilight.core.designsystem.component.ambientRadialScrim
 import dev.hossain.hilight.core.designsystem.theme.DevicePreviews
 import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
 import dev.hossain.hilight.core.designsystem.theme.ThemePreviews
+import dev.hossain.hilight.core.highlight.ComposeHighlightInfo
 import dev.hossain.hilight.core.highlight.theme.HiLightThemeRegistry
 import dev.hossain.hilight.core.highlight.ui.CodeBlock
 import dev.hossain.hilight.core.highlight.ui.StreamingCodeBlock
@@ -79,7 +80,7 @@ import dev.zacsweers.metro.AppScope
 import dev.hossain.hilight.core.designsystem.R as DesignR
 
 private const val LIBRARY_DOCS_URL = "https://hossain-khan.github.io/android-compose-highlight/"
-private const val LIBRARY_VERSION = "0.37.1"
+private val LIBRARY_VERSION = ComposeHighlightInfo.VERSION
 
 @CircuitInject(ShowcaseScreen::class, AppScope::class)
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
