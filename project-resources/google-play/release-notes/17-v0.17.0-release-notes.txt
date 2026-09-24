@@ -1,0 +1,6 @@
+Snippet v0.17.0:
+
+• Library Engine Update: Upgraded compose-highlight to v0.37.1 with improved syntax highlighting and theme rendering
+• Material 3 Expressive: Upgraded Material 3 to alpha29 for refined expressive UI components and animations
+• Architecture & Core Upgrades: Updated Slack Circuit, Metro DI, AndroidX WorkManager, and Core KTX to latest stable releases
+• Showcase Recipes: Synchronized interactive composable recipes and dependency coordinates

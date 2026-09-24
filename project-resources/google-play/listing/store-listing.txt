@@ -2,7 +2,7 @@
 GOOGLE PLAY STORE LISTING — SNIPPET
 ================================================================================
 Package Name: dev.hossain.codesnippet
-Target Version: 0.16.0 (versionCode 16)
+Target Version: 0.17.0 (versionCode 17)
 Language: English (United States) (en-US)
 
 
