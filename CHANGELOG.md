@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Compose Highlight Library Version Automation**:
+  - Injected `libs.versions.composeHighlight` into `:core:highlight` via Gradle `buildConfigField`.
+  - Added `ComposeHighlightInfo` in `:core:highlight` exposing dynamic `VERSION` and `GRADLE_COORDINATE`.
+  - Replaced hardcoded version strings and dependency coordinates in `:feature:showcase` (`ShowcaseContent` and `ComposableApiRecipe`) with `ComposeHighlightInfo`, ensuring library version updates in `libs.versions.toml` automatically propagate to all UI labels and copyable code snippets.
+  - Added unit test suites verifying coordinate formatting and dynamic recipe synchronization.
+
 ## [0.17.0] - 2026-09-24
 
 ### Changed

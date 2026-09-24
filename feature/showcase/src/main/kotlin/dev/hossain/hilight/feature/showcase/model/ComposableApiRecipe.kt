@@ -1,5 +1,7 @@
 package dev.hossain.hilight.feature.showcase.model
 
+import dev.hossain.hilight.core.highlight.ComposeHighlightInfo
+
 /**
  * Identifies the three public composables in `dev.hossain:compose-highlight`.
  */
@@ -37,8 +39,8 @@ data class ComposableApiRecipe(
 )
 
 object ComposableApiRecipes {
-    const val GRADLE_DEPENDENCY_COORDINATE = "dev.hossain:compose-highlight:0.37.1"
-    const val GRADLE_KOTLIN_DSL = "implementation(\"$GRADLE_DEPENDENCY_COORDINATE\")"
+    val GRADLE_DEPENDENCY_COORDINATE: String = ComposeHighlightInfo.GRADLE_COORDINATE
+    val GRADLE_KOTLIN_DSL: String = "implementation(\"$GRADLE_DEPENDENCY_COORDINATE\")"
 
     val allRecipes: List<ComposableApiRecipe> =
         listOf(
