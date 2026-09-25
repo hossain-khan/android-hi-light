@@ -7,7 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-09-25
+
 ### Changed
+- **Compose Highlight 0.38.0 Upgrade**:
+  - Upgraded `dev.hossain:compose-highlight` from `0.37.1` to `0.38.0`.
+  - Propagated new library version automatically across the showcase demo, hero cards, and copyable API recipes via `ComposeHighlightInfo`.
+  - Refreshed Roborazzi screenshot baselines in `:feature:showcase` reflecting library version 0.38.0.
 - **Compose Highlight Library Version Automation**:
   - Injected `libs.versions.composeHighlight` into `:core:highlight` via Gradle `buildConfigField`.
   - Added `ComposeHighlightInfo` in `:core:highlight` exposing dynamic `VERSION` and `GRADLE_COORDINATE`.
