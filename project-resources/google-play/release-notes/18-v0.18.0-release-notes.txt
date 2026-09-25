@@ -1,0 +1,5 @@
+Snippet v0.18.0:
+
+• Syntax Highlighting Engine 0.38.0: Updated to compose-highlight v0.38.0 for improved language detection and code rendering
+• Composable Recipes: Refreshed interactive code recipes, copyable dependencies, and documentation links in Showcase
+• Version Synchronization: Seamless build-time library version propagation and UI alignment
