@@ -70,7 +70,7 @@ class SnippetEditorPresenter(
                     title = loaded.title
                     code = loaded.code
                     language = loaded.language ?: loaded.detectedLanguage ?: "plaintext"
-                    tags = loaded.tags.map { it.name.trim().trimStart('#') }
+                    tags = normalizeTags(loaded.tags.map { it.name })
                     isLoaded = true
                 }
             }
@@ -95,7 +95,7 @@ class SnippetEditorPresenter(
                         title != initial.title ||
                             code != initial.code ||
                             language != (initial.language ?: initial.detectedLanguage ?: "plaintext") ||
-                            tags != initial.tags.map { it.name.trim().trimStart('#') }
+                            tags != normalizeTags(initial.tags.map { it.name })
                     )
                 }
 
@@ -142,9 +142,11 @@ class SnippetEditorPresenter(
                     }
 
                     is SnippetEditorEvent.AddTag -> {
-                        val normalized = event.tag.trim().trimStart('#')
-                        if (normalized.isNotBlank() && !tags.contains(normalized)) {
-                            tags = tags + normalized
+                        val candidateTags = normalizeTags(listOf(event.tag))
+                        val currentNormalized = tags.map { it.lowercase() }.toSet()
+                        val toAdd = candidateTags.filter { it.lowercase() !in currentNormalized }
+                        if (toAdd.isNotEmpty()) {
+                            tags = tags + toAdd
                         }
                     }
 
@@ -211,3 +213,15 @@ class SnippetEditorPresenter(
         )
     }
 }
+
+/**
+ * Normalizes a collection of raw tag strings by splitting each by commas or whitespace,
+ * stripping leading `#` characters, filtering out blank strings, and deduplicating
+ * case-insensitively while preserving insertion order.
+ */
+internal fun normalizeTags(rawTags: Iterable<String>): List<String> =
+    rawTags
+        .flatMap { it.split(Regex("[,\\s]+")) }
+        .map { it.trim().trimStart('#') }
+        .filter { it.isNotBlank() }
+        .distinctBy { it.lowercase() }
