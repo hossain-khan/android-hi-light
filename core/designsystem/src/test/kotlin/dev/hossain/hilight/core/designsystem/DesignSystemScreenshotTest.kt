@@ -175,6 +175,40 @@ class DesignSystemScreenshotTest {
     }
 
     @Test
+    fun snippetCard_overflowTags_dark() {
+        composeTestRule.setContent {
+            HiLightTheme(darkTheme = true, dynamicColor = false) {
+                Surface {
+                    SnippetCard(
+                        title = "ch := make(chan int)",
+                        language = "go",
+                        updatedAtFormatted = "1m ago",
+                        tags = listOf("ai-chat", "go", "code", "everyday", "allday", "concurrency"),
+                        isFavorite = true,
+                        onFavoriteClick = {},
+                        onClick = {},
+                        modifier = Modifier.padding(16.dp),
+                        codePreview = {
+                            Surface(
+                                color = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerLowest,
+                                shape = androidx.compose.material3.MaterialTheme.shapes.small,
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Text(
+                                    text = "ch := make(chan int)\nch <- 1 // DEADLOCK!",
+                                    style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
+                                    modifier = Modifier.padding(8.dp),
+                                )
+                            }
+                        },
+                    )
+                }
+            }
+        }
+        composeTestRule.onRoot().captureRoboImage("src/test/screenshots/snippet_card_overflow_tags_dark.png")
+    }
+
+    @Test
     fun languagePicker_light() {
         composeTestRule.setContent {
             HiLightTheme(darkTheme = false, dynamicColor = false) {
