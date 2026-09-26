@@ -323,6 +323,90 @@ class SnippetEditorPresenterTest {
         }
 
     @Test
+    fun tag_addition_splits_by_comma_and_space() =
+        runTest {
+            val navigator = FakeNavigator(SnippetEditorScreen())
+            val snippetRepo = FakeSnippetRepository()
+            val presenter =
+                SnippetEditorPresenter(
+                    screen = SnippetEditorScreen(),
+                    navigator = navigator,
+                    snippetRepository = snippetRepo,
+                    settingsRepository = settingsRepository,
+                )
+
+            presenterTestOf({ presenter.present() }) {
+                val initial = awaitItem()
+
+                // Split by comma with space
+                initial.eventSink(SnippetEditorEvent.AddTag("do, more, polish"))
+                val withComma = awaitItem()
+                assertEquals(listOf("do", "more", "polish"), withComma.tags)
+
+                // Split by space
+                withComma.eventSink(SnippetEditorEvent.AddTag("jetpack compose"))
+                val withSpace = awaitItem()
+                assertEquals(listOf("do", "more", "polish", "jetpack", "compose"), withSpace.tags)
+
+                // Split with leading hashes and commas
+                withSpace.eventSink(SnippetEditorEvent.AddTag("#android, #kotlin"))
+                val withHashes = awaitItem()
+                assertEquals(listOf("do", "more", "polish", "jetpack", "compose", "android", "kotlin"), withHashes.tags)
+            }
+        }
+
+    @Test
+    fun tag_addition_deduplicates_case_insensitively() =
+        runTest {
+            val navigator = FakeNavigator(SnippetEditorScreen())
+            val snippetRepo = FakeSnippetRepository()
+            val presenter =
+                SnippetEditorPresenter(
+                    screen = SnippetEditorScreen(),
+                    navigator = navigator,
+                    snippetRepository = snippetRepo,
+                    settingsRepository = settingsRepository,
+                )
+
+            presenterTestOf({ presenter.present() }) {
+                val initial = awaitItem()
+
+                initial.eventSink(SnippetEditorEvent.AddTag("tag1, TAG1, tag2"))
+                val withDups = awaitItem()
+                assertEquals(listOf("tag1", "tag2"), withDups.tags)
+
+                withDups.eventSink(SnippetEditorEvent.AddTag("Tag2, tag3"))
+                val withMoreDups = awaitItem()
+                assertEquals(listOf("tag1", "tag2", "tag3"), withMoreDups.tags)
+            }
+        }
+
+    @Test
+    fun editor_opened_on_existing_snippet_normalizes_comma_separated_tags() =
+        runTest {
+            val snippetWithCommaTag =
+                testSnippet.copy(
+                    id = 99L,
+                    tags = listOf(Tag(name = "do, more, polish"), Tag(name = "go")),
+                )
+            val navigator = FakeNavigator(SnippetEditorScreen(id = 99L))
+            val snippetRepo = FakeSnippetRepository(listOf(snippetWithCommaTag))
+            val presenter =
+                SnippetEditorPresenter(
+                    screen = SnippetEditorScreen(id = 99L),
+                    navigator = navigator,
+                    snippetRepository = snippetRepo,
+                    settingsRepository = settingsRepository,
+                )
+
+            presenterTestOf({ presenter.present() }) {
+                awaitItem() // Loading
+                val loaded = awaitItem()
+                assertEquals(listOf("do", "more", "polish", "go"), loaded.tags)
+            }
+        }
+
+    @Test
     fun tag_removal_strips_leading_hashes_and_ignores_case() =
         runTest {
             val navigator = FakeNavigator(SnippetEditorScreen())

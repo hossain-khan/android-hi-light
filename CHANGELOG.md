@@ -14,6 +14,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     - `:feature:settings`: Extracted `ModelSelectionBottomSheet`, `ByokConfigCard`, `CustomEndpointConfigCard`, and `ProviderAccountBadge` from `AiTutorSettingsUi.kt` (reduced from 1,277 to 622 lines).
     - `:feature:showcase`: Extracted `ShowcaseHeroCard`, `StreamingReplaySection`, `ThemeGallerySection`, `LanguageMatrixSection`, and `SampleActionsBar` from `ShowcaseContent.kt` (reduced from 923 to 291 lines).
     - `:feature:chat`: Extracted `ChatInputBar`, `EmptyStateView`, `SuggestedQuestionCard`, `ErrorBanner`, `UserMessageBubble`, and `AssistantSegment` from `ChatContent.kt` (reduced from 935 to 573 lines).
+### Added
+- **Multi-Tag Splitting in Snippet Editor**:
+  - Added support for entering multiple tags separated by commas or whitespace (e.g. `do, more, polish` or `do more polish`) in `SnippetEditorUi` and `SnippetEditorPresenter`.
+  - Added helpful placeholder hint `"Tags (comma or space separated)..."` in the inline tag input field.
+  - Added auto-focus on the tag text field upon opening and keyboard `ImeAction.Done` submission support.
+  - Automatically normalizes legacy comma-separated tags into distinct tags when opening existing snippets in the editor.
+
 ### Fixed
 - **Swipe-to-Delete Background Bleed**:
   - Fixed an issue where the red `errorContainer` swipe background peeked out from behind snippet card edges and corners in settled state by conditionally rendering `backgroundContent` only when `dismissDirection != SwipeToDismissBoxValue.Settled` and matching corner radii (`shapes.medium` for compact, `shapes.large` for standard cards).
