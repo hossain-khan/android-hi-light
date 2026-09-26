@@ -64,6 +64,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.slack.circuit.codegen.annotations.CircuitInject
 import dev.hossain.highlight.ui.LocalHighlightTheme
@@ -273,7 +274,13 @@ fun SnippetEditorContent(
                         OutlinedTextField(
                             value = newTagText,
                             onValueChange = { newTagText = it },
-                            placeholder = { Text("Tags (comma or space separated)...") },
+                            placeholder = {
+                                Text(
+                                    text = "Tags (comma or space)",
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            },
                             singleLine = true,
                             modifier =
                                 Modifier
