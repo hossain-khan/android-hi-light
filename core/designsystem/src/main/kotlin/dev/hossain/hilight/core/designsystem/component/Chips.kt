@@ -66,7 +66,7 @@ fun TagChip(
 ) {
     val content = @Composable {
         Text(
-            text = if (tag.startsWith("#")) tag else "#$tag",
+            text = "#${tag.trimStart('#')}",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),

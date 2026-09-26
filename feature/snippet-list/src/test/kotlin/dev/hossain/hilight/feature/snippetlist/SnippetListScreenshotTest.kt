@@ -8,6 +8,7 @@ import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
 import dev.hossain.hilight.core.highlight.provider.HiLightHighlightProvider
 import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.model.Snippet
+import dev.hossain.hilight.core.model.SnippetListViewMode
 import dev.hossain.hilight.core.model.Tag
 import org.junit.Rule
 import org.junit.Test
@@ -147,5 +148,45 @@ class SnippetListScreenshotTest {
             }
         }
         composeTestRule.onRoot().captureRoboImage("src/test/screenshots/snippet_list_search_filter_expanded_light.png")
+    }
+
+    @Test
+    fun snippetList_compact_light() {
+        composeTestRule.setContent {
+            HiLightTheme(darkTheme = false, dynamicColor = false) {
+                HiLightHighlightProvider(appearanceSettings = AppearanceSettings.Default, darkTheme = false) {
+                    SnippetList(
+                        state =
+                            SnippetListState(
+                                snippets = sampleSnippets,
+                                availableLanguages = listOf("kotlin", "python"),
+                                availableTags = listOf("algorithms"),
+                                viewMode = SnippetListViewMode.COMPACT,
+                            ),
+                    )
+                }
+            }
+        }
+        composeTestRule.onRoot().captureRoboImage("src/test/screenshots/snippet_list_compact_light.png")
+    }
+
+    @Test
+    fun snippetList_compact_dark() {
+        composeTestRule.setContent {
+            HiLightTheme(darkTheme = true, dynamicColor = false) {
+                HiLightHighlightProvider(appearanceSettings = AppearanceSettings.Default, darkTheme = true) {
+                    SnippetList(
+                        state =
+                            SnippetListState(
+                                snippets = sampleSnippets,
+                                availableLanguages = listOf("kotlin", "python"),
+                                availableTags = listOf("algorithms"),
+                                viewMode = SnippetListViewMode.COMPACT,
+                            ),
+                    )
+                }
+            }
+        }
+        composeTestRule.onRoot().captureRoboImage("src/test/screenshots/snippet_list_compact_dark.png")
     }
 }

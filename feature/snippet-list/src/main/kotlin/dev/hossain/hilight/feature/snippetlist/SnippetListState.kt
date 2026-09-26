@@ -5,6 +5,7 @@ import com.slack.circuit.runtime.CircuitUiEvent
 import com.slack.circuit.runtime.CircuitUiState
 import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.model.Snippet
+import dev.hossain.hilight.core.model.SnippetListViewMode
 
 @Immutable
 data class SnippetListState(
@@ -17,6 +18,7 @@ data class SnippetListState(
     val hasSnippets: Boolean = snippets.isNotEmpty(),
     val isLoading: Boolean = false,
     val appearanceSettings: AppearanceSettings = AppearanceSettings.Default,
+    val viewMode: SnippetListViewMode = appearanceSettings.snippetListViewMode,
     val eventSink: (SnippetListEvent) -> Unit = {},
 ) : CircuitUiState
 
@@ -41,6 +43,8 @@ sealed interface SnippetListEvent : CircuitUiEvent {
         val snippetId: Long,
         val isSaved: Boolean,
     ) : SnippetListEvent
+
+    data object ToggleViewMode : SnippetListEvent
 
     data object CreateSnippetClicked : SnippetListEvent
 

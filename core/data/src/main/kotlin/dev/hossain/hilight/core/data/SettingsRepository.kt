@@ -7,6 +7,7 @@ import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.model.ChatProvider
 import dev.hossain.hilight.core.model.ChatSettings
 import dev.hossain.hilight.core.model.ProviderAccountInfo
+import dev.hossain.hilight.core.model.SnippetListViewMode
 import dev.hossain.hilight.core.model.ThemeMode
 import dev.hossain.hilight.core.network.ChatStreamingClient
 import dev.zacsweers.metro.AppScope
@@ -32,6 +33,8 @@ interface SettingsRepository {
     suspend fun setShowLineNumbers(show: Boolean)
 
     suspend fun setSoftWrap(softWrap: Boolean)
+
+    suspend fun setSnippetListViewMode(mode: SnippetListViewMode)
 
     suspend fun updateSettings(settings: AppearanceSettings)
 
@@ -93,6 +96,10 @@ class SettingsRepositoryImpl(
 
     override suspend fun setSoftWrap(softWrap: Boolean) {
         appearanceSettingsRepository.setSoftWrap(softWrap)
+    }
+
+    override suspend fun setSnippetListViewMode(mode: SnippetListViewMode) {
+        appearanceSettingsRepository.setSnippetListViewMode(mode)
     }
 
     override suspend fun updateSettings(settings: AppearanceSettings) {

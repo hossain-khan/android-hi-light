@@ -297,6 +297,32 @@ class SnippetEditorPresenterTest {
         }
 
     @Test
+    fun tag_addition_strips_leading_hashes() =
+        runTest {
+            val navigator = FakeNavigator(SnippetEditorScreen())
+            val snippetRepo = FakeSnippetRepository()
+            val presenter =
+                SnippetEditorPresenter(
+                    screen = SnippetEditorScreen(),
+                    navigator = navigator,
+                    snippetRepository = snippetRepo,
+                    settingsRepository = settingsRepository,
+                )
+
+            presenterTestOf({ presenter.present() }) {
+                val initial = awaitItem()
+
+                initial.eventSink(SnippetEditorEvent.AddTag("##android"))
+                val withOne = awaitItem()
+                assertEquals(listOf("android"), withOne.tags)
+
+                withOne.eventSink(SnippetEditorEvent.AddTag("#compose"))
+                val withTwo = awaitItem()
+                assertEquals(listOf("android", "compose"), withTwo.tags)
+            }
+        }
+
+    @Test
     fun appearance_settings_are_observed_and_passed_to_state() =
         runTest {
             val navigator = FakeNavigator(SnippetEditorScreen())

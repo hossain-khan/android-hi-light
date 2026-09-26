@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import dev.hossain.hilight.core.model.AppearanceSettings
+import dev.hossain.hilight.core.model.SnippetListViewMode
 import dev.hossain.hilight.core.model.ThemeMode
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
@@ -32,6 +33,7 @@ class AppearanceSettingsRepositoryImpl(
         val MONOSPACE_FAMILY = stringPreferencesKey("monospace_family")
         val SHOW_LINE_NUMBERS = booleanPreferencesKey("show_line_numbers")
         val SOFT_WRAP = booleanPreferencesKey("soft_wrap")
+        val SNIPPET_LIST_VIEW_MODE = stringPreferencesKey("snippet_list_view_mode")
     }
 
     override val settings: Flow<AppearanceSettings> =
@@ -72,6 +74,11 @@ class AppearanceSettingsRepositoryImpl(
                     prefs[Keys.SOFT_WRAP]
                         ?: AppearanceSettings.Default.softWrap
 
+                val snippetListViewMode =
+                    runCatching {
+                        prefs[Keys.SNIPPET_LIST_VIEW_MODE]?.let { SnippetListViewMode.valueOf(it) }
+                    }.getOrNull() ?: AppearanceSettings.Default.snippetListViewMode
+
                 AppearanceSettings(
                     themeMode = themeMode,
                     lightThemeId = lightThemeId,
@@ -80,6 +87,7 @@ class AppearanceSettingsRepositoryImpl(
                     monospaceFamily = monospaceFamily,
                     showLineNumbers = showLineNumbers,
                     softWrap = softWrap,
+                    snippetListViewMode = snippetListViewMode,
                 )
             }
 
@@ -111,6 +119,10 @@ class AppearanceSettingsRepositoryImpl(
         dataStore.edit { it[Keys.SOFT_WRAP] = softWrap }
     }
 
+    override suspend fun setSnippetListViewMode(mode: SnippetListViewMode) {
+        dataStore.edit { it[Keys.SNIPPET_LIST_VIEW_MODE] = mode.name }
+    }
+
     override suspend fun updateSettings(settings: AppearanceSettings) {
         dataStore.edit { prefs ->
             prefs[Keys.THEME_MODE] = settings.themeMode.name
@@ -120,6 +132,7 @@ class AppearanceSettingsRepositoryImpl(
             prefs[Keys.MONOSPACE_FAMILY] = settings.monospaceFamily
             prefs[Keys.SHOW_LINE_NUMBERS] = settings.showLineNumbers
             prefs[Keys.SOFT_WRAP] = settings.softWrap
+            prefs[Keys.SNIPPET_LIST_VIEW_MODE] = settings.snippetListViewMode.name
         }
     }
 }

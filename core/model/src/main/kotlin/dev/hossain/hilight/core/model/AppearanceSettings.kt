@@ -14,6 +14,7 @@ data class AppearanceSettings(
     val monospaceFamily: String = "default",
     val showLineNumbers: Boolean = true,
     val softWrap: Boolean = true,
+    val snippetListViewMode: SnippetListViewMode = SnippetListViewMode.CARDS,
 ) {
     companion object {
         val Default = AppearanceSettings()

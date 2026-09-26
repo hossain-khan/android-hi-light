@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import dev.hossain.hilight.core.model.AppearanceSettings
+import dev.hossain.hilight.core.model.SnippetListViewMode
 import dev.hossain.hilight.core.model.ThemeMode
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
@@ -87,6 +88,9 @@ class AppearanceSettingsRepositoryTest {
 
                 repository.setSoftWrap(false)
                 assertThat(awaitItem().softWrap).isFalse()
+
+                repository.setSnippetListViewMode(SnippetListViewMode.COMPACT)
+                assertThat(awaitItem().snippetListViewMode).isEqualTo(SnippetListViewMode.COMPACT)
             }
         }
 
@@ -102,6 +106,7 @@ class AppearanceSettingsRepositoryTest {
                     monospaceFamily = "fira-code",
                     showLineNumbers = false,
                     softWrap = false,
+                    snippetListViewMode = SnippetListViewMode.COMPACT,
                 )
 
             repository.updateSettings(custom)

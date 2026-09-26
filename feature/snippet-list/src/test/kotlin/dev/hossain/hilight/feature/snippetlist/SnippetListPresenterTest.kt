@@ -5,6 +5,7 @@ import com.slack.circuit.test.FakeNavigator
 import com.slack.circuit.test.presenterTestOf
 import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.model.Snippet
+import dev.hossain.hilight.core.model.SnippetListViewMode
 import dev.hossain.hilight.core.model.Tag
 import dev.hossain.hilight.core.screens.ChatScreen
 import dev.hossain.hilight.core.screens.SettingsScreen
@@ -252,6 +253,27 @@ class SnippetListPresenterTest {
                 val updatedState = awaitItem()
                 assertThat(updatedState.appearanceSettings.fontSize).isEqualTo(18)
                 assertThat(updatedState.appearanceSettings.showLineNumbers).isFalse()
+            }
+        }
+
+    @Test
+    fun `toggling view mode persists to settings repository`() =
+        runTest {
+            val repository = FakeSnippetRepository(sampleSnippets)
+            val navigator = FakeNavigator(root = SnippetListScreen)
+
+            presenterTestOf({ SnippetListPresenter(navigator, repository, settingsRepository) }) {
+                awaitItem() // initial
+                val state = awaitItem() // populated
+                assertThat(state.viewMode).isEqualTo(SnippetListViewMode.CARDS)
+
+                state.eventSink(SnippetListEvent.ToggleViewMode)
+                val updatedState = awaitItem()
+                assertThat(updatedState.viewMode).isEqualTo(SnippetListViewMode.COMPACT)
+
+                updatedState.eventSink(SnippetListEvent.ToggleViewMode)
+                val toggledBackState = awaitItem()
+                assertThat(toggledBackState.viewMode).isEqualTo(SnippetListViewMode.CARDS)
             }
         }
 }

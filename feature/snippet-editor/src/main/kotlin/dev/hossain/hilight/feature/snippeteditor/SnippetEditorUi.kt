@@ -298,7 +298,7 @@ fun SnippetEditorContent(
                             InputChip(
                                 selected = false,
                                 onClick = { },
-                                label = { Text(tag) },
+                                label = { Text("#${tag.trimStart('#')}") },
                                 trailingIcon = {
                                     Icon(
                                         imageVector = Icons.Default.Close,
