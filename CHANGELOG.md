@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Swipe to Delete with Undo**:
+  - Implemented swipe-to-delete gesture (Gmail-style) across both Card and Compact snippet list view modes using `SwipeToDismissBox`.
+  - Added Material 3 `errorContainer` swipe background with trash delete icon and "Delete" label.
+  - Added `Modifier.animateItem()` to smoothly collapse neighboring snippet items upon deletion.
+  - Added Material 3 Snackbar with "Undo" action upon deletion, allowing users to immediately restore the deleted snippet along with all its tags and metadata.
+  - Added `restoreSnippet` support in `SnippetRepository`, `SnippetDao`, and their test doubles.
 - **Dual View Modes (Compact List vs. Card Preview)**:
   - Added `SnippetListViewMode` (`CARDS`, `COMPACT`) to `:core:model` and persisted preference in `AppearanceSettingsRepository`.
   - Added `SnippetCompactCard` in `:core:designsystem` featuring high-density 60dp row layout (showing 8–10 snippets per screen) with language badge, bold title, relative timestamp, and tags.

@@ -36,6 +36,8 @@ fun SnippetListPresenter(
     var searchQuery by remember { mutableStateOf("") }
     var selectedLanguage by remember { mutableStateOf<String?>(null) }
     var selectedTag by remember { mutableStateOf<String?>(null) }
+    var recentlyDeletedSnippet by remember { mutableStateOf<Snippet?>(null) }
+    var snackbarMessage by remember { mutableStateOf<String?>(null) }
 
     val snippetFlow: Flow<List<Snippet>> =
         remember(searchQuery, selectedLanguage, selectedTag) {
@@ -77,6 +79,7 @@ fun SnippetListPresenter(
         hasSnippets = baseSnippets.isNotEmpty(),
         isLoading = false,
         appearanceSettings = appearanceSettings,
+        snackbarMessage = snackbarMessage,
         eventSink = { event ->
             when (event) {
                 is SnippetListEvent.UpdateSearchQuery -> {
@@ -101,6 +104,33 @@ fun SnippetListPresenter(
                     coroutineScope.launch {
                         snippetRepository.setSaved(event.snippetId, event.isSaved)
                     }
+                }
+
+                is SnippetListEvent.DeleteSnippet -> {
+                    val target =
+                        snippets.find { it.id == event.snippetId }
+                            ?: baseSnippets.find { it.id == event.snippetId }
+                    if (target != null) {
+                        recentlyDeletedSnippet = target
+                        snackbarMessage = "Snippet deleted"
+                        coroutineScope.launch {
+                            snippetRepository.deleteSnippet(event.snippetId)
+                        }
+                    }
+                }
+
+                SnippetListEvent.UndoDelete -> {
+                    recentlyDeletedSnippet?.let { snippetToRestore ->
+                        coroutineScope.launch {
+                            snippetRepository.restoreSnippet(snippetToRestore)
+                        }
+                        recentlyDeletedSnippet = null
+                        snackbarMessage = null
+                    }
+                }
+
+                SnippetListEvent.DismissSnackbar -> {
+                    snackbarMessage = null
                 }
 
                 is SnippetListEvent.ToggleViewMode -> {

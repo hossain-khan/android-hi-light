@@ -246,4 +246,26 @@ class FakeSnippetDao : SnippetDao {
         }
         return snippetId
     }
+
+    override suspend fun restoreSnippetWithTags(
+        snippet: SnippetEntity,
+        tagNames: List<String>,
+    ): Long {
+        insertSnippet(snippet)
+        deleteTagsForSnippet(snippet.id)
+
+        for (rawName in tagNames) {
+            val trimmed = rawName.trim()
+            if (trimmed.isEmpty()) continue
+            val existing = getTagByName(trimmed)
+            val tagId =
+                existing?.id ?: insertTag(TagEntity(name = trimmed)).let { insertedId ->
+                    if (insertedId == -1L) getTagByName(trimmed)?.id ?: -1L else insertedId
+                }
+            if (tagId != -1L) {
+                insertSnippetTagCrossRef(SnippetTagCrossRef(snippetId = snippet.id, tagId = tagId))
+            }
+        }
+        return snippet.id
+    }
 }

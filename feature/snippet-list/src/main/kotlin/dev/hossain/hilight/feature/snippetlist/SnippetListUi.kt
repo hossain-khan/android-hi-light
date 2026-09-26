@@ -34,6 +34,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Search
@@ -49,12 +50,20 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Surface
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -109,9 +118,27 @@ fun SnippetList(
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val gridState = rememberLazyGridState()
     val isFabExpanded by gridState.isScrollingUp()
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(state.snackbarMessage) {
+        state.snackbarMessage?.let { message ->
+            val result =
+                snackbarHostState.showSnackbar(
+                    message = message,
+                    actionLabel = "Undo",
+                    duration = SnackbarDuration.Short,
+                )
+            if (result == SnackbarResult.ActionPerformed) {
+                state.eventSink(SnippetListEvent.UndoDelete)
+            } else {
+                state.eventSink(SnippetListEvent.DismissSnackbar)
+            }
+        }
+    }
 
     Scaffold(
         modifier = modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -371,79 +398,134 @@ fun SnippetList(
                         verticalArrangement = Arrangement.spacedBy(itemSpacing),
                     ) {
                         items(state.snippets, key = { it.id }) { snippet ->
-                            val effectiveLanguage = snippet.language ?: snippet.detectedLanguage.orEmpty()
-                            val sourceLabel =
-                                if (snippet.source != SnippetSource.AUTHORED) {
-                                    when (snippet.source) {
-                                        SnippetSource.SHARED -> "Shared"
-                                        SnippetSource.FILE -> "Imported"
-                                        SnippetSource.CHAT -> "AI"
-                                        SnippetSource.URL -> "Web"
-                                        SnippetSource.AUTHORED -> null
-                                    }
-                                } else {
-                                    null
-                                }
+                            val dismissState = rememberSwipeToDismissBoxState()
 
-                            if (isCompact) {
-                                SnippetCompactCard(
-                                    title = snippet.title.ifBlank { "Untitled Snippet" },
-                                    language = effectiveLanguage,
-                                    sourceLabel = sourceLabel,
-                                    updatedAtFormatted = formatTimestamp(snippet.updatedAt),
-                                    tags = snippet.tags.map { it.name },
-                                    isFavorite = snippet.isSaved,
-                                    onClick = { state.eventSink(SnippetListEvent.SnippetClicked(snippet.id)) },
-                                    onFavoriteClick = { state.eventSink(SnippetListEvent.ToggleSave(snippet.id, !snippet.isSaved)) },
-                                )
-                            } else {
-                                SnippetCard(
-                                    title = snippet.title.ifBlank { "Untitled Snippet" },
-                                    language = effectiveLanguage,
-                                    sourceLabel = sourceLabel,
-                                    updatedAtFormatted = formatTimestamp(snippet.updatedAt),
-                                    tags = snippet.tags.map { it.name },
-                                    isFavorite = snippet.isSaved,
-                                    onClick = { state.eventSink(SnippetListEvent.SnippetClicked(snippet.id)) },
-                                    onFavoriteClick = { state.eventSink(SnippetListEvent.ToggleSave(snippet.id, !snippet.isSaved)) },
-                                    codePreview = {
-                                        val previewLines = snippet.code.lines()
-                                        val hasOverflow = previewLines.size >= 3 || snippet.code.length > 80
-                                        Box(
-                                            modifier =
-                                                Modifier
-                                                    .fillMaxWidth()
-                                                    .heightIn(max = 110.dp)
-                                                    .clip(MaterialTheme.shapes.small),
-                                        ) {
-                                            CodeBlock(
-                                                code = previewLines.take(4).joinToString("\n"),
-                                                language = effectiveLanguage.ifBlank { "plaintext" },
-                                                appearanceSettings = state.appearanceSettings,
-                                                showLanguage = false,
-                                                showCopyButton = false,
-                                            )
-                                            if (hasOverflow) {
-                                                Box(
-                                                    modifier =
-                                                        Modifier
-                                                            .fillMaxWidth()
-                                                            .height(30.dp)
-                                                            .align(Alignment.BottomCenter)
-                                                            .background(
-                                                                Brush.verticalGradient(
-                                                                    colors =
-                                                                        listOf(
-                                                                            Color.Transparent,
-                                                                            MaterialTheme.colorScheme.surfaceContainerLowest,
-                                                                        ),
-                                                                ),
-                                                            ),
-                                                )
-                                            }
+                            LaunchedEffect(dismissState.currentValue) {
+                                if (dismissState.currentValue != SwipeToDismissBoxValue.Settled) {
+                                    state.eventSink(SnippetListEvent.DeleteSnippet(snippet.id))
+                                }
+                            }
+
+                            SwipeToDismissBox(
+                                state = dismissState,
+                                modifier = Modifier.animateItem(),
+                                backgroundContent = {
+                                    val alignment =
+                                        when (dismissState.dismissDirection) {
+                                            SwipeToDismissBoxValue.StartToEnd -> Alignment.CenterStart
+
+                                            SwipeToDismissBoxValue.EndToStart,
+                                            SwipeToDismissBoxValue.Settled,
+                                            -> Alignment.CenterEnd
                                         }
-                                    },
-                                )
+                                    val shape =
+                                        if (isCompact) {
+                                            MaterialTheme.shapes.small
+                                        } else {
+                                            MaterialTheme.shapes.medium
+                                        }
+                                    Box(
+                                        modifier =
+                                            Modifier
+                                                .fillMaxSize()
+                                                .clip(shape)
+                                                .background(MaterialTheme.colorScheme.errorContainer),
+                                        contentAlignment = alignment,
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.padding(horizontal = 20.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Default.Delete,
+                                                contentDescription = "Delete snippet",
+                                                tint = MaterialTheme.colorScheme.onErrorContainer,
+                                            )
+                                            Text(
+                                                text = "Delete",
+                                                style = MaterialTheme.typography.labelLarge,
+                                                color = MaterialTheme.colorScheme.onErrorContainer,
+                                                fontWeight = FontWeight.Medium,
+                                            )
+                                        }
+                                    }
+                                },
+                            ) {
+                                val effectiveLanguage = snippet.language ?: snippet.detectedLanguage.orEmpty()
+                                val sourceLabel =
+                                    if (snippet.source != SnippetSource.AUTHORED) {
+                                        when (snippet.source) {
+                                            SnippetSource.SHARED -> "Shared"
+                                            SnippetSource.FILE -> "Imported"
+                                            SnippetSource.CHAT -> "AI"
+                                            SnippetSource.URL -> "Web"
+                                            SnippetSource.AUTHORED -> null
+                                        }
+                                    } else {
+                                        null
+                                    }
+
+                                if (isCompact) {
+                                    SnippetCompactCard(
+                                        title = snippet.title.ifBlank { "Untitled Snippet" },
+                                        language = effectiveLanguage,
+                                        sourceLabel = sourceLabel,
+                                        updatedAtFormatted = formatTimestamp(snippet.updatedAt),
+                                        tags = snippet.tags.map { it.name },
+                                        isFavorite = snippet.isSaved,
+                                        onClick = { state.eventSink(SnippetListEvent.SnippetClicked(snippet.id)) },
+                                        onFavoriteClick = { state.eventSink(SnippetListEvent.ToggleSave(snippet.id, !snippet.isSaved)) },
+                                    )
+                                } else {
+                                    SnippetCard(
+                                        title = snippet.title.ifBlank { "Untitled Snippet" },
+                                        language = effectiveLanguage,
+                                        sourceLabel = sourceLabel,
+                                        updatedAtFormatted = formatTimestamp(snippet.updatedAt),
+                                        tags = snippet.tags.map { it.name },
+                                        isFavorite = snippet.isSaved,
+                                        onClick = { state.eventSink(SnippetListEvent.SnippetClicked(snippet.id)) },
+                                        onFavoriteClick = { state.eventSink(SnippetListEvent.ToggleSave(snippet.id, !snippet.isSaved)) },
+                                        codePreview = {
+                                            val previewLines = snippet.code.lines()
+                                            val hasOverflow = previewLines.size >= 3 || snippet.code.length > 80
+                                            Box(
+                                                modifier =
+                                                    Modifier
+                                                        .fillMaxWidth()
+                                                        .heightIn(max = 110.dp)
+                                                        .clip(MaterialTheme.shapes.small),
+                                            ) {
+                                                CodeBlock(
+                                                    code = previewLines.take(4).joinToString("\n"),
+                                                    language = effectiveLanguage.ifBlank { "plaintext" },
+                                                    appearanceSettings = state.appearanceSettings,
+                                                    showLanguage = false,
+                                                    showCopyButton = false,
+                                                )
+                                                if (hasOverflow) {
+                                                    Box(
+                                                        modifier =
+                                                            Modifier
+                                                                .fillMaxWidth()
+                                                                .height(30.dp)
+                                                                .align(Alignment.BottomCenter)
+                                                                .background(
+                                                                    Brush.verticalGradient(
+                                                                        colors =
+                                                                            listOf(
+                                                                                Color.Transparent,
+                                                                                MaterialTheme.colorScheme.surfaceContainerLowest,
+                                                                            ),
+                                                                    ),
+                                                                ),
+                                                    )
+                                                }
+                                            }
+                                        },
+                                    )
+                                }
                             }
                         }
                     }

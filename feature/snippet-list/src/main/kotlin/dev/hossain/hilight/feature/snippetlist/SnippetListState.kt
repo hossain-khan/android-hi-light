@@ -19,6 +19,7 @@ data class SnippetListState(
     val isLoading: Boolean = false,
     val appearanceSettings: AppearanceSettings = AppearanceSettings.Default,
     val viewMode: SnippetListViewMode = appearanceSettings.snippetListViewMode,
+    val snackbarMessage: String? = null,
     val eventSink: (SnippetListEvent) -> Unit = {},
 ) : CircuitUiState
 
@@ -43,6 +44,14 @@ sealed interface SnippetListEvent : CircuitUiEvent {
         val snippetId: Long,
         val isSaved: Boolean,
     ) : SnippetListEvent
+
+    data class DeleteSnippet(
+        val snippetId: Long,
+    ) : SnippetListEvent
+
+    data object UndoDelete : SnippetListEvent
+
+    data object DismissSnackbar : SnippetListEvent
 
     data object ToggleViewMode : SnippetListEvent
 

@@ -101,6 +101,11 @@ interface SnippetRepository {
     suspend fun deleteSnippet(id: Long)
 
     /**
+     * Restores a previously deleted snippet with its original ID, properties, and tags.
+     */
+    suspend fun restoreSnippet(snippet: Snippet)
+
+    /**
      * Prunes Recents to the newest [keepCount] (default 50) rows by `lastViewedAt`.
      */
     suspend fun pruneRecents(keepCount: Int = 50): Int

@@ -132,6 +132,11 @@ class FakeSnippetRepository(
         snippetsFlow.value = snippetsFlow.value.filter { it.id != id }
     }
 
+    override suspend fun restoreSnippet(snippet: Snippet) {
+        val current = snippetsFlow.value.filter { it.id != snippet.id }
+        snippetsFlow.value = current + snippet
+    }
+
     override suspend fun pruneRecents(keepCount: Int): Int {
         val recents = snippetsFlow.value.filter { !it.isSaved }.sortedByDescending { it.lastViewedAt }
         if (recents.size <= keepCount) return 0
