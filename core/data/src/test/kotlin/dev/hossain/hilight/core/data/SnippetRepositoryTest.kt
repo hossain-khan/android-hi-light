@@ -223,6 +223,30 @@ class SnippetRepositoryTest {
         }
 
     @Test
+    fun restoreSnippet_restoresDeletedSnippetWithTags() =
+        runTest(testDispatcher) {
+            val snippetId =
+                repository.saveSnippet(
+                    draft = SnippetDraft(code = "val restoreMe = true", title = "To Restore"),
+                    tags = listOf("undo", "test"),
+                    isSaved = true,
+                )
+
+            val original = repository.getSnippetSync(snippetId)!!
+            repository.deleteSnippet(snippetId)
+            assertThat(repository.getSnippetSync(snippetId)).isNull()
+
+            repository.restoreSnippet(original)
+            val restored = repository.getSnippetSync(snippetId)
+
+            assertThat(restored).isNotNull()
+            assertThat(restored!!.title).isEqualTo("To Restore")
+            assertThat(restored.code).isEqualTo("val restoreMe = true")
+            assertThat(restored.tags.map { it.name }).containsExactly("undo", "test")
+            assertThat(restored.isSaved).isTrue()
+        }
+
+    @Test
     fun findSavedSnippetByCode_findsMatchingSnippet() =
         runTest(testDispatcher) {
             val code = "fun compute() = 42"

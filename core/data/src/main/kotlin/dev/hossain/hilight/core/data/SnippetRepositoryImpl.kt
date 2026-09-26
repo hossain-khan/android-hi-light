@@ -184,6 +184,14 @@ class SnippetRepositoryImpl(
             snippetDao.deleteSnippetById(id)
         }
 
+    override suspend fun restoreSnippet(snippet: Snippet): Unit =
+        withContext(ioDispatcher) {
+            snippetDao.restoreSnippetWithTags(
+                snippet = snippet.toEntity(),
+                tagNames = snippet.tags.map { it.name },
+            )
+        }
+
     override suspend fun pruneRecents(keepCount: Int): Int =
         withContext(ioDispatcher) {
             snippetDao.pruneRecents(keepCount = keepCount)

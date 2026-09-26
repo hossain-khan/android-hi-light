@@ -276,4 +276,81 @@ class SnippetListPresenterTest {
                 assertThat(toggledBackState.viewMode).isEqualTo(SnippetListViewMode.CARDS)
             }
         }
+
+    @Test
+    fun `deleting snippet removes it from repository and emits snackbar message`() =
+        runTest {
+            val repository = FakeSnippetRepository(sampleSnippets)
+            val navigator = FakeNavigator(root = SnippetListScreen)
+
+            presenterTestOf({ SnippetListPresenter(navigator, repository, settingsRepository) }) {
+                awaitItem() // initial
+                val state = awaitItem() // populated
+                assertThat(state.snippets).hasSize(2)
+
+                state.eventSink(SnippetListEvent.DeleteSnippet(1L))
+                var stateAfterDelete = awaitItem()
+                while (stateAfterDelete.snippets.size != 1 || stateAfterDelete.snackbarMessage == null) {
+                    stateAfterDelete = awaitItem()
+                }
+                assertThat(stateAfterDelete.snackbarMessage).isEqualTo("Snippet deleted")
+                assertThat(stateAfterDelete.snippets.first().id).isEqualTo(2L)
+                assertThat(repository.getSnippetSync(1L)).isNull()
+            }
+        }
+
+    @Test
+    fun `undoing delete restores snippet into repository`() =
+        runTest {
+            val repository = FakeSnippetRepository(sampleSnippets)
+            val navigator = FakeNavigator(root = SnippetListScreen)
+
+            presenterTestOf({ SnippetListPresenter(navigator, repository, settingsRepository) }) {
+                awaitItem() // initial
+                val state = awaitItem() // populated
+
+                state.eventSink(SnippetListEvent.DeleteSnippet(1L))
+                var stateAfterDelete = awaitItem()
+                while (stateAfterDelete.snippets.size != 1 || stateAfterDelete.snackbarMessage == null) {
+                    stateAfterDelete = awaitItem()
+                }
+                assertThat(stateAfterDelete.snippets).hasSize(1)
+                assertThat(stateAfterDelete.snackbarMessage).isEqualTo("Snippet deleted")
+
+                stateAfterDelete.eventSink(SnippetListEvent.UndoDelete)
+                var stateAfterUndo = awaitItem()
+                while (stateAfterUndo.snippets.size != 2 || stateAfterUndo.snackbarMessage != null) {
+                    stateAfterUndo = awaitItem()
+                }
+                assertThat(stateAfterUndo.snippets).hasSize(2)
+                assertThat(stateAfterUndo.snackbarMessage as Any?).isNull()
+                assertThat(repository.getSnippetSync(1L)).isNotNull()
+            }
+        }
+
+    @Test
+    fun `dismissing snackbar clears snackbar message`() =
+        runTest {
+            val repository = FakeSnippetRepository(sampleSnippets)
+            val navigator = FakeNavigator(root = SnippetListScreen)
+
+            presenterTestOf({ SnippetListPresenter(navigator, repository, settingsRepository) }) {
+                awaitItem() // initial
+                val state = awaitItem() // populated
+
+                state.eventSink(SnippetListEvent.DeleteSnippet(1L))
+                var stateAfterDelete = awaitItem()
+                while (stateAfterDelete.snackbarMessage == null) {
+                    stateAfterDelete = awaitItem()
+                }
+                assertThat(stateAfterDelete.snackbarMessage).isEqualTo("Snippet deleted")
+
+                stateAfterDelete.eventSink(SnippetListEvent.DismissSnackbar)
+                var stateAfterDismiss = awaitItem()
+                while (stateAfterDismiss.snackbarMessage != null) {
+                    stateAfterDismiss = awaitItem()
+                }
+                assertThat(stateAfterDismiss.snackbarMessage as Any?).isNull()
+            }
+        }
 }

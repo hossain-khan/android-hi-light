@@ -301,4 +301,31 @@ interface SnippetDao {
         }
         return snippetId
     }
+
+    /**
+     * Re-inserts a previously deleted snippet entity (preserving its original [SnippetEntity.id])
+     * and associates it with the provided [tagNames].
+     */
+    @Transaction
+    suspend fun restoreSnippetWithTags(
+        snippet: SnippetEntity,
+        tagNames: List<String>,
+    ): Long {
+        insertSnippet(snippet)
+        deleteTagsForSnippet(snippet.id)
+
+        for (rawName in tagNames) {
+            val trimmed = rawName.trim()
+            if (trimmed.isEmpty()) continue
+            val existing = getTagByName(trimmed)
+            val tagId =
+                existing?.id ?: insertTag(TagEntity(name = trimmed)).let { insertedId ->
+                    if (insertedId == -1L) getTagByName(trimmed)?.id ?: -1L else insertedId
+                }
+            if (tagId != -1L) {
+                insertSnippetTagCrossRef(SnippetTagCrossRef(snippetId = snippet.id, tagId = tagId))
+            }
+        }
+        return snippet.id
+    }
 }

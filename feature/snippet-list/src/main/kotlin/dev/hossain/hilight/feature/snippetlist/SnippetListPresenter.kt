@@ -24,6 +24,8 @@ import dev.zacsweers.metro.AppScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 
+private const val TAG = "SnippetList"
+
 @CircuitInject(SnippetListScreen::class, AppScope::class)
 @Composable
 fun SnippetListPresenter(
@@ -36,6 +38,8 @@ fun SnippetListPresenter(
     var searchQuery by remember { mutableStateOf("") }
     var selectedLanguage by remember { mutableStateOf<String?>(null) }
     var selectedTag by remember { mutableStateOf<String?>(null) }
+    var recentlyDeletedSnippet by remember { mutableStateOf<Snippet?>(null) }
+    var snackbarMessage by remember { mutableStateOf<String?>(null) }
 
     val snippetFlow: Flow<List<Snippet>> =
         remember(searchQuery, selectedLanguage, selectedTag) {
@@ -77,6 +81,7 @@ fun SnippetListPresenter(
         hasSnippets = baseSnippets.isNotEmpty(),
         isLoading = false,
         appearanceSettings = appearanceSettings,
+        snackbarMessage = snackbarMessage,
         eventSink = { event ->
             when (event) {
                 is SnippetListEvent.UpdateSearchQuery -> {
@@ -101,6 +106,43 @@ fun SnippetListPresenter(
                     coroutineScope.launch {
                         snippetRepository.setSaved(event.snippetId, event.isSaved)
                     }
+                }
+
+                is SnippetListEvent.DeleteSnippet -> {
+                    android.util.Log.d(TAG, "Presenter received DeleteSnippet: id=${event.snippetId}")
+                    val target =
+                        snippets.find { it.id == event.snippetId }
+                            ?: baseSnippets.find { it.id == event.snippetId }
+                    if (target != null) {
+                        android.util.Log.d(TAG, "Presenter caching recentlyDeletedSnippet: id=${target.id}, title='${target.title}'")
+                        recentlyDeletedSnippet = target
+                        snackbarMessage = "Snippet deleted"
+                        coroutineScope.launch {
+                            android.util.Log.d(TAG, "Presenter deleting snippet ${event.snippetId}")
+                            snippetRepository.deleteSnippet(event.snippetId)
+                        }
+                    } else {
+                        android.util.Log.w(TAG, "Presenter could not find target snippet ${event.snippetId} to delete")
+                    }
+                }
+
+                SnippetListEvent.UndoDelete -> {
+                    android.util.Log.d(TAG, "Presenter received UndoDelete, recentlyDeletedSnippet=${recentlyDeletedSnippet?.id}")
+                    recentlyDeletedSnippet?.let { snippetToRestore ->
+                        coroutineScope.launch {
+                            android.util.Log.d(TAG, "Presenter restoring snippet ${snippetToRestore.id}")
+                            snippetRepository.restoreSnippet(snippetToRestore)
+                        }
+                        recentlyDeletedSnippet = null
+                        snackbarMessage = null
+                    } ?: run {
+                        android.util.Log.w(TAG, "Presenter received UndoDelete but recentlyDeletedSnippet was null")
+                    }
+                }
+
+                SnippetListEvent.DismissSnackbar -> {
+                    android.util.Log.d(TAG, "Presenter received DismissSnackbar")
+                    snackbarMessage = null
                 }
 
                 is SnippetListEvent.ToggleViewMode -> {

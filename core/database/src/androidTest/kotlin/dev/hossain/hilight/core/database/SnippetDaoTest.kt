@@ -323,4 +323,43 @@ class SnippetDaoTest {
             val tagged = dao.filterByTag("tag1", isSaved = false).first()
             assertThat(tagged).isEmpty()
         }
+
+    @Test
+    fun restoreSnippetWithTags_afterDeletion_restoresSnippetAndTagsWithOriginalId() =
+        runTest {
+            val initialId =
+                dao.upsertSnippetWithTags(
+                    SnippetEntity(
+                        id = 0L,
+                        title = "Original Title",
+                        code = "println(\"hello\")",
+                        language = "kotlin",
+                        detectedLanguage = null,
+                        source = SnippetSource.AUTHORED,
+                        sourceUrl = null,
+                        isSaved = true,
+                        createdAt = 1000L,
+                        updatedAt = 2000L,
+                        lastViewedAt = 3000L,
+                    ),
+                    listOf("tag1", "tag2"),
+                )
+
+            val beforeDelete = dao.getSnippetById(initialId)
+            assertThat(beforeDelete).isNotNull()
+
+            // Delete
+            dao.deleteSnippetById(initialId)
+            assertThat(dao.getSnippetById(initialId)).isNull()
+
+            // Restore with tags
+            val restoredId = dao.restoreSnippetWithTags(beforeDelete!!.snippet, listOf("tag1", "tag2"))
+            assertThat(restoredId).isEqualTo(initialId)
+
+            val afterRestore = dao.getSnippetById(initialId)
+            assertThat(afterRestore).isNotNull()
+            assertThat(afterRestore!!.snippet.id).isEqualTo(initialId)
+            assertThat(afterRestore.snippet.title).isEqualTo("Original Title")
+            assertThat(afterRestore.tags.map { it.name }).containsExactly("tag1", "tag2")
+        }
 }
