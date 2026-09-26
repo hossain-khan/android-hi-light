@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Modularized Large UI Composables**:
+  - Decomposed oversized monolithic UI files across feature modules into dedicated, single-responsibility components:
+    - `:feature:snippet-list`: Extracted `HighlightPreviewStrip` and `FirstLaunchEmptyState` from `SnippetListUi.kt` (reduced from 959 to 643 lines).
+    - `:feature:settings`: Extracted `ModelSelectionBottomSheet`, `ByokConfigCard`, `CustomEndpointConfigCard`, and `ProviderAccountBadge` from `AiTutorSettingsUi.kt` (reduced from 1,277 to 622 lines).
+    - `:feature:showcase`: Extracted `ShowcaseHeroCard`, `StreamingReplaySection`, `ThemeGallerySection`, `LanguageMatrixSection`, and `SampleActionsBar` from `ShowcaseContent.kt` (reduced from 923 to 291 lines).
+    - `:feature:chat`: Extracted `ChatInputBar`, `EmptyStateView`, `SuggestedQuestionCard`, `ErrorBanner`, `UserMessageBubble`, and `AssistantSegment` from `ChatContent.kt` (reduced from 935 to 573 lines).
+
+
 ## [0.19.0] - 2026-09-25
 
 ### Added
