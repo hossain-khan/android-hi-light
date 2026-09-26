@@ -323,6 +323,32 @@ class SnippetEditorPresenterTest {
         }
 
     @Test
+    fun tag_removal_strips_leading_hashes_and_ignores_case() =
+        runTest {
+            val navigator = FakeNavigator(SnippetEditorScreen())
+            val snippetRepo = FakeSnippetRepository()
+            val presenter =
+                SnippetEditorPresenter(
+                    screen = SnippetEditorScreen(),
+                    navigator = navigator,
+                    snippetRepository = snippetRepo,
+                    settingsRepository = settingsRepository,
+                )
+
+            presenterTestOf({ presenter.present() }) {
+                val initial = awaitItem()
+
+                initial.eventSink(SnippetEditorEvent.AddTag("session"))
+                val withOne = awaitItem()
+                assertEquals(listOf("session"), withOne.tags)
+
+                withOne.eventSink(SnippetEditorEvent.RemoveTag("#Session"))
+                val afterRemove = awaitItem()
+                assertEquals(emptyList<String>(), afterRemove.tags)
+            }
+        }
+
+    @Test
     fun appearance_settings_are_observed_and_passed_to_state() =
         runTest {
             val navigator = FakeNavigator(SnippetEditorScreen())

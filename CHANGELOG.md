@@ -22,6 +22,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Tag Sanitization**:
   - Sanitized tag input and rendering across `TagChip`, `SnippetCompactCard`, `SnippetListUi`, `SnippetEditorPresenter`, and `SnippetEditorUi` by stripping leading `#` symbols, guaranteeing clean `#tag` representation and eliminating duplicate `##tag` issues.
 
+### Fixed
+- **Tag Removal in Snippet Editor**:
+  - Wired `SnippetEditorEvent.RemoveTag` to `InputChip.onClick` in `SnippetEditorUi`, fixing an issue where tapping a tag chip or its `✕` icon failed to delete the tag.
+  - Enhanced `SnippetEditorPresenter` tag removal and loading logic to normalize tags and match case/hash-insensitively.
+
 ## [0.18.0] - 2026-09-25
 
 ### Changed
