@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     - `:feature:settings`: Extracted `ModelSelectionBottomSheet`, `ByokConfigCard`, `CustomEndpointConfigCard`, and `ProviderAccountBadge` from `AiTutorSettingsUi.kt` (reduced from 1,277 to 622 lines).
     - `:feature:showcase`: Extracted `ShowcaseHeroCard`, `StreamingReplaySection`, `ThemeGallerySection`, `LanguageMatrixSection`, and `SampleActionsBar` from `ShowcaseContent.kt` (reduced from 923 to 291 lines).
     - `:feature:chat`: Extracted `ChatInputBar`, `EmptyStateView`, `SuggestedQuestionCard`, `ErrorBanner`, `UserMessageBubble`, and `AssistantSegment` from `ChatContent.kt` (reduced from 935 to 573 lines).
+### Fixed
+- **Swipe-to-Delete Background Bleed**:
+  - Fixed an issue where the red `errorContainer` swipe background peeked out from behind snippet card edges and corners in settled state by conditionally rendering `backgroundContent` only when `dismissDirection != SwipeToDismissBoxValue.Settled` and matching corner radii (`shapes.medium` for compact, `shapes.large` for standard cards).
 
 
 ## [0.19.0] - 2026-09-25

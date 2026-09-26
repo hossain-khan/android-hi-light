@@ -420,44 +420,46 @@ fun SnippetList(
                                 state = dismissState,
                                 modifier = Modifier.animateItem(),
                                 backgroundContent = {
-                                    val alignment =
-                                        when (dismissState.dismissDirection) {
-                                            SwipeToDismissBoxValue.StartToEnd -> Alignment.CenterStart
+                                    if (dismissState.dismissDirection != SwipeToDismissBoxValue.Settled) {
+                                        val alignment =
+                                            when (dismissState.dismissDirection) {
+                                                SwipeToDismissBoxValue.StartToEnd -> Alignment.CenterStart
 
-                                            SwipeToDismissBoxValue.EndToStart,
-                                            SwipeToDismissBoxValue.Settled,
-                                            -> Alignment.CenterEnd
-                                        }
-                                    val shape =
-                                        if (isCompact) {
-                                            MaterialTheme.shapes.small
-                                        } else {
-                                            MaterialTheme.shapes.medium
-                                        }
-                                    Box(
-                                        modifier =
-                                            Modifier
-                                                .fillMaxSize()
-                                                .clip(shape)
-                                                .background(MaterialTheme.colorScheme.errorContainer),
-                                        contentAlignment = alignment,
-                                    ) {
-                                        Row(
-                                            modifier = Modifier.padding(horizontal = 20.dp),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                                SwipeToDismissBoxValue.EndToStart,
+                                                SwipeToDismissBoxValue.Settled,
+                                                -> Alignment.CenterEnd
+                                            }
+                                        val shape =
+                                            if (isCompact) {
+                                                MaterialTheme.shapes.medium
+                                            } else {
+                                                MaterialTheme.shapes.large
+                                            }
+                                        Box(
+                                            modifier =
+                                                Modifier
+                                                    .fillMaxSize()
+                                                    .clip(shape)
+                                                    .background(MaterialTheme.colorScheme.errorContainer),
+                                            contentAlignment = alignment,
                                         ) {
-                                            Icon(
-                                                imageVector = Icons.Default.Delete,
-                                                contentDescription = "Delete snippet",
-                                                tint = MaterialTheme.colorScheme.onErrorContainer,
-                                            )
-                                            Text(
-                                                text = "Delete",
-                                                style = MaterialTheme.typography.labelLarge,
-                                                color = MaterialTheme.colorScheme.onErrorContainer,
-                                                fontWeight = FontWeight.Medium,
-                                            )
+                                            Row(
+                                                modifier = Modifier.padding(horizontal = 20.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Default.Delete,
+                                                    contentDescription = "Delete snippet",
+                                                    tint = MaterialTheme.colorScheme.onErrorContainer,
+                                                )
+                                                Text(
+                                                    text = "Delete",
+                                                    style = MaterialTheme.typography.labelLarge,
+                                                    color = MaterialTheme.colorScheme.onErrorContainer,
+                                                    fontWeight = FontWeight.Medium,
+                                                )
+                                            }
                                         }
                                     }
                                 },
