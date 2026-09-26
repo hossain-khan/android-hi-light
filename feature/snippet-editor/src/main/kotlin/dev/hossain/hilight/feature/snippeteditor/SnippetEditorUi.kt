@@ -297,13 +297,13 @@ fun SnippetEditorContent(
                         state.tags.forEach { tag ->
                             InputChip(
                                 selected = false,
-                                onClick = { },
+                                onClick = { state.eventSink(SnippetEditorEvent.RemoveTag(tag)) },
                                 label = { Text("#${tag.trimStart('#')}") },
                                 trailingIcon = {
                                     Icon(
                                         imageVector = Icons.Default.Close,
                                         contentDescription = "Remove tag $tag",
-                                        modifier = Modifier.size(14.dp),
+                                        modifier = Modifier.size(16.dp),
                                     )
                                 },
                             )

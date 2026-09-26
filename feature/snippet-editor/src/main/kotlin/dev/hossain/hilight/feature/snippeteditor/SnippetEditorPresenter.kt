@@ -70,7 +70,7 @@ class SnippetEditorPresenter(
                     title = loaded.title
                     code = loaded.code
                     language = loaded.language ?: loaded.detectedLanguage ?: "plaintext"
-                    tags = loaded.tags.map { it.name }
+                    tags = loaded.tags.map { it.name.trim().trimStart('#') }
                     isLoaded = true
                 }
             }
@@ -95,7 +95,7 @@ class SnippetEditorPresenter(
                         title != initial.title ||
                             code != initial.code ||
                             language != (initial.language ?: initial.detectedLanguage ?: "plaintext") ||
-                            tags != initial.tags.map { it.name }
+                            tags != initial.tags.map { it.name.trim().trimStart('#') }
                     )
                 }
 
@@ -149,7 +149,8 @@ class SnippetEditorPresenter(
                     }
 
                     is SnippetEditorEvent.RemoveTag -> {
-                        tags = tags - event.tag
+                        val normalized = event.tag.trim().trimStart('#')
+                        tags = tags.filterNot { it.trim().trimStart('#').equals(normalized, ignoreCase = true) }
                     }
 
                     SnippetEditorEvent.SaveSnippet -> {
