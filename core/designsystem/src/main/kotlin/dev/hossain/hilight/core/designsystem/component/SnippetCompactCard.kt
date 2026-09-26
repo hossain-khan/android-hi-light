@@ -146,7 +146,7 @@ fun SnippetCompactCard(
                             color = MaterialTheme.colorScheme.outline,
                         )
                         Text(
-                            text = tags.joinToString(" ") { "#$it" },
+                            text = tags.joinToString(" ") { "#${it.trimStart('#')}" },
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.primary,
                             maxLines = 1,

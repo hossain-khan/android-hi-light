@@ -1,6 +1,7 @@
 package dev.hossain.hilight.feature.snippetlist
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -61,6 +62,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
@@ -262,7 +265,7 @@ fun SnippetList(
                                             val next = if (state.selectedTag == tag) null else tag
                                             state.eventSink(SnippetListEvent.SelectTag(next))
                                         },
-                                        label = { Text("#$tag") },
+                                        label = { Text("#${tag.trimStart('#')}") },
                                     )
                                 }
                             }
@@ -404,6 +407,8 @@ fun SnippetList(
                                     onClick = { state.eventSink(SnippetListEvent.SnippetClicked(snippet.id)) },
                                     onFavoriteClick = { state.eventSink(SnippetListEvent.ToggleSave(snippet.id, !snippet.isSaved)) },
                                     codePreview = {
+                                        val previewLines = snippet.code.lines()
+                                        val hasOverflow = previewLines.size >= 3 || snippet.code.length > 80
                                         Box(
                                             modifier =
                                                 Modifier
@@ -412,16 +417,30 @@ fun SnippetList(
                                                     .clip(MaterialTheme.shapes.small),
                                         ) {
                                             CodeBlock(
-                                                code =
-                                                    snippet.code
-                                                        .lines()
-                                                        .take(4)
-                                                        .joinToString("\n"),
+                                                code = previewLines.take(4).joinToString("\n"),
                                                 language = effectiveLanguage.ifBlank { "plaintext" },
                                                 appearanceSettings = state.appearanceSettings,
                                                 showLanguage = false,
                                                 showCopyButton = false,
                                             )
+                                            if (hasOverflow) {
+                                                Box(
+                                                    modifier =
+                                                        Modifier
+                                                            .fillMaxWidth()
+                                                            .height(30.dp)
+                                                            .align(Alignment.BottomCenter)
+                                                            .background(
+                                                                Brush.verticalGradient(
+                                                                    colors =
+                                                                        listOf(
+                                                                            Color.Transparent,
+                                                                            MaterialTheme.colorScheme.surfaceContainerLowest,
+                                                                        ),
+                                                                ),
+                                                            ),
+                                                )
+                                            }
                                         }
                                     },
                                 )

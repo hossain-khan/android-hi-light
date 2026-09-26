@@ -142,7 +142,7 @@ class SnippetEditorPresenter(
                     }
 
                     is SnippetEditorEvent.AddTag -> {
-                        val normalized = event.tag.trim()
+                        val normalized = event.tag.trim().trimStart('#')
                         if (normalized.isNotBlank() && !tags.contains(normalized)) {
                             tags = tags + normalized
                         }

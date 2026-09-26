@@ -18,6 +18,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Snippet Card Density & Layout Polish**:
   - Re-architected `SnippetCard` to move the snippet title to its own dedicated row, preventing truncation when multiple badge chips ("Recent", source, language) are present.
   - Clamped card view code preview to a maximum of 4 lines and constrained container height, reducing card height by ~50% and doubling visible screen density.
+  - Added subtle bottom vertical gradient fade overlay fading into `surfaceContainerLowest` on overflow code previews in card view for smooth visual termination.
+- **Tag Sanitization**:
+  - Sanitized tag input and rendering across `TagChip`, `SnippetCompactCard`, `SnippetListUi`, `SnippetEditorPresenter`, and `SnippetEditorUi` by stripping leading `#` symbols, guaranteeing clean `#tag` representation and eliminating duplicate `##tag` issues.
 
 ## [0.18.0] - 2026-09-25
 
