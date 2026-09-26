@@ -13,6 +13,7 @@ import dev.hossain.hilight.core.data.SettingsRepository
 import dev.hossain.hilight.core.data.SnippetRepository
 import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.model.Snippet
+import dev.hossain.hilight.core.model.SnippetListViewMode
 import dev.hossain.hilight.core.screens.ChatScreen
 import dev.hossain.hilight.core.screens.SettingsScreen
 import dev.hossain.hilight.core.screens.ShowcaseScreen
@@ -99,6 +100,19 @@ fun SnippetListPresenter(
                 is SnippetListEvent.ToggleSave -> {
                     coroutineScope.launch {
                         snippetRepository.setSaved(event.snippetId, event.isSaved)
+                    }
+                }
+
+                is SnippetListEvent.ToggleViewMode -> {
+                    coroutineScope.launch {
+                        val currentMode = appearanceSettings.snippetListViewMode
+                        val nextMode =
+                            if (currentMode == SnippetListViewMode.CARDS) {
+                                SnippetListViewMode.COMPACT
+                            } else {
+                                SnippetListViewMode.CARDS
+                            }
+                        settingsRepository.setSnippetListViewMode(nextMode)
                     }
                 }
 

@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -70,6 +71,7 @@ import com.slack.circuit.codegen.annotations.CircuitInject
 import dev.hossain.highlight.engine.HighlightTheme
 import dev.hossain.hilight.core.designsystem.component.ExpressiveEmptyState
 import dev.hossain.hilight.core.designsystem.component.SnippetCard
+import dev.hossain.hilight.core.designsystem.component.SnippetCompactCard
 import dev.hossain.hilight.core.designsystem.component.ambientRadialScrim
 import dev.hossain.hilight.core.designsystem.component.isScrollingUp
 import dev.hossain.hilight.core.designsystem.component.languageThemeColor
@@ -80,6 +82,7 @@ import dev.hossain.hilight.core.highlight.provider.LocalAppearanceSettings
 import dev.hossain.hilight.core.highlight.theme.HiLightThemeRegistry
 import dev.hossain.hilight.core.highlight.ui.CodeBlock
 import dev.hossain.hilight.core.model.Snippet
+import dev.hossain.hilight.core.model.SnippetListViewMode
 import dev.hossain.hilight.core.model.SnippetSource
 import dev.hossain.hilight.core.model.Tag
 import dev.hossain.hilight.core.screens.SnippetListScreen
@@ -140,6 +143,28 @@ fun SnippetList(
                                         contentDescription = "Search and filter snippets",
                                     )
                                 }
+                            }
+
+                            IconButton(onClick = {
+                                state.eventSink(SnippetListEvent.ToggleViewMode)
+                            }) {
+                                val isCompact = state.viewMode == SnippetListViewMode.COMPACT
+                                Icon(
+                                    painter =
+                                        painterResource(
+                                            if (isCompact) {
+                                                DesignR.drawable.view_agenda_24dp
+                                            } else {
+                                                DesignR.drawable.view_list_24dp
+                                            },
+                                        ),
+                                    contentDescription =
+                                        if (isCompact) {
+                                            "Switch to card preview view"
+                                        } else {
+                                            "Switch to compact list view"
+                                        },
+                                )
                             }
                         }
                         IconButton(onClick = {
@@ -325,6 +350,9 @@ fun SnippetList(
                 }
 
                 else -> {
+                    val isCompact = state.viewMode == SnippetListViewMode.COMPACT
+                    val itemSpacing = if (isCompact) 8.dp else 16.dp
+
                     LazyVerticalGrid(
                         columns = GridCells.Adaptive(minSize = 320.dp),
                         modifier = Modifier.fillMaxSize(),
@@ -334,10 +362,10 @@ fun SnippetList(
                                 start = 16.dp + startPadding,
                                 top = 16.dp,
                                 end = 16.dp + endPadding,
-                                bottom = 16.dp,
+                                bottom = 88.dp,
                             ),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(itemSpacing),
+                        verticalArrangement = Arrangement.spacedBy(itemSpacing),
                     ) {
                         items(state.snippets, key = { it.id }) { snippet ->
                             val effectiveLanguage = snippet.language ?: snippet.detectedLanguage.orEmpty()
@@ -354,25 +382,50 @@ fun SnippetList(
                                     null
                                 }
 
-                            SnippetCard(
-                                title = snippet.title.ifBlank { "Untitled Snippet" },
-                                language = effectiveLanguage,
-                                sourceLabel = sourceLabel,
-                                updatedAtFormatted = formatTimestamp(snippet.updatedAt),
-                                tags = snippet.tags.map { it.name },
-                                isFavorite = snippet.isSaved,
-                                onClick = { state.eventSink(SnippetListEvent.SnippetClicked(snippet.id)) },
-                                onFavoriteClick = { state.eventSink(SnippetListEvent.ToggleSave(snippet.id, !snippet.isSaved)) },
-                                codePreview = {
-                                    CodeBlock(
-                                        code = snippet.code.take(400),
-                                        language = effectiveLanguage.ifBlank { "plaintext" },
-                                        appearanceSettings = state.appearanceSettings,
-                                        showLanguage = false,
-                                        showCopyButton = false,
-                                    )
-                                },
-                            )
+                            if (isCompact) {
+                                SnippetCompactCard(
+                                    title = snippet.title.ifBlank { "Untitled Snippet" },
+                                    language = effectiveLanguage,
+                                    sourceLabel = sourceLabel,
+                                    updatedAtFormatted = formatTimestamp(snippet.updatedAt),
+                                    tags = snippet.tags.map { it.name },
+                                    isFavorite = snippet.isSaved,
+                                    onClick = { state.eventSink(SnippetListEvent.SnippetClicked(snippet.id)) },
+                                    onFavoriteClick = { state.eventSink(SnippetListEvent.ToggleSave(snippet.id, !snippet.isSaved)) },
+                                )
+                            } else {
+                                SnippetCard(
+                                    title = snippet.title.ifBlank { "Untitled Snippet" },
+                                    language = effectiveLanguage,
+                                    sourceLabel = sourceLabel,
+                                    updatedAtFormatted = formatTimestamp(snippet.updatedAt),
+                                    tags = snippet.tags.map { it.name },
+                                    isFavorite = snippet.isSaved,
+                                    onClick = { state.eventSink(SnippetListEvent.SnippetClicked(snippet.id)) },
+                                    onFavoriteClick = { state.eventSink(SnippetListEvent.ToggleSave(snippet.id, !snippet.isSaved)) },
+                                    codePreview = {
+                                        Box(
+                                            modifier =
+                                                Modifier
+                                                    .fillMaxWidth()
+                                                    .heightIn(max = 110.dp)
+                                                    .clip(MaterialTheme.shapes.small),
+                                        ) {
+                                            CodeBlock(
+                                                code =
+                                                    snippet.code
+                                                        .lines()
+                                                        .take(4)
+                                                        .joinToString("\n"),
+                                                language = effectiveLanguage.ifBlank { "plaintext" },
+                                                appearanceSettings = state.appearanceSettings,
+                                                showLanguage = false,
+                                                showCopyButton = false,
+                                            )
+                                        }
+                                    },
+                                )
+                            }
                         }
                     }
                 }
@@ -748,6 +801,47 @@ private fun SnippetListPopulatedPreview() {
                         ),
                     availableLanguages = listOf("kotlin", "python"),
                     availableTags = listOf("algorithms", "compose"),
+                ),
+        )
+    }
+}
+
+@DevicePreviews
+@ThemePreviews
+@Composable
+private fun SnippetListCompactPopulatedPreview() {
+    HiLightTheme(dynamicColor = false) {
+        SnippetList(
+            state =
+                SnippetListState(
+                    snippets =
+                        listOf(
+                            Snippet(
+                                id = 1L,
+                                title = "Quick sort implementation",
+                                code = "fun <T : Comparable<T>> List<T>.quickSort(): List<T> = ...",
+                                language = "kotlin",
+                                tags = listOf(Tag(name = "algorithms"), Tag(name = "kotlin")),
+                                isSaved = true,
+                                createdAt = System.currentTimeMillis() - 3600000,
+                                updatedAt = System.currentTimeMillis() - 1800000,
+                                lastViewedAt = System.currentTimeMillis(),
+                            ),
+                            Snippet(
+                                id = 2L,
+                                title = "FastAPI async streaming",
+                                code = "async def stream_response(): ...",
+                                language = "python",
+                                tags = listOf(Tag(name = "backend")),
+                                isSaved = false,
+                                createdAt = System.currentTimeMillis() - 7200000,
+                                updatedAt = System.currentTimeMillis() - 3600000,
+                                lastViewedAt = System.currentTimeMillis(),
+                            ),
+                        ),
+                    availableLanguages = listOf("kotlin", "python"),
+                    availableTags = listOf("algorithms", "compose"),
+                    viewMode = SnippetListViewMode.COMPACT,
                 ),
         )
     }

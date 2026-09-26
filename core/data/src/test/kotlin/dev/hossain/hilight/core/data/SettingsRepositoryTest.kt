@@ -9,6 +9,7 @@ import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.model.ChatProvider
 import dev.hossain.hilight.core.model.ChatSettings
 import dev.hossain.hilight.core.model.ProviderAccountInfo
+import dev.hossain.hilight.core.model.SnippetListViewMode
 import dev.hossain.hilight.core.model.ThemeMode
 import dev.hossain.hilight.core.network.ChatStreamingClient
 import dev.hossain.hilight.core.network.model.CloudflareChatRequest
@@ -73,6 +74,10 @@ class SettingsRepositoryTest {
                 settingsRepository.setFontSize(18)
                 val withFont = awaitItem()
                 assertThat(withFont.fontSize).isEqualTo(18)
+
+                settingsRepository.setSnippetListViewMode(SnippetListViewMode.COMPACT)
+                val withViewMode = awaitItem()
+                assertThat(withViewMode.snippetListViewMode).isEqualTo(SnippetListViewMode.COMPACT)
             }
         }
 
@@ -130,6 +135,10 @@ class SettingsRepositoryTest {
 
         override suspend fun setSoftWrap(softWrap: Boolean) {
             state.value = state.value.copy(softWrap = softWrap)
+        }
+
+        override suspend fun setSnippetListViewMode(mode: SnippetListViewMode) {
+            state.value = state.value.copy(snippetListViewMode = mode)
         }
 
         override suspend fun updateSettings(settings: AppearanceSettings) {

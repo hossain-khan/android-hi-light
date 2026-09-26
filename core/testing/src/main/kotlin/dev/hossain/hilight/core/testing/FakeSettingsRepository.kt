@@ -4,6 +4,7 @@ import dev.hossain.hilight.core.data.SettingsRepository
 import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.model.ChatProvider
 import dev.hossain.hilight.core.model.ChatSettings
+import dev.hossain.hilight.core.model.SnippetListViewMode
 import dev.hossain.hilight.core.model.ThemeMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -45,6 +46,10 @@ class FakeSettingsRepository(
 
     override suspend fun setSoftWrap(softWrap: Boolean) {
         _settings.value = _settings.value.copy(softWrap = softWrap)
+    }
+
+    override suspend fun setSnippetListViewMode(mode: SnippetListViewMode) {
+        _settings.value = _settings.value.copy(snippetListViewMode = mode)
     }
 
     override suspend fun updateSettings(settings: AppearanceSettings) {

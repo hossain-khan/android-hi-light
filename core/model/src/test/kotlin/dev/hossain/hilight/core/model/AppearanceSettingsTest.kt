@@ -15,5 +15,6 @@ class AppearanceSettingsTest {
         assertThat(default.monospaceFamily).isEqualTo("default")
         assertThat(default.showLineNumbers).isTrue()
         assertThat(default.softWrap).isTrue()
+        assertThat(default.snippetListViewMode).isEqualTo(SnippetListViewMode.CARDS)
     }
 }

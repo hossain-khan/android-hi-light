@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Dual View Modes (Compact List vs. Card Preview)**:
+  - Added `SnippetListViewMode` (`CARDS`, `COMPACT`) to `:core:model` and persisted preference in `AppearanceSettingsRepository`.
+  - Added `SnippetCompactCard` in `:core:designsystem` featuring high-density 60dp row layout (showing 8–10 snippets per screen) with language badge, bold title, relative timestamp, and tags.
+  - Added view-mode toggle action in `SnippetList` TopAppBar allowing 1-tap switching between compact list view and card preview view.
+  - Added Material vector drawables `view_list_24dp` and `view_agenda_24dp` in `:core:designsystem`.
+
+### Changed
+- **Snippet Card Density & Layout Polish**:
+  - Re-architected `SnippetCard` to move the snippet title to its own dedicated row, preventing truncation when multiple badge chips ("Recent", source, language) are present.
+  - Clamped card view code preview to a maximum of 4 lines and constrained container height, reducing card height by ~50% and doubling visible screen density.
+
 ## [0.18.0] - 2026-09-25
 
 ### Changed
