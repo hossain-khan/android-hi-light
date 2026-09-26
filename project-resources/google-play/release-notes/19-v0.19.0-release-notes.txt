@@ -1,0 +1,6 @@
+Snippet v0.19.0:
+
+• Dual View Modes: Easily switch between high-density Compact List and Card Preview modes
+• Swipe to Delete: Quick swipe gesture to delete snippets with instant Undo via Snackbar
+• Layout Polish: 50% more compact snippet cards with dedicated title headers and bottom fade gradients
+• Tag Management: Fix tag deletion in editor and sanitize tag names (#tag)
