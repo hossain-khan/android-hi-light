@@ -104,6 +104,8 @@ import java.util.Date
 import java.util.Locale
 import dev.hossain.hilight.core.designsystem.R as DesignR
 
+private const val TAG = "SnippetList"
+
 @OptIn(ExperimentalMaterial3Api::class)
 @CircuitInject(SnippetListScreen::class, AppScope::class)
 @Composable
@@ -122,6 +124,7 @@ fun SnippetList(
 
     LaunchedEffect(state.snackbarMessage) {
         state.snackbarMessage?.let { message ->
+            android.util.Log.d(TAG, "Showing snackbar: '$message'")
             val result =
                 snackbarHostState.showSnackbar(
                     message = message,
@@ -129,8 +132,10 @@ fun SnippetList(
                     duration = SnackbarDuration.Short,
                 )
             if (result == SnackbarResult.ActionPerformed) {
+                android.util.Log.d(TAG, "Undo action tapped, restoring snippet")
                 state.eventSink(SnippetListEvent.UndoDelete)
             } else {
+                android.util.Log.d(TAG, "Snackbar dismissed, clearing snackbar state")
                 state.eventSink(SnippetListEvent.DismissSnackbar)
             }
         }
@@ -402,7 +407,12 @@ fun SnippetList(
 
                             LaunchedEffect(dismissState.currentValue) {
                                 if (dismissState.currentValue != SwipeToDismissBoxValue.Settled) {
+                                    android.util.Log.d(
+                                        TAG,
+                                        "Snippet swiped to delete: id=${snippet.id}, title='${snippet.title}'",
+                                    )
                                     state.eventSink(SnippetListEvent.DeleteSnippet(snippet.id))
+                                    dismissState.snapTo(SwipeToDismissBoxValue.Settled)
                                 }
                             }
 
