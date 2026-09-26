@@ -22,6 +22,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Automatically normalizes legacy comma-separated tags into distinct tags when opening existing snippets in the editor.
 
 ### Fixed
+- **Snippet Card Tag & Timestamp Collision**:
+  - Fixed an issue in `SnippetCard`'s expanded card view where overflowing tag chips overlapped with the last-updated timestamp (`updatedAtFormatted`).
+  - Added `clipToBounds()` to `TagChipRow` so horizontally scrollable chips never bleed outside their allocated container.
+  - Added guaranteed `12.dp` spacing between the tag row and timestamp, and ensured timestamps remain properly right-aligned even when no tags are present.
 - **Swipe-to-Delete Background Bleed**:
   - Fixed an issue where the red `errorContainer` swipe background peeked out from behind snippet card edges and corners in settled state by conditionally rendering `backgroundContent` only when `dismissDirection != SwipeToDismissBoxValue.Settled` and matching corner radii (`shapes.medium` for compact, `shapes.large` for standard cards).
 
