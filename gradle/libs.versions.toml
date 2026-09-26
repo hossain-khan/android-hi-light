@@ -5,7 +5,10 @@ compileSdk = "37"
 targetSdk = "37"
 minSdk = "24"
 
+# Compose Highlight - Syntax Highlighting 🎨
+# https://github.com/hossain-khan/android-compose-highlight/releases
 composeHighlight = "0.38.0"
+
 room = "2.8.5"
 truth = "1.4.5"
 turbine = "1.2.1"
