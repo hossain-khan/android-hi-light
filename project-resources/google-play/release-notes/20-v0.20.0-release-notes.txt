@@ -1,0 +1,7 @@
+Snippet v0.20.0:
+
+• Multi-Tag Entry: Type multiple tags separated by comma or space (e.g. go, web, db) with auto-focus and keyboard Done action
+• Legacy Tag Normalization: Existing comma-joined tags are automatically split into distinct tags
+• Snippet Card Polish: Resolved tag and timestamp overlap on cards with many tags
+• Swipe to Delete: Fixed edge bleed on snippet cards in settled state
+• Modular UI Architecture: Refactored core screens for snappier performance

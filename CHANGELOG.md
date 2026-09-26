@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-09-25
+
 ### Changed
 - **Modularized Large UI Composables**:
   - Decomposed oversized monolithic UI files across feature modules into dedicated, single-responsibility components:
@@ -17,7 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - **Multi-Tag Splitting in Snippet Editor**:
   - Added support for entering multiple tags separated by commas or whitespace (e.g. `do, more, polish` or `do more polish`) in `SnippetEditorUi` and `SnippetEditorPresenter`.
-  - Added helpful placeholder hint `"Tags (comma or space separated)..."` in the inline tag input field.
+  - Added concise single-line placeholder hint `"Tags (comma or space)"` in the inline tag input field.
   - Added auto-focus on the tag text field upon opening and keyboard `ImeAction.Done` submission support.
   - Automatically normalizes legacy comma-separated tags into distinct tags when opening existing snippets in the editor.
 
