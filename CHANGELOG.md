@@ -13,6 +13,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Migrated `SyntaxHighlightedCode` and `StreamingSyntaxHighlightedCode` integrations in `:core:highlight` (`CodeBlock`, `StreamingCodeBlock`) from the removed `copyButton` slot to the new `actions` slot (`RowScope.(onCopy: () -> Unit) -> Unit`).
   - Updated showcase API recipes and parameter dictionaries in `:feature:showcase` (`ComposableApiRecipe`) to document the new `actions` and `header` slots.
   - Refreshed Roborazzi screenshot baselines across `:feature:showcase` reflecting library version 0.39.0 and updated API parameters.
+- **Code Block UX Enhancements via Compose Highlight 0.39.0 Slots**:
+  - **`:core:highlight`**: Exposed `actions` and `header` slots on `CodeBlock` and `StreamingCodeBlock`, enabling fine-grained and coarse-grained header customization while maintaining standard degraded mode fallbacks.
+  - **`:feature:snippet-detail`**: Added contextual action buttons (Share/Export image, Edit snippet, and Copy) directly to the code block's header bar in `SnippetDetailUi`.
+  - **`:feature:gist`**: Replaced the separate file header row and duplicate language badges in `GistDetailUi` with a unified IDE-style file header inside `CodeBlock`, displaying the filename, language chip, and quick copy action.
+  - **`:feature:chat`**: Embedded Save to Notebook, Edit, Export, and Copy actions directly into code block headers in `StreamingMarkdown`, eliminating disconnected footer rows in AI chat bubbles and enabling saving for prose-embedded code blocks.
 
 ## [0.20.0] - 2026-09-25
 

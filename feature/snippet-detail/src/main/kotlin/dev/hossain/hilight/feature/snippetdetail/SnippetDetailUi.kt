@@ -62,6 +62,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.slack.circuit.codegen.annotations.CircuitInject
 import dev.hossain.highlight.ui.LocalHighlightTheme
+import dev.hossain.highlight.ui.SyntaxHighlightedCodeDefaults
 import dev.hossain.highlight.ui.rememberHighlightEngine
 import dev.hossain.hilight.core.designsystem.component.ExpressiveEmptyState
 import dev.hossain.hilight.core.designsystem.component.TagChip
@@ -406,6 +407,31 @@ fun SnippetDetailContent(
                             language = effectiveLanguage,
                             appearanceSettings = state.appearanceSettings,
                             isAutoDetected = isAutoDetected,
+                            actions = { onCopy ->
+                                IconButton(
+                                    onClick = { showExportSheet = true },
+                                    modifier = Modifier.size(28.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Share,
+                                        contentDescription = "Export snippet as image",
+                                        modifier = Modifier.size(16.dp),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                IconButton(
+                                    onClick = { state.eventSink(SnippetDetailEvent.EditSnippet) },
+                                    modifier = Modifier.size(28.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Edit,
+                                        contentDescription = "Edit snippet",
+                                        modifier = Modifier.size(16.dp),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                SyntaxHighlightedCodeDefaults.CopyButton(onClick = onCopy)
+                            },
                         )
 
                         Spacer(modifier = Modifier.height(88.dp))

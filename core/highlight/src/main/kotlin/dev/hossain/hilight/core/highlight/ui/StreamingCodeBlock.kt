@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -81,6 +82,8 @@ fun StreamingCodeBlock(
     triggerOnNewline: Boolean = true,
     minThrottleMs: Long = StreamingSyntaxHighlightedCodeDefaults.MIN_THROTTLE_MS,
     isDegradedOverride: Boolean = false,
+    actions: (@Composable RowScope.(onCopy: () -> Unit) -> Unit)? = null,
+    header: (@Composable (onCopy: () -> Unit) -> Unit)? = null,
     onCopyClick: ((String) -> Unit)? = null,
     onLanguageClick: (() -> Unit)? = null,
     onHighlightComplete: ((HighlightResult) -> Unit)? = null,
@@ -139,33 +142,36 @@ fun StreamingCodeBlock(
             color = MaterialTheme.colorScheme.surfaceContainerLowest,
         ) {
             Column {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(style.headerPadding),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    LanguageChip(language = language, onClick = onLanguageClick)
+                if (header != null) {
+                    header(handleCopy)
+                } else {
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        modifier = Modifier.fillMaxWidth().padding(style.headerPadding),
+                        horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        if (lastException is HighlightException.Timeout) {
-                            TextButton(onClick = { lastException = null }) {
-                                Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text(
-                                    text = "Retry",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                )
+                        LanguageChip(language = language, onClick = onLanguageClick)
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            if (lastException is HighlightException.Timeout) {
+                                TextButton(onClick = { lastException = null }) {
+                                    Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text(
+                                        text = "Retry",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                    )
+                                }
                             }
-                        }
-                        TextButton(onClick = handleCopy) {
-                            Text(
-                                text = "Copy",
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.SemiBold,
-                            )
+                            if (actions != null) {
+                                actions(this, handleCopy)
+                            } else {
+                                dev.hossain.highlight.ui.SyntaxHighlightedCodeDefaults
+                                    .CopyButton(onClick = handleCopy)
+                            }
                         }
                     }
                 }
@@ -254,29 +260,52 @@ fun StreamingCodeBlock(
     val activeTheme = highlightTheme ?: LocalHighlightTheme.current
     val scrollState = rememberScrollState()
 
-    StreamingSyntaxHighlightedCode(
-        code = code,
-        language = language,
-        modifier = modifier.fillMaxWidth(),
-        theme = activeTheme,
-        style = style,
-        showLineNumbers = showLineNumbers,
-        debounceMs = debounceMs,
-        triggerOnNewline = triggerOnNewline,
-        minThrottleMs = minThrottleMs,
-        scrollState = scrollState,
-        languageLabel = {
-            LanguageChip(language = language, onClick = onLanguageClick)
-        },
-        actions = { onCopy ->
-            dev.hossain.highlight.ui.SyntaxHighlightedCodeDefaults
-                .CopyButton(onClick = onCopy)
-        },
-        onCopyClick = onCopyClick,
-        onHighlightComplete = onHighlightComplete,
-        onError = { exception ->
-            lastException = exception
-            onError?.invoke(exception)
-        },
-    )
+    if (header != null) {
+        StreamingSyntaxHighlightedCode(
+            code = code,
+            language = language,
+            modifier = modifier.fillMaxWidth(),
+            theme = activeTheme,
+            style = style,
+            showLineNumbers = showLineNumbers,
+            debounceMs = debounceMs,
+            triggerOnNewline = triggerOnNewline,
+            minThrottleMs = minThrottleMs,
+            scrollState = scrollState,
+            header = header,
+            onCopyClick = onCopyClick,
+            onHighlightComplete = onHighlightComplete,
+            onError = { exception ->
+                lastException = exception
+                onError?.invoke(exception)
+            },
+        )
+    } else {
+        StreamingSyntaxHighlightedCode(
+            code = code,
+            language = language,
+            modifier = modifier.fillMaxWidth(),
+            theme = activeTheme,
+            style = style,
+            showLineNumbers = showLineNumbers,
+            debounceMs = debounceMs,
+            triggerOnNewline = triggerOnNewline,
+            minThrottleMs = minThrottleMs,
+            scrollState = scrollState,
+            languageLabel = {
+                LanguageChip(language = language, onClick = onLanguageClick)
+            },
+            actions =
+                actions ?: { onCopy ->
+                    dev.hossain.highlight.ui.SyntaxHighlightedCodeDefaults
+                        .CopyButton(onClick = onCopy)
+                },
+            onCopyClick = onCopyClick,
+            onHighlightComplete = onHighlightComplete,
+            onError = { exception ->
+                lastException = exception
+                onError?.invoke(exception)
+            },
+        )
+    }
 }

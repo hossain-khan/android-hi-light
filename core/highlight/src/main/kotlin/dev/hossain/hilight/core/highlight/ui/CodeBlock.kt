@@ -101,6 +101,8 @@ fun CodeBlock(
     showLanguage: Boolean = true,
     showCopyButton: Boolean = true,
     isAutoDetected: Boolean = false,
+    actions: (@Composable RowScope.(onCopy: () -> Unit) -> Unit)? = null,
+    header: (@Composable (onCopy: () -> Unit) -> Unit)? = null,
     onCopyClick: ((String) -> Unit)? = null,
     onLanguageClick: (() -> Unit)? = null,
     onHighlightComplete: ((HighlightResult) -> Unit)? = null,
@@ -153,6 +155,23 @@ fun CodeBlock(
         }
     }
 
+    val effectiveActions: (@Composable RowScope.(onCopy: () -> Unit) -> Unit)? =
+        when {
+            actions != null -> {
+                actions
+            }
+
+            showCopyButton -> {
+                { onCopy ->
+                    SyntaxHighlightedCodeDefaults.CopyButton(onClick = onCopy)
+                }
+            }
+
+            else -> {
+                null
+            }
+        }
+
     // Screenshot testing or pre-built highlight seam
     if (prebuiltHighlight != null && !effectiveDegraded && !isLoadingOverride) {
         StaticCodeBlock(
@@ -165,6 +184,8 @@ fun CodeBlock(
             showCopyButton = showCopyButton,
             isAutoDetected = isAutoDetected,
             style = style,
+            actions = effectiveActions,
+            header = header,
             onCopyClick = handleCopy,
             onLanguageClick = onLanguageClick,
             modifier = modifier,
@@ -218,7 +239,9 @@ fun CodeBlock(
         ) {
             Column {
                 // Header
-                if (showLanguage || showCopyButton) {
+                if (header != null) {
+                    header(handleCopy)
+                } else if (showLanguage || effectiveActions != null) {
                     Row(
                         modifier =
                             Modifier
@@ -254,9 +277,7 @@ fun CodeBlock(
                                     Text("Retry")
                                 }
                             }
-                            if (showCopyButton) {
-                                SyntaxHighlightedCodeDefaults.CopyButton(onClick = handleCopy)
-                            }
+                            effectiveActions?.invoke(this, handleCopy)
                         }
                     }
                 }
@@ -358,34 +379,62 @@ fun CodeBlock(
             null
         }
 
-    val actions: (@Composable RowScope.(onCopy: () -> Unit) -> Unit)? =
-        if (showCopyButton) {
-            { onCopy ->
-                SyntaxHighlightedCodeDefaults.CopyButton(onClick = onCopy)
-            }
-        } else {
-            null
-        }
-
-    // Live library-backed syntax highlighted code
+    val isHeaderless = header == null && !showLanguage && !showCopyButton && actions == null
     val scrollState = rememberScrollState()
-    SyntaxHighlightedCode(
-        code = code,
-        language = language,
-        modifier = modifier.fillMaxWidth(),
-        theme = highlightTheme ?: LocalHighlightTheme.current,
-        style = style,
-        showLineNumbers = showLineNumbers,
-        scrollState = scrollState,
-        languageLabel = languageLabel,
-        actions = actions,
-        onCopyClick = onCopyClick,
-        onHighlightComplete = onHighlightComplete,
-        onError = { exception ->
-            lastException = exception
-            onError?.invoke(exception)
-        },
-    )
+
+    if (header != null) {
+        SyntaxHighlightedCode(
+            code = code,
+            language = language,
+            modifier = modifier.fillMaxWidth(),
+            theme = highlightTheme ?: LocalHighlightTheme.current,
+            style = style,
+            showLineNumbers = showLineNumbers,
+            scrollState = scrollState,
+            header = header,
+            onCopyClick = onCopyClick,
+            onHighlightComplete = onHighlightComplete,
+            onError = { exception ->
+                lastException = exception
+                onError?.invoke(exception)
+            },
+        )
+    } else if (isHeaderless) {
+        SyntaxHighlightedCode(
+            code = code,
+            language = language,
+            modifier = modifier.fillMaxWidth(),
+            theme = highlightTheme ?: LocalHighlightTheme.current,
+            style = style,
+            showLineNumbers = showLineNumbers,
+            scrollState = scrollState,
+            header = null,
+            onCopyClick = onCopyClick,
+            onHighlightComplete = onHighlightComplete,
+            onError = { exception ->
+                lastException = exception
+                onError?.invoke(exception)
+            },
+        )
+    } else {
+        SyntaxHighlightedCode(
+            code = code,
+            language = language,
+            modifier = modifier.fillMaxWidth(),
+            theme = highlightTheme ?: LocalHighlightTheme.current,
+            style = style,
+            showLineNumbers = showLineNumbers,
+            scrollState = scrollState,
+            languageLabel = languageLabel,
+            actions = effectiveActions,
+            onCopyClick = onCopyClick,
+            onHighlightComplete = onHighlightComplete,
+            onError = { exception ->
+                lastException = exception
+                onError?.invoke(exception)
+            },
+        )
+    }
 }
 
 /**
@@ -403,6 +452,8 @@ private fun StaticCodeBlock(
     showCopyButton: Boolean,
     isAutoDetected: Boolean = false,
     style: CodeBlockStyle,
+    actions: (@Composable RowScope.(onCopy: () -> Unit) -> Unit)? = null,
+    header: (@Composable (onCopy: () -> Unit) -> Unit)? = null,
     onCopyClick: () -> Unit,
     onLanguageClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
@@ -413,7 +464,9 @@ private fun StaticCodeBlock(
         color = MaterialTheme.colorScheme.surfaceContainerLowest,
     ) {
         Column {
-            if (showLanguage || showCopyButton) {
+            if (header != null) {
+                header(onCopyClick)
+            } else if (showLanguage || actions != null) {
                 Row(
                     modifier =
                         Modifier
@@ -435,9 +488,7 @@ private fun StaticCodeBlock(
                     } else {
                         Spacer(Modifier.width(1.dp))
                     }
-                    if (showCopyButton) {
-                        SyntaxHighlightedCodeDefaults.CopyButton(onClick = onCopyClick)
-                    }
+                    actions?.invoke(this, onCopyClick)
                 }
             }
 
