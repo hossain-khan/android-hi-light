@@ -3,7 +3,7 @@
 > **Application Name:** `Snippet`  
 > **Google Play Application ID:** `dev.hossain.codesnippet`  
 > **Google Play Store URL:** [dev.hossain.codesnippet](https://play.google.com/store/apps/details?id=dev.hossain.codesnippet)  
-> **Current Version:** `0.20.0` (versionCode `20`)  
+> **Current Version:** `0.21.0` (versionCode `21`)  
 > **Target SDK:** `compileSdk = 37`, `targetSdk = 37`, `minSdk = 24`  
 
 This directory contains all documentation, marketing copy, graphics specifications, and release notes required to publish and maintain **Snippet** on the Google Play Store Console.

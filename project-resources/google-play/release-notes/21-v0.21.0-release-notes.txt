@@ -1,0 +1,6 @@
+Snippet v0.21.0:
+
+• Upgraded Syntax Engine: Integrated compose-highlight 0.39.0 with faster parsing and enhanced layout slots
+• Enhanced Code Blocks: Quick-action headers across snippet detail, gist viewer, and AI chat
+• Gist Detail Polish: Unified IDE-style file header with filename, language badge, and copy action
+• Chat Code Saving: Save and export code snippets directly from AI coding assistant responses

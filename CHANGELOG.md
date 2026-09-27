@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.21.0] - 2026-09-27
+
 ### Changed
 - **Compose Highlight 0.39.0 Upgrade**:
   - Upgraded `dev.hossain:compose-highlight` dependency from `0.38.0` to `0.39.0`.
