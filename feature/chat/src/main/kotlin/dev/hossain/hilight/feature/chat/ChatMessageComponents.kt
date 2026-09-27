@@ -88,6 +88,11 @@ internal fun AssistantSegment(
                     content = segment.text,
                     modifier = modifier.fillMaxWidth().padding(horizontal = 4.dp),
                     appearanceSettings = appearanceSettings,
+                    isSnippetSaved = isSnippetSaved,
+                    onSaveToNotebook = onSaveToNotebook,
+                    onOpenInEditor = onOpenInEditor,
+                    onExportImage = onExportImage,
+                    onShowSnackbar = onShowSnackbar,
                 )
             }
         }

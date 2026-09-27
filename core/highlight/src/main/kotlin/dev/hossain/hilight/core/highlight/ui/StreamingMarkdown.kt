@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -16,6 +17,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -126,91 +128,79 @@ private fun CodeBlockContainer(
     val clipboard = LocalClipboard.current
     val coroutineScope = rememberCoroutineScope()
 
-    Column(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .padding(vertical = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        StreamingCodeBlock(
-            code = code.ifEmpty { "// ..." },
-            language = language.ifEmpty { "text" },
-            appearanceSettings = appearanceSettings,
-            onCopyClick =
-                if (onShowSnackbar != null) {
-                    { copiedCode ->
-                        coroutineScope.launch {
-                            clipboard.setClipEntry(
-                                ClipEntry(ClipData.newPlainText("Code", copiedCode)),
-                            )
-                        }
-                        onShowSnackbar("Copied to clipboard")
-                    }
-                } else {
-                    null
-                },
-        )
-
-        if (code.isNotBlank()) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+    val actions: (@Composable RowScope.(onCopy: () -> Unit) -> Unit)? =
+        if (code.isNotBlank() && (onSaveToNotebook != null || onOpenInEditor != null || onExportImage != null)) {
+            { onCopy ->
                 if (onSaveToNotebook != null) {
                     val isSaved = isSnippetSaved?.invoke(code) == true
-                    TextButton(
+                    IconButton(
                         onClick = { onSaveToNotebook(code, language.ifBlank { null }) },
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                        modifier = Modifier.size(28.dp),
                     ) {
                         Icon(
                             imageVector = if (isSaved) Icons.Default.Check else Icons.Default.Add,
                             contentDescription = if (isSaved) "Saved to Notebook" else "Save to Notebook",
                             tint = if (isSaved) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(14.dp),
-                        )
-                        Spacer(Modifier.width(4.dp))
-                        Text(
-                            text = if (isSaved) "Saved" else "Save",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = if (isSaved) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(16.dp),
                         )
                     }
                 }
 
                 if (onOpenInEditor != null) {
-                    TextButton(
+                    IconButton(
                         onClick = { onOpenInEditor(code) },
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                        modifier = Modifier.size(28.dp),
                     ) {
                         Icon(
                             imageVector = Icons.Default.Edit,
-                            contentDescription = null,
-                            modifier = Modifier.size(14.dp),
+                            contentDescription = "Edit in Notebook",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(16.dp),
                         )
-                        Spacer(Modifier.width(4.dp))
-                        Text("Edit", style = MaterialTheme.typography.labelSmall)
                     }
                 }
 
                 if (onExportImage != null) {
-                    TextButton(
+                    IconButton(
                         onClick = { onExportImage(code, language.ifBlank { null }) },
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                        modifier = Modifier.size(28.dp),
                     ) {
                         Icon(
                             imageVector = Icons.Default.Share,
-                            contentDescription = null,
-                            modifier = Modifier.size(14.dp),
+                            contentDescription = "Export snippet",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(16.dp),
                         )
-                        Spacer(Modifier.width(4.dp))
-                        Text("Export", style = MaterialTheme.typography.labelSmall)
                     }
                 }
+
+                dev.hossain.highlight.ui.SyntaxHighlightedCodeDefaults
+                    .CopyButton(onClick = onCopy)
             }
+        } else {
+            null
         }
-    }
+
+    StreamingCodeBlock(
+        code = code.ifEmpty { "// ..." },
+        language = language.ifEmpty { "text" },
+        appearanceSettings = appearanceSettings,
+        actions = actions,
+        onCopyClick =
+            if (onShowSnackbar != null) {
+                { copiedCode ->
+                    coroutineScope.launch {
+                        clipboard.setClipEntry(
+                            ClipEntry(ClipData.newPlainText("Code", copiedCode)),
+                        )
+                    }
+                    onShowSnackbar("Copied to clipboard")
+                }
+            } else {
+                null
+            },
+        modifier = modifier.fillMaxWidth().padding(vertical = 4.dp),
+    )
 }
 
 /**
