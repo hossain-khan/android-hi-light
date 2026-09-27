@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -357,10 +358,10 @@ fun CodeBlock(
             null
         }
 
-    val copyButton: (@Composable ((() -> Unit) -> Unit))? =
+    val actions: (@Composable RowScope.(onCopy: () -> Unit) -> Unit)? =
         if (showCopyButton) {
-            { onClick ->
-                SyntaxHighlightedCodeDefaults.CopyButton(onClick = onClick)
+            { onCopy ->
+                SyntaxHighlightedCodeDefaults.CopyButton(onClick = onCopy)
             }
         } else {
             null
@@ -377,7 +378,7 @@ fun CodeBlock(
         showLineNumbers = showLineNumbers,
         scrollState = scrollState,
         languageLabel = languageLabel,
-        copyButton = copyButton,
+        actions = actions,
         onCopyClick = onCopyClick,
         onHighlightComplete = onHighlightComplete,
         onError = { exception ->
