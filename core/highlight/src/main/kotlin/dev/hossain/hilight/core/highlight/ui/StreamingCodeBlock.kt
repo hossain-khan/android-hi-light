@@ -268,9 +268,9 @@ fun StreamingCodeBlock(
         languageLabel = {
             LanguageChip(language = language, onClick = onLanguageClick)
         },
-        copyButton = { onClick ->
+        actions = { onCopy ->
             dev.hossain.highlight.ui.SyntaxHighlightedCodeDefaults
-                .CopyButton(onClick = onClick)
+                .CopyButton(onClick = onCopy)
         },
         onCopyClick = onCopyClick,
         onHighlightComplete = onHighlightComplete,

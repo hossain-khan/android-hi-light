@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Compose Highlight 0.39.0 Upgrade**:
+  - Upgraded `dev.hossain:compose-highlight` dependency from `0.38.0` to `0.39.0`.
+  - Migrated `SyntaxHighlightedCode` and `StreamingSyntaxHighlightedCode` integrations in `:core:highlight` (`CodeBlock`, `StreamingCodeBlock`) from the removed `copyButton` slot to the new `actions` slot (`RowScope.(onCopy: () -> Unit) -> Unit`).
+  - Updated showcase API recipes and parameter dictionaries in `:feature:showcase` (`ComposableApiRecipe`) to document the new `actions` and `header` slots.
+  - Refreshed Roborazzi screenshot baselines across `:feature:showcase` reflecting library version 0.39.0 and updated API parameters.
+
 ## [0.20.0] - 2026-09-25
 
 ### Changed
