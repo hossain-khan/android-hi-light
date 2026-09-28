@@ -2,7 +2,7 @@
 
 > **Status:** Decided  
 > **Target New Name:** `Snippet`  
-> **Play Store Title:** `Snippet — Code Notebook & AI`  
+> **Play Store Title:** `Snippet - Code Notebook & AI`  
 > **Tagline:** *A personal code notebook for Android.*  
 > **Document Date:** September 2026  
 
@@ -49,7 +49,7 @@ While `HiLight` was a clever pun on syntax highlighting and `compose-highlight`,
    - **Google Play:** Existing listings include *HiLight AI* (sports video editing / game analysis) and *Hilight for Schools*.
    - **Platform Hardware:** Google's Pixel hardware features have introduced "HiLight" branding.
 4. **App Outgrew the Name:**
-   - Highlighting is a rendering detail—the foundational purpose of the app is **capturing, organizing, searching, generating, and keeping code**.
+   - Highlighting is a rendering detail - the foundational purpose of the app is **capturing, organizing, searching, generating, and keeping code**.
 
 ---
 
@@ -126,10 +126,10 @@ To balance single-word launcher elegance with Google Play search discoverability
 
 ### Formats
 - **Launcher Display Name (Device UI):** `Snippet`
-- **Google Play Store Title:** `Snippet — Code Notebook & AI`
+- **Google Play Store Title:** `Snippet - Code Notebook & AI`
 - **Alternative Play Titles:**
   - `Snippet: Personal Code Notebook`
-  - `Snippet — Code Journal & Gists`
+  - `Snippet - Code Journal & Gists`
 - **Short Description (80 characters):**
   > *Your personal code notebook. Organize snippets, chat with AI, and sync Gists.*
 
@@ -161,7 +161,7 @@ When ready to execute the transition:
 - [ ] **Assets & Branding:**
   - Generate new launcher icon set (`ic_launcher`, adaptive icon vector) under the *Snippet* visual theme.
 - [ ] **Play Store Listing:**
-  - Update screenshots, promo banner, title (`Snippet — Code Notebook & AI`), and descriptions.
+  - Update screenshots, promo banner, title (`Snippet - Code Notebook & AI`), and descriptions.
 
 ---
 

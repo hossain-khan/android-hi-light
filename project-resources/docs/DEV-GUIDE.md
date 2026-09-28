@@ -1,4 +1,4 @@
-# Snippet — Developer & Architecture Guide
+# Snippet - Developer & Architecture Guide
 
 This guide provides deep technical documentation for developers, contributors, and agents working on the **Snippet** Android codebase.
 

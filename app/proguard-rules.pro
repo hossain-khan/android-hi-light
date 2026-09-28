@@ -1,5 +1,5 @@
 # ==============================================================================
-# Snippet — ProGuard / R8 Rules for Release Builds
+# Snippet - ProGuard / R8 Rules for Release Builds
 # ==============================================================================
 
 # --- Line numbers and stack trace preservation ---

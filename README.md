@@ -14,7 +14,7 @@
 
 **Snippet** is an offline-first code notebook and developer companion for Android. It serves as the official live demonstration showcase for [`dev.hossain:compose-highlight`](https://github.com/hossain-khan/android-compose-highlight), bringing desktop-grade syntax highlighting to Jetpack Compose on mobile.
 
-Capture code from anywhere — system share sheets, clipboard, local files, GitHub Gists, or AI coding conversations — and render it with publication-quality syntax highlighting, high-performance scrolling, and customizable editor themes.
+Capture code from anywhere - system share sheets, clipboard, local files, GitHub Gists, or AI coding conversations - and render it with publication-quality syntax highlighting, high-performance scrolling, and customizable editor themes.
 
 <a href="https://play.google.com/store/apps/details?id=dev.hossain.codesnippet&pcampaignid=web_share" target="_blank"><img src="https://liquidlabs.ca/img/google-play.svg" height="40"></a>
 
@@ -64,4 +64,4 @@ Snippet is designed as a reference implementation of state-of-the-art native And
 
 ## 📄 License
 
-This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.

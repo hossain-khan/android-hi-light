@@ -1,4 +1,4 @@
-# Snippet — Current Feature Tour & Inventory
+# Snippet - Current Feature Tour & Inventory
 
 > **Version:** `0.15.0` (Current Release)  
 > **Last Verified:** September 2026  

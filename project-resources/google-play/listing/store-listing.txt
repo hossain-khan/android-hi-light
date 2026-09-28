@@ -1,5 +1,5 @@
 ================================================================================
-GOOGLE PLAY STORE LISTING — SNIPPET
+GOOGLE PLAY STORE LISTING - SNIPPET
 ================================================================================
 Package Name: dev.hossain.codesnippet
 Target Version: 0.21.1 (versionCode 22)
@@ -9,7 +9,7 @@ Language: English (United States) (en-US)
 --------------------------------------------------------------------------------
 APP TITLE (Max 30 characters)
 --------------------------------------------------------------------------------
-Snippet — Code Notebook
+Snippet - Code Notebook
 
 [Length: 28 / 30 characters]
 

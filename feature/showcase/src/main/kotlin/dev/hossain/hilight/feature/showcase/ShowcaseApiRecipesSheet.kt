@@ -283,7 +283,7 @@ internal fun ShowcaseApiRecipesSheetContent(
                                     .testTag("recipe-live-editor"),
                         )
                         Text(
-                            text = "Editable field above — test live syntax coloring as you type.",
+                            text = "Editable field above - test live syntax coloring as you type.",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

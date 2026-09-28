@@ -1,4 +1,4 @@
-# Snippet — Agent Guidelines
+# Snippet - Agent Guidelines
 
 Snippet is a personal code notebook for Android that showcases `dev.hossain:compose-highlight` and ships to Google Play.
 
@@ -23,7 +23,7 @@ For in-depth design guidelines and implementation plans:
   - Features (`:feature:*`) depend only on `:core:*`. Feature-to-feature dependencies are strictly forbidden and enforced by `./gradlew checkModuleBoundaries`.
   - All Circuit `Screen` keys live in `:core:screens` and nowhere else.
   - `:core:data` is the only module interacting with database, datastore, or network.
-  - `:core:model` is pure JVM — no Android, no Compose, no Circuit.
+  - `:core:model` is pure JVM - no Android, no Compose, no Circuit.
   - `:core:highlight` is the ONLY module declaring a direct dependency on `dev.hossain:compose-highlight`. All other modules receive it transitively via `api()`.
 - **Circuit UDF:** Presenters annotate with `@CircuitInject`, emit immutable `State` with `eventSink`. `Ui` composables are pure without repository access.
 - **Metro DI:**
@@ -39,6 +39,9 @@ For in-depth design guidelines and implementation plans:
 - Surface container tiers; `BorderStroke(1.dp, outlineVariant.copy(alpha = 0.35f))` instead of shadows.
 - Ambient radial scrims on inner containers.
 - Every new composable gets `@ThemePreviews`; full-screen composables get `@DevicePreviews`.
+
+### Typography & Content Style
+- **No Em-Dash:** Never use em-dash (`—`); always use regular dash (`-`) across all code, comments, documentation, release notes, commit messages, and UI strings.
 
 ### Development Workflow
 - **Branching & Pull Requests:** Always prefer to create a new dedicated branch (e.g. `feature/<name>` or `fix/<name>`) for feature work or bug fixes, and submit a GitHub Pull Request (using `gh pr create`) instead of pushing directly to `main`.
