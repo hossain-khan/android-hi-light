@@ -163,12 +163,6 @@ fun SnippetDetailContent(
                 },
                 actions = {
                     if (snippet != null) {
-                        IconButton(onClick = { showExportSheet = true }) {
-                            Icon(
-                                imageVector = Icons.Default.Share,
-                                contentDescription = "Export snippet as image",
-                            )
-                        }
                         IconButton(onClick = { state.eventSink(SnippetDetailEvent.ToggleSaved) }) {
                             Icon(
                                 imageVector = if (snippet.isSaved) Icons.Default.Favorite else Icons.Default.FavoriteBorder,

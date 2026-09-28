@@ -68,14 +68,13 @@ internal fun AssistantThinkingRow(modifier: Modifier = Modifier) {
 /**
  * Renders a single assistant [ChatSegment]. Prose is rendered as Markdown text; a code segment
  * reuses [StreamingMarkdown] (via a fenced block) so it keeps the existing syntax-highlighted
- * code block plus its Save/Edit/Export action row — now confined to a small, tappable item.
+ * code block plus its Save/Export action row — now confined to a small, tappable item.
  */
 @Composable
 internal fun AssistantSegment(
     segment: ChatSegment,
     isSnippetSaved: (String) -> Boolean,
     onSaveToNotebook: (String, String?) -> Unit,
-    onOpenInEditor: (String) -> Unit,
     onExportImage: (String, String?) -> Unit,
     onShowSnackbar: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -90,7 +89,6 @@ internal fun AssistantSegment(
                     appearanceSettings = appearanceSettings,
                     isSnippetSaved = isSnippetSaved,
                     onSaveToNotebook = onSaveToNotebook,
-                    onOpenInEditor = onOpenInEditor,
                     onExportImage = onExportImage,
                     onShowSnackbar = onShowSnackbar,
                 )
@@ -100,7 +98,7 @@ internal fun AssistantSegment(
         is ChatSegment.Code -> {
             // Re-wrap code in fenced backticks so StreamingMarkdown's AST parses it into StreamingCodeBlock,
             // automatically wiring language badge chips, syntax theme selection, and the full action row
-            // (Save to Notebook, Open in Editor, Export Image) without duplicating code block UI chrome.
+            // (Save to Notebook, Export Image, Copy) without duplicating code block UI chrome.
             val fence = "```${segment.language.orEmpty()}\n${segment.code}\n```"
             StreamingMarkdown(
                 content = fence,
@@ -109,7 +107,6 @@ internal fun AssistantSegment(
                 fallbackLanguage = segment.language,
                 isSnippetSaved = isSnippetSaved,
                 onSaveToNotebook = onSaveToNotebook,
-                onOpenInEditor = onOpenInEditor,
                 onExportImage = onExportImage,
                 onShowSnackbar = onShowSnackbar,
             )
