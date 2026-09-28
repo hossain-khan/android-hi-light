@@ -341,7 +341,6 @@ fun ChatContent(
                                         onSaveToNotebook = { code, lang ->
                                             state.eventSink(ChatEvent.SaveToNotebook(code, lang))
                                         },
-                                        onOpenInEditor = { state.eventSink(ChatEvent.OpenInEditor(it)) },
                                         onExportImage = { code, lang ->
                                             exportSegment = code to lang
                                         },

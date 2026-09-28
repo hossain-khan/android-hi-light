@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Streamlined AI Chat Code Block Actions**:
+  - Removed the inline Edit ("Open in Editor") action button from AI chat code blocks in `StreamingMarkdown` and `ChatMessageComponents`. Users can save code blocks directly to their notebook via `+` and modify them later in the editor, decluttering the code block header.
+- **Removed Duplicate Share Action in Snippet Detail**:
+  - Removed the duplicate Share icon from the `SnippetDetailUi` TopAppBar now that code export/sharing is directly accessible within the code block's contextual header action bar.
+- **Updated Showcase API Recipe Snippets**:
+  - Updated the `SyntaxHighlightedCode` sample snippet in `ComposableApiRecipe.kt` to demonstrate the new `actions = { onCopy -> SyntaxHighlightedCodeDefaults.CopyButton(onClick = onCopy) }` slot API from Compose Highlight 0.39.0.
+
 ## [0.21.0] - 2026-09-27
 
 ### Changed

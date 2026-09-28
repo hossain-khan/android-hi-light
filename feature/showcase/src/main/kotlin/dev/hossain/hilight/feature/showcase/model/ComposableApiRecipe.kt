@@ -49,7 +49,7 @@ object ComposableApiRecipes {
                 tagline = "Static Code Block",
                 description =
                     "High-performance syntax-highlighted code block component with optional line numbers, " +
-                        "copy button, language badge, and custom themes.",
+                        "custom action slots, language badge, and custom themes.",
                 sampleCode =
                     """
                     fun fibonacci(n: Int): Int =
@@ -68,6 +68,7 @@ object ComposableApiRecipes {
 
                     import androidx.compose.runtime.Composable
                     import dev.hossain.highlight.ui.SyntaxHighlightedCode
+                    import dev.hossain.highlight.ui.SyntaxHighlightedCodeDefaults
                     import dev.hossain.highlight.ui.rememberDraculaDarkTheme
 
                     @Composable
@@ -79,8 +80,8 @@ object ComposableApiRecipes {
                             language = "kotlin",
                             theme = rememberDraculaDarkTheme(),
                             showLineNumbers = true,
-                            onCopyClick = { code ->
-                                // Handle clipboard copy or show confirmation Snackbar/Toast
+                            actions = { onCopy ->
+                                SyntaxHighlightedCodeDefaults.CopyButton(onClick = onCopy)
                             }
                         )
                     }

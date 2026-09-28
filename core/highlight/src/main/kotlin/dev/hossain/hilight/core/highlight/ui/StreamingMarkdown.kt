@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -59,7 +58,6 @@ fun StreamingMarkdown(
     fallbackLanguage: String? = null,
     isSnippetSaved: ((code: String) -> Boolean)? = null,
     onSaveToNotebook: ((code: String, language: String?) -> Unit)? = null,
-    onOpenInEditor: ((code: String) -> Unit)? = null,
     onExportImage: ((code: String, language: String?) -> Unit)? = null,
     onShowSnackbar: ((message: String) -> Unit)? = null,
 ) {
@@ -90,7 +88,6 @@ fun StreamingMarkdown(
                         appearanceSettings = appearanceSettings,
                         isSnippetSaved = isSnippetSaved,
                         onSaveToNotebook = onSaveToNotebook,
-                        onOpenInEditor = onOpenInEditor,
                         onExportImage = onExportImage,
                         onShowSnackbar = onShowSnackbar,
                     )
@@ -104,7 +101,6 @@ fun StreamingMarkdown(
                         appearanceSettings = appearanceSettings,
                         isSnippetSaved = isSnippetSaved,
                         onSaveToNotebook = onSaveToNotebook,
-                        onOpenInEditor = onOpenInEditor,
                         onExportImage = onExportImage,
                         onShowSnackbar = onShowSnackbar,
                     )
@@ -120,7 +116,6 @@ private fun CodeBlockContainer(
     appearanceSettings: AppearanceSettings,
     isSnippetSaved: ((code: String) -> Boolean)?,
     onSaveToNotebook: ((code: String, language: String?) -> Unit)?,
-    onOpenInEditor: ((code: String) -> Unit)?,
     onExportImage: ((code: String, language: String?) -> Unit)?,
     onShowSnackbar: ((message: String) -> Unit)?,
     modifier: Modifier = Modifier,
@@ -129,7 +124,7 @@ private fun CodeBlockContainer(
     val coroutineScope = rememberCoroutineScope()
 
     val actions: (@Composable RowScope.(onCopy: () -> Unit) -> Unit)? =
-        if (code.isNotBlank() && (onSaveToNotebook != null || onOpenInEditor != null || onExportImage != null)) {
+        if (code.isNotBlank() && (onSaveToNotebook != null || onExportImage != null)) {
             { onCopy ->
                 if (onSaveToNotebook != null) {
                     val isSaved = isSnippetSaved?.invoke(code) == true
@@ -141,20 +136,6 @@ private fun CodeBlockContainer(
                             imageVector = if (isSaved) Icons.Default.Check else Icons.Default.Add,
                             contentDescription = if (isSaved) "Saved to Notebook" else "Save to Notebook",
                             tint = if (isSaved) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(16.dp),
-                        )
-                    }
-                }
-
-                if (onOpenInEditor != null) {
-                    IconButton(
-                        onClick = { onOpenInEditor(code) },
-                        modifier = Modifier.size(28.dp),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Edit,
-                            contentDescription = "Edit in Notebook",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(16.dp),
                         )
                     }
