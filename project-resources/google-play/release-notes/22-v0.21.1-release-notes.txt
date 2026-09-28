@@ -1,0 +1,6 @@
+Snippet v0.21.1:
+
+• Action Bar Polish: Streamlined code block headers and removed redundant top bar actions
+• AI Chat Clean-up: Removed cluttering inline edit button from AI assistant code blocks
+• Snippet Detail Polish: Removed duplicate share action in app bar now that it's housed in code block
+• Showcase Updates: Updated code examples and API recipes for compose-highlight 0.39.0
