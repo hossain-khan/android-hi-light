@@ -83,7 +83,7 @@ object ShowcaseSamples {
                             case _:
                                 label = "needs work"
 
-                        print(f"Processed {len(active)} users — {label}")
+                        print(f"Processed {len(active)} users - {label}")
                         return {"average": average, "count": len(active)}
                     except ZeroDivisionError:
                         return {"average": 0.0, "count": 0}
@@ -336,7 +336,7 @@ object ShowcaseSamples {
                     case _:
                         label = "needs work"
 
-                print(f"Processed {len(active)} users — {label}")
+                print(f"Processed {len(active)} users - {label}")
                 return {"average": average, "count": len(active)}
             except ZeroDivisionError:
                 return {"average": 0.0, "count": 0}

@@ -15,7 +15,7 @@ through Snippets / Chat / Showcase / Settings placeholders. No feature logic exi
 ## Why this is one milestone
 
 The template is **single-module**. It ships no `build-logic`, no `:core`/`:feature` split, and no
-convention plugins. So M0 is not "clone a template" — it is "clone a template and then perform the
+convention plugins. So M0 is not "clone a template" - it is "clone a template and then perform the
 multi-module conversion the template doesn't do." Splitting that across milestones would leave the
 repo in a state that neither builds nor demonstrates anything.
 
@@ -23,7 +23,7 @@ repo in a state that neither builds nor demonstrates anything.
 
 ## Scope
 
-### Checkpoint 0.1 — Repo from template
+### Checkpoint 0.1 - Repo from template
 
 Create `hossain-khan/hilight` from the template, then run the customiser:
 
@@ -34,7 +34,7 @@ bash setup-project.sh dev.hossain.hilight HiLight
 Do **not** pass `--remove-workmanager`. D4 keeps the full template stack and D14 leaves WorkManager
 wired-but-unused; removing it now means re-adding it later for the first honest background job.
 
-**Gotcha — the script mangles the app name.** `setup-project.sh` splits PascalCase for display
+**Gotcha - the script mangles the app name.** `setup-project.sh` splits PascalCase for display
 strings, so `HiLight` becomes `"Hi Light"` in `app/src/main/res/values/strings.xml` and in
 `rootProject.name` in `settings.gradle.kts`. Both must be corrected to `HiLight` by hand after the
 script runs. Verify with `grep -rn "Hi Light" .` returning nothing.
@@ -62,7 +62,7 @@ and `ExampleAppVersionService.kt` (rename to `HiLightVersionService`), `data/net
 
 **Verify after deleting `SampleWorker`:** `AppWorkerFactory` uses a Metro multibinding over workers.
 An empty multibinding set may fail to compile. If it does, keep a single no-op worker rather than
-unpicking the WorkManager DI — record which you did in the milestone's closing note.
+unpicking the WorkManager DI - record which you did in the milestone's closing note.
 
 **Copy in the design and planning docs:**
 
@@ -74,14 +74,14 @@ Rewrite `AGENTS.md` for HiLight: point it at `docs/DESIGN_GUIDELINES.md` and `do
 and carry over the global constraints. Add `CLAUDE.md` as a symlink to `AGENTS.md` or a one-line
 pointer. **No Slack `Co-Authored-By` trailer** in this project's commits.
 
-### Checkpoint 0.2 — Version catalog
+### Checkpoint 0.2 - Version catalog
 
 In `gradle/libs.versions.toml`:
 
 - `minSdk = "24"` (down from the template's 28), `compileSdk = "37"`, `targetSdk = "37"`
 - Add `compose-highlight = { module = "dev.hossain:compose-highlight", version.ref = "composeHighlight" }`
   at `composeHighlight = "0.36.0"`
-- Add Room (`room-runtime`, `room-ktx`, `room-compiler`, `room-testing`) — the `hilight.android.room`
+- Add Room (`room-runtime`, `room-ktx`, `room-compiler`, `room-testing`) - the `hilight.android.room`
   convention plugin in 0.3 needs it to exist
 - Add test basics: `truth = "1.4.5"`, `turbine`, `androidx-test-runner`, `androidx-test-core`
 
@@ -91,7 +91,7 @@ catalog full of them stops telling you what the project actually uses.
 
 In `app/build.gradle.kts`: `versionCode = 1`, `versionName = "0.1.0"`.
 
-### Checkpoint 0.3 — `build-logic` included build
+### Checkpoint 0.3 - `build-logic` included build
 
 New `build-logic/` directory with its own `settings.gradle.kts` and a `convention` subproject, wired
 into the root `settings.gradle.kts` via `includeBuild("build-logic")`.
@@ -113,7 +113,7 @@ Six convention plugins:
 
 **Move the Kover configuration out of `app/build.gradle.kts`** into the two Android convention plugins.
 The template's exclusion block (Metro `*_Factory*`, Circuit codegen, `*ScreenKt*`, `*ContentKt*`,
-`@Composable`-annotated, `*Activity*`, `*Application*`) is long and correct — duplicating it across 17
+`@Composable`-annotated, `*Activity*`, `*Application*`) is long and correct - duplicating it across 17
 modules is exactly the problem convention plugins exist to solve. The `minBound(50)` release rule
 stays.
 
@@ -121,13 +121,13 @@ The four shared `:core` dependencies `hilight.android.feature` applies are `:cor
 `:core:designsystem`, `:core:model`, and `:core:testing`. Applying them in the convention plugin is what
 makes a feature module's build file roughly six lines, which is the point.
 
-### Checkpoint 0.4 — Module graph and the dependency ban
+### Checkpoint 0.4 - Module graph and the dependency ban
 
 `settings.gradle.kts` includes the 17 modules from [`README.md`](README.md#module-graph-17-modules).
 Every module gets a `build.gradle.kts` applying the right convention plugin and an empty
 `src/main/kotlin/dev/hossain/hilight/<module>/` package. All 17 must compile.
 
-`:core:screens` is the exception — it gets real content now, because the walking skeleton needs it:
+`:core:screens` is the exception - it gets real content now, because the walking skeleton needs it:
 
 ```kotlin
 @Parcelize data object SnippetListScreen : Screen
@@ -141,13 +141,13 @@ Every module gets a `build.gradle.kts` applying the right convention plugin and 
 **The dependency ban.** Add a `checkModuleBoundaries` task to the root build that fails if any project
 whose path starts with `:feature:` has a project dependency on another project whose path starts with
 `:feature:`. Wire it into `check` so `./gradlew build` enforces it. The failure message must name both
-modules and point at D10 (`:core:screens` is the seam for cross-feature navigation) — a rule that
+modules and point at D10 (`:core:screens` is the seam for cross-feature navigation) - a rule that
 fails with a stack trace teaches nothing.
 
 Write one test that proves the check actually fails: add a forbidden dependency, run the task, assert
 non-zero exit, revert. A build check that has never failed is not known to work.
 
-### Checkpoint 0.5 — Walking skeleton
+### Checkpoint 0.5 - Walking skeleton
 
 `:app` gets the four top-level destinations from spec §4 as a `NavigationSuiteScaffold`
 (`material3-adaptive-navigation-suite` is already a template dependency, so this is adaptive for free:
@@ -157,14 +157,14 @@ unchanged.
 
 `HiLightApp` keeps the template's `ComposeAppComponentFactory` DI wiring.
 
-No `HighlightThemeProvider` yet, no `compose-highlight` dependency, no real theme — M2 owns those. The
+No `HighlightThemeProvider` yet, no `compose-highlight` dependency, no real theme - M2 owns those. The
 skeleton exists so that CI is proving something real from the first commit, and so M1's data work has
 somewhere to land.
 
-### Checkpoint 0.6 — CI and Play draft
+### Checkpoint 0.6 - CI and Play draft
 
 Adapt the template's workflows (`android.yml`, `android-lint.yml`, `kover.yml`, `diffuse.yml`,
-`android-release.yml`, `test-keystore-apk-signing.yml`). Delete `test-setup-script.yml` — it tests the
+`android-release.yml`, `test-keystore-apk-signing.yml`). Delete `test-setup-script.yml` - it tests the
 template's own customiser, which no longer applies.
 
 CI must run, on every push and PR: `./gradlew build`, `./gradlew lintKotlin`,
@@ -172,7 +172,7 @@ CI must run, on every push and PR: `./gradlew build`, `./gradlew lintKotlin`,
 `KEYSTORE_FILE` / `KEYSTORE_PASSWORD` / `KEY_ALIAS` from secrets, per the template's `RELEASE.md`.
 
 Play Console: create the app, reserve `dev.hossain.hilight`, fill the store listing draft. A
-placeholder icon is fine — real assets are **O3** and are needed before M3 ships, not now. Do not
+placeholder icon is fine - real assets are **O3** and are needed before M3 ships, not now. Do not
 submit anything for review.
 
 ---
@@ -184,11 +184,11 @@ Explicitly **not** in M0. Adding any of these makes the PR unreviewable:
 - Any feature logic, repository, entity, DAO, or DataStore key
 - Any `compose-highlight` dependency or import, including in `:core:highlight`
 - The real `HiLightTheme`, ambient scrims, or any design-system component
-- `:benchmark`, Macrobenchmark, or baseline profiles — M6
-- Roborazzi, Robolectric, or any screenshot test — M2
-- Room schemas or migrations — M1
-- Network calls, Retrofit interfaces, or the chat proxy — M4
-- `ListDetailPaneScaffold` or shared element transitions — M3 and M6
+- `:benchmark`, Macrobenchmark, or baseline profiles - M6
+- Roborazzi, Robolectric, or any screenshot test - M2
+- Room schemas or migrations - M1
+- Network calls, Retrofit interfaces, or the chat proxy - M4
+- `ListDetailPaneScaffold` or shared element transitions - M3 and M6
 - Submitting anything to a Play review track
 
 ---
@@ -197,7 +197,7 @@ Explicitly **not** in M0. Adding any of these makes the PR unreviewable:
 
 - Internal structure and naming inside `build-logic/convention` (source sets, whether plugins share a
   common `configureAndroid` extension function, etc.)
-- How `checkModuleBoundaries` is implemented — a custom task, a `Project.afterEvaluate` assertion, or
+- How `checkModuleBoundaries` is implemented - a custom task, a `Project.afterEvaluate` assertion, or
   a settings-plugin check. Only the behaviour and the error message are specified.
 - Package layout inside each stub module
 - Whether `CLAUDE.md` is a symlink or a pointer file
@@ -206,7 +206,7 @@ Explicitly **not** in M0. Adding any of these makes the PR unreviewable:
 ## Decisions that must come back
 
 - **`minSdk = 24` proving expensive.** If it forces desugaring work or a compat branch of any
-  substance, stop and raise it — 28 is a defensible fallback and the spec's 24 is not load-bearing.
+  substance, stop and raise it - 28 is a defensible fallback and the spec's 24 is not load-bearing.
 - **Store listing copy.** Any user-facing description text.
 - **Dropping a template capability.** If Retrofit, WorkManager, or Kover turns out to actively obstruct
   the multi-module conversion, that reverses D4 and is not the implementer's call.

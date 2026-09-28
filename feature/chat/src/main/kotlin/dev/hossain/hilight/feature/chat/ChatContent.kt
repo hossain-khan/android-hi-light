@@ -448,7 +448,7 @@ private fun LanguageSelectorChip(
  * An assistant response is intentionally split into one item **per segment** (prose vs. code)
  * rather than rendered as a single item. A whole response can be far taller than the viewport,
  * and Compose stops delivering touch events to interactive children (the code-block
- * Save/Edit/Export buttons) buried deep inside an over-tall layout node — leaving them visible
+ * Save/Edit/Export buttons) buried deep inside an over-tall layout node - leaving them visible
  * but unresponsive. Keeping every code block in its own small item avoids that.
  */
 private sealed interface ChatListItem {

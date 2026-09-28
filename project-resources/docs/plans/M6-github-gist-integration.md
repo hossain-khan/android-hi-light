@@ -1,4 +1,4 @@
-# M6 — GitHub Gist Integration (Cloud Code Journal)
+# M6 - GitHub Gist Integration (Cloud Code Journal)
 
 **Goal:** Integrate GitHub Gist into HiLight as a cloud companion for code journaling. Users can authenticate with a GitHub Personal Access Token (PAT), browse and search their public/secret Gists offline via Room caching, inspect multi-file Gists with full syntax highlighting via a tabbed file switcher, perform full CRUD operations (create, edit, delete), import Gists into local notebook snippets, and export local snippets directly to GitHub Gists.
 

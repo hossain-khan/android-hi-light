@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HiLight — Design Spec</title>
+<title>HiLight - Design Spec</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -114,9 +114,9 @@
 <a class="skip" href="#main">Skip to content</a>
 
 <header>
-  <h1>HiLight &mdash; Design Spec</h1>
+  <h1>HiLight - Design Spec</h1>
   <p class="subtitle">
-    Standalone Google Play app showcasing <code>compose-highlight</code> &mdash; 10 September 2026
+    Standalone Google Play app showcasing <code>compose-highlight</code> - 10 September 2026
     &nbsp;<span class="badge">Approved design</span>
   </p>
 
@@ -157,7 +157,7 @@
 <h2 id="overview">1. Overview</h2>
 
 <p><strong>HiLight</strong> is a personal code notebook for Android. It ingests code from anywhere on the
-device &mdash; a share sheet, a text file, a URL, or an AI chat answer &mdash; renders it with real syntax
+device - a share sheet, a text file, a URL, or an AI chat answer - renders it with real syntax
 highlighting, and lets the user keep, search, and share it.</p>
 
 <p>It is also, openly, the flagship showcase for the
@@ -170,7 +170,7 @@ demonstrates its breadth.</p>
 <ol>
   <li><strong>Ship to Google Play</strong> as a polished, retained, best-in-class Android app.</li>
   <li><strong>Showcase all three library composables</strong> in genuine use, not demo slots.</li>
-  <li><strong>Follow modern Android practice</strong> end to end &mdash; multi-module, Circuit UDF, Material 3
+  <li><strong>Follow modern Android practice</strong> end to end - multi-module, Circuit UDF, Material 3
     Expressive, adaptive layouts, baseline profiles, meaningful test coverage.</li>
   <li><strong>Dogfood the library</strong> as a real external consumer, feeding friction back as issues.</li>
 </ol>
@@ -199,7 +199,7 @@ strongest possible Minimum Functionality argument.</p>
 
 <h3>Why users keep it</h3>
 
-<p>A code <em>viewer</em> is transient &mdash; share, read, close, forget. Four features convert it into
+<p>A code <em>viewer</em> is transient - share, read, close, forget. Four features convert it into
 something reopened:</p>
 
 <table>
@@ -222,7 +222,7 @@ something reopened:</p>
 <p class="section-note">Decisions made during design, with the reasoning that produced them.</p>
 
 <ul class="decisions">
-  <li><span class="did">D1</span><strong>Separate repo</strong> &mdash; <code>hossain-khan/hilight</code>,
+  <li><span class="did">D1</span><strong>Separate repo</strong> - <code>hossain-khan/hilight</code>,
     consuming the published Maven artifact.
     <span class="why">Independent versioning and Play cadence; dogfoods the library exactly as a third party
     does.</span></li>
@@ -231,7 +231,7 @@ something reopened:</p>
   <li><span class="did">D3</span><strong>All four retention features in v1.</strong>
     <span class="why">They share one persistence layer, so marginal cost is low and they reinforce each
     other.</span></li>
-  <li><span class="did">D4</span><strong>Keep the full app-template stack</strong> &mdash; Circuit, Metro,
+  <li><span class="did">D4</span><strong>Keep the full app-template stack</strong> - Circuit, Metro,
     Retrofit/OkHttp, serialization, WorkManager.
     <span class="why">Proven and owned by the author; networking earns its place via URL import and
     chat.</span></li>
@@ -242,7 +242,7 @@ something reopened:</p>
   <li><span class="did">D6</span><strong>Backend proxy for LLM auth.</strong>
     <span class="why">Any key embedded in an APK is extractable; a proxy keeps the secret server-side and
     allows rate limiting and revocation.</span></li>
-  <li><span class="did">D7</span><strong>Notebook-first IA</strong> &mdash; every input path lands in the
+  <li><span class="did">D7</span><strong>Notebook-first IA</strong> - every input path lands in the
     snippet library.
     <span class="why">Gives every feature a shared destination, so nothing is an orphaned demo.</span></li>
   <li><span class="did">D8</span><strong>Multi-module architecture</strong> (18 modules).
@@ -289,7 +289,7 @@ something reopened:</p>
   <thead><tr><th>#</th><th>Open question</th></tr></thead>
   <tbody>
     <tr><td><span class="badge open">O1</span></td>
-        <td><strong>Proxy transport specifics</strong> &mdash; SSE framing vs chunked NDJSON, error envelope,
+        <td><strong>Proxy transport specifics</strong> - SSE framing vs chunked NDJSON, error envelope,
         rate-limit headers. Abstracted behind <code>ChatApi</code> so the concrete shape is an implementation
         detail.</td></tr>
     <tr><td><span class="badge open">O2</span></td>
@@ -297,7 +297,7 @@ something reopened:</p>
         declaration; <strong>not retaining is strongly preferred</strong> because "transient processing, not
         linked to identity" is both honest and far simpler paperwork.</td></tr>
     <tr><td><span class="badge open">O3</span></td>
-        <td><strong>Play listing assets</strong> &mdash; icon, feature graphic, screenshots, short/full
+        <td><strong>Play listing assets</strong> - icon, feature graphic, screenshots, short/full
         description. The library repo's <code>resources/logo/</code> and <code>resources/icon/</code> are a
         starting point but HiLight needs its own identity.</td></tr>
     <tr><td><span class="badge open">O4</span></td>
@@ -314,38 +314,38 @@ something reopened:</p>
 
 <h3>Top-level destinations</h3>
 
-<p><strong>&#9312; Snippets</strong> (home) &mdash; one list with two sections, <code>Recents</code>
+<p><strong>&#9312; Snippets</strong> (home) - one list with two sections, <code>Recents</code>
 (auto-captured, pruned) and <code>Saved</code> (curated). Search plus language and tag filter chips. FAB &rarr;
 new snippet. Expressive empty state on first launch offering the three ways in: paste, import URL, or ask
 chat.</p>
 
-<p><strong>&#9313; Chat</strong> &mdash; message list using the asymmetric bubble shapes from the design
+<p><strong>&#9313; Chat</strong> - message list using the asymmetric bubble shapes from the design
 guidelines. Assistant answers interleave prose and fenced code; code renders through the streaming composable
 as tokens arrive. Each completed code block offers <strong>Save as snippet</strong>, <strong>Copy</strong>, and
 <strong>Report</strong>. Auto-scroll follows the stream and freezes the instant the user drags up, with a
 "Jump to bottom &darr;" pill.</p>
 
-<p><strong>&#9314; Showcase</strong> &mdash; openly labeled. Header credits the library with links to GitHub
+<p><strong>&#9314; Showcase</strong> - openly labeled. Header credits the library with links to GitHub
 and Maven Central. Contains the theme gallery, language explorer (190+ languages), a streaming replay demo with
 speed control, and the performance comparison.</p>
 
-<p><strong>&#9315; Settings</strong> &mdash; appearance (theme mode, light/dark theme pair, font size,
+<p><strong>&#9315; Settings</strong> - appearance (theme mode, light/dark theme pair, font size,
 monospace family, line numbers, soft wrap), about, privacy policy, OSS licenses.</p>
 
 <h3>Pushed screens</h3>
 <ul>
-  <li><strong><code>SnippetDetail</code></strong> &mdash; static highlighted block, copy, export image, edit,
+  <li><strong><code>SnippetDetail</code></strong> - static highlighted block, copy, export image, edit,
     delete.</li>
-  <li><strong><code>SnippetEditor</code></strong> &mdash; <code>SyntaxHighlightedTextEditor</code>, language
+  <li><strong><code>SnippetEditor</code></strong> - <code>SyntaxHighlightedTextEditor</code>, language
     picker, title, tags.</li>
 </ul>
 
 <h3>Ingestion paths</h3>
 <p>All land in the snippet library:</p>
 <ul>
-  <li><code>ACTION_SEND</code> <code>text/plain</code> &mdash; share target from any app</li>
-  <li><code>ACTION_VIEW</code> <code>text/*</code> &mdash; open a code file from a file manager</li>
-  <li>URL import &mdash; GitHub / gist / raw URLs</li>
+  <li><code>ACTION_SEND</code> <code>text/plain</code> - share target from any app</li>
+  <li><code>ACTION_VIEW</code> <code>text/*</code> - open a code file from a file manager</li>
+  <li>URL import - GitHub / gist / raw URLs</li>
   <li>Chat "Save as snippet"</li>
   <li>Hand-authored via the editor</li>
 </ul>
@@ -388,7 +388,7 @@ is roughly six lines: <code>hilight.android.application</code>, <code>hilight.an
 <code>hilight.android.library.compose</code>, <code>hilight.android.feature</code>,
 <code>hilight.jvm.library</code>, <code>hilight.android.room</code>.</p>
 
-<h3>Module graph &mdash; 18 modules</h3>
+<h3>Module graph - 18 modules</h3>
 <p class="section-note"><code>build-logic</code> is an included build, not counted as a module.</p>
 
 <pre><code>:app
@@ -404,11 +404,11 @@ is roughly six lines: <code>hilight.android.application</code>, <code>hilight.an
 :feature:settings          appearance, about, licenses
 
 :core:screens        all Circuit Screen keys (@Parcelize), and nothing else
-:core:model          pure JVM — Snippet, ChatMessage, MessageSegment, parseSegments(), IntentParser
+:core:model          pure JVM - Snippet, ChatMessage, MessageSegment, parseSegments(), IntentParser
 :core:data           repositories over database + datastore + network
-:core:database       Room — SnippetDao, entities, FTS4 search table
+:core:database       Room - SnippetDao, entities, FTS4 search table
 :core:datastore      AppearanceSettings persistence
-:core:network        Retrofit/OkHttp — ChatApi (streaming), SnippetFetchApi
+:core:network        Retrofit/OkHttp - ChatApi (streaming), SnippetFetchApi
 :core:highlight      the ONLY module depending on compose-highlight, re-exported via api().
                      Owns CodeBlock/StreamingCodeBlock wrappers, degraded mode,
                      appearance→HighlightTheme mapping, and the provider wrapper.
@@ -418,12 +418,12 @@ is roughly six lines: <code>hilight.android.application</code>, <code>hilight.an
 :core:export         SnippetImageExporter (shared by detail and chat)
 :core:testing        fakes, fixtures, sample snippets, Circuit presenter test helpers
 
-:benchmark           Macrobenchmark — startup tracking and Baseline Profile generation</code></pre>
+:benchmark           Macrobenchmark - startup tracking and Baseline Profile generation</code></pre>
 
 <h3>Dependency rules</h3>
 <ul>
   <li>Features depend only on <code>:core:*</code>. <strong>A feature-to-feature dependency fails the
-    build</strong> &mdash; enforced by a Gradle check, not documentation.</li>
+    build</strong> - enforced by a Gradle check, not documentation.</li>
   <li><code>:core:data</code> is the only module touching database, network, or datastore.</li>
   <li><code>:core:model</code> depends on nothing, so its tests run in milliseconds with no Android
     runtime.</li>
@@ -434,7 +434,7 @@ is roughly six lines: <code>hilight.android.application</code>, <code>hilight.an
 
 <h3>Circuit shape per feature</h3>
 <p>Each feature contributes a <code>Presenter</code> producing an immutable <code>State</code> with an
-<code>eventSink</code>, and a <code>Ui</code> composable that is pure &mdash; no repository access. Metro
+<code>eventSink</code>, and a <code>Ui</code> composable that is pure - no repository access. Metro
 contributes the factories. Screen keys live in <code>:core:screens</code>:</p>
 
 <pre><code>@Parcelize data object SnippetListScreen : Screen
@@ -442,7 +442,7 @@ contributes the factories. Screen keys live in <code>:core:screens</code>:</p>
 @Parcelize data class SnippetEditorScreen(val id: Long? = null, val seedCode: String? = null) : Screen
 @Parcelize data object ChatScreen : Screen</code></pre>
 
-<p>This is what makes chat's "Save as snippet" possible &mdash; it navigates with
+<p>This is what makes chat's "Save as snippet" possible - it navigates with
 <code>SnippetEditorScreen(seedCode = block.code)</code> without knowing the editor module exists.</p>
 
 <h3>The root-provider decision (D11) in detail</h3>
@@ -465,7 +465,7 @@ deviates: nearly every destination renders code, and the provider creates its en
 <p>Two consequences:</p>
 <ol>
   <li>The provider short-circuits under <code>LocalInspectionMode</code>, providing themes but no engine.
-    <strong>IDE previews of code screens render unhighlighted plain text</strong> &mdash; expected, not a bug.
+    <strong>IDE previews of code screens render unhighlighted plain text</strong> - expected, not a bug.
     Preview fixtures should supply a pre-built <code>AnnotatedString</code> where visual fidelity matters.</li>
   <li><code>WebViewCompat.startUpWebView()</code> is called in <code>Application.onCreate()</code> to pre-warm
     the renderer process.</li>
@@ -504,7 +504,7 @@ sync.</p>
 <p>Chat history persists to a <code>chat_messages</code> table (see <strong>O4</strong>).</p>
 
 <h3>DataStore (<code>:core:datastore</code>)</h3>
-<p><code>AppearanceSettings</code> &mdash; theme mode (<code>SYSTEM</code> / <code>LIGHT</code> /
+<p><code>AppearanceSettings</code> - theme mode (<code>SYSTEM</code> / <code>LIGHT</code> /
 <code>DARK</code>), light theme id, dark theme id, font size, monospace family, show line numbers, soft
 wrap.</p>
 
@@ -526,7 +526,7 @@ pair and resetting the stored id if resolution fails.</p>
 
 <p><code>MessageSegment</code> is <code>Prose(text)</code> or
 <code>Code(text, language, isComplete)</code>. <code>parseSegments(partial: String)</code> is a pure function
-that must handle an <strong>unterminated fence</strong> &mdash; that is the still-streaming block.</p>
+that must handle an <strong>unterminated fence</strong> - that is the still-streaming block.</p>
 
 <div class="warn-box">
   <strong>Known risk.</strong> The natural design renders <code>isComplete = false</code> through the streaming
@@ -534,7 +534,7 @@ that must handle an <strong>unterminated fence</strong> &mdash; that is the stil
   risks a visible re-highlight flash because the static composable starts its own async highlight.
   <br><strong>Mitigation:</strong> keep the streaming composable mounted for the whole message and swap only
   after the message is finalized and persisted, verified against Dejavu recomposition tests. If a flash
-  remains, do not swap at all &mdash; the streaming composable handles settled input correctly.
+  remains, do not swap at all - the streaming composable handles settled input correctly.
 </div>
 
 <p>The accumulated text is persisted on each emission, so process death mid-stream leaves a
@@ -554,7 +554,7 @@ through the streaming composable.</p>
 switch theme and padding before sharing. Implementation: <code>rememberGraphicsLayer()</code> +
 <code>Modifier.drawWithContent { record(...) }</code> &rarr; <code>toImageBitmap()</code> &rarr; PNG in
 <code>cacheDir</code> &rarr; <code>FileProvider</code> URI &rarr; <code>ACTION_SEND</code>. The sheet also
-solves the awkward part of offscreen capture &mdash; content must be composed and measured to render &mdash; by
+solves the awkward part of offscreen capture - content must be composed and measured to render - by
 making the thing on screen be the thing captured.</p>
 
 <!-- ───────────────────────────────────────── -->
@@ -564,7 +564,7 @@ making the thing on screen be the thing captured.</p>
 <p>HiLight's entire value routes through a WebView-backed engine, and
 <code>HighlightException.WebViewInitFailed</code> is real on devices where Android System WebView is disabled,
 mid-update, or absent. <code>:core:highlight</code> wraps every call and defines one degraded mode:
-<strong>plain monospace text, correctly sized and wrapped, with a dismissible inline notice</strong> &mdash;
+<strong>plain monospace text, correctly sized and wrapped, with a dismissible inline notice</strong> -
 "Syntax colors unavailable on this device." Code remains readable, copyable, savable, and exportable. Every
 feature keeps working.</p>
 
@@ -576,7 +576,7 @@ handled by subtype:</p>
   <tbody>
     <tr><td><code>WebViewInitFailed</code></td><td>App-wide degraded mode, logged once</td></tr>
     <tr><td><code>Timeout</code> (&gt;5s)</td>
-        <td>Almost always an oversized paste &mdash; plain text with a "Highlight this anyway" retry</td></tr>
+        <td>Almost always an oversized paste - plain text with a "Highlight this anyway" retry</td></tr>
     <tr><td><code>JsExecutionFailed</code> / <code>HtmlParseFailed</code></td>
         <td>Per-block fallback to plain text; rest of the screen unaffected</td></tr>
     <tr><td><code>ThemeNotFound</code></td>
@@ -591,7 +591,7 @@ handled by subtype:</p>
 </div>
 
 <h3>Chat failures</h3>
-<p>A stream dying <strong>mid-answer</strong> is the important case. Partial content is never discarded &mdash;
+<p>A stream dying <strong>mid-answer</strong> is the important case. Partial content is never discarded -
 it stays rendered, marked incomplete, with <strong>Retry</strong> and <strong>Copy</strong> available. Distinct,
 honest messages for offline, <code>429</code> (rate-limited, with a retry hint), <code>5xx</code>, and timeout.
 A generic "Something went wrong" is explicitly rejected. The stream is scoped to survive brief
@@ -600,27 +600,27 @@ backgrounding.</p>
 <h3>URL import failures</h3>
 <ul>
   <li>Size cap (~1MB) checked before buffering, so a large file cannot OOM the app.</li>
-  <li>Content-type check with a specific message when a URL returns an HTML page instead of source &mdash; the
+  <li>Content-type check with a specific message when a URL returns an HTML page instead of source - the
     common mistake, and "this looks like a web page, not a code file" beats a parse error.</li>
   <li>404, redirect loops, and non-UTF-8 handled distinctly.</li>
 </ul>
 
 <h3>Offline posture</h3>
-<p>Snippets, editor, detail, export, showcase, and settings are <strong>fully offline</strong> &mdash; the
+<p>Snippets, editor, detail, export, showcase, and settings are <strong>fully offline</strong> - the
 engine is local and themes are bundled assets. Only chat and URL import need network; those surfaces show a
 disabled state with the reason inline, never a crash and never a hanging spinner.</p>
 
 <!-- ───────────────────────────────────────── -->
 <h2 id="play">9. Google Play requirements</h2>
 
-<p class="section-note">Not incidental work &mdash; this is what "release to Play" actually costs.</p>
+<p class="section-note">Not incidental work - this is what "release to Play" actually costs.</p>
 
 <ul>
-  <li><strong>Privacy policy</strong> &mdash; hosted URL required in App content. Must disclose that chat
+  <li><strong>Privacy policy</strong> - hosted URL required in App content. Must disclose that chat
     prompts leave the device and reach an LLM provider via the proxy.</li>
-  <li><strong>Data Safety form</strong> &mdash; declare user-generated content (prompt text) collected and
+  <li><strong>Data Safety form</strong> - declare user-generated content (prompt text) collected and
     transmitted, and whether the proxy retains it. See <strong>O2</strong>.</li>
-  <li><strong>Generative AI requirements</strong> &mdash; Play requires apps with user-facing generative AI to
+  <li><strong>Generative AI requirements</strong> - Play requires apps with user-facing generative AI to
     give users a way to report or flag offensive AI output. Chat messages therefore need a
     <strong>Report</strong> action wired to something real, and the proxy should apply server-side moderation.
     Cheap now, expensive to retrofit under a rejection.</li>
@@ -628,7 +628,7 @@ disabled state with the reason inline, never a crash and never a hanging spinner
     <code>FileProvider</code>, so no storage permission.</li>
   <li><strong>Content rating</strong> questionnaire; target SDK current (36); minSdk 24 matching the
     library.</li>
-  <li><strong>OSS licenses screen</strong> &mdash; Compose, Circuit, Metro, Highlight.js (BSD-3), Retrofit,
+  <li><strong>OSS licenses screen</strong> - Compose, Circuit, Metro, Highlight.js (BSD-3), Retrofit,
     OkHttp, Room. Highlight.js attribution is both a license obligation and good manners.</li>
 </ul>
 
@@ -638,7 +638,7 @@ disabled state with the reason inline, never a crash and never a hanging spinner
 <h3>Pure JVM (<code>:core:model</code>)</h3>
 <p>Fast, and where the real bugs are. <code>parseSegments</code> gets exhaustive cases: fence with and without a
 language, unterminated fence, backticks inside code, inline code, CRLF. Plus a <strong>property test over every
-prefix</strong> of a complete answer &mdash; no prefix may crash, and already-settled segments must never
+prefix</strong> of a complete answer - no prefix may crash, and already-settled segments must never
 change as more text arrives. That single property covers the whole class of streaming-parse bugs.
 <code>IntentParser</code> and URL rewriting likewise.</p>
 
@@ -652,7 +652,7 @@ failure retaining partial text, and retry.</p>
 SQLite; Robolectric's differs enough to give false confidence.</p>
 
 <h3>Screenshot (Roborazzi)</h3>
-<p>This is what actually enforces the design guidelines &mdash; container tiers, borders instead of shadows,
+<p>This is what actually enforces the design guidelines - container tiers, borders instead of shadows,
 empty states, and light/dark across compact/medium/expanded become diffable rather than aspirational.
 Design-system components plus one screenshot per screen state. Requires the <code>CodeBlock</code> test seam
 (D12) to inject pre-highlighted <code>AnnotatedString</code> fixtures, since no WebView runs under
@@ -669,7 +669,7 @@ measurable win, not box-ticking.</p>
 <!-- ───────────────────────────────────────── -->
 <h2 id="phasing">11. Release phasing</h2>
 
-<p>Adaptive layouts and shared elements sit early on purpose &mdash; retrofitting a two-pane structure onto
+<p>Adaptive layouts and shared elements sit early on purpose - retrofitting a two-pane structure onto
 single-pane screens is expensive, so the shells are built right the first time.</p>
 
 <div class="phase">
@@ -712,7 +712,7 @@ goes back as issues on the library repo. Already identified during design:</p>
   <li><strong>Document long-lived root providers.</strong> The current KDoc recommends one provider per screen;
     an app-lifetime root provider is a legitimate and better pattern for code-centric apps, with the heap
     trade-off stated.</li>
-  <li><strong>Three <code>remember*</code> hooks are unexercised by <code>:sample</code></strong> &mdash;
+  <li><strong>Three <code>remember*</code> hooks are unexercised by <code>:sample</code></strong> -
     <code>rememberHighlightedCode</code>, <code>rememberStreamingHighlightedCode</code>, and
     <code>rememberSyntaxHighlightedEditorValue</code>. HiLight's <code>CodeBlock</code> wrapper is likely to
     want <code>rememberHighlightedCode</code> directly, making it the first real test of that API.</li>
@@ -724,7 +724,7 @@ goes back as issues on the library repo. Already identified during design:</p>
 </div>
 
 <footer>
-  HiLight design spec &mdash; 10 September 2026 &mdash;
+  HiLight design spec - 10 September 2026 -
   companion to <a href="2026-09-10-hilight-demo-app-design.md">2026-09-10-hilight-demo-app-design.md</a>.
   Part of the <a href="https://github.com/hossain-khan/android-compose-highlight">compose-highlight</a>
   project resources.

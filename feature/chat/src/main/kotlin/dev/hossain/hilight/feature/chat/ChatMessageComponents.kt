@@ -68,7 +68,7 @@ internal fun AssistantThinkingRow(modifier: Modifier = Modifier) {
 /**
  * Renders a single assistant [ChatSegment]. Prose is rendered as Markdown text; a code segment
  * reuses [StreamingMarkdown] (via a fenced block) so it keeps the existing syntax-highlighted
- * code block plus its Save/Export action row — now confined to a small, tappable item.
+ * code block plus its Save/Export action row - now confined to a small, tappable item.
  */
 @Composable
 internal fun AssistantSegment(

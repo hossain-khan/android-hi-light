@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Typography Rule in AGENTS.md**:
+  - Added repository guideline strictly disallowing em-dash (`—`) in favor of regular dash (`-`) across all code, comments, documentation, release notes, commit messages, and UI strings.
+
+### Changed
+- **Repository-Wide Em-Dash Cleanup**:
+  - Replaced all existing em-dashes (`—` and `&mdash;`) with standard hyphens (`-`) across workflow configs, documentation, specifications, release notes, and UI strings.
+
 ## [0.21.1] - 2026-09-27
 
 ### Changed
@@ -313,17 +321,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Re-recorded Roborazzi screenshot baselines across all modules.
 
 ### Fixed
-- Fixed unresponsive **Save / Edit / Export** buttons under code blocks in long AI chat responses (`:feature:chat`). An entire assistant response was rendered as a single `LazyColumn` item; when a response was taller than the viewport, Compose stopped delivering touch events to the code-block action buttons buried deep inside that over-tall item (they appeared normal and were reported clickable by accessibility, but taps never reached them — verified by the absence of any press ripple). `ChatContent` now renders each message **per segment** (prose vs. code) as its own list item, so every code block — with its action row — lives in a small, fully tappable item regardless of the overall response length or scroll position. As a side effect, assistant responses now render as inline prose with each code block in its own card (rather than one enclosing bubble); the user-message bubble is unchanged.
+- Fixed unresponsive **Save / Edit / Export** buttons under code blocks in long AI chat responses (`:feature:chat`). An entire assistant response was rendered as a single `LazyColumn` item; when a response was taller than the viewport, Compose stopped delivering touch events to the code-block action buttons buried deep inside that over-tall item (they appeared normal and were reported clickable by accessibility, but taps never reached them - verified by the absence of any press ripple). `ChatContent` now renders each message **per segment** (prose vs. code) as its own list item, so every code block - with its action row - lives in a small, fully tappable item regardless of the overall response length or scroll position. As a side effect, assistant responses now render as inline prose with each code block in its own card (rather than one enclosing bubble); the user-message bubble is unchanged.
 
 ## [0.8.0] - 2026-09-16
 
 ### Added
-- Added `HighlightPreviewStrip` to the first-launch empty state (`:feature:snippet-list`): a horizontally-scrollable row of live `CodeBlock` previews across four theme pairs and languages — Kotlin (Tomorrow / Tomorrow Night), Python (GitHub Light / GitHub Dark), TypeScript (Atom One Light / Atom One Dark), and Rust (Alucard Light / Dracula). Each tile automatically follows the system light/dark theme. Card width adapts to screen size via `BoxWithConstraints` (72% on phones, 45% on small tablets, 30% on large tablets). Tapping any tile opens the full library Showcase.
+- Added `HighlightPreviewStrip` to the first-launch empty state (`:feature:snippet-list`): a horizontally-scrollable row of live `CodeBlock` previews across four theme pairs and languages - Kotlin (Tomorrow / Tomorrow Night), Python (GitHub Light / GitHub Dark), TypeScript (Atom One Light / Atom One Dark), and Rust (Alucard Light / Dracula). Each tile automatically follows the system light/dark theme. Card width adapts to screen size via `BoxWithConstraints` (72% on phones, 45% on small tablets, 30% on large tablets). Tapping any tile opens the full library Showcase.
 - Added direct in-app links for Website, Privacy Policy, and Terms of Service in the Settings `AboutSection` (`:feature:settings`).
 
 ### Changed
 - Replaced the generic ℹ️ icon on the first-launch empty state with a ✏️ edit icon to better reflect the notebook metaphor (`:feature:snippet-list`).
-- Removed the redundant "Explore Library Showcase" action card from the first-launch empty state — the live `HighlightPreviewStrip` replaces its purpose.
+- Removed the redundant "Explore Library Showcase" action card from the first-launch empty state - the live `HighlightPreviewStrip` replaces its purpose.
 - Updated Google Play store listing, privacy policy document, and project documentation to link to the official hosted URLs on `liquidlabs.ca`; removed inaccurate open-source claims and private repo links.
 - Normalized markdown heading sizes (`h1` through `h6`) in AI chat responses (`:core:highlight`) to use balanced typography scales (`titleLarge` down to bold `bodySmall`), preventing oversized display headings from overwhelming phone screens.
 - Removed redundant "Copy" text button below code blocks in AI chat markdown responses (`:core:highlight`), keeping the existing top-right copy icon on `StreamingCodeBlock`.

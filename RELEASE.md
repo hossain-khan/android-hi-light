@@ -140,7 +140,7 @@ Once the GitHub release is published, GitHub Actions automatically executes the 
 5. **Workflow Artifacts:** Saves the built APK and AAB in GitHub Actions run artifacts with 90-day retention.
 
 > [!IMPORTANT]
-> **Release Signing Fails Closed:** Release builds (`assembleRelease`, `bundleRelease`) strictly require production signing credentials and fail closed—they will **never** fall back to `debug.keystore` or default passwords.
+> **Release Signing Fails Closed:** Release builds (`assembleRelease`, `bundleRelease`) strictly require production signing credentials and fail closed - they will **never** fall back to `debug.keystore` or default passwords.
 > Furthermore, R8 minification (`isMinifyEnabled = true`) and resource shrinking (`isShrinkResources = true`) are enforced for production artifacts.
 >
 > **Manual Local Build:** If producing release artifacts locally without CI, provide credentials via environment variables or Gradle properties (`-P`):

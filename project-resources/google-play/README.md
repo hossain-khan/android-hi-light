@@ -46,7 +46,7 @@ Use this step-by-step checklist when preparing a new release in the [Google Play
 - [ ] **Government Apps:** Select "No".
 
 ### 2. Store Presence & Listing
-- [ ] **App Name:** `Snippet — Code Notebook & AI` (28 chars, see [Store Listing](listing/store-listing.txt)).
+- [ ] **App Name:** `Snippet - Code Notebook & AI` (28 chars, see [Store Listing](listing/store-listing.txt)).
 - [ ] **Short Description:** `Code notebook & demo for the compose-highlight Jetpack Compose library.` (71 chars).
 - [ ] **App Category:** `Libraries & Demo` (`LIBRARIES_AND_DEMO`, Secondary: `Tools / Productivity`).
 - [ ] **Tags:** `Developer tools`, `Programming`, `Code editor`, `Software libraries`, `Demo`.

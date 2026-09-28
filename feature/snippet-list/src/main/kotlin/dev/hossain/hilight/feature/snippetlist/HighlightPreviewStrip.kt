@@ -40,7 +40,7 @@ private data class PreviewTile(
 
 /**
  * A horizontally-scrollable row of live [CodeBlock] previews rendered in different theme pairs
- * and languages. Each tile respects the system light/dark theme — no light theme is shown in dark
+ * and languages. Each tile respects the system light/dark theme - no light theme is shown in dark
  * mode and vice versa.
  *
  * Shown on the first-launch empty state to give new users an immediate glimpse of the
@@ -54,7 +54,7 @@ internal fun HighlightPreviewStrip(
 ) {
     val isDark = isSystemInDarkTheme()
 
-    // Four theme pairs — each pair has a light and dark variant driven by the system theme.
+    // Four theme pairs - each pair has a light and dark variant driven by the system theme.
     // Pair 1: Tomorrow (Light / Night)
     // Pair 2: GitHub   (Light / Dark)
     // Pair 3: Atom One (Light / Dark)
@@ -131,7 +131,7 @@ internal fun HighlightPreviewStrip(
     ) {
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
             // Responsive card width: show 1 card + ~30% peek on phones, ~2 on landscape/medium,
-            // ~3 on tablets — so the strip always hints at more content to scroll.
+            // ~3 on tablets - so the strip always hints at more content to scroll.
             val cardWidth =
                 when {
                     maxWidth < 600.dp -> maxWidth * 0.72f
@@ -151,7 +151,7 @@ internal fun HighlightPreviewStrip(
                 items(tiles) { tile ->
                     val activeTheme = if (isDark) tile.darkTheme else tile.lightTheme
 
-                    // CodeBlock already renders the language chip in its header —
+                    // CodeBlock already renders the language chip in its header -
                     // no separate label row needed. Line numbers are explicitly disabled
                     // regardless of user settings to keep the compact preview tiles clean.
                     CodeBlock(

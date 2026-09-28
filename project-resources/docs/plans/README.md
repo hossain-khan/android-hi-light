@@ -1,20 +1,20 @@
-# HiLight — Implementation Plan Index
+# HiLight - Implementation Plan Index
 
 > **For agentic workers:** Each milestone file is a scope contract, not a step-by-step task list.
 > Before starting a milestone, write its detailed task breakdown (TDD steps with real code) using
-> `superpowers:writing-plans` against the actual repo — the milestone file tells you *what* and
+> `superpowers:writing-plans` against the actual repo - the milestone file tells you *what* and
 > *what not*, the just-in-time breakdown tells you *how*.
 
 **Goal:** Ship HiLight, a personal code notebook for Android that showcases `dev.hossain:compose-highlight`,
 to Google Play.
 
 **Spec:** [`../specs/2026-09-10-hilight-demo-app-design.md`](../specs/2026-09-10-hilight-demo-app-design.md)
-— the plan argues from the spec; read both.
+- the plan argues from the spec; read both.
 
 **Target repo:** `hossain-khan/hilight` (does not exist yet; M0 creates it)
 
 **Template:** [`hossain-khan/android-compose-app-template`](https://github.com/hossain-khan/android-compose-app-template)
-— Circuit 0.38.0 + Metro 1.4.3, **single-module**, AGP 9.4.0, Kotlin 2.4.20
+- Circuit 0.38.0 + Metro 1.4.3, **single-module**, AGP 9.4.0, Kotlin 2.4.20
 
 ---
 
@@ -52,9 +52,9 @@ Reading the actual template and the library's real API turned up five places whe
 
 - **There is no theme registry in the library.** The spec says `:core:highlight` resolves a persisted
   theme id "via the library's generated theme registry." It does not exist. The real API is eight
-  bundled themes as discrete factory functions — `HighlightTheme.tomorrow()`, `tomorrowNight()`,
+  bundled themes as discrete factory functions - `HighlightTheme.tomorrow()`, `tomorrowNight()`,
   `atomOneDark()`, `atomOneLight()`, `githubLight()`, `githubDark()`, `draculaDark()`,
-  `alucardLight()` — plus `fromAsset()` / `fromCss()` / `fromColorMap()`. No lookup by name or id.
+  `alucardLight()` - plus `fromAsset()` / `fromCss()` / `fromColorMap()`. No lookup by name or id.
   **HiLight builds its own `HiLightThemeRegistry`** in M2, and offers it upstream as a library gap
   (see [M2](M2-presentation-foundation.md#feedback-owed-to-compose-highlight)).
 - **`targetSdk` is 37, not 36.** The template is on `compileSdk`/`targetSdk` 37. Target the newest; the
@@ -81,7 +81,7 @@ Every milestone's requirements implicitly include this section. Values are exact
 
 - Application ID: `dev.hossain.hilight`
 - Namespace root: `dev.hossain.hilight`
-- Display name: `HiLight` (one word — see the M0 gotcha about `setup-project.sh`)
+- Display name: `HiLight` (one word - see the M0 gotcha about `setup-project.sh`)
 - Initial version: `versionCode = 1`, `versionName = "0.1.0"`
 
 ### Platform
@@ -95,7 +95,7 @@ Every milestone's requirements implicitly include this section. Values are exact
 
 - `dev.hossain:compose-highlight:0.36.0`
 - Declared in **`:core:highlight` only**, exposed via `api()`. A `compose-highlight` import in any
-  other module is a defect — that single seam is what makes version bumps a one-file change (D12).
+  other module is a defect - that single seam is what makes version bumps a one-file change (D12).
 
 ### Build hygiene
 
@@ -108,11 +108,11 @@ Every milestone's requirements implicitly include this section. Values are exact
 
 ### Architecture
 
-- Features depend only on `:core:*`. A feature-to-feature project dependency **fails the build** —
+- Features depend only on `:core:*`. A feature-to-feature project dependency **fails the build** -
   enforced by a Gradle task in M0, not by documentation.
 - All Circuit `Screen` keys live in `:core:screens` and nowhere else (D10).
 - `:core:data` is the only module touching database, datastore, or network.
-- `:core:model` depends on nothing — no Android, no Compose, no Circuit.
+- `:core:model` depends on nothing - no Android, no Compose, no Circuit.
 - Circuit shape: `@CircuitInject`-annotated presenter returning immutable state with an `eventSink`,
   plus a pure `Ui` composable that takes no repository.
 
@@ -124,7 +124,7 @@ Every milestone's requirements implicitly include this section. Values are exact
   `local.properties` → `buildConfigField`, following the template's `SERVICE_API_KEY` pattern; the
   credential itself never leaves the server.
 - Every new composable gets `@ThemePreviews`; every full-screen composable also gets
-  `@DevicePreviews`. Non-negotiable — see `DESIGN_GUIDELINES.md`.
+  `@DevicePreviews`. Non-negotiable - see `DESIGN_GUIDELINES.md`.
 - New modules use `src/main/kotlin/`, not the template's `src/main/java/`.
 
 ### Design
@@ -148,7 +148,7 @@ metrics, expressive empty states everywhere a list can be empty.
 ```
 
 Modules outside a milestone's scope are created as empty compiling stubs in M0 and filled in by the
-milestone that owns them. A stub is a `build.gradle.kts` plus an empty `src/main/kotlin/` package —
+milestone that owns them. A stub is a `build.gradle.kts` plus an empty `src/main/kotlin/` package -
 it must compile and must not be referenced by anything yet.
 
 ---
@@ -170,7 +170,7 @@ literal command and its expected result are.
 
 ## Learned during implementation
 
-Append findings here as milestones land. This is the input to planning M4–M6 — not a changelog, but
+Append findings here as milestones land. This is the input to planning M4–M6 - not a changelog, but
 the things that would have changed the plan had we known them.
 
 ### M0 · Bootstrap
@@ -202,7 +202,7 @@ the things that would have changed the plan had we known them.
 ### M3 · Utility loop
 - **Intent handling & stream reading cap:** Added a 1MB stream size cap (`MAX_FILE_BYTES = 1_048_576L`) in `IntentHandler` when reading `ACTION_VIEW` streams via `ContentResolver` to prevent memory exhaustion and handle non-UTF-8 files gracefully.
 - **Computed `isDirty` in SnippetEditor:** Maintained `isDirty` as a computed state rather than an async mutable state to eliminate race conditions between initial seed code propagation and user typing.
-- **Instant appearance reactivity:** Integrated `SettingsRepository` directly with `MainActivity` root `HiLightHighlightProvider` and Compose `HiLightTheme` — all theme mode changes (`SYSTEM`, `LIGHT`, `DARK`), palette selections, font sizing, line numbering, and soft wrap reflect instantly with zero restarts.
+- **Instant appearance reactivity:** Integrated `SettingsRepository` directly with `MainActivity` root `HiLightHighlightProvider` and Compose `HiLightTheme` - all theme mode changes (`SYSTEM`, `LIGHT`, `DARK`), palette selections, font sizing, line numbering, and soft wrap reflect instantly with zero restarts.
 - **OSS licenses attribution:** Surfaced full legal attributions on a dedicated `OssLicensesScreen` with Highlight.js BSD-3 licence text and Apache 2.0 attributions for compose-highlight, Compose, Circuit, Metro, Retrofit, OkHttp, and Room.
 
 ### M4 · Showcase
@@ -225,7 +225,7 @@ back as issues on `hossain-khan/android-compose-highlight`. Already identified, 
 1. **Document long-lived root providers.** The KDoc recommends one `HighlightThemeProvider` per
    screen; an app-lifetime root provider is better for code-centric apps, with the ~1–2MB heap
    trade-off stated (D11).
-2. **Three `remember*` hooks are unexercised by `:sample`** — `rememberHighlightedCode`,
+2. **Three `remember*` hooks are unexercised by `:sample`** - `rememberHighlightedCode`,
    `rememberStreamingHighlightedCode`, `rememberSyntaxHighlightedEditorValue`. M2's `CodeBlock`
    wrapper will be the first real test of `rememberHighlightedCode`.
 3. **Degraded-mode ergonomics.** If wrapping `Result` failures into a plain-text fallback proves
@@ -233,10 +233,10 @@ back as issues on `hossain-khan/android-compose-highlight`. Already identified, 
 
 ## Product risk surfaced during planning
 
-**O5 — overlap with CodeMateX.** The library's README states that `compose-highlight` is already used in
+**O5 - overlap with CodeMateX.** The library's README states that `compose-highlight` is already used in
 the Play-released [CodeMateX](https://play.google.com/store/apps/details?id=dev.hossain.codematex) app
 (`dev.hossain.codematex`), in "the app's code block settings." That is the extent of what the README
-says — what CodeMateX actually does was not investigated during planning.
+says - what CodeMateX actually does was not investigated during planning.
 
 Two things follow, and they pull in opposite directions:
 
@@ -251,8 +251,8 @@ Two things follow, and they pull in opposite directions:
 
 None of these blocks M0–M3.
 
-- **O2** — does the proxy retain prompts? Decides the Data Safety declaration. Needed before M4.
-- **O4** — chat history persistence in v1? Needed before M4.
-- **O1** — proxy transport framing (SSE vs chunked NDJSON). Needed before M4.
-- **O3** — Play listing assets (icon, feature graphic, screenshots). Needed before M3 ships to
+- **O2** - does the proxy retain prompts? Decides the Data Safety declaration. Needed before M4.
+- **O4** - chat history persistence in v1? Needed before M4.
+- **O1** - proxy transport framing (SSE vs chunked NDJSON). Needed before M4.
+- **O3** - Play listing assets (icon, feature graphic, screenshots). Needed before M3 ships to
   Internal testing; a placeholder icon is acceptable for the draft in M0.
