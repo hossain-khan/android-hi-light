@@ -15,6 +15,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Added repository guideline strictly disallowing em-dash (`—`) in favor of regular dash (`-`) across all code, comments, documentation, release notes, commit messages, and UI strings.
 
 ### Changed
+- **Robin Agent Mode & Review Timeout Configuration**:
+  - Enabled Agent Mode (`agent-mode: auto`) in `.github/workflows/robin.yml` allowing Robin to conduct multi-turn investigations with repository context (reading files, function callers, and definitions).
+  - Explicitly configured `llm-timeout-ms: "600000"` (10 minutes) for LLM API calls.
 - **Repository-Wide Em-Dash Cleanup**:
   - Replaced all existing em-dashes (`—` and `&mdash;`) with standard hyphens (`-`) across workflow configs, documentation, specifications, release notes, and UI strings.
 
