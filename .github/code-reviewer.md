@@ -3,7 +3,7 @@
 Please enforce the following project-specific conventions and architecture constraints when reviewing pull requests:
 
 ## 1. Typography & Punctuation
-- **No Em-Dash:** Never use em-dash (`—`); always use regular dash (`-`) across all code, comments, documentation, release notes, commit messages, and UI strings. Flag any em-dashes immediately.
+- **No Em-Dash:** Never use the U+2014 em-dash character; always use a regular dash (`-`) across all code, comments, documentation, release notes, commit messages, and UI strings. Flag any em-dashes immediately.
 
 ## 2. Multi-Module Architecture Boundaries
 - Features (`:feature:*`) may only depend on `:core:*` modules. Feature-to-feature dependencies are strictly forbidden.
