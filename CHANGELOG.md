@@ -18,6 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Repository-Wide Em-Dash Cleanup**:
   - Replaced all existing em-dashes (`—` and `&mdash;`) with standard hyphens (`-`) across workflow configs, documentation, specifications, release notes, and UI strings.
 
+### Security
+- **Pinned Robin Workflow to Immutable Commit SHA**:
+  - Pinned `antongulin/robin` reusable workflow in `.github/workflows/robin.yml` to immutable commit SHA `f97948f909c068017298de5e4b0b839ede5003dc` (`v2.9.0`) for supply-chain security.
+
 ## [0.21.1] - 2026-09-27
 
 ### Changed
