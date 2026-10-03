@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - **Robin AI Code Review Workflow**:
   - Added `.github/workflows/robin.yml` integrating [Robin](https://github.com/antongulin/robin) code reviews for pull requests powered by OpenRouter and `deepseek/deepseek-v4.1-flash`.
-  - Added `.github/code-reviewer.md` defining project-specific review instructions (architecture boundaries, Circuit UDF, Metro DI, error handling, and no-em-dash typography policy).
+  - Added `.github/code-reviewer.md` defining project-specific review instructions (architecture boundaries, security/permissions policy, package namespaces, Circuit UDF, Metro DI, error handling, UI styling, and no-em-dash typography policy).
 - **Typography Rule in AGENTS.md**:
   - Added repository guideline strictly disallowing em-dash (`—`) in favor of regular dash (`-`) across all code, comments, documentation, release notes, commit messages, and UI strings.
 
