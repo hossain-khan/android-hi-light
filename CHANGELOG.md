@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.23.1] - 2026-10-24
+
 ### Changed
 - **Code Block Action Bar Standardization**:
   - Standardized action button dimensions (32.dp container, 20.dp icon) across Save, Share/Export, Edit, and Copy actions in both the snippet detail view (`SnippetDetailUi`) and AI chat streaming code blocks (`StreamingMarkdown`).

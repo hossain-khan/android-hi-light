@@ -1,0 +1,5 @@
+Snippet v0.23.1:
+
+• Code Block UI Polish: Standardized action button sizing (32.dp container, 20.dp icon) across Save, Export, Edit, and Copy actions
+• Unified Copy Icon: Replaced default copy button with consistent vector icon across snippet detail and AI chat code blocks
+• UX Refinements: Enhanced touch targets and visual alignment in code block headers
