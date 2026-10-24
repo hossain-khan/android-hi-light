@@ -142,7 +142,7 @@ fun SnippetList(
         }
     }
 
-    val hasActiveFilter =
+    val hasAnyFilter =
         state.searchQuery.isNotBlank() ||
             state.selectedFilter != SnippetFilter.ALL ||
             state.selectedLanguage != null ||
@@ -402,7 +402,7 @@ fun SnippetList(
                     ).ambientRadialScrim(color = canvasGlowColor),
         ) {
             when {
-                state.snippets.isEmpty() && hasActiveFilter -> {
+                state.snippets.isEmpty() && hasAnyFilter -> {
                     Box(
                         modifier =
                             Modifier

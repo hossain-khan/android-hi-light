@@ -2,7 +2,6 @@ package dev.hossain.hilight.feature.snippeteditor
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -73,6 +72,7 @@ import dev.hossain.highlight.ui.LocalHighlightTheme
 import dev.hossain.highlight.ui.rememberHighlightEngine
 import dev.hossain.hilight.core.designsystem.component.LanguagePickerSheet
 import dev.hossain.hilight.core.designsystem.component.ambientRadialScrim
+import dev.hossain.hilight.core.designsystem.component.languageDisplayName
 import dev.hossain.hilight.core.designsystem.component.languageThemeColor
 import dev.hossain.hilight.core.designsystem.theme.DevicePreviews
 import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
@@ -123,8 +123,15 @@ fun SnippetEditorContent(
             }
         }
 
+        // Clear suggestion immediately if the selected language matches
+        LaunchedEffect(state.language) {
+            if (detectedLanguageSuggestion.equals(state.language, ignoreCase = true)) {
+                detectedLanguageSuggestion = null
+            }
+        }
+
         // Detect language when code is present and surface suggestion chip
-        LaunchedEffect(state.code, state.language) {
+        LaunchedEffect(state.code) {
             if (state.code.isBlank()) {
                 detectedLanguageSuggestion = null
                 return@LaunchedEffect
@@ -263,7 +270,7 @@ fun SnippetEditorContent(
                             },
                             label = {
                                 Text(
-                                    text = "Detected: ${suggestedLang.replaceFirstChar { it.uppercase() }}",
+                                    text = "Detected: ${languageDisplayName(suggestedLang)}",
                                     style = MaterialTheme.typography.labelMedium,
                                 )
                             },
