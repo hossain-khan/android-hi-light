@@ -444,17 +444,6 @@ fun SnippetDetailContent(
                                     )
                                 }
                                 IconButton(
-                                    onClick = { state.eventSink(SnippetDetailEvent.EditSnippet) },
-                                    modifier = Modifier.size(actionButtonContainerSize),
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Edit,
-                                        contentDescription = "Edit snippet",
-                                        modifier = Modifier.size(actionButtonIconSize),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                                IconButton(
                                     onClick = { onCopy.invoke() },
                                     modifier = Modifier.size(actionButtonContainerSize),
                                 ) {

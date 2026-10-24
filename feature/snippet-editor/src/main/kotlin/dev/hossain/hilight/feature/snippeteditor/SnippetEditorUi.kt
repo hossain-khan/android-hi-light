@@ -39,6 +39,7 @@ import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -71,6 +72,7 @@ import dev.hossain.highlight.ui.LocalHighlightTheme
 import dev.hossain.highlight.ui.rememberHighlightEngine
 import dev.hossain.hilight.core.designsystem.component.LanguagePickerSheet
 import dev.hossain.hilight.core.designsystem.component.ambientRadialScrim
+import dev.hossain.hilight.core.designsystem.component.languageDisplayName
 import dev.hossain.hilight.core.designsystem.component.languageThemeColor
 import dev.hossain.hilight.core.designsystem.theme.DevicePreviews
 import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
@@ -80,6 +82,7 @@ import dev.hossain.hilight.core.highlight.detection.LanguageDetector
 import dev.hossain.hilight.core.highlight.ui.CodeEditor
 import dev.hossain.hilight.core.screens.SnippetEditorScreen
 import dev.zacsweers.metro.AppScope
+import kotlinx.coroutines.delay
 
 @CircuitInject(SnippetEditorScreen::class, AppScope::class)
 @Composable
@@ -109,6 +112,7 @@ fun SnippetEditorContent(
 
     val isInspection = LocalInspectionMode.current
     var availableLanguages by remember { mutableStateOf(LanguageCatalog.allLanguages) }
+    var detectedLanguageSuggestion by remember { mutableStateOf<String?>(null) }
     if (!isInspection) {
         val engine = rememberHighlightEngine()
         val highlightTheme = LocalHighlightTheme.current
@@ -119,15 +123,24 @@ fun SnippetEditorContent(
             }
         }
 
-        // Auto-detect language using Highlight.js when code is present and language is unassigned or plaintext
-        if (state.code.isNotBlank() && (state.language.isBlank() || state.language == "plaintext")) {
-            LaunchedEffect(state.code) {
-                val detection = LanguageDetector.detectLanguage(engine, state.code, highlightTheme)
-                val detected = detection.language
-                if (detected != null && detection.confidence >= LanguageDetector.CONFIDENCE_THRESHOLD) {
-                    state.eventSink(SnippetEditorEvent.LanguageSelected(detected))
-                }
+        // Clear suggestion immediately if the selected language matches
+        LaunchedEffect(state.language) {
+            if (detectedLanguageSuggestion.equals(state.language, ignoreCase = true)) {
+                detectedLanguageSuggestion = null
             }
+        }
+
+        // Detect language when code is present and surface suggestion chip
+        LaunchedEffect(state.code) {
+            if (state.code.isBlank()) {
+                detectedLanguageSuggestion = null
+                return@LaunchedEffect
+            }
+            delay(400)
+            val detection = LanguageDetector.detectLanguage(engine, state.code, highlightTheme)
+            val detected = detection.language
+            detectedLanguageSuggestion =
+                detected?.takeIf { !it.equals(state.language, ignoreCase = true) }
         }
     }
 
@@ -223,10 +236,10 @@ fun SnippetEditorContent(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 // Metadata row: Language selector and Tag chips
-                Row(
+                FlowRow(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     AssistChip(
                         onClick = {
@@ -248,6 +261,30 @@ fun SnippetEditorContent(
                             )
                         },
                     )
+
+                    detectedLanguageSuggestion?.let { suggestedLang ->
+                        SuggestionChip(
+                            onClick = {
+                                state.eventSink(SnippetEditorEvent.LanguageSelected(suggestedLang))
+                                detectedLanguageSuggestion = null
+                            },
+                            label = {
+                                Text(
+                                    text = "Detected: ${languageDisplayName(suggestedLang)}",
+                                    style = MaterialTheme.typography.labelMedium,
+                                )
+                            },
+                            icon = {
+                                Icon(
+                                    painter = painterResource(dev.hossain.hilight.core.designsystem.R.drawable.code_24dp),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp),
+                                    tint = MaterialTheme.colorScheme.primary,
+                                )
+                            },
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
+                        )
+                    }
 
                     if (!isAddingTag) {
                         AssistChip(
