@@ -10,6 +10,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.material3.Icon
@@ -87,7 +88,11 @@ class MainActivity
     ) : ComponentActivity() {
         private val pendingSnippetIdFlow = MutableStateFlow<Long?>(null)
 
-        @OptIn(ExperimentalSharedTransitionApi::class, ExperimentalCircuitRetainedApi::class)
+        @OptIn(
+            ExperimentalSharedTransitionApi::class,
+            ExperimentalCircuitRetainedApi::class,
+            ExperimentalLayoutApi::class,
+        )
         override fun onCreate(savedInstanceState: Bundle?) {
             CircuitRetainedSettings.useFirstParty = true
             enableEdgeToEdge()
