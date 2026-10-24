@@ -14,6 +14,7 @@ import dev.hossain.hilight.core.data.SnippetRepository
 import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.model.Snippet
 import dev.hossain.hilight.core.model.SnippetListViewMode
+import dev.hossain.hilight.core.model.SnippetNotificationMessages
 import dev.hossain.hilight.core.screens.ChatScreen
 import dev.hossain.hilight.core.screens.SettingsScreen
 import dev.hossain.hilight.core.screens.ShowcaseScreen
@@ -135,7 +136,7 @@ fun SnippetListPresenter(
                 SnippetListEvent.RecentBadgeClicked -> {
                     snackbarData =
                         SnackbarData(
-                            message = "Recents automatically keep your 50 most recent items. Tap bookmark to keep forever.",
+                            message = SnippetNotificationMessages.RECENTS_EXPLANATION,
                         )
                 }
 
@@ -150,12 +151,12 @@ fun SnippetListPresenter(
                     recentlyDeletedSnippet = null
                     if (event.isSaved) {
                         recentlyUnsavedSnippetId = null
-                        snackbarData = SnackbarData(message = "Snippet saved to notebook")
+                        snackbarData = SnackbarData(message = SnippetNotificationMessages.SAVED_TO_NOTEBOOK)
                     } else {
                         recentlyUnsavedSnippetId = event.snippetId
                         snackbarData =
                             SnackbarData(
-                                message = "Moved to Recents (auto-clears after 50 items)",
+                                message = SnippetNotificationMessages.MOVED_TO_RECENTS,
                                 actionLabel = "Undo",
                             )
                     }
@@ -170,7 +171,11 @@ fun SnippetListPresenter(
                         android.util.Log.d(TAG, "Presenter caching recentlyDeletedSnippet: id=${target.id}, title='${target.title}'")
                         recentlyDeletedSnippet = target
                         recentlyUnsavedSnippetId = null
-                        snackbarData = SnackbarData(message = "Snippet deleted", actionLabel = "Undo")
+                        snackbarData =
+                            SnackbarData(
+                                message = SnippetNotificationMessages.SNIPPET_DELETED,
+                                actionLabel = "Undo",
+                            )
                         coroutineScope.launch {
                             android.util.Log.d(TAG, "Presenter deleting snippet ${event.snippetId}")
                             snippetRepository.deleteSnippet(event.snippetId)

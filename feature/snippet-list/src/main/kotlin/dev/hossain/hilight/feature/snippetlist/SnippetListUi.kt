@@ -164,6 +164,7 @@ fun SnippetList(
                                 isSearchActive = !isSearchActive
                                 if (!isSearchActive) {
                                     state.eventSink(SnippetListEvent.UpdateSearchQuery(""))
+                                    state.eventSink(SnippetListEvent.SelectFilter(SnippetFilter.ALL))
                                     state.eventSink(SnippetListEvent.SelectLanguage(null))
                                     state.eventSink(SnippetListEvent.SelectTag(null))
                                 }

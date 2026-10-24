@@ -1,22 +1,28 @@
 package dev.hossain.hilight.core.designsystem.component
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import dev.hossain.hilight.core.designsystem.R
 import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
 import dev.hossain.hilight.core.designsystem.theme.ThemePreviews
 
@@ -231,6 +237,57 @@ fun TopicEmblem(
     }
 }
 
+/**
+ * Badge indicating that a snippet is in transient Recents rather than the permanent notebook.
+ *
+ * When [onClick] is provided, clicking the badge invokes the callback (typically displaying
+ * an explanatory snackbar about the 50-item auto-pruning cap) without applying the 48.dp
+ * [Modifier.minimumInteractiveComponentSize] that would inflate the card or metadata row height.
+ */
+@Composable
+fun RecentBadge(
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+) {
+    val clickableModifier =
+        if (onClick != null) {
+            Modifier
+                .clip(MaterialTheme.shapes.extraSmall)
+                .clickable(
+                    onClick = onClick,
+                    onClickLabel = "Learn about recent snippets",
+                )
+        } else {
+            Modifier
+        }
+
+    Surface(
+        modifier = modifier.then(clickableModifier),
+        shape = MaterialTheme.shapes.extraSmall,
+        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f),
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(3.dp),
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+        ) {
+            Text(
+                text = "Recent",
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Medium,
+            )
+            if (onClick != null) {
+                Icon(
+                    painter = painterResource(R.drawable.info_24dp),
+                    contentDescription = "Recents auto-clear after 50 items. Tap for info.",
+                    modifier = Modifier.size(11.dp),
+                )
+            }
+        }
+    }
+}
+
 @ThemePreviews
 @Composable
 private fun ChipsPreview() {
@@ -253,6 +310,13 @@ private fun ChipsPreview() {
                     TopicEmblem(language = "kotlin")
                     TopicEmblem(language = "typescript")
                     TopicEmblem(language = "go")
+                }
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    RecentBadge()
+                    RecentBadge(onClick = {})
                 }
             }
         }
