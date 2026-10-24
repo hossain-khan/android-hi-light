@@ -56,6 +56,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -212,53 +213,59 @@ fun ChatContent(
         modifier = modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
-            TopAppBar(
-                title = {
-                    Column(
-                        modifier =
-                            Modifier
-                                .clip(MaterialTheme.shapes.small)
-                                .clickable(
-                                    onClickLabel = "Open AI Coding Tutor settings",
-                                ) {
-                                    state.eventSink(ChatEvent.OpenAiTutorSettings)
-                                }.padding(horizontal = 4.dp, vertical = 2.dp),
-                    ) {
-                        Text(
-                            text = "AI Code Assistant",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                        )
-                        Text(
-                            text = state.providerSubtitle,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                },
-                actions = {
-                    LanguageSelectorChip(
-                        currentLanguage = state.selectedLanguage,
-                        onLanguageSelected = { state.eventSink(ChatEvent.SelectLanguage(it)) },
-                    )
-                    if (state.messages.isNotEmpty()) {
-                        IconButton(
-                            onClick = { state.eventSink(ChatEvent.ClearConversation) },
+            Column(modifier = Modifier.fillMaxWidth()) {
+                TopAppBar(
+                    title = {
+                        Column(
+                            modifier =
+                                Modifier
+                                    .clip(MaterialTheme.shapes.small)
+                                    .clickable(
+                                        onClickLabel = "Open AI Coding Tutor settings",
+                                    ) {
+                                        state.eventSink(ChatEvent.OpenAiTutorSettings)
+                                    }.padding(horizontal = 4.dp, vertical = 2.dp),
                         ) {
-                            Icon(
-                                imageVector = Icons.Default.Delete,
-                                contentDescription = "Clear Conversation",
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            Text(
+                                text = "AI Code Assistant",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Text(
+                                text = state.providerSubtitle,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                    }
-                },
-                scrollBehavior = scrollBehavior,
-                colors =
-                    TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    ),
-            )
+                    },
+                    actions = {
+                        LanguageSelectorChip(
+                            currentLanguage = state.selectedLanguage,
+                            onLanguageSelected = { state.eventSink(ChatEvent.SelectLanguage(it)) },
+                        )
+                        if (state.messages.isNotEmpty()) {
+                            IconButton(
+                                onClick = { state.eventSink(ChatEvent.ClearConversation) },
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Delete,
+                                    contentDescription = "Clear Conversation",
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                    },
+                    scrollBehavior = scrollBehavior,
+                    colors =
+                        TopAppBarDefaults.topAppBarColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                            scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        ),
+                )
+                HorizontalDivider(
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
+                )
+            }
         },
         bottomBar = {
             ChatInputBar(

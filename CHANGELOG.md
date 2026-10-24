@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Snippet Editor Detected Language Suggestion**:
+  - Added an interactive auto-detected language suggestion chip above the code editor (`Detected: <Language>`), giving users visual feedback and single-tap application of detected languages while typing or pasting code without silently overriding language choices.
+
+### Changed
+- **Empty State FAB Clearance**:
+  - Hid the redundant Extended FAB when the first-launch empty state is visible with no active filters, avoiding collision with the bottom quick action card ("Ask AI Assistant") and focusing on the primary action cards.
+- **Snippet Detail Action Hierarchy**:
+  - Removed duplicate Edit icon button from the code card utility header in snippet detail view, keeping the header focused on copy and share utilities while the bottom Extended FAB serves as the single primary edit action.
+- **AI Chat Top App Bar Visual Separation**:
+  - Added a subtle bottom divider (`HorizontalDivider`) and configured `scrolledContainerColor` on the pinned top app bar in AI Chat, creating clean visual separation when conversation messages scroll behind the bar.
+
 ## [0.23.1] - 2026-10-24
 
 ### Changed

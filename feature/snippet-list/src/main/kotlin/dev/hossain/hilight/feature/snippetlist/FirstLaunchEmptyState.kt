@@ -37,7 +37,7 @@ internal fun FirstLaunchEmptyState(
         modifier =
             modifier
                 .verticalScroll(rememberScrollState())
-                .padding(start = 24.dp, top = 24.dp, end = 24.dp, bottom = 88.dp),
+                .padding(start = 24.dp, top = 24.dp, end = 24.dp, bottom = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {

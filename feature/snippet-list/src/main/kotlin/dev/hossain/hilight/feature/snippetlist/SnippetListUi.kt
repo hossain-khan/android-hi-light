@@ -142,6 +142,12 @@ fun SnippetList(
         }
     }
 
+    val hasActiveFilter =
+        state.searchQuery.isNotBlank() ||
+            state.selectedFilter != SnippetFilter.ALL ||
+            state.selectedLanguage != null ||
+            state.selectedTag != null
+
     Scaffold(
         modifier = modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -363,16 +369,18 @@ fun SnippetList(
             }
         },
         floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = { state.eventSink(SnippetListEvent.CreateSnippetClicked) },
-                expanded = isFabExpanded,
-                icon = {
-                    Icon(Icons.Default.Add, contentDescription = null)
-                },
-                text = { Text("New snippet") },
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            )
+            if (state.snippets.isNotEmpty() || hasActiveFilter) {
+                ExtendedFloatingActionButton(
+                    onClick = { state.eventSink(SnippetListEvent.CreateSnippetClicked) },
+                    expanded = isFabExpanded,
+                    icon = {
+                        Icon(Icons.Default.Add, contentDescription = null)
+                    },
+                    text = { Text("New snippet") },
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+            }
         },
     ) { innerPadding ->
         val canvasGlowColor =
@@ -393,11 +401,6 @@ fun SnippetList(
                         bottom = innerPadding.calculateBottomPadding(),
                     ).ambientRadialScrim(color = canvasGlowColor),
         ) {
-            val hasActiveFilter =
-                state.searchQuery.isNotBlank() ||
-                    state.selectedFilter != SnippetFilter.ALL ||
-                    state.selectedLanguage != null ||
-                    state.selectedTag != null
             when {
                 state.snippets.isEmpty() && hasActiveFilter -> {
                     Box(

@@ -2,6 +2,7 @@ package dev.hossain.hilight.feature.snippeteditor
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,6 +40,7 @@ import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -109,6 +111,7 @@ fun SnippetEditorContent(
 
     val isInspection = LocalInspectionMode.current
     var availableLanguages by remember { mutableStateOf(LanguageCatalog.allLanguages) }
+    var detectedLanguageSuggestion by remember { mutableStateOf<String?>(null) }
     if (!isInspection) {
         val engine = rememberHighlightEngine()
         val highlightTheme = LocalHighlightTheme.current
@@ -119,15 +122,22 @@ fun SnippetEditorContent(
             }
         }
 
-        // Auto-detect language using Highlight.js when code is present and language is unassigned or plaintext
-        if (state.code.isNotBlank() && (state.language.isBlank() || state.language == "plaintext")) {
+        // Detect language when code is present and surface suggestion chip
+        if (state.code.isNotBlank()) {
             LaunchedEffect(state.code) {
                 val detection = LanguageDetector.detectLanguage(engine, state.code, highlightTheme)
                 val detected = detection.language
-                if (detected != null && detection.confidence >= LanguageDetector.CONFIDENCE_THRESHOLD) {
-                    state.eventSink(SnippetEditorEvent.LanguageSelected(detected))
+                if (detected != null &&
+                    detection.confidence >= LanguageDetector.CONFIDENCE_THRESHOLD &&
+                    !detected.equals(state.language, ignoreCase = true)
+                ) {
+                    detectedLanguageSuggestion = detected
+                } else {
+                    detectedLanguageSuggestion = null
                 }
             }
+        } else {
+            detectedLanguageSuggestion = null
         }
     }
 
@@ -224,7 +234,7 @@ fun SnippetEditorContent(
 
                 // Metadata row: Language selector and Tag chips
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
@@ -248,6 +258,31 @@ fun SnippetEditorContent(
                             )
                         },
                     )
+
+                    if (detectedLanguageSuggestion != null) {
+                        val suggestedLang = detectedLanguageSuggestion.orEmpty()
+                        SuggestionChip(
+                            onClick = {
+                                state.eventSink(SnippetEditorEvent.LanguageSelected(suggestedLang))
+                                detectedLanguageSuggestion = null
+                            },
+                            label = {
+                                Text(
+                                    text = "Detected: ${suggestedLang.replaceFirstChar { it.uppercase() }}",
+                                    style = MaterialTheme.typography.labelMedium,
+                                )
+                            },
+                            icon = {
+                                Icon(
+                                    painter = painterResource(dev.hossain.hilight.core.designsystem.R.drawable.code_24dp),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp),
+                                    tint = MaterialTheme.colorScheme.primary,
+                                )
+                            },
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
+                        )
+                    }
 
                     if (!isAddingTag) {
                         AssistChip(
