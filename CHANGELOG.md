@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-10-24
+
 ### Added
 - **Saved and Recents Filter Chips**:
   - Added top-level filter chips (`All`, `Saved`, and `Recents`) to the snippet list filter bar alongside language and tag filters, allowing quick filtering to only permanent notebook snippets or transient recent items.
