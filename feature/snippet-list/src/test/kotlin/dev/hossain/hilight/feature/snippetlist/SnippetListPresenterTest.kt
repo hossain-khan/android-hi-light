@@ -187,10 +187,47 @@ class SnippetListPresenterTest {
                 awaitItem() // initial
                 val state = awaitItem() // populated
                 state.eventSink(SnippetListEvent.ToggleSave(snippetId = 1L, isSaved = true))
-                val updatedState = awaitItem()
+                var updatedState = awaitItem()
+                while (updatedState.snackbarMessage == null || !updatedState.snippets.first { it.id == 1L }.isSaved) {
+                    updatedState = awaitItem()
+                }
                 assertThat(updatedState.snippets.first { it.id == 1L }.isSaved).isTrue()
+                assertThat(updatedState.snackbarMessage).isEqualTo("Snippet saved to notebook")
+                assertThat(updatedState.snackbarActionLabel).isNull()
                 val savedSnippet = repository.getSnippetSync(1L)
                 assertThat(savedSnippet?.isSaved).isTrue()
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `toggling save to unsaved shows recents snackbar with undo and allows restoring`() =
+        runTest {
+            val repository = FakeSnippetRepository(sampleSnippets)
+            val navigator = FakeNavigator(root = SnippetListScreen)
+
+            presenterTestOf({ SnippetListPresenter(navigator, repository, settingsRepository) }) {
+                awaitItem() // initial
+                val state = awaitItem() // populated
+                // Snippet 2 is saved by default in sampleSnippets
+                state.eventSink(SnippetListEvent.ToggleSave(snippetId = 2L, isSaved = false))
+                var updatedState = awaitItem()
+                while (updatedState.snackbarActionLabel == null || updatedState.snippets.first { it.id == 2L }.isSaved) {
+                    updatedState = awaitItem()
+                }
+                assertThat(updatedState.snippets.first { it.id == 2L }.isSaved).isFalse()
+                assertThat(updatedState.snackbarMessage).isEqualTo("Moved to Recents (auto-clears after 50 items)")
+                assertThat(updatedState.snackbarActionLabel).isEqualTo("Undo")
+
+                // Tap Undo
+                updatedState.eventSink(SnippetListEvent.UndoAction)
+                var restoredState = awaitItem()
+                while (restoredState.snackbarMessage != null || !restoredState.snippets.first { it.id == 2L }.isSaved) {
+                    restoredState = awaitItem()
+                }
+                assertThat(restoredState.snippets.first { it.id == 2L }.isSaved).isTrue()
+                assertThat(repository.getSnippetSync(2L)?.isSaved).isTrue()
+                cancelAndIgnoreRemainingEvents()
             }
         }
 
@@ -296,6 +333,7 @@ class SnippetListPresenterTest {
                 assertThat(stateAfterDelete.snackbarMessage).isEqualTo("Snippet deleted")
                 assertThat(stateAfterDelete.snippets.first().id).isEqualTo(2L)
                 assertThat(repository.getSnippetSync(1L)).isNull()
+                cancelAndIgnoreRemainingEvents()
             }
         }
 
@@ -325,6 +363,7 @@ class SnippetListPresenterTest {
                 assertThat(stateAfterUndo.snippets).hasSize(2)
                 assertThat(stateAfterUndo.snackbarMessage as Any?).isNull()
                 assertThat(repository.getSnippetSync(1L)).isNotNull()
+                cancelAndIgnoreRemainingEvents()
             }
         }
 
@@ -351,6 +390,7 @@ class SnippetListPresenterTest {
                     stateAfterDismiss = awaitItem()
                 }
                 assertThat(stateAfterDismiss.snackbarMessage as Any?).isNull()
+                cancelAndIgnoreRemainingEvents()
             }
         }
 }

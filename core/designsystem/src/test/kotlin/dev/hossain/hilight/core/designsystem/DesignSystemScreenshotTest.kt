@@ -116,8 +116,8 @@ class DesignSystemScreenshotTest {
                         language = "kotlin",
                         updatedAtFormatted = "10m ago",
                         tags = listOf("android", "sqlite", "room"),
-                        isFavorite = true,
-                        onFavoriteClick = {},
+                        isSaved = true,
+                        onSaveClick = {},
                         onClick = {},
                         modifier = Modifier.padding(16.dp),
                         codePreview = {
@@ -150,8 +150,8 @@ class DesignSystemScreenshotTest {
                         language = "kotlin",
                         updatedAtFormatted = "10m ago",
                         tags = listOf("android", "sqlite", "room"),
-                        isFavorite = true,
-                        onFavoriteClick = {},
+                        isSaved = true,
+                        onSaveClick = {},
                         onClick = {},
                         modifier = Modifier.padding(16.dp),
                         codePreview = {
@@ -184,8 +184,8 @@ class DesignSystemScreenshotTest {
                         language = "go",
                         updatedAtFormatted = "1m ago",
                         tags = listOf("ai-chat", "go", "code", "everyday", "allday", "concurrency"),
-                        isFavorite = true,
-                        onFavoriteClick = {},
+                        isSaved = true,
+                        onSaveClick = {},
                         onClick = {},
                         modifier = Modifier.padding(16.dp),
                         codePreview = {

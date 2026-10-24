@@ -86,10 +86,26 @@ class SnippetDetailPresenterTest {
                 loaded.eventSink(SnippetDetailEvent.ToggleSaved)
                 val toggled = awaitItem()
                 assertTrue(toggled.snippet!!.isSaved)
+                assertEquals("Snippet saved to notebook", toggled.snackbarMessage)
+                assertNull(toggled.snackbarActionLabel)
 
                 // Verify persisted in repo
                 val inRepo = snippetRepo.getSnippetSync(42L)
                 assertTrue(inRepo!!.isSaved)
+
+                // Toggle back to unsaved (recents)
+                toggled.eventSink(SnippetDetailEvent.ToggleSaved)
+                val unsaved = awaitItem()
+                assertFalse(unsaved.snippet!!.isSaved)
+                assertEquals("Moved to Recents (auto-clears after 50 items)", unsaved.snackbarMessage)
+                assertEquals("Undo", unsaved.snackbarActionLabel)
+
+                // Test Undo
+                unsaved.eventSink(SnippetDetailEvent.UndoToggleSaved)
+                val restored = awaitItem()
+                assertTrue(restored.snippet!!.isSaved)
+                assertNull(restored.snackbarMessage)
+                assertTrue(snippetRepo.getSnippetSync(42L)!!.isSaved)
             }
         }
 

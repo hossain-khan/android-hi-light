@@ -23,6 +23,11 @@ import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
 import kotlinx.coroutines.launch
 
+private data class SnackbarData(
+    val message: String,
+    val actionLabel: String? = null,
+)
+
 @AssistedInject
 class SnippetDetailPresenter(
     @Assisted private val screen: SnippetDetailScreen,
@@ -43,6 +48,7 @@ class SnippetDetailPresenter(
     override fun present(): SnippetDetailState {
         val scope = rememberCoroutineScope()
         var showDeleteConfirmation by remember { mutableStateOf(false) }
+        var snackbarData by remember { mutableStateOf<SnackbarData?>(null) }
 
         LaunchedEffect(screen.id) {
             snippetRepository.markViewed(screen.id)
@@ -56,14 +62,39 @@ class SnippetDetailPresenter(
             isLoading = snippet == null,
             appearanceSettings = settings,
             showDeleteConfirmation = showDeleteConfirmation,
+            snackbarMessage = snackbarData?.message,
+            snackbarActionLabel = snackbarData?.actionLabel,
             eventSink = { event ->
                 when (event) {
                     SnippetDetailEvent.ToggleSaved -> {
                         scope.launch {
                             snippet?.let {
-                                snippetRepository.setSaved(it.id, !it.isSaved)
+                                val nextSaved = !it.isSaved
+                                snippetRepository.setSaved(it.id, nextSaved)
+                                if (nextSaved) {
+                                    snackbarData = SnackbarData(message = "Snippet saved to notebook")
+                                } else {
+                                    snackbarData =
+                                        SnackbarData(
+                                            message = "Moved to Recents (auto-clears after 50 items)",
+                                            actionLabel = "Undo",
+                                        )
+                                }
                             }
                         }
+                    }
+
+                    SnippetDetailEvent.UndoToggleSaved -> {
+                        scope.launch {
+                            snippet?.let {
+                                snippetRepository.setSaved(it.id, isSaved = true)
+                                snackbarData = null
+                            }
+                        }
+                    }
+
+                    SnippetDetailEvent.DismissSnackbar -> {
+                        snackbarData = null
                     }
 
                     SnippetDetailEvent.EditSnippet -> {

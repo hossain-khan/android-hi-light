@@ -10,11 +10,17 @@ data class SnippetDetailState(
     val isLoading: Boolean = false,
     val appearanceSettings: AppearanceSettings = AppearanceSettings.Default,
     val showDeleteConfirmation: Boolean = false,
+    val snackbarMessage: String? = null,
+    val snackbarActionLabel: String? = null,
     val eventSink: (SnippetDetailEvent) -> Unit = {},
 ) : CircuitUiState
 
 sealed interface SnippetDetailEvent : CircuitUiEvent {
     data object ToggleSaved : SnippetDetailEvent
+
+    data object UndoToggleSaved : SnippetDetailEvent
+
+    data object DismissSnackbar : SnippetDetailEvent
 
     data object EditSnippet : SnippetDetailEvent
 
