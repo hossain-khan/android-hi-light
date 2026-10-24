@@ -1,0 +1,6 @@
+Snippet v0.22.0:
+
+• Upgraded Syntax Engine: Integrated compose-highlight 0.40.0 with improved stability and recovery
+• Material 3 Polish: Updated Material 3 with enhanced IME layout insets handling
+• Dependency Updates: Upgraded Kotlin 2.4.21, OkHttp 5.5.1, Serialization 1.12.0, DataStore 1.3.0, and WebKit 1.18.0
+• Stability & Performance: Refreshed build toolchain, testing infrastructure, and quality workflows
