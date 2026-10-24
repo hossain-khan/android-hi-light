@@ -82,6 +82,7 @@ import dev.hossain.hilight.core.highlight.detection.LanguageDetector
 import dev.hossain.hilight.core.highlight.ui.CodeEditor
 import dev.hossain.hilight.core.screens.SnippetEditorScreen
 import dev.zacsweers.metro.AppScope
+import kotlinx.coroutines.delay
 
 @CircuitInject(SnippetEditorScreen::class, AppScope::class)
 @Composable
@@ -123,21 +124,16 @@ fun SnippetEditorContent(
         }
 
         // Detect language when code is present and surface suggestion chip
-        if (state.code.isNotBlank()) {
-            LaunchedEffect(state.code) {
-                val detection = LanguageDetector.detectLanguage(engine, state.code, highlightTheme)
-                val detected = detection.language
-                if (detected != null &&
-                    detection.confidence >= LanguageDetector.CONFIDENCE_THRESHOLD &&
-                    !detected.equals(state.language, ignoreCase = true)
-                ) {
-                    detectedLanguageSuggestion = detected
-                } else {
-                    detectedLanguageSuggestion = null
-                }
+        LaunchedEffect(state.code, state.language) {
+            if (state.code.isBlank()) {
+                detectedLanguageSuggestion = null
+                return@LaunchedEffect
             }
-        } else {
-            detectedLanguageSuggestion = null
+            delay(400)
+            val detection = LanguageDetector.detectLanguage(engine, state.code, highlightTheme)
+            val detected = detection.language
+            detectedLanguageSuggestion =
+                detected?.takeIf { !it.equals(state.language, ignoreCase = true) }
         }
     }
 
@@ -233,10 +229,10 @@ fun SnippetEditorContent(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 // Metadata row: Language selector and Tag chips
-                Row(
-                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                    verticalAlignment = Alignment.CenterVertically,
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     AssistChip(
                         onClick = {
@@ -259,8 +255,7 @@ fun SnippetEditorContent(
                         },
                     )
 
-                    if (detectedLanguageSuggestion != null) {
-                        val suggestedLang = detectedLanguageSuggestion.orEmpty()
+                    detectedLanguageSuggestion?.let { suggestedLang ->
                         SuggestionChip(
                             onClick = {
                                 state.eventSink(SnippetEditorEvent.LanguageSelected(suggestedLang))

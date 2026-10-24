@@ -369,7 +369,7 @@ fun SnippetList(
             }
         },
         floatingActionButton = {
-            if (state.snippets.isNotEmpty() || hasActiveFilter) {
+            if (state.hasSnippets) {
                 ExtendedFloatingActionButton(
                     onClick = { state.eventSink(SnippetListEvent.CreateSnippetClicked) },
                     expanded = isFabExpanded,
