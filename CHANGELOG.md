@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Snippet Save & Bookmark UX**:
+  - Replaced heart icons with bookmark icons across snippet cards (`SnippetCard`, `SnippetCompactCard`) and snippet detail screen (`SnippetDetailUi`) to clearly distinguish saving to the permanent notebook from "favoriting".
+  - Updated accessible content descriptions to "Saved in notebook" and "Save to notebook (keep permanently)".
+  - Added snackbar feedback with explanatory messaging ("Snippet saved to notebook" vs "Moved to Recents (auto-clears after 50 items)") and an "Undo" action when moving items to recents.
+
 ## [0.22.0] - 2026-10-24
 
 ### Added

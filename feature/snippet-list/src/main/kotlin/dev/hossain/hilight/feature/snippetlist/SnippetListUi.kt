@@ -128,12 +128,12 @@ fun SnippetList(
             val result =
                 snackbarHostState.showSnackbar(
                     message = message,
-                    actionLabel = "Undo",
+                    actionLabel = state.snackbarActionLabel,
                     duration = SnackbarDuration.Short,
                 )
             if (result == SnackbarResult.ActionPerformed) {
                 android.util.Log.d(TAG, "Undo action tapped, restoring snippet")
-                state.eventSink(SnippetListEvent.UndoDelete)
+                state.eventSink(SnippetListEvent.UndoAction)
             } else {
                 android.util.Log.d(TAG, "Snackbar dismissed, clearing snackbar state")
                 state.eventSink(SnippetListEvent.DismissSnackbar)
@@ -485,9 +485,9 @@ fun SnippetList(
                                         sourceLabel = sourceLabel,
                                         updatedAtFormatted = formatTimestamp(snippet.updatedAt),
                                         tags = snippet.tags.map { it.name },
-                                        isFavorite = snippet.isSaved,
+                                        isSaved = snippet.isSaved,
                                         onClick = { state.eventSink(SnippetListEvent.SnippetClicked(snippet.id)) },
-                                        onFavoriteClick = { state.eventSink(SnippetListEvent.ToggleSave(snippet.id, !snippet.isSaved)) },
+                                        onSaveClick = { state.eventSink(SnippetListEvent.ToggleSave(snippet.id, !snippet.isSaved)) },
                                     )
                                 } else {
                                     SnippetCard(
@@ -496,9 +496,9 @@ fun SnippetList(
                                         sourceLabel = sourceLabel,
                                         updatedAtFormatted = formatTimestamp(snippet.updatedAt),
                                         tags = snippet.tags.map { it.name },
-                                        isFavorite = snippet.isSaved,
+                                        isSaved = snippet.isSaved,
                                         onClick = { state.eventSink(SnippetListEvent.SnippetClicked(snippet.id)) },
-                                        onFavoriteClick = { state.eventSink(SnippetListEvent.ToggleSave(snippet.id, !snippet.isSaved)) },
+                                        onSaveClick = { state.eventSink(SnippetListEvent.ToggleSave(snippet.id, !snippet.isSaved)) },
                                         codePreview = {
                                             val previewLines = snippet.code.lines()
                                             val hasOverflow = previewLines.size >= 3 || snippet.code.length > 80

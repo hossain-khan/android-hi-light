@@ -26,6 +26,11 @@ import kotlinx.coroutines.launch
 
 private const val TAG = "SnippetList"
 
+private data class SnackbarData(
+    val message: String,
+    val actionLabel: String? = null,
+)
+
 @CircuitInject(SnippetListScreen::class, AppScope::class)
 @Composable
 fun SnippetListPresenter(
@@ -39,7 +44,8 @@ fun SnippetListPresenter(
     var selectedLanguage by remember { mutableStateOf<String?>(null) }
     var selectedTag by remember { mutableStateOf<String?>(null) }
     var recentlyDeletedSnippet by remember { mutableStateOf<Snippet?>(null) }
-    var snackbarMessage by remember { mutableStateOf<String?>(null) }
+    var recentlyUnsavedSnippetId by remember { mutableStateOf<Long?>(null) }
+    var snackbarData by remember { mutableStateOf<SnackbarData?>(null) }
 
     val snippetFlow: Flow<List<Snippet>> =
         remember(searchQuery, selectedLanguage, selectedTag) {
@@ -81,7 +87,8 @@ fun SnippetListPresenter(
         hasSnippets = baseSnippets.isNotEmpty(),
         isLoading = false,
         appearanceSettings = appearanceSettings,
-        snackbarMessage = snackbarMessage,
+        snackbarMessage = snackbarData?.message,
+        snackbarActionLabel = snackbarData?.actionLabel,
         eventSink = { event ->
             when (event) {
                 is SnippetListEvent.UpdateSearchQuery -> {
@@ -106,6 +113,18 @@ fun SnippetListPresenter(
                     coroutineScope.launch {
                         snippetRepository.setSaved(event.snippetId, event.isSaved)
                     }
+                    recentlyDeletedSnippet = null
+                    if (event.isSaved) {
+                        recentlyUnsavedSnippetId = null
+                        snackbarData = SnackbarData(message = "Snippet saved to notebook")
+                    } else {
+                        recentlyUnsavedSnippetId = event.snippetId
+                        snackbarData =
+                            SnackbarData(
+                                message = "Moved to Recents (auto-clears after 50 items)",
+                                actionLabel = "Undo",
+                            )
+                    }
                 }
 
                 is SnippetListEvent.DeleteSnippet -> {
@@ -116,7 +135,8 @@ fun SnippetListPresenter(
                     if (target != null) {
                         android.util.Log.d(TAG, "Presenter caching recentlyDeletedSnippet: id=${target.id}, title='${target.title}'")
                         recentlyDeletedSnippet = target
-                        snackbarMessage = "Snippet deleted"
+                        recentlyUnsavedSnippetId = null
+                        snackbarData = SnackbarData(message = "Snippet deleted", actionLabel = "Undo")
                         coroutineScope.launch {
                             android.util.Log.d(TAG, "Presenter deleting snippet ${event.snippetId}")
                             snippetRepository.deleteSnippet(event.snippetId)
@@ -126,23 +146,39 @@ fun SnippetListPresenter(
                     }
                 }
 
-                SnippetListEvent.UndoDelete -> {
-                    android.util.Log.d(TAG, "Presenter received UndoDelete, recentlyDeletedSnippet=${recentlyDeletedSnippet?.id}")
-                    recentlyDeletedSnippet?.let { snippetToRestore ->
-                        coroutineScope.launch {
+                SnippetListEvent.UndoAction,
+                SnippetListEvent.UndoDelete,
+                -> {
+                    when {
+                        recentlyDeletedSnippet != null -> {
+                            val snippetToRestore = recentlyDeletedSnippet!!
                             android.util.Log.d(TAG, "Presenter restoring snippet ${snippetToRestore.id}")
-                            snippetRepository.restoreSnippet(snippetToRestore)
+                            coroutineScope.launch {
+                                snippetRepository.restoreSnippet(snippetToRestore)
+                            }
+                            recentlyDeletedSnippet = null
+                            snackbarData = null
                         }
-                        recentlyDeletedSnippet = null
-                        snackbarMessage = null
-                    } ?: run {
-                        android.util.Log.w(TAG, "Presenter received UndoDelete but recentlyDeletedSnippet was null")
+
+                        recentlyUnsavedSnippetId != null -> {
+                            val id = recentlyUnsavedSnippetId!!
+                            android.util.Log.d(TAG, "Presenter re-saving snippet $id to notebook")
+                            coroutineScope.launch {
+                                snippetRepository.setSaved(id, isSaved = true)
+                            }
+                            recentlyUnsavedSnippetId = null
+                            snackbarData = null
+                        }
+
+                        else -> {
+                            android.util.Log.w(TAG, "Presenter received Undo but no recent delete or unsave action to restore")
+                        }
                     }
                 }
 
                 SnippetListEvent.DismissSnackbar -> {
                     android.util.Log.d(TAG, "Presenter received DismissSnackbar")
-                    snackbarMessage = null
+                    snackbarData = null
                 }
 
                 is SnippetListEvent.ToggleViewMode -> {

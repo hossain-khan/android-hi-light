@@ -11,9 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -24,9 +21,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import dev.hossain.hilight.core.designsystem.R
 import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
 import dev.hossain.hilight.core.designsystem.theme.ThemePreviews
 
@@ -40,10 +39,10 @@ fun SnippetCompactCard(
     updatedAtFormatted: String,
     modifier: Modifier = Modifier,
     tags: List<String> = emptyList(),
-    isFavorite: Boolean = false,
+    isSaved: Boolean = false,
     sourceLabel: String? = null,
     onClick: (() -> Unit)? = null,
-    onFavoriteClick: (() -> Unit)? = null,
+    onSaveClick: (() -> Unit)? = null,
 ) {
     Card(
         modifier =
@@ -104,7 +103,7 @@ fun SnippetCompactCard(
                             )
                         }
                     }
-                    if (!isFavorite) {
+                    if (!isSaved) {
                         Surface(
                             shape = MaterialTheme.shapes.extraSmall,
                             color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f),
@@ -156,16 +155,19 @@ fun SnippetCompactCard(
                 }
             }
 
-            if (onFavoriteClick != null) {
+            if (onSaveClick != null) {
                 Spacer(modifier = Modifier.width(8.dp))
                 IconButton(
-                    onClick = onFavoriteClick,
+                    onClick = onSaveClick,
                     modifier = Modifier.size(28.dp),
                 ) {
                     Icon(
-                        imageVector = if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                        contentDescription = if (isFavorite) "Remove from favorites" else "Add to favorites",
-                        tint = if (isFavorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        painter =
+                            painterResource(
+                                if (isSaved) R.drawable.bookmark_24dp else R.drawable.bookmark_border_24dp,
+                            ),
+                        contentDescription = if (isSaved) "Saved in notebook" else "Save to notebook (keep permanently)",
+                        tint = if (isSaved) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(18.dp),
                     )
                 }
@@ -188,9 +190,9 @@ private fun SnippetCompactCardPreview() {
                     language = "kotlin",
                     updatedAtFormatted = "2h ago",
                     tags = listOf("android", "compose"),
-                    isFavorite = true,
+                    isSaved = true,
                     sourceLabel = "Web",
-                    onFavoriteClick = {},
+                    onSaveClick = {},
                     onClick = {},
                 )
                 SnippetCompactCard(
@@ -198,8 +200,8 @@ private fun SnippetCompactCardPreview() {
                     language = "kotlin",
                     updatedAtFormatted = "Just now",
                     tags = listOf("basics"),
-                    isFavorite = false,
-                    onFavoriteClick = {},
+                    isSaved = false,
+                    onSaveClick = {},
                     onClick = {},
                 )
             }

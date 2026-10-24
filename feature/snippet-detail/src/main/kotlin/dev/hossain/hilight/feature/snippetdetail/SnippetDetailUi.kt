@@ -23,8 +23,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Share
@@ -39,6 +37,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -86,6 +88,7 @@ import dev.zacsweers.metro.AppScope
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import dev.hossain.hilight.core.designsystem.R as DesignR
 
 @CircuitInject(SnippetDetailScreen::class, AppScope::class)
 @Composable
@@ -128,6 +131,23 @@ fun SnippetDetailContent(
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val scrollState = rememberScrollState()
     val isFabExpanded by scrollState.isScrollingUp()
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(state.snackbarMessage) {
+        state.snackbarMessage?.let { message ->
+            val result =
+                snackbarHostState.showSnackbar(
+                    message = message,
+                    actionLabel = state.snackbarActionLabel,
+                    duration = SnackbarDuration.Short,
+                )
+            if (result == SnackbarResult.ActionPerformed) {
+                state.eventSink(SnippetDetailEvent.UndoToggleSaved)
+            } else {
+                state.eventSink(SnippetDetailEvent.DismissSnackbar)
+            }
+        }
+    }
 
     // Collapse top bar title when the page's large headline is visible at top of scroll
     val showTopBarTitle by remember {
@@ -136,6 +156,7 @@ fun SnippetDetailContent(
 
     Scaffold(
         modifier = modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = {
@@ -165,8 +186,11 @@ fun SnippetDetailContent(
                     if (snippet != null) {
                         IconButton(onClick = { state.eventSink(SnippetDetailEvent.ToggleSaved) }) {
                             Icon(
-                                imageVector = if (snippet.isSaved) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                                contentDescription = if (snippet.isSaved) "Remove from saved" else "Save snippet",
+                                painter =
+                                    painterResource(
+                                        if (snippet.isSaved) DesignR.drawable.bookmark_24dp else DesignR.drawable.bookmark_border_24dp,
+                                    ),
+                                contentDescription = if (snippet.isSaved) "Saved in notebook" else "Save to notebook (keep permanently)",
                                 tint =
                                     if (snippet.isSaved) {
                                         MaterialTheme.colorScheme.primary
