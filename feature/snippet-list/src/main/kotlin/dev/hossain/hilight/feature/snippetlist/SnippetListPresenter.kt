@@ -41,6 +41,7 @@ fun SnippetListPresenter(
     val coroutineScope = rememberCoroutineScope()
     val appearanceSettings by settingsRepository.settings.collectAsState(initial = AppearanceSettings.Default)
     var searchQuery by remember { mutableStateOf("") }
+    var selectedFilter by remember { mutableStateOf(SnippetFilter.ALL) }
     var selectedLanguage by remember { mutableStateOf<String?>(null) }
     var selectedTag by remember { mutableStateOf<String?>(null) }
     var recentlyDeletedSnippet by remember { mutableStateOf<Snippet?>(null) }
@@ -48,12 +49,33 @@ fun SnippetListPresenter(
     var snackbarData by remember { mutableStateOf<SnackbarData?>(null) }
 
     val snippetFlow: Flow<List<Snippet>> =
-        remember(searchQuery, selectedLanguage, selectedTag) {
+        remember(searchQuery, selectedLanguage, selectedTag, selectedFilter) {
+            val isSaved =
+                when (selectedFilter) {
+                    SnippetFilter.ALL -> null
+                    SnippetFilter.SAVED -> true
+                    SnippetFilter.RECENTS -> false
+                }
             when {
-                searchQuery.isNotBlank() -> snippetRepository.search(searchQuery)
-                selectedLanguage != null -> snippetRepository.filterByLanguage(selectedLanguage!!)
-                selectedTag != null -> snippetRepository.filterByTag(selectedTag!!)
-                else -> snippetRepository.allSnippets
+                searchQuery.isNotBlank() -> {
+                    snippetRepository.search(searchQuery, isSaved = isSaved)
+                }
+
+                selectedLanguage != null -> {
+                    snippetRepository.filterByLanguage(selectedLanguage!!, isSaved = isSaved)
+                }
+
+                selectedTag != null -> {
+                    snippetRepository.filterByTag(selectedTag!!, isSaved = isSaved)
+                }
+
+                else -> {
+                    when (isSaved) {
+                        true -> snippetRepository.saved
+                        false -> snippetRepository.recents
+                        null -> snippetRepository.allSnippets
+                    }
+                }
             }
         }
 
@@ -79,6 +101,7 @@ fun SnippetListPresenter(
 
     return SnippetListState(
         searchQuery = searchQuery,
+        selectedFilter = selectedFilter,
         selectedLanguage = selectedLanguage,
         selectedTag = selectedTag,
         snippets = snippets,
@@ -95,6 +118,10 @@ fun SnippetListPresenter(
                     searchQuery = event.query
                 }
 
+                is SnippetListEvent.SelectFilter -> {
+                    selectedFilter = event.filter
+                }
+
                 is SnippetListEvent.SelectLanguage -> {
                     selectedLanguage = event.language
                     if (event.language != null) selectedTag = null
@@ -103,6 +130,13 @@ fun SnippetListPresenter(
                 is SnippetListEvent.SelectTag -> {
                     selectedTag = event.tag
                     if (event.tag != null) selectedLanguage = null
+                }
+
+                SnippetListEvent.RecentBadgeClicked -> {
+                    snackbarData =
+                        SnackbarData(
+                            message = "Recents automatically keep your 50 most recent items. Tap bookmark to keep forever.",
+                        )
                 }
 
                 is SnippetListEvent.SnippetClicked -> {

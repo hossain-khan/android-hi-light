@@ -412,6 +412,32 @@ fun SnippetDetailContent(
                                 }
                             }
 
+                            if (!snippet.isSaved) {
+                                Surface(
+                                    onClick = { state.eventSink(SnippetDetailEvent.RecentBadgeClicked) },
+                                    shape = MaterialTheme.shapes.extraSmall,
+                                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f),
+                                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(3.dp),
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                    ) {
+                                        Text(
+                                            text = "Recent",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.Medium,
+                                        )
+                                        Icon(
+                                            painter = painterResource(DesignR.drawable.info_24dp),
+                                            contentDescription = "Recents auto-clear after 50 items. Tap for info.",
+                                            modifier = Modifier.size(11.dp),
+                                        )
+                                    }
+                                }
+                            }
+
                             displayTags.forEach { tag ->
                                 TagChip(tag = tag.name)
                             }

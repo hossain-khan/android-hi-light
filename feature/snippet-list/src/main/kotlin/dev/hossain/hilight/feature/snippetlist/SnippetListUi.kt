@@ -61,6 +61,7 @@ import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -250,9 +251,7 @@ fun SnippetList(
                             )
                         }
 
-                        if (state.availableLanguages.isNotEmpty() || state.availableTags.isNotEmpty() || state.selectedLanguage != null ||
-                            state.selectedTag != null
-                        ) {
+                        if (state.hasSnippets) {
                             Row(
                                 modifier =
                                     Modifier
@@ -262,9 +261,15 @@ fun SnippetList(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                if (state.selectedLanguage != null || state.selectedTag != null) {
+                                val hasActiveFilter =
+                                    state.selectedFilter != SnippetFilter.ALL ||
+                                        state.selectedLanguage != null ||
+                                        state.selectedTag != null
+
+                                if (hasActiveFilter) {
                                     SuggestionChip(
                                         onClick = {
+                                            state.eventSink(SnippetListEvent.SelectFilter(SnippetFilter.ALL))
                                             state.eventSink(SnippetListEvent.SelectLanguage(null))
                                             state.eventSink(SnippetListEvent.SelectTag(null))
                                         },
@@ -276,6 +281,56 @@ fun SnippetList(
                                                 modifier = Modifier.size(16.dp),
                                             )
                                         },
+                                    )
+                                }
+
+                                FilterChip(
+                                    selected = state.selectedFilter == SnippetFilter.ALL,
+                                    onClick = {
+                                        state.eventSink(SnippetListEvent.SelectFilter(SnippetFilter.ALL))
+                                    },
+                                    label = { Text("All") },
+                                )
+
+                                FilterChip(
+                                    selected = state.selectedFilter == SnippetFilter.SAVED,
+                                    onClick = {
+                                        val next =
+                                            if (state.selectedFilter == SnippetFilter.SAVED) {
+                                                SnippetFilter.ALL
+                                            } else {
+                                                SnippetFilter.SAVED
+                                            }
+                                        state.eventSink(SnippetListEvent.SelectFilter(next))
+                                    },
+                                    label = { Text("Saved") },
+                                    leadingIcon = {
+                                        Icon(
+                                            painter = painterResource(DesignR.drawable.bookmark_24dp),
+                                            contentDescription = null,
+                                            modifier = Modifier.size(16.dp),
+                                        )
+                                    },
+                                )
+
+                                FilterChip(
+                                    selected = state.selectedFilter == SnippetFilter.RECENTS,
+                                    onClick = {
+                                        val next =
+                                            if (state.selectedFilter == SnippetFilter.RECENTS) {
+                                                SnippetFilter.ALL
+                                            } else {
+                                                SnippetFilter.RECENTS
+                                            }
+                                        state.eventSink(SnippetListEvent.SelectFilter(next))
+                                    },
+                                    label = { Text("Recents") },
+                                )
+
+                                if (state.availableLanguages.isNotEmpty() || state.availableTags.isNotEmpty()) {
+                                    VerticalDivider(
+                                        modifier = Modifier.height(24.dp).padding(horizontal = 4.dp),
+                                        color = MaterialTheme.colorScheme.outlineVariant,
                                     )
                                 }
 
@@ -339,6 +394,7 @@ fun SnippetList(
         ) {
             val hasActiveFilter =
                 state.searchQuery.isNotBlank() ||
+                    state.selectedFilter != SnippetFilter.ALL ||
                     state.selectedLanguage != null ||
                     state.selectedTag != null
             when {
@@ -361,6 +417,7 @@ fun SnippetList(
                             actionLabel = "Clear filters",
                             onAction = {
                                 state.eventSink(SnippetListEvent.UpdateSearchQuery(""))
+                                state.eventSink(SnippetListEvent.SelectFilter(SnippetFilter.ALL))
                                 state.eventSink(SnippetListEvent.SelectLanguage(null))
                                 state.eventSink(SnippetListEvent.SelectTag(null))
                             },
@@ -488,6 +545,7 @@ fun SnippetList(
                                         isSaved = snippet.isSaved,
                                         onClick = { state.eventSink(SnippetListEvent.SnippetClicked(snippet.id)) },
                                         onSaveClick = { state.eventSink(SnippetListEvent.ToggleSave(snippet.id, !snippet.isSaved)) },
+                                        onRecentClick = { state.eventSink(SnippetListEvent.RecentBadgeClicked) },
                                     )
                                 } else {
                                     SnippetCard(
@@ -499,6 +557,7 @@ fun SnippetList(
                                         isSaved = snippet.isSaved,
                                         onClick = { state.eventSink(SnippetListEvent.SnippetClicked(snippet.id)) },
                                         onSaveClick = { state.eventSink(SnippetListEvent.ToggleSave(snippet.id, !snippet.isSaved)) },
+                                        onRecentClick = { state.eventSink(SnippetListEvent.RecentBadgeClicked) },
                                         codePreview = {
                                             val previewLines = snippet.code.lines()
                                             val hasOverflow = previewLines.size >= 3 || snippet.code.length > 80

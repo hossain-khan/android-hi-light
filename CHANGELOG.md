@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Saved and Recents Filter Chips**:
+  - Added top-level filter chips (`All`, `Saved`, and `Recents`) to the snippet list filter bar alongside language and tag filters, allowing quick filtering to only permanent notebook snippets or transient recent items.
+- **Tappable Recent Badge with Contextual Info**:
+  - Made the "Recent" badge on snippet cards (`SnippetCard`, `SnippetCompactCard`) and snippet detail screen (`SnippetDetailUi`) interactive, displaying an informative snackbar explaining that recents auto-clear after 50 items and can be bookmarked to preserve permanently.
+
 ### Changed
 - **Snippet Save & Bookmark UX**:
   - Replaced heart icons with bookmark icons across snippet cards (`SnippetCard`, `SnippetCompactCard`) and snippet detail screen (`SnippetDetailUi`) to clearly distinguish saving to the permanent notebook from "favoriting".

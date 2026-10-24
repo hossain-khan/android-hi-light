@@ -110,6 +110,33 @@ class SnippetDetailPresenterTest {
         }
 
     @Test
+    fun presenter_shows_explanation_on_recent_badge_clicked() =
+        runTest {
+            val navigator = FakeNavigator(SnippetDetailScreen(42L))
+            val snippetRepo = FakeSnippetRepository(listOf(testSnippet))
+            val settingsRepo = FakeSettingsRepository()
+            val presenter =
+                SnippetDetailPresenter(
+                    screen = SnippetDetailScreen(42L),
+                    navigator = navigator,
+                    snippetRepository = snippetRepo,
+                    settingsRepository = settingsRepo,
+                )
+
+            presenterTestOf({ presenter.present() }) {
+                awaitItem()
+                val loaded = awaitItem()
+                loaded.eventSink(SnippetDetailEvent.RecentBadgeClicked)
+                val state = awaitItem()
+                assertEquals(
+                    "Recents automatically keep your 50 most recent items. Tap bookmark to keep forever.",
+                    state.snackbarMessage,
+                )
+                assertNull(state.snackbarActionLabel)
+            }
+        }
+
+    @Test
     fun presenter_navigates_to_editor() =
         runTest {
             val navigator = FakeNavigator(SnippetDetailScreen(42L))

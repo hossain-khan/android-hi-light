@@ -93,6 +93,13 @@ class SnippetDetailPresenter(
                         }
                     }
 
+                    SnippetDetailEvent.RecentBadgeClicked -> {
+                        snackbarData =
+                            SnackbarData(
+                                message = "Recents automatically keep your 50 most recent items. Tap bookmark to keep forever.",
+                            )
+                    }
+
                     SnippetDetailEvent.DismissSnackbar -> {
                         snackbarData = null
                     }

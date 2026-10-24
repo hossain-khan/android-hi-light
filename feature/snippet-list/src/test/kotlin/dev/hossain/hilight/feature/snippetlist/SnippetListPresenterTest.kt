@@ -154,6 +154,67 @@ class SnippetListPresenterTest {
         }
 
     @Test
+    fun `save filter filters snippets between all, saved, and recents`() =
+        runTest {
+            val repository = FakeSnippetRepository(sampleSnippets)
+            val navigator = FakeNavigator(root = SnippetListScreen)
+
+            presenterTestOf({ SnippetListPresenter(navigator, repository, settingsRepository) }) {
+                awaitItem() // initial
+                var state = awaitItem() // populated
+                assertThat(state.snippets).hasSize(2)
+                assertThat(state.selectedFilter).isEqualTo(SnippetFilter.ALL)
+
+                // Filter to Saved
+                state.eventSink(SnippetListEvent.SelectFilter(SnippetFilter.SAVED))
+                state = awaitItem() // filter selected
+                state = awaitItem() // flow filtered
+                assertThat(state.selectedFilter).isEqualTo(SnippetFilter.SAVED)
+                assertThat(state.snippets).hasSize(1)
+                assertThat(state.snippets.first().id).isEqualTo(2L)
+                assertThat(state.snippets.first().isSaved).isTrue()
+
+                // Filter to Recents
+                state.eventSink(SnippetListEvent.SelectFilter(SnippetFilter.RECENTS))
+                state = awaitItem() // filter selected
+                state = awaitItem() // flow filtered
+                assertThat(state.selectedFilter).isEqualTo(SnippetFilter.RECENTS)
+                assertThat(state.snippets).hasSize(1)
+                assertThat(state.snippets.first().id).isEqualTo(1L)
+                assertThat(state.snippets.first().isSaved).isFalse()
+
+                // Reset to ALL
+                state.eventSink(SnippetListEvent.SelectFilter(SnippetFilter.ALL))
+                state = awaitItem() // filter selected
+                state = awaitItem() // flow filtered
+                assertThat(state.selectedFilter).isEqualTo(SnippetFilter.ALL)
+                assertThat(state.snippets).hasSize(2)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `clicking recent badge emits explanation snackbar`() =
+        runTest {
+            val repository = FakeSnippetRepository(sampleSnippets)
+            val navigator = FakeNavigator(root = SnippetListScreen)
+
+            presenterTestOf({ SnippetListPresenter(navigator, repository, settingsRepository) }) {
+                awaitItem() // initial
+                val state = awaitItem() // populated
+                state.eventSink(SnippetListEvent.RecentBadgeClicked)
+                var updatedState = awaitItem()
+                while (updatedState.snackbarMessage == null) {
+                    updatedState = awaitItem()
+                }
+                assertThat(updatedState.snackbarMessage)
+                    .isEqualTo("Recents automatically keep your 50 most recent items. Tap bookmark to keep forever.")
+                assertThat(updatedState.snackbarActionLabel).isNull()
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
     fun `tag filter filters snippets`() =
         runTest {
             val repository = FakeSnippetRepository(sampleSnippets)

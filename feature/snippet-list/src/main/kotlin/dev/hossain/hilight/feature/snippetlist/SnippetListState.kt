@@ -7,9 +7,16 @@ import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.model.Snippet
 import dev.hossain.hilight.core.model.SnippetListViewMode
 
+enum class SnippetFilter {
+    ALL,
+    SAVED,
+    RECENTS,
+}
+
 @Immutable
 data class SnippetListState(
     val searchQuery: String = "",
+    val selectedFilter: SnippetFilter = SnippetFilter.ALL,
     val selectedLanguage: String? = null,
     val selectedTag: String? = null,
     val snippets: List<Snippet> = emptyList(),
@@ -27,6 +34,10 @@ data class SnippetListState(
 sealed interface SnippetListEvent : CircuitUiEvent {
     data class UpdateSearchQuery(
         val query: String,
+    ) : SnippetListEvent
+
+    data class SelectFilter(
+        val filter: SnippetFilter,
     ) : SnippetListEvent
 
     data class SelectLanguage(
@@ -49,6 +60,8 @@ sealed interface SnippetListEvent : CircuitUiEvent {
     data class DeleteSnippet(
         val snippetId: Long,
     ) : SnippetListEvent
+
+    data object RecentBadgeClicked : SnippetListEvent
 
     data object UndoAction : SnippetListEvent
 
