@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Snippet Detail Code Block Actions**:
+  - Standardized action button dimensions (32.dp container, 20.dp icon) across Share, Edit, and Copy actions in the snippet detail view.
+  - Replaced default copy button with consistent IconButton using vector asset `content_copy_24dp`.
+
 ## [0.23.0] - 2026-10-24
 
 ### Added

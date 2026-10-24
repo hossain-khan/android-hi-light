@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -61,6 +60,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.slack.circuit.codegen.annotations.CircuitInject
 import dev.hossain.highlight.ui.LocalHighlightTheme
@@ -80,7 +80,6 @@ import dev.hossain.hilight.core.designsystem.theme.ThemePreviews
 import dev.hossain.hilight.core.export.SnippetExportBottomSheet
 import dev.hossain.hilight.core.highlight.detection.LanguageDetector
 import dev.hossain.hilight.core.highlight.ui.CodeBlock
-import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.model.Snippet
 import dev.hossain.hilight.core.model.SnippetSource
 import dev.hossain.hilight.core.model.Tag
@@ -217,7 +216,7 @@ fun SnippetDetailContent(
                                         Icon(
                                             painter =
                                                 painterResource(
-                                                    dev.hossain.hilight.core.designsystem.R.drawable.ic_github_gist_24dp,
+                                                    DesignR.drawable.ic_github_gist_24dp,
                                                 ),
                                             contentDescription = null,
                                             modifier = Modifier.size(20.dp),
@@ -424,7 +423,9 @@ fun SnippetDetailContent(
 
                         Spacer(modifier = Modifier.height(16.dp))
 
-                        // Main Code Block
+                        // Main Code Block UI container
+                        val actionButtonContainerSize: Dp = 32.dp
+                        val actionButtonIconSize: Dp = 20.dp
                         CodeBlock(
                             code = snippet.code,
                             language = effectiveLanguage,
@@ -433,27 +434,37 @@ fun SnippetDetailContent(
                             actions = { onCopy ->
                                 IconButton(
                                     onClick = { showExportSheet = true },
-                                    modifier = Modifier.size(28.dp),
+                                    modifier = Modifier.size(actionButtonContainerSize),
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.Share,
                                         contentDescription = "Export snippet as image",
-                                        modifier = Modifier.size(16.dp),
+                                        modifier = Modifier.size(actionButtonIconSize),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 }
                                 IconButton(
                                     onClick = { state.eventSink(SnippetDetailEvent.EditSnippet) },
-                                    modifier = Modifier.size(28.dp),
+                                    modifier = Modifier.size(actionButtonContainerSize),
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.Edit,
                                         contentDescription = "Edit snippet",
-                                        modifier = Modifier.size(16.dp),
+                                        modifier = Modifier.size(actionButtonIconSize),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 }
-                                SyntaxHighlightedCodeDefaults.CopyButton(onClick = onCopy)
+                                IconButton(
+                                    onClick = { onCopy.invoke() },
+                                    modifier = Modifier.size(actionButtonContainerSize),
+                                ) {
+                                    Icon(
+                                        painter = painterResource(DesignR.drawable.content_copy_24dp),
+                                        contentDescription = "Copy Code Block",
+                                        modifier = Modifier.size(actionButtonIconSize),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
                             },
                         )
 
