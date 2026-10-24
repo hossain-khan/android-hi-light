@@ -14,8 +14,8 @@ android {
 
     defaultConfig {
         applicationId = "dev.hossain.codesnippet"
-        versionCode = 22
-        versionName = "0.21.1"
+        versionCode = 23
+        versionName = "0.22.0"
 
         // Read key or other properties from local.properties
         val localProperties =

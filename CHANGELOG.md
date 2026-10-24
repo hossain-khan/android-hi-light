@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-10-24
+
 ### Added
 - **Robin AI Code Review Workflow**:
   - Added `.github/workflows/robin.yml` integrating [Robin](https://github.com/antongulin/robin) code reviews for pull requests powered by OpenRouter and `deepseek/deepseek-v4.1-flash`.
