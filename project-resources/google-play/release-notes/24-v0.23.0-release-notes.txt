@@ -1,0 +1,6 @@
+Snippet v0.23.0:
+
+• Notebook vs Recents UX: Replaced heart icons with bookmark icons to clearly differentiate saving permanently to your notebook from transient recents
+• Filter Chips: Quick filtering by All, Saved, and Recents in the snippet list filter bar
+• Informative Recents Badge: Tappable Recent badge with contextual snackbar info explaining auto-pruning rules
+• Undo Support: Easily restore snippets moved to recents with one-tap undo
