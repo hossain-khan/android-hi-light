@@ -26,7 +26,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.mikepenz.markdown.compose.Markdown
 import com.mikepenz.markdown.compose.components.markdownComponents
@@ -38,6 +40,7 @@ import dev.hossain.hilight.core.model.AppearanceSettings
 import kotlinx.coroutines.launch
 import org.intellij.markdown.MarkdownTokenTypes
 import org.intellij.markdown.ast.ASTNode
+import dev.hossain.hilight.core.designsystem.R as DesignR
 
 /**
  * High-performance streaming Markdown renderer for LLM responses.
@@ -126,17 +129,20 @@ private fun CodeBlockContainer(
     val actions: (@Composable RowScope.(onCopy: () -> Unit) -> Unit)? =
         if (code.isNotBlank() && (onSaveToNotebook != null || onExportImage != null)) {
             { onCopy ->
+                val actionButtonContainerSize: Dp = 32.dp
+                val actionButtonIconSize: Dp = 20.dp
+
                 if (onSaveToNotebook != null) {
                     val isSaved = isSnippetSaved?.invoke(code) == true
                     IconButton(
                         onClick = { onSaveToNotebook(code, language.ifBlank { null }) },
-                        modifier = Modifier.size(28.dp),
+                        modifier = Modifier.size(actionButtonContainerSize),
                     ) {
                         Icon(
                             imageVector = if (isSaved) Icons.Default.Check else Icons.Default.Add,
                             contentDescription = if (isSaved) "Saved to Notebook" else "Save to Notebook",
                             tint = if (isSaved) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(16.dp),
+                            modifier = Modifier.size(actionButtonIconSize),
                         )
                     }
                 }
@@ -144,19 +150,28 @@ private fun CodeBlockContainer(
                 if (onExportImage != null) {
                     IconButton(
                         onClick = { onExportImage(code, language.ifBlank { null }) },
-                        modifier = Modifier.size(28.dp),
+                        modifier = Modifier.size(actionButtonContainerSize),
                     ) {
                         Icon(
                             imageVector = Icons.Default.Share,
                             contentDescription = "Export snippet",
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(16.dp),
+                            modifier = Modifier.size(actionButtonIconSize),
                         )
                     }
                 }
 
-                dev.hossain.highlight.ui.SyntaxHighlightedCodeDefaults
-                    .CopyButton(onClick = onCopy)
+                IconButton(
+                    onClick = { onCopy.invoke() },
+                    modifier = Modifier.size(actionButtonContainerSize),
+                ) {
+                    Icon(
+                        painter = painterResource(DesignR.drawable.content_copy_24dp),
+                        contentDescription = "Copy Code Block",
+                        modifier = Modifier.size(actionButtonIconSize),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         } else {
             null
