@@ -47,3 +47,14 @@ data class Snippet(
  * in emitted code fences do not produce different fingerprints.
  */
 fun snippetFingerprint(code: String): String = code.replace("\r\n", "\n").trim()
+
+/**
+ * Standard user notification and snackbar feedback strings for snippet actions.
+ */
+object SnippetNotificationMessages {
+    const val RECENTS_EXPLANATION =
+        "Recents automatically keep your 50 most recent items. Tap bookmark to keep forever."
+    const val MOVED_TO_RECENTS = "Moved to Recents (auto-clears after 50 items)"
+    const val SAVED_TO_NOTEBOOK = "Snippet saved to notebook"
+    const val SNIPPET_DELETED = "Snippet deleted"
+}

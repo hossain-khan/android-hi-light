@@ -67,6 +67,7 @@ import dev.hossain.highlight.ui.LocalHighlightTheme
 import dev.hossain.highlight.ui.SyntaxHighlightedCodeDefaults
 import dev.hossain.highlight.ui.rememberHighlightEngine
 import dev.hossain.hilight.core.designsystem.component.ExpressiveEmptyState
+import dev.hossain.hilight.core.designsystem.component.RecentBadge
 import dev.hossain.hilight.core.designsystem.component.TagChip
 import dev.hossain.hilight.core.designsystem.component.TopicEmblem
 import dev.hossain.hilight.core.designsystem.component.ambientRadialScrim
@@ -410,6 +411,10 @@ fun SnippetDetailContent(
                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                                     )
                                 }
+                            }
+
+                            if (!snippet.isSaved) {
+                                RecentBadge(onClick = { state.eventSink(SnippetDetailEvent.RecentBadgeClicked) })
                             }
 
                             displayTags.forEach { tag ->

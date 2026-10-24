@@ -43,6 +43,7 @@ fun SnippetCompactCard(
     sourceLabel: String? = null,
     onClick: (() -> Unit)? = null,
     onSaveClick: (() -> Unit)? = null,
+    onRecentClick: (() -> Unit)? = null,
 ) {
     Card(
         modifier =
@@ -104,18 +105,7 @@ fun SnippetCompactCard(
                         }
                     }
                     if (!isSaved) {
-                        Surface(
-                            shape = MaterialTheme.shapes.extraSmall,
-                            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f),
-                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                        ) {
-                            Text(
-                                text = "Recent",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Medium,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp),
-                            )
-                        }
+                        RecentBadge(onClick = onRecentClick)
                     }
                     Text(
                         text = title,

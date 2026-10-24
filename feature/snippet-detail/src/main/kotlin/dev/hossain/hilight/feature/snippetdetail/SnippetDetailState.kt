@@ -20,6 +20,8 @@ sealed interface SnippetDetailEvent : CircuitUiEvent {
 
     data object UndoToggleSaved : SnippetDetailEvent
 
+    data object RecentBadgeClicked : SnippetDetailEvent
+
     data object DismissSnackbar : SnippetDetailEvent
 
     data object EditSnippet : SnippetDetailEvent

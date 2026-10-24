@@ -14,6 +14,7 @@ import com.slack.circuit.runtime.presenter.Presenter
 import dev.hossain.hilight.core.data.SettingsRepository
 import dev.hossain.hilight.core.data.SnippetRepository
 import dev.hossain.hilight.core.model.AppearanceSettings
+import dev.hossain.hilight.core.model.SnippetNotificationMessages
 import dev.hossain.hilight.core.screens.GistEditorScreen
 import dev.hossain.hilight.core.screens.SnippetDetailScreen
 import dev.hossain.hilight.core.screens.SnippetEditorScreen
@@ -72,11 +73,11 @@ class SnippetDetailPresenter(
                                 val nextSaved = !it.isSaved
                                 snippetRepository.setSaved(it.id, nextSaved)
                                 if (nextSaved) {
-                                    snackbarData = SnackbarData(message = "Snippet saved to notebook")
+                                    snackbarData = SnackbarData(message = SnippetNotificationMessages.SAVED_TO_NOTEBOOK)
                                 } else {
                                     snackbarData =
                                         SnackbarData(
-                                            message = "Moved to Recents (auto-clears after 50 items)",
+                                            message = SnippetNotificationMessages.MOVED_TO_RECENTS,
                                             actionLabel = "Undo",
                                         )
                                 }
@@ -91,6 +92,13 @@ class SnippetDetailPresenter(
                                 snackbarData = null
                             }
                         }
+                    }
+
+                    SnippetDetailEvent.RecentBadgeClicked -> {
+                        snackbarData =
+                            SnackbarData(
+                                message = SnippetNotificationMessages.RECENTS_EXPLANATION,
+                            )
                     }
 
                     SnippetDetailEvent.DismissSnackbar -> {

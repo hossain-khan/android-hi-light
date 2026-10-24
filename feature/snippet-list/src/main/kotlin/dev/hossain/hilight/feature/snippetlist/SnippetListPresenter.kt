@@ -14,6 +14,7 @@ import dev.hossain.hilight.core.data.SnippetRepository
 import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.model.Snippet
 import dev.hossain.hilight.core.model.SnippetListViewMode
+import dev.hossain.hilight.core.model.SnippetNotificationMessages
 import dev.hossain.hilight.core.screens.ChatScreen
 import dev.hossain.hilight.core.screens.SettingsScreen
 import dev.hossain.hilight.core.screens.ShowcaseScreen
@@ -41,6 +42,7 @@ fun SnippetListPresenter(
     val coroutineScope = rememberCoroutineScope()
     val appearanceSettings by settingsRepository.settings.collectAsState(initial = AppearanceSettings.Default)
     var searchQuery by remember { mutableStateOf("") }
+    var selectedFilter by remember { mutableStateOf(SnippetFilter.ALL) }
     var selectedLanguage by remember { mutableStateOf<String?>(null) }
     var selectedTag by remember { mutableStateOf<String?>(null) }
     var recentlyDeletedSnippet by remember { mutableStateOf<Snippet?>(null) }
@@ -48,12 +50,33 @@ fun SnippetListPresenter(
     var snackbarData by remember { mutableStateOf<SnackbarData?>(null) }
 
     val snippetFlow: Flow<List<Snippet>> =
-        remember(searchQuery, selectedLanguage, selectedTag) {
+        remember(searchQuery, selectedLanguage, selectedTag, selectedFilter) {
+            val isSaved =
+                when (selectedFilter) {
+                    SnippetFilter.ALL -> null
+                    SnippetFilter.SAVED -> true
+                    SnippetFilter.RECENTS -> false
+                }
             when {
-                searchQuery.isNotBlank() -> snippetRepository.search(searchQuery)
-                selectedLanguage != null -> snippetRepository.filterByLanguage(selectedLanguage!!)
-                selectedTag != null -> snippetRepository.filterByTag(selectedTag!!)
-                else -> snippetRepository.allSnippets
+                searchQuery.isNotBlank() -> {
+                    snippetRepository.search(searchQuery, isSaved = isSaved)
+                }
+
+                selectedLanguage != null -> {
+                    snippetRepository.filterByLanguage(selectedLanguage!!, isSaved = isSaved)
+                }
+
+                selectedTag != null -> {
+                    snippetRepository.filterByTag(selectedTag!!, isSaved = isSaved)
+                }
+
+                else -> {
+                    when (isSaved) {
+                        true -> snippetRepository.saved
+                        false -> snippetRepository.recents
+                        null -> snippetRepository.allSnippets
+                    }
+                }
             }
         }
 
@@ -79,6 +102,7 @@ fun SnippetListPresenter(
 
     return SnippetListState(
         searchQuery = searchQuery,
+        selectedFilter = selectedFilter,
         selectedLanguage = selectedLanguage,
         selectedTag = selectedTag,
         snippets = snippets,
@@ -95,6 +119,10 @@ fun SnippetListPresenter(
                     searchQuery = event.query
                 }
 
+                is SnippetListEvent.SelectFilter -> {
+                    selectedFilter = event.filter
+                }
+
                 is SnippetListEvent.SelectLanguage -> {
                     selectedLanguage = event.language
                     if (event.language != null) selectedTag = null
@@ -103,6 +131,13 @@ fun SnippetListPresenter(
                 is SnippetListEvent.SelectTag -> {
                     selectedTag = event.tag
                     if (event.tag != null) selectedLanguage = null
+                }
+
+                SnippetListEvent.RecentBadgeClicked -> {
+                    snackbarData =
+                        SnackbarData(
+                            message = SnippetNotificationMessages.RECENTS_EXPLANATION,
+                        )
                 }
 
                 is SnippetListEvent.SnippetClicked -> {
@@ -116,12 +151,12 @@ fun SnippetListPresenter(
                     recentlyDeletedSnippet = null
                     if (event.isSaved) {
                         recentlyUnsavedSnippetId = null
-                        snackbarData = SnackbarData(message = "Snippet saved to notebook")
+                        snackbarData = SnackbarData(message = SnippetNotificationMessages.SAVED_TO_NOTEBOOK)
                     } else {
                         recentlyUnsavedSnippetId = event.snippetId
                         snackbarData =
                             SnackbarData(
-                                message = "Moved to Recents (auto-clears after 50 items)",
+                                message = SnippetNotificationMessages.MOVED_TO_RECENTS,
                                 actionLabel = "Undo",
                             )
                     }
@@ -136,7 +171,11 @@ fun SnippetListPresenter(
                         android.util.Log.d(TAG, "Presenter caching recentlyDeletedSnippet: id=${target.id}, title='${target.title}'")
                         recentlyDeletedSnippet = target
                         recentlyUnsavedSnippetId = null
-                        snackbarData = SnackbarData(message = "Snippet deleted", actionLabel = "Undo")
+                        snackbarData =
+                            SnackbarData(
+                                message = SnippetNotificationMessages.SNIPPET_DELETED,
+                                actionLabel = "Undo",
+                            )
                         coroutineScope.launch {
                             android.util.Log.d(TAG, "Presenter deleting snippet ${event.snippetId}")
                             snippetRepository.deleteSnippet(event.snippetId)

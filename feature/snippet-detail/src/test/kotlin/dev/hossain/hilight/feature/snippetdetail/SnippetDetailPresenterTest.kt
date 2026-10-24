@@ -4,6 +4,7 @@ import com.slack.circuit.test.FakeNavigator
 import com.slack.circuit.test.presenterTestOf
 import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.model.Snippet
+import dev.hossain.hilight.core.model.SnippetNotificationMessages
 import dev.hossain.hilight.core.model.Tag
 import dev.hossain.hilight.core.screens.GistEditorScreen
 import dev.hossain.hilight.core.screens.SnippetDetailScreen
@@ -97,7 +98,7 @@ class SnippetDetailPresenterTest {
                 toggled.eventSink(SnippetDetailEvent.ToggleSaved)
                 val unsaved = awaitItem()
                 assertFalse(unsaved.snippet!!.isSaved)
-                assertEquals("Moved to Recents (auto-clears after 50 items)", unsaved.snackbarMessage)
+                assertEquals(SnippetNotificationMessages.MOVED_TO_RECENTS, unsaved.snackbarMessage)
                 assertEquals("Undo", unsaved.snackbarActionLabel)
 
                 // Test Undo
@@ -106,6 +107,33 @@ class SnippetDetailPresenterTest {
                 assertTrue(restored.snippet!!.isSaved)
                 assertNull(restored.snackbarMessage)
                 assertTrue(snippetRepo.getSnippetSync(42L)!!.isSaved)
+            }
+        }
+
+    @Test
+    fun presenter_shows_explanation_on_recent_badge_clicked() =
+        runTest {
+            val navigator = FakeNavigator(SnippetDetailScreen(42L))
+            val snippetRepo = FakeSnippetRepository(listOf(testSnippet))
+            val settingsRepo = FakeSettingsRepository()
+            val presenter =
+                SnippetDetailPresenter(
+                    screen = SnippetDetailScreen(42L),
+                    navigator = navigator,
+                    snippetRepository = snippetRepo,
+                    settingsRepository = settingsRepo,
+                )
+
+            presenterTestOf({ presenter.present() }) {
+                awaitItem()
+                val loaded = awaitItem()
+                loaded.eventSink(SnippetDetailEvent.RecentBadgeClicked)
+                val state = awaitItem()
+                assertEquals(
+                    SnippetNotificationMessages.RECENTS_EXPLANATION,
+                    state.snackbarMessage,
+                )
+                assertNull(state.snackbarActionLabel)
             }
         }
 
