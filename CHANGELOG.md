@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Added repository guideline strictly disallowing em-dash (`—`) in favor of regular dash (`-`) across all code, comments, documentation, release notes, commit messages, and UI strings.
 
 ### Changed
+- **Dependency Updates**:
+  - Upgraded `compose-highlight` to `0.40.0`, handling new `EngineDestroyed` and `RendererGone` exception types in `:core:highlight`.
+  - Upgraded Material3 to `1.5.0-beta02`, opting into `ExperimentalLayoutApi` for IME insets in `MainActivity`.
+  - Upgraded Kotlin to `2.4.21`, OkHttp to `5.5.1`, Kotlinx Serialization to `1.12.0`, Metro to `1.4.5`, DataStore to `1.3.0`, Kover to `0.9.11`, Roborazzi to `1.77.0`, AndroidX WebKit to `1.18.0`, and markdown-renderer to `0.46.0`.
 - **Robin Agent Mode & Review Timeout Configuration**:
   - Enabled Agent Mode (`agent-mode: auto`) in `.github/workflows/robin.yml` allowing Robin to conduct multi-turn investigations with repository context (reading files, function callers, and definitions).
   - Explicitly configured `llm-timeout-ms: "600000"` (10 minutes) for LLM API calls.

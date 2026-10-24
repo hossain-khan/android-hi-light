@@ -19,6 +19,8 @@ class HighlightExceptionHandlingTest {
     private fun mapFailureToResponse(exception: HighlightException): HandledResponse =
         when (exception) {
             is HighlightException.WebViewInitFailed -> HandledResponse.APP_WIDE_DEGRADED
+            is HighlightException.EngineDestroyed -> HandledResponse.APP_WIDE_DEGRADED
+            is HighlightException.RendererGone -> HandledResponse.APP_WIDE_DEGRADED
             is HighlightException.Timeout -> HandledResponse.PLAIN_TEXT_WITH_RETRY
             is HighlightException.JsExecutionFailed -> HandledResponse.PER_BLOCK_PLAIN_TEXT_FALLBACK
             is HighlightException.HtmlParseFailed -> HandledResponse.PER_BLOCK_PLAIN_TEXT_FALLBACK
@@ -28,6 +30,20 @@ class HighlightExceptionHandlingTest {
     @Test
     fun `WebViewInitFailed maps to app-wide degraded mode`() {
         val error = HighlightException.WebViewInitFailed(RuntimeException("WebView unavailable"))
+        val response = mapFailureToResponse(error)
+        assertThat(response).isEqualTo(HandledResponse.APP_WIDE_DEGRADED)
+    }
+
+    @Test
+    fun `EngineDestroyed maps to app-wide degraded mode`() {
+        val error = HighlightException.EngineDestroyed()
+        val response = mapFailureToResponse(error)
+        assertThat(response).isEqualTo(HandledResponse.APP_WIDE_DEGRADED)
+    }
+
+    @Test
+    fun `RendererGone maps to app-wide degraded mode`() {
+        val error = HighlightException.RendererGone(didCrash = true)
         val response = mapFailureToResponse(error)
         assertThat(response).isEqualTo(HandledResponse.APP_WIDE_DEGRADED)
     }
