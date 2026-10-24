@@ -1,0 +1,6 @@
+Snippet v0.23.2:
+
+• Language Suggestion: Added interactive auto-detection chip in snippet editor for instant single-tap language application
+• Clean Empty State: Resolved FAB overlap on quick action cards for first-time launch
+• Action Hierarchy: Streamlined snippet detail code header to focus on copy and share utilities
+• AI Chat Header: Added subtle divider and elevated header styling when conversation scrolls

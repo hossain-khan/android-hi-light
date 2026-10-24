@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.23.2] - 2026-10-24
+
 ### Added
 - **Snippet Editor Detected Language Suggestion**:
   - Added an interactive auto-detected language suggestion chip above the code editor (`Detected: <Language>`), giving users visual feedback and single-tap application of detected languages while typing or pasting code without silently overriding language choices. Features debounced background evaluation and responsive chip layout.
