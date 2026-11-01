@@ -87,6 +87,8 @@ import dev.hossain.hilight.core.highlight.theme.HiLightThemeRegistry
 import dev.hossain.hilight.core.highlight.theme.HiLightThemeSet
 import dev.hossain.hilight.core.highlight.ui.CodeBlock
 import dev.hossain.hilight.core.highlight.ui.ThemePalettePreview
+import dev.hossain.hilight.core.highlight.ui.contrastDarkColor
+import dev.hossain.hilight.core.highlight.ui.contrastLightColor
 import dev.hossain.hilight.core.highlight.ui.resolveThemeTextColor
 import dev.hossain.hilight.core.model.AiModelInfo
 import dev.hossain.hilight.core.model.AppearanceSettings
@@ -889,7 +891,13 @@ private fun ThemePaletteCard(
         highlightTheme.backgroundColor.takeIf { it != Color.Unspecified }
             ?: MaterialTheme.colorScheme.surfaceContainerHigh
 
-    val unselectedTextColor = resolveThemeTextColor(highlightTheme, containerBg)
+    val unselectedTextColor =
+        resolveThemeTextColor(
+            theme = highlightTheme,
+            containerBg = containerBg,
+            fallbackDark = MaterialTheme.colorScheme.contrastLightColor(),
+            fallbackLight = MaterialTheme.colorScheme.contrastDarkColor(),
+        )
 
     val border =
         if (isSelected) {
