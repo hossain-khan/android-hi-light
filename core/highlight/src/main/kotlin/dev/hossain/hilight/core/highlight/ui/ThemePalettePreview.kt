@@ -28,16 +28,21 @@ import dev.hossain.hilight.core.designsystem.theme.ThemePreviews
 const val THEME_COLOR_DOT_TEST_TAG = "theme_color_dot"
 
 /**
+ * Returns true if this color represents a dark surface (luminance below 0.5).
+ */
+fun Color.isDarkSurface(): Boolean = luminance() < 0.5f
+
+/**
  * Resolves a light color token from [ColorScheme] guaranteed to contrast against dark backgrounds
  * regardless of whether the active app theme is light or dark.
  */
-fun ColorScheme.contrastLightColor(): Color = if (surface.luminance() < 0.5f) onSurface else inverseOnSurface
+fun ColorScheme.contrastLightColor(): Color = if (surface.isDarkSurface()) onSurface else inverseOnSurface
 
 /**
  * Resolves a dark color token from [ColorScheme] guaranteed to contrast against light backgrounds
  * regardless of whether the active app theme is light or dark.
  */
-fun ColorScheme.contrastDarkColor(): Color = if (surface.luminance() < 0.5f) inverseOnSurface else onSurface
+fun ColorScheme.contrastDarkColor(): Color = if (surface.isDarkSurface()) inverseOnSurface else onSurface
 
 /**
  * Resolves a high-contrast pill container background and border for arbitrary syntax theme backgrounds.
@@ -51,7 +56,7 @@ fun resolveThemePillContrast(
     scrimColor: Color = Color.Black,
     lightBorderColor: Color = Color.White,
 ): Pair<Color, Color> {
-    val isDark = containerBg.luminance() < 0.5f
+    val isDark = containerBg.isDarkSurface()
     val bg = if (isDark) scrimColor.copy(alpha = 0.35f) else scrimColor.copy(alpha = 0.06f)
     val border = if (isDark) lightBorderColor.copy(alpha = 0.15f) else scrimColor.copy(alpha = 0.12f)
     return bg to border
@@ -66,7 +71,7 @@ fun resolveThemeTextColor(
     fallbackDark: Color = Color.White,
     fallbackLight: Color = Color.Black,
 ): Color {
-    val isDark = containerBg.luminance() < 0.5f
+    val isDark = containerBg.isDarkSurface()
     return theme.defaultTextColor.takeIf { it != Color.Unspecified }
         ?: if (isDark) fallbackDark.copy(alpha = 0.9f) else fallbackLight.copy(alpha = 0.85f)
 }

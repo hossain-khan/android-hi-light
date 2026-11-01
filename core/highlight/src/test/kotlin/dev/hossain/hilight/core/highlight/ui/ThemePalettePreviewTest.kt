@@ -18,6 +18,7 @@ import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.google.common.truth.Truth.assertThat
 import dev.hossain.highlight.engine.HighlightTheme
+import dev.hossain.highlight.engine.HljsSelectors
 import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
 import dev.hossain.hilight.core.highlight.theme.HiLightThemeRegistry
 import org.junit.Rule
@@ -55,9 +56,25 @@ class ThemePalettePreviewTest {
                 }
             }
         }
-        // 8 bundled themes, each rendering up to 4 color dots
-        val totalDots = composeTestRule.onAllNodesWithTag(THEME_COLOR_DOT_TEST_TAG).fetchSemanticsNodes().size
-        assertThat(totalDots).isAtLeast(8 * 3)
+        val expectedTotalDots =
+            HiLightThemeRegistry.themes.sumOf { descriptor ->
+                val theme = descriptor.theme
+                1 +
+                    listOfNotNull(
+                        theme.colorMap[HljsSelectors.KEYWORD],
+                        theme.colorMap[HljsSelectors.STRING],
+                        theme.colorMap[HljsSelectors.COMMENT],
+                    ).count { it.color != Color.Unspecified }
+            }
+        composeTestRule.onAllNodesWithTag(THEME_COLOR_DOT_TEST_TAG).assertCountEquals(expectedTotalDots)
+    }
+
+    @Test
+    fun isDarkSurface_returnsTrueForLuminanceBelowHalf() {
+        assertThat(Color.Black.isDarkSurface()).isTrue()
+        assertThat(Color(0xFF1D1F21).isDarkSurface()).isTrue()
+        assertThat(Color.White.isDarkSurface()).isFalse()
+        assertThat(Color(0xFFFFFFFF).isDarkSurface()).isFalse()
     }
 
     @Test
