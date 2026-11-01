@@ -4,8 +4,10 @@ import android.app.Activity
 import android.app.Application
 import android.content.Intent
 import android.os.Build
+import android.util.Log
 import androidx.annotation.Keep
 import androidx.annotation.RequiresApi
+import androidx.annotation.VisibleForTesting
 import androidx.core.app.AppComponentFactory
 import dev.hossain.hilight.HilightApp
 import kotlin.reflect.KClass
@@ -82,14 +84,31 @@ class ComposeAppComponentFactory : AppComponentFactory() {
         classLoader: ClassLoader,
         className: String,
         intent: Intent?,
-    ): Activity =
-        getInstance(classLoader, className, activityProviders)
-            ?: super.instantiateActivityCompat(classLoader, className, intent)
+    ): Activity {
+        val activity = getInstance(classLoader, className, activityProviders)
+        if (activity != null) return activity
+
+        if (activityProviders.isEmpty()) {
+            Log.d(
+                TAG,
+                "activityProviders is empty; falling back to default instantiation for $className.",
+            )
+        } else {
+            Log.d(
+                TAG,
+                "Activity $className not found in Metro activityProviders; falling back to default instantiation.",
+            )
+        }
+        return super.instantiateActivityCompat(classLoader, className, intent)
+    }
 
     /**
-     * Called by the Android system to instantiate the Application class. This method
-     * initializes the Metro dependency graph and retrieves the map of activity providers,
-     * which are used later for activity injection.
+     * Called by the Android system to instantiate the Application class. When the instantiated
+     * application is [HilightApp], this method initializes the Metro dependency graph and
+     * retrieves the map of activity providers for activity injection.
+     *
+     * In scenarios such as restricted backup mode (full backup or restore), Android instantiates
+     * the base [Application] class instead, leaving [activityProviders] defaulted to an empty map.
      *
      * @param classLoader The ClassLoader used to load the Application class.
      * @param className The fully qualified name of the Application class.
@@ -100,8 +119,17 @@ class ComposeAppComponentFactory : AppComponentFactory() {
         className: String,
     ): Application {
         val app = super.instantiateApplicationCompat(classLoader, className)
-        // Retrieve the Metro app graph and the activity providers from it
-        activityProviders = (app as HilightApp).appGraph().activityProviders
+        // Android creates a plain Application when it starts the app for restricted backup mode
+        // (full backup or restore). Safely extract activity providers only when the instantiated app is HilightApp.
+        if (app is HilightApp) {
+            activityProviders = app.appGraph().activityProviders
+        } else {
+            activityProviders = emptyMap()
+            Log.w(
+                TAG,
+                "Instantiated ${app.javaClass.name} instead of HilightApp; activity providers are unavailable.",
+            )
+        }
         return app
     }
 
@@ -110,9 +138,21 @@ class ComposeAppComponentFactory : AppComponentFactory() {
      * map of activity classes to their corresponding providers. It's used to inject activities
      * upon instantiation.
      *
-     * This map is initialized when the application is created via the Metro dependency graph.
+     * Defaults to an empty map when the application is not [HilightApp] (e.g. during restricted
+     * backup mode) and is populated via the Metro dependency graph during normal [HilightApp] startup.
      */
     companion object {
-        private lateinit var activityProviders: Map<KClass<out Activity>, () -> Activity>
+        private const val TAG = "ComposeAppComponentFactory"
+
+        internal var activityProviders: Map<KClass<out Activity>, () -> Activity> = emptyMap()
+            private set
+
+        /**
+         * Test-only helper to override [activityProviders] in unit tests.
+         */
+        @VisibleForTesting
+        internal fun setActivityProvidersForTesting(providers: Map<KClass<out Activity>, () -> Activity>) {
+            activityProviders = providers
+        }
     }
 }
