@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Visual Syntax Theme Selector with Color Dots**:
+  - Redesigned the syntax theme picker in Settings (`SettingsUi`) into custom horizontal theme cards featuring the theme's background color and an embedded `ThemePalettePreview` pill displaying 4 circular syntax highlight color indicators (default text, keyword, string, and comment colors).
+  - Added theme descriptions to `HiLightThemeSet` explaining each paired palette (Tomorrow, GitHub, Atom One, Dracula), dynamically displayed beneath the selector for the active theme.
+  - Added reusable `ThemePalettePreview` and `ThemeColorDot` composables to `:core:highlight:ui` with full dark and light mode previews and unit tests.
+
 ### Fixed
 - **App Startup ClassCastException in ComposeAppComponentFactory**:
   - Safely verified `Application` instance type using `if (app is HilightApp)` in `ComposeAppComponentFactory.instantiateApplicationCompat`, preventing `ClassCastException` when Android instantiates the default `android.app.Application` during restricted backup mode (full backup or restore).
