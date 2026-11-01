@@ -9,8 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - **App Startup ClassCastException in ComposeAppComponentFactory**:
-  - Safely cast `Application` instance to `HilightApp` using `as?` in `ComposeAppComponentFactory.instantiateApplicationCompat`, preventing `ClassCastException` when Android instantiates the default `android.app.Application` during restricted backup mode or restore.
-  - Initialized `activityProviders` to an empty map fallback instead of `lateinit` to guarantee safe fallback when system components run without the custom application subclass.
+  - Safely verified `Application` instance type using `if (app is HilightApp)` in `ComposeAppComponentFactory.instantiateApplicationCompat`, preventing `ClassCastException` when Android instantiates the default `android.app.Application` during restricted backup mode (full backup or restore).
+  - Defaulted `activityProviders` to an empty map with warning logging when `HilightApp` is not instantiated, preventing uninitialized property access while leaving Activity dependency injection safely scoped to `HilightApp` processes.
 
 ## [0.23.2] - 2026-10-24
 
