@@ -1,0 +1,5 @@
+Snippet v0.24.0:
+
+• Visual Theme Selector: Redesigned syntax theme picker in Settings with custom theme preview cards and color dot indicators for quick visual selection
+• Theme Contrast: Enhanced high-contrast translucent scrims ensuring crisp readability across all light and dark syntax themes
+• Stability: Resolved a startup crash during system backup and restore operations

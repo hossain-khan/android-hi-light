@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.24.0] - 2026-11-01
+
 ### Added
 - **Visual Syntax Theme Selector with Color Dots**:
   - Redesigned the syntax theme picker in Settings (`SettingsUi`) into custom horizontal theme cards featuring the theme's background color and an embedded `ThemePalettePreview` pill displaying 4 circular syntax highlight color indicators (default text, keyword, string, and comment colors).
