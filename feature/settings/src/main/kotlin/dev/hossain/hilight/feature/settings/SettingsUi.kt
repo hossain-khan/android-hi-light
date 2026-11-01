@@ -3,7 +3,6 @@ package dev.hossain.hilight.feature.settings
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,6 +18,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -69,9 +70,6 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -89,6 +87,7 @@ import dev.hossain.hilight.core.highlight.theme.HiLightThemeRegistry
 import dev.hossain.hilight.core.highlight.theme.HiLightThemeSet
 import dev.hossain.hilight.core.highlight.ui.CodeBlock
 import dev.hossain.hilight.core.highlight.ui.ThemePalettePreview
+import dev.hossain.hilight.core.highlight.ui.resolveThemeTextColor
 import dev.hossain.hilight.core.model.AiModelInfo
 import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.model.ChatProvider
@@ -201,13 +200,7 @@ private fun AppearanceSection(
     prebuiltHighlightSeam: AnnotatedString?,
     modifier: Modifier = Modifier,
 ) {
-    val isSystemDark = isSystemInDarkTheme()
-    val isDark =
-        when (settings.themeMode) {
-            ThemeMode.LIGHT -> false
-            ThemeMode.DARK -> true
-            ThemeMode.SYSTEM -> isSystemDark
-        }
+    val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -353,6 +346,7 @@ private fun AppearanceSection(
                     modifier =
                         Modifier
                             .fillMaxWidth()
+                            .selectableGroup()
                             .horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
@@ -887,18 +881,15 @@ private fun ThemePaletteCard(
 ) {
     val activeThemeId = if (isDark) themeSet.darkThemeId else themeSet.lightThemeId
     val highlightTheme =
-        remember(activeThemeId, isDark) {
+        remember(activeThemeId) {
             HiLightThemeRegistry.resolveOrDefault(activeThemeId, isDark)
         }
 
     val containerBg =
         highlightTheme.backgroundColor.takeIf { it != Color.Unspecified }
             ?: MaterialTheme.colorScheme.surfaceContainerHigh
-    val isDarkBg = containerBg.luminance() < 0.5f
 
-    val unselectedTextColor =
-        highlightTheme.defaultTextColor.takeIf { it != Color.Unspecified }
-            ?: if (isDarkBg) Color.White.copy(alpha = 0.9f) else Color.Black.copy(alpha = 0.85f)
+    val unselectedTextColor = resolveThemeTextColor(highlightTheme, containerBg)
 
     val border =
         if (isSelected) {
@@ -908,17 +899,17 @@ private fun ThemePaletteCard(
         }
 
     Surface(
-        onClick = onClick,
-        shape = RoundedCornerShape(12.dp),
+        shape = MaterialTheme.shapes.medium,
         color = containerBg,
         border = border,
         modifier =
             modifier
                 .width(112.dp)
-                .semantics {
-                    role = Role.RadioButton
-                    selected = isSelected
-                },
+                .selectable(
+                    selected = isSelected,
+                    role = Role.RadioButton,
+                    onClick = onClick,
+                ),
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 12.dp),

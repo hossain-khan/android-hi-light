@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -17,12 +16,41 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.hossain.highlight.engine.HighlightTheme
 import dev.hossain.highlight.engine.HljsSelectors
 import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
 import dev.hossain.hilight.core.designsystem.theme.ThemePreviews
+
+const val THEME_COLOR_DOT_TEST_TAG = "theme_color_dot"
+
+/**
+ * Resolves a high-contrast pill container background and border for arbitrary syntax theme backgrounds.
+ *
+ * Syntax themes define arbitrary author-selected background colors (e.g. `#1d1f21` for Tomorrow Night,
+ * `#ffffff` for GitHub Light, `#282a36` for Dracula) rather than MaterialTheme tokens. To guarantee
+ * legible contrast on any arbitrary background, a calibrated translucent black or white scrim is applied.
+ */
+fun resolveThemePillContrast(containerBg: Color): Pair<Color, Color> {
+    val isDark = containerBg.luminance() < 0.5f
+    val bg = if (isDark) Color.Black.copy(alpha = 0.35f) else Color.Black.copy(alpha = 0.06f)
+    val border = if (isDark) Color.White.copy(alpha = 0.15f) else Color.Black.copy(alpha = 0.12f)
+    return bg to border
+}
+
+/**
+ * Resolves an unselected label text color that is legible against arbitrary syntax theme backgrounds.
+ */
+fun resolveThemeTextColor(
+    theme: HighlightTheme,
+    containerBg: Color,
+): Color {
+    val isDark = containerBg.luminance() < 0.5f
+    return theme.defaultTextColor.takeIf { it != Color.Unspecified }
+        ?: if (isDark) Color.White.copy(alpha = 0.9f) else Color.Black.copy(alpha = 0.85f)
+}
 
 /**
  * Compact pill displaying circular syntax highlight color indicators for a given [HighlightTheme].
@@ -49,24 +77,11 @@ fun ThemePalettePreview(
             ?: theme.backgroundColor.takeIf { it != Color.Unspecified }
             ?: MaterialTheme.colorScheme.surfaceContainerHighest
 
-    val isDarkBg = resolvedBg.luminance() < 0.5f
-
-    // Pill background and border provide subtle contrast against the parent container
-    val pillBg =
-        if (isDarkBg) {
-            Color.Black.copy(alpha = 0.35f)
-        } else {
-            Color.Black.copy(alpha = 0.06f)
-        }
-    val pillBorder =
-        if (isDarkBg) {
-            Color.White.copy(alpha = 0.15f)
-        } else {
-            Color.Black.copy(alpha = 0.12f)
-        }
+    val (pillBg, pillBorder) = resolveThemePillContrast(resolvedBg)
+    val textColor = resolveThemeTextColor(theme, resolvedBg)
 
     Surface(
-        shape = RoundedCornerShape(12.dp),
+        shape = MaterialTheme.shapes.medium,
         color = pillBg,
         border = BorderStroke(1.dp, pillBorder),
         modifier = modifier,
@@ -77,9 +92,7 @@ fun ThemePalettePreview(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             ThemeColorDot(
-                color =
-                    theme.defaultTextColor.takeIf { it != Color.Unspecified }
-                        ?: (if (isDarkBg) Color.White else Color.Black),
+                color = textColor,
                 size = dotSize,
             )
             keywordColor?.let { ThemeColorDot(color = it, size = dotSize) }
@@ -101,6 +114,7 @@ fun ThemeColorDot(
     Box(
         modifier =
             modifier
+                .testTag(THEME_COLOR_DOT_TEST_TAG)
                 .size(size)
                 .clip(CircleShape)
                 .background(color),
