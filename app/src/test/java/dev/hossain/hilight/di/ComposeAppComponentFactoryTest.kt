@@ -3,6 +3,7 @@ package dev.hossain.hilight.di
 import android.app.Activity
 import android.app.Application
 import dev.hossain.hilight.HilightApp
+import dev.hossain.hilight.MainActivity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertSame
@@ -26,7 +27,7 @@ class ComposeAppComponentFactoryTest {
 
     @Before
     fun setUp() {
-        ComposeAppComponentFactory.activityProviders = emptyMap()
+        ComposeAppComponentFactory.setActivityProvidersForTesting(emptyMap())
     }
 
     @Test
@@ -50,8 +51,8 @@ class ComposeAppComponentFactoryTest {
         assertNotNull(app)
         assertTrue(app is HilightApp)
         assertTrue(
-            "activityProviders should be populated when HilightApp is instantiated",
-            ComposeAppComponentFactory.activityProviders.isNotEmpty(),
+            "activityProviders should contain MainActivity when HilightApp is instantiated",
+            ComposeAppComponentFactory.activityProviders.containsKey(MainActivity::class),
         )
     }
 
@@ -73,8 +74,9 @@ class ComposeAppComponentFactoryTest {
     fun instantiateActivityCompat_whenProviderAvailable_returnsInstanceFromProvider() {
         val classLoader = javaClass.classLoader!!
         val injectedInstance = DummyTestActivity()
-        ComposeAppComponentFactory.activityProviders =
-            mapOf(DummyTestActivity::class to { injectedInstance })
+        ComposeAppComponentFactory.setActivityProvidersForTesting(
+            mapOf(DummyTestActivity::class to { injectedInstance }),
+        )
 
         val activity =
             factory.instantiateActivityCompat(

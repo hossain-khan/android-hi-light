@@ -89,9 +89,14 @@ class ComposeAppComponentFactory : AppComponentFactory() {
         if (activity != null) return activity
 
         if (activityProviders.isEmpty()) {
-            Log.w(
+            Log.d(
                 TAG,
                 "instantiateActivityCompat called for $className but activityProviders is empty (app is not HilightApp).",
+            )
+        } else {
+            Log.d(
+                TAG,
+                "Activity $className not found in Metro activityProviders; falling back to default instantiation.",
             )
         }
         return super.instantiateActivityCompat(classLoader, className, intent)
@@ -119,6 +124,7 @@ class ComposeAppComponentFactory : AppComponentFactory() {
         if (app is HilightApp) {
             activityProviders = app.appGraph().activityProviders
         } else {
+            activityProviders = emptyMap()
             Log.w(
                 TAG,
                 "Instantiated ${app.javaClass.name} instead of HilightApp; activity providers are unavailable.",
@@ -140,5 +146,11 @@ class ComposeAppComponentFactory : AppComponentFactory() {
 
         @VisibleForTesting
         internal var activityProviders: Map<KClass<out Activity>, () -> Activity> = emptyMap()
+            private set
+
+        @VisibleForTesting
+        internal fun setActivityProvidersForTesting(providers: Map<KClass<out Activity>, () -> Activity>) {
+            activityProviders = providers
+        }
     }
 }
