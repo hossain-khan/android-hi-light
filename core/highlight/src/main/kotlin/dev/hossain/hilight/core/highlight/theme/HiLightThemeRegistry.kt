@@ -17,7 +17,6 @@ data class HiLightThemeSet(
     val displayName: String,
     val lightThemeId: String,
     val darkThemeId: String,
-    val description: String = "",
 )
 
 /**
@@ -59,28 +58,24 @@ object HiLightThemeRegistry {
                 displayName = "Tomorrow",
                 lightThemeId = "tomorrow",
                 darkThemeId = "tomorrow-night",
-                description = "Balanced pastel syntax palette with comfortable contrast.",
             ),
             HiLightThemeSet(
                 id = "github",
                 displayName = "GitHub",
                 lightThemeId = "github",
                 darkThemeId = "github-dark",
-                description = "Crisp, familiar syntax palette matching GitHub's web interface.",
             ),
             HiLightThemeSet(
                 id = "atom-one",
                 displayName = "Atom One",
                 lightThemeId = "atom-one-light",
                 darkThemeId = "atom-one-dark",
-                description = "Vibrant syntax colors inspired by the iconic Atom editor.",
             ),
             HiLightThemeSet(
                 id = "dracula",
                 displayName = "Dracula",
                 lightThemeId = "alucard",
                 darkThemeId = "dracula",
-                description = "High-contrast dark palette with distinctive purple and pink accents.",
             ),
         )
 

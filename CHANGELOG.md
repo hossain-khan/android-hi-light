@@ -10,7 +10,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - **Visual Syntax Theme Selector with Color Dots**:
   - Redesigned the syntax theme picker in Settings (`SettingsUi`) into custom horizontal theme cards featuring the theme's background color and an embedded `ThemePalettePreview` pill displaying 4 circular syntax highlight color indicators (default text, keyword, string, and comment colors).
-  - Added theme descriptions to `HiLightThemeSet` explaining each paired palette (Tomorrow, GitHub, Atom One, Dracula), dynamically displayed beneath the selector for the active theme.
   - Added reusable `ThemePalettePreview` and `ThemeColorDot` composables to `:core:highlight:ui` with full dark and light mode previews and unit tests.
 
 ### Fixed

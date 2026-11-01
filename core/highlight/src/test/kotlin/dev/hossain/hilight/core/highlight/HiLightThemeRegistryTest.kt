@@ -99,7 +99,6 @@ class HiLightThemeRegistryTest {
             assertThat(HiLightThemeRegistry.resolve(set.darkThemeId)).isNotNull()
             assertThat(HiLightThemeRegistry.findDescriptor(set.lightThemeId)?.isDark).isFalse()
             assertThat(HiLightThemeRegistry.findDescriptor(set.darkThemeId)?.isDark).isTrue()
-            assertThat(set.description).isNotEmpty()
         }
     }
 
