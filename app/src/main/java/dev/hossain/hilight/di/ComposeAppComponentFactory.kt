@@ -100,8 +100,11 @@ class ComposeAppComponentFactory : AppComponentFactory() {
         className: String,
     ): Application {
         val app = super.instantiateApplicationCompat(classLoader, className)
-        // Retrieve the Metro app graph and the activity providers from it
-        activityProviders = (app as HilightApp).appGraph().activityProviders
+        // Android creates a plain Application when it starts the app for a full backup or restore.
+        // Safely extract activity providers only when the instantiated app is HilightApp.
+        (app as? HilightApp)?.let {
+            activityProviders = it.appGraph().activityProviders
+        }
         return app
     }
 
@@ -113,6 +116,6 @@ class ComposeAppComponentFactory : AppComponentFactory() {
      * This map is initialized when the application is created via the Metro dependency graph.
      */
     companion object {
-        private lateinit var activityProviders: Map<KClass<out Activity>, () -> Activity>
+        private var activityProviders: Map<KClass<out Activity>, () -> Activity> = emptyMap()
     }
 }
