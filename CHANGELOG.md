@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Dependency Upgrades**:
+  - Upgraded Android Gradle Plugin from 9.4.1 to 9.5.0.
+  - Upgraded Gradle wrapper from 9.7.1 to 9.8.2.
+  - Upgraded Metro DI from 1.4.5 to 1.5.1 (incremental compilation fixes and hidden-dependency checks).
+  - Upgraded KSP from 2.3.12 to 2.3.13.
+
 ## [0.24.0] - 2026-11-01
 
 ### Added
