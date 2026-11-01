@@ -91,7 +91,7 @@ class ComposeAppComponentFactory : AppComponentFactory() {
         if (activityProviders.isEmpty()) {
             Log.d(
                 TAG,
-                "instantiateActivityCompat called for $className but activityProviders is empty (app is not HilightApp).",
+                "activityProviders is empty; falling back to default instantiation for $className.",
             )
         } else {
             Log.d(
@@ -144,10 +144,12 @@ class ComposeAppComponentFactory : AppComponentFactory() {
     companion object {
         private const val TAG = "ComposeAppComponentFactory"
 
-        @VisibleForTesting
         internal var activityProviders: Map<KClass<out Activity>, () -> Activity> = emptyMap()
             private set
 
+        /**
+         * Test-only helper to override [activityProviders] in unit tests.
+         */
         @VisibleForTesting
         internal fun setActivityProvidersForTesting(providers: Map<KClass<out Activity>, () -> Activity>) {
             activityProviders = providers

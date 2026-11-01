@@ -43,6 +43,10 @@ class ComposeAppComponentFactoryTest {
         )
     }
 
+    /**
+     * Verifies that initializing [HilightApp] triggers real Metro graph creation and correctly
+     * populates activity providers including [MainActivity].
+     */
     @Test
     fun instantiateApplicationCompat_withHilightApp_succeedsAndPopulatesActivityProviders() {
         val classLoader = javaClass.classLoader!!
@@ -54,6 +58,26 @@ class ComposeAppComponentFactoryTest {
             "activityProviders should contain MainActivity when HilightApp is instantiated",
             ComposeAppComponentFactory.activityProviders.containsKey(MainActivity::class),
         )
+    }
+
+    @Test
+    fun instantiateActivityCompat_whenClassAbsentFromNonEmptyProviders_delegatesToSuper() {
+        val classLoader = javaClass.classLoader!!
+
+        class AnotherActivity : Activity()
+        ComposeAppComponentFactory.setActivityProvidersForTesting(
+            mapOf(AnotherActivity::class to { AnotherActivity() }),
+        )
+
+        val activity =
+            factory.instantiateActivityCompat(
+                classLoader,
+                DummyTestActivity::class.java.name,
+                null,
+            )
+
+        assertNotNull(activity)
+        assertTrue(activity is DummyTestActivity)
     }
 
     @Test
