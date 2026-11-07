@@ -131,7 +131,7 @@ class SnippetEditorPresenter(
             eventSink = { event ->
                 when (event) {
                     is SnippetEditorEvent.RunCode -> {
-                        if (code.isNotBlank() && isPlaygroundSupported) {
+                        if (code.isNotBlank() && isPlaygroundSupported && !isExecutingCode) {
                             showOutputSheet = true
                             isExecutingCode = true
                             executionResult = null

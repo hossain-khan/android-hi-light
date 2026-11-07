@@ -82,7 +82,7 @@ class SnippetDetailPresenter(
                     is SnippetDetailEvent.RunCode -> {
                         val currentSnippet = snippet
                         val lang = effectiveLanguage
-                        if (currentSnippet != null && lang != null) {
+                        if (currentSnippet != null && lang != null && !isExecutingCode) {
                             showOutputSheet = true
                             isExecutingCode = true
                             executionResult = null

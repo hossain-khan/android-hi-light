@@ -14,6 +14,7 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import retrofit2.HttpException
@@ -57,34 +58,34 @@ class PlaygroundRepositoryImpl(
         bypassCache: Boolean,
     ): PlaygroundExecutionResult =
         withContext(Dispatchers.IO) {
-            val targetLang =
-                PlaygroundLanguage.fromLanguage(language)
-                    ?: return@withContext PlaygroundExecutionResult.NetworkError("Language '$language' is not supported.")
-
-            if (code.isBlank()) {
-                return@withContext PlaygroundExecutionResult.NetworkError("Code cannot be empty.")
-            }
-
-            if (!networkOnlineChecker()) {
-                return@withContext PlaygroundExecutionResult.NetworkError("Internet connection required to run code.")
-            }
-
-            val authToken = getAuthToken()
-            val authHeader = if (!authToken.isNullOrBlank()) "Bearer $authToken" else null
-
-            val edition = if (targetLang == PlaygroundLanguage.RUST) "2021" else null
-            val cacheBypassHeader = if (bypassCache) "true" else null
-
-            val request =
-                PlaygroundExecuteRequest(
-                    language = targetLang.identifier,
-                    code = code,
-                    edition = edition,
-                    bypassCache = bypassCache,
-                    autoWrapMain = targetLang == PlaygroundLanguage.KOTLIN,
-                )
-
             try {
+                val targetLang =
+                    PlaygroundLanguage.fromLanguage(language)
+                        ?: return@withContext PlaygroundExecutionResult.NetworkError("Language '$language' is not supported.")
+
+                if (code.isBlank()) {
+                    return@withContext PlaygroundExecutionResult.NetworkError("Code cannot be empty.")
+                }
+
+                if (!networkOnlineChecker()) {
+                    return@withContext PlaygroundExecutionResult.NetworkError("Internet connection required to run code.")
+                }
+
+                val authToken = getAuthToken()
+                val authHeader = if (!authToken.isNullOrBlank()) "Bearer $authToken" else null
+
+                val edition = if (targetLang == PlaygroundLanguage.RUST) "2021" else null
+                val cacheBypassHeader = if (bypassCache) "true" else null
+
+                val request =
+                    PlaygroundExecuteRequest(
+                        language = targetLang.identifier,
+                        code = code,
+                        edition = edition,
+                        bypassCache = bypassCache,
+                        autoWrapMain = targetLang == PlaygroundLanguage.KOTLIN,
+                    )
+
                 val response =
                     api.execute(
                         request = request,
@@ -149,6 +150,8 @@ class PlaygroundRepositoryImpl(
                 PlaygroundExecutionResult.NetworkError(message)
             } catch (_: IOException) {
                 PlaygroundExecutionResult.NetworkError("Network error: Unable to reach the playground server.")
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 PlaygroundExecutionResult.NetworkError(e.message ?: "An unexpected error occurred.")
             }
@@ -156,9 +159,14 @@ class PlaygroundRepositoryImpl(
 
     private fun checkSystemNetworkOnline(): Boolean {
         val cm = application.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return true
-        val network = cm.activeNetwork ?: return false
-        val caps = cm.getNetworkCapabilities(network) ?: return false
-        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
-            caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+        return try {
+            val network = cm.activeNetwork ?: return false
+            val caps = cm.getNetworkCapabilities(network) ?: return false
+            caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+                caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+        } catch (_: SecurityException) {
+            // ACCESS_NETWORK_STATE is not declared (INTERNET-only policy); fail open and let Retrofit surface errors.
+            true
+        }
     }
 }

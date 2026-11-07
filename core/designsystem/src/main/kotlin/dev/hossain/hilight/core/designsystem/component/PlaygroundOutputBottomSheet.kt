@@ -42,11 +42,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.hossain.hilight.core.designsystem.R
@@ -131,7 +133,7 @@ fun PlaygroundOutputContent(
                 )
 
                 Surface(
-                    shape = RoundedCornerShape(6.dp),
+                    shape = MaterialTheme.shapes.small,
                     color = MaterialTheme.colorScheme.secondaryContainer,
                 ) {
                     Text(
@@ -145,7 +147,7 @@ fun PlaygroundOutputContent(
 
                 if (result is PlaygroundExecutionResult.Success && result.isCached) {
                     Surface(
-                        shape = RoundedCornerShape(6.dp),
+                        shape = MaterialTheme.shapes.small,
                         color = MaterialTheme.colorScheme.tertiaryContainer,
                     ) {
                         Text(
@@ -234,35 +236,14 @@ fun PlaygroundOutputContent(
 
                     Spacer(modifier = Modifier.height(8.dp))
 
-                    // Terminal Console Box
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp, max = 260.dp),
-                    ) {
-                        val verticalScroll = rememberScrollState()
-                        val horizontalScroll = rememberScrollState()
-
-                        SelectionContainer {
-                            Box(
-                                modifier =
-                                    Modifier
-                                        .fillMaxWidth()
-                                        .verticalScroll(verticalScroll)
-                                        .horizontalScroll(horizontalScroll)
-                                        .padding(14.dp),
-                            ) {
-                                Text(
-                                    text = result.output,
-                                    fontFamily = FontFamily.Monospace,
-                                    fontSize = 13.sp,
-                                    lineHeight = 18.sp,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                )
-                            }
-                        }
-                    }
+                    TerminalConsole(
+                        text = result.output,
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                        borderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                        textColor = MaterialTheme.colorScheme.onSurface,
+                        fontSize = 13.sp,
+                        lineHeight = 18.sp,
+                    )
                 }
 
                 is PlaygroundExecutionResult.CompilationError -> {
@@ -286,39 +267,19 @@ fun PlaygroundOutputContent(
 
                     Spacer(modifier = Modifier.height(8.dp))
 
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.25f),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.35f)),
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp, max = 260.dp),
-                    ) {
-                        val verticalScroll = rememberScrollState()
-                        val horizontalScroll = rememberScrollState()
-
-                        SelectionContainer {
-                            Box(
-                                modifier =
-                                    Modifier
-                                        .fillMaxWidth()
-                                        .verticalScroll(verticalScroll)
-                                        .horizontalScroll(horizontalScroll)
-                                        .padding(14.dp),
-                            ) {
-                                Text(
-                                    text = result.diagnostic,
-                                    fontFamily = FontFamily.Monospace,
-                                    fontSize = 12.sp,
-                                    lineHeight = 17.sp,
-                                    color = MaterialTheme.colorScheme.onErrorContainer,
-                                )
-                            }
-                        }
-                    }
+                    TerminalConsole(
+                        text = result.diagnostic,
+                        containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.25f),
+                        borderColor = MaterialTheme.colorScheme.error.copy(alpha = 0.35f),
+                        textColor = MaterialTheme.colorScheme.onErrorContainer,
+                        fontSize = 12.sp,
+                        lineHeight = 17.sp,
+                    )
                 }
 
                 is PlaygroundExecutionResult.NetworkError -> {
                     Surface(
-                        shape = RoundedCornerShape(12.dp),
+                        shape = MaterialTheme.shapes.medium,
                         color = MaterialTheme.colorScheme.surfaceContainerLowest,
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
                         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
@@ -392,6 +353,46 @@ fun PlaygroundOutputContent(
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(if (copiedToClipboard) "Copied!" else "Copy Output")
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TerminalConsole(
+    text: String,
+    containerColor: Color,
+    borderColor: Color,
+    textColor: Color,
+    fontSize: TextUnit,
+    lineHeight: TextUnit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = containerColor,
+        border = BorderStroke(1.dp, borderColor),
+        modifier = modifier.fillMaxWidth().heightIn(min = 120.dp, max = 260.dp),
+    ) {
+        val verticalScroll = rememberScrollState()
+        val horizontalScroll = rememberScrollState()
+
+        SelectionContainer {
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(verticalScroll)
+                        .horizontalScroll(horizontalScroll)
+                        .padding(14.dp),
+            ) {
+                Text(
+                    text = text,
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = fontSize,
+                    lineHeight = lineHeight,
+                    color = textColor,
+                )
             }
         }
     }
