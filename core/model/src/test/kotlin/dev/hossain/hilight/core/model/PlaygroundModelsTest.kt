@@ -22,6 +22,9 @@ class PlaygroundModelsTest {
 
         assertThat(PlaygroundLanguage.fromLanguage("typescript")).isEqualTo(PlaygroundLanguage.TYPESCRIPT)
         assertThat(PlaygroundLanguage.fromLanguage("ts")).isEqualTo(PlaygroundLanguage.TYPESCRIPT)
+
+        assertThat(PlaygroundLanguage.fromLanguage("java")).isEqualTo(PlaygroundLanguage.JAVA)
+        assertThat(PlaygroundLanguage.fromLanguage("swift")).isEqualTo(PlaygroundLanguage.SWIFT)
     }
 
     @Test
@@ -29,7 +32,7 @@ class PlaygroundModelsTest {
         assertThat(PlaygroundLanguage.fromLanguage("json")).isNull()
         assertThat(PlaygroundLanguage.fromLanguage("markdown")).isNull()
         assertThat(PlaygroundLanguage.fromLanguage("html")).isNull()
-        assertThat(PlaygroundLanguage.fromLanguage("swift")).isNull()
+        assertThat(PlaygroundLanguage.fromLanguage("c")).isNull()
         assertThat(PlaygroundLanguage.fromLanguage("")).isNull()
         assertThat(PlaygroundLanguage.fromLanguage(null)).isNull()
     }
@@ -38,6 +41,8 @@ class PlaygroundModelsTest {
     fun isSupported_returnsTrueOnlyForSupportedLanguages() {
         assertThat(PlaygroundLanguage.isSupported("kotlin")).isTrue()
         assertThat(PlaygroundLanguage.isSupported("rs")).isTrue()
+        assertThat(PlaygroundLanguage.isSupported("java")).isTrue()
+        assertThat(PlaygroundLanguage.isSupported("swift")).isTrue()
         assertThat(PlaygroundLanguage.isSupported("javascript")).isFalse()
         assertThat(PlaygroundLanguage.isSupported(null)).isFalse()
     }
@@ -52,7 +57,7 @@ class PlaygroundModelsTest {
     @Test
     fun defaultAttributions_containsAllSupportedLanguages() {
         val attributions = PlaygroundAttributions.DEFAULT_ATTRIBUTIONS
-        assertThat(attributions.attributions).hasSize(5)
+        assertThat(attributions.attributions).hasSize(7)
 
         val kotlin = attributions.findForLanguage("kotlin")
         assertThat(kotlin).isNotNull()
@@ -74,6 +79,14 @@ class PlaygroundModelsTest {
         assertThat(ts).isNotNull()
         assertThat(ts?.upstreamService).isEqualTo("Codapi")
 
-        assertThat(attributions.findForLanguage("swift")).isNull()
+        val java = attributions.findForLanguage("java")
+        assertThat(java).isNotNull()
+        assertThat(java?.upstreamService).isEqualTo("Codapi")
+
+        val swift = attributions.findForLanguage("swift")
+        assertThat(swift).isNotNull()
+        assertThat(swift?.upstreamService).isEqualTo("Codapi")
+
+        assertThat(attributions.findForLanguage("ruby")).isNull()
     }
 }

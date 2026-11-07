@@ -371,7 +371,7 @@ class PlaygroundRepositoryTest {
 
             val attributions = repository.getAttributions()
 
-            assertThat(attributions.attributions).hasSize(5)
+            assertThat(attributions.attributions).hasSize(7)
             assertThat(attributions.findForLanguage("rust")?.upstreamService).isEqualTo("Rust Playground")
         }
 
@@ -383,7 +383,7 @@ class PlaygroundRepositoryTest {
 
             val attributions = repository.getAttributions()
 
-            assertThat(attributions.attributions).hasSize(5)
+            assertThat(attributions.attributions).hasSize(7)
             assertThat(attributions.findForLanguage("kotlin")).isNotNull()
         }
 

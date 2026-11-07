@@ -936,7 +936,7 @@ private fun PlaygroundNavigationCard(
                 ) {
                     val isEnabled = playgroundSettings.isEnabled
                     val title = "Code Execution (Playground)"
-                    val subtitle = "Run Kotlin, Rust, Go, Python, and TypeScript snippets remotely"
+                    val subtitle = "Run Kotlin, Rust, Go, Python, TypeScript, Java, and Swift snippets remotely"
                     val badgeText = if (isEnabled) "ENABLED" else "DISABLED"
                     val badgeContainerColor =
                         if (isEnabled) {

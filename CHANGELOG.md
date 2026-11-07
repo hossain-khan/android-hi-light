@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Java and Swift Playground Execution & Static Fallback Attributions**:
+  - Added built-in runner support and static bundled fallback attributions for Java and Swift powered by Codapi.
+  - Updated Playground disclaimer and settings guidance to list Java and Swift among supported execution languages.
 - **Dynamic Language Discovery & Privacy Caching ([#115](https://github.com/hossain-khan/android-hi-light/issues/115))**:
   - Automatically discover new language runners and aliases deployed on Edge Playground via `/api/v1/attributions` without requiring app updates.
   - Dynamically enable Run action and display upstream attributions for newly supported languages.

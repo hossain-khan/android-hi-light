@@ -155,7 +155,9 @@ private fun PlaygroundEnableCard(
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
-                    text = "Execute snippets in Kotlin, Rust, Go, Python, and TypeScript using remote community compiler runners.",
+                    text =
+                        "Execute snippets in Kotlin, Rust, Go, Python, TypeScript, Java, and Swift " +
+                            "using remote community compiler runners.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

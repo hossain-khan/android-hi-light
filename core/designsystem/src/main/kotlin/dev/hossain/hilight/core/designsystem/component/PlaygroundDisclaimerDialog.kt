@@ -66,7 +66,7 @@ fun PlaygroundDisclaimerDialog(
             ) {
                 Text(
                     text =
-                        "Run snippets in Kotlin, Rust, Go, Python, and TypeScript directly " +
+                        "Run snippets in Kotlin, Rust, Go, Python, TypeScript, Java, and Swift directly " +
                             "within Snippet using community compiler runners.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
