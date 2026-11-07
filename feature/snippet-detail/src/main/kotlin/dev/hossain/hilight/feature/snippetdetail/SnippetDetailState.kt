@@ -46,8 +46,4 @@ sealed interface SnippetDetailEvent : CircuitUiEvent {
     data object ExportToGist : SnippetDetailEvent
 
     data object NavigateBack : SnippetDetailEvent
-
-    data class LanguageAutoDetected(
-        val language: String,
-    ) : SnippetDetailEvent
 }

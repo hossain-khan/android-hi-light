@@ -220,39 +220,6 @@ class SnippetDetailPresenterTest {
         }
 
     @Test
-    fun presenter_handles_language_auto_detected() =
-        runTest {
-            val unassignedSnippet =
-                testSnippet.copy(
-                    id = 43L,
-                    language = null,
-                    detectedLanguage = null,
-                )
-            val snippetRepo = FakeSnippetRepository(listOf(unassignedSnippet))
-            val presenter =
-                createPresenter(
-                    screen = SnippetDetailScreen(43L),
-                    snippetRepository = snippetRepo,
-                )
-
-            presenterTestOf({ presenter.present() }) {
-                awaitItem() // loading
-                val loaded = awaitItem()
-                val loadedSnippet = checkNotNull(loaded.snippet)
-                assertNull(loadedSnippet.language)
-                assertNull(loadedSnippet.detectedLanguage)
-
-                loaded.eventSink(SnippetDetailEvent.LanguageAutoDetected("kotlin"))
-                val updated = awaitItem()
-                val updatedSnippet = checkNotNull(updated.snippet)
-                assertEquals("kotlin", updatedSnippet.detectedLanguage)
-
-                val stored = checkNotNull(snippetRepo.getSnippetSync(43L))
-                assertEquals("kotlin", stored.detectedLanguage)
-            }
-        }
-
-    @Test
     fun presenter_executes_code_and_updates_output_state() =
         runTest {
             val playgroundRepo = FakePlaygroundRepository()
