@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Showcase Composable API Recipes Synchronization**:
+  - Synchronized public composable recipes and parameter references in `:feature:showcase` (`ComposableApiRecipe`) with the latest `compose-highlight` library source.
+  - Corrected `SyntaxHighlightedTextEditor` default debounce time from `500 ms` to `150 ms` (`SyntaxHighlightedTextEditorDefaults.DEBOUNCE_MS`).
+  - Added missing key parameters to recipes: `escapeKeyClearsFocus`, `verticalScrollState`, and `contentPadding` for `SyntaxHighlightedTextEditor`; `style` and `placeholder` for `SyntaxHighlightedCode`; and `style` and `onCopyClick` for `StreamingSyntaxHighlightedCode`.
+  - Updated Compose usage sample snippet for `SyntaxHighlightedTextEditor` with standard `contentPadding`.
+
 ### Documentation
 - **Comprehensive Documentation Sync**:
   - Updated `README.md`, `project-resources/docs/FEATURES.md`, and Google Play listing documentation to catalog the Multi-Language Code Playground, execution bottom sheet, privacy onboarding, and upstream runner attributions.
