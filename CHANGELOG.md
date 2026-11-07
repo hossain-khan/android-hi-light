@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Dynamic Language Discovery & Privacy Caching ([#115](https://github.com/hossain-khan/android-hi-light/issues/115))**:
+  - Automatically discover new language runners and aliases deployed on Edge Playground via `/api/v1/attributions` without requiring app updates.
+  - Dynamically enable Run action and display upstream attributions for newly supported languages.
+  - Enforced strict privacy gating: zero network requests are made when Code Execution is turned off in Settings.
+  - Persisted discovered language runner metadata locally in DataStore preferences with bundled static offline fallbacks.
 - **Opt-in Code Execution & FTUE Disclaimer ([#112](https://github.com/hossain-khan/android-hi-light/issues/112))**:
   - Added dedicated Code Execution preferences screen (`PlaygroundSettingsScreen`) with remote execution toggle, disabled by default.
   - Added First-Time User Experience (FTUE) disclaimer dialog (`PlaygroundDisclaimerDialog`) explaining that source code is sent over secure HTTPS to external community compiler runners and not executed locally.

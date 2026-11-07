@@ -70,16 +70,19 @@ class SnippetEditorPresenter(
         val playgroundSettings by playgroundRepository.playgroundSettings.collectAsState(
             initial = PlaygroundSettings.Default,
         )
-        val isPlaygroundSupported = playgroundSettings.isEnabled && playgroundRepository.isLanguageSupported(language)
-
         var attributions by remember { mutableStateOf(PlaygroundAttributions.DEFAULT_ATTRIBUTIONS) }
-        LaunchedEffect(Unit) {
-            val fetched = playgroundRepository.getAttributions()
-            if (fetched != attributions) {
-                attributions = fetched
+        LaunchedEffect(playgroundSettings.isEnabled) {
+            if (playgroundSettings.isEnabled) {
+                val fetched = playgroundRepository.getAttributions()
+                if (fetched != attributions) {
+                    attributions = fetched
+                }
             }
         }
         val matchedAttribution = attributions.findForLanguage(language)
+        val isPlaygroundSupported =
+            playgroundSettings.isEnabled &&
+                (playgroundRepository.isLanguageSupported(language) || matchedAttribution != null)
 
         val screenId = screen.id
         val seedCode = screen.seedCode

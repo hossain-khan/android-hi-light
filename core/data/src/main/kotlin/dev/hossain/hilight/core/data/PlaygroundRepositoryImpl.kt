@@ -12,16 +12,22 @@ import dev.hossain.hilight.core.model.PlaygroundExecutionResult
 import dev.hossain.hilight.core.model.PlaygroundLanguage
 import dev.hossain.hilight.core.model.PlaygroundSettings
 import dev.hossain.hilight.core.network.PlaygroundApi
+import dev.hossain.hilight.core.network.model.PlaygroundAttributionsResponse
 import dev.hossain.hilight.core.network.model.PlaygroundExecuteRequest
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import retrofit2.HttpException
 import java.io.IOException
 import java.net.SocketTimeoutException
@@ -34,10 +40,29 @@ class PlaygroundRepositoryImpl(
     private val application: Application,
     private val credentialStore: SecureCredentialStore,
     private val playgroundSettingsRepository: PlaygroundSettingsRepository,
+    private val json: Json = Json { ignoreUnknownKeys = true },
+    coroutineScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
 ) : PlaygroundRepository {
     internal var networkOnlineChecker: () -> Boolean = { checkSystemNetworkOnline() }
 
     override val playgroundSettings: Flow<PlaygroundSettings> = playgroundSettingsRepository.settings
+
+    private var cachedAttributions: PlaygroundAttributions? = null
+
+    init {
+        coroutineScope.launch {
+            playgroundSettingsRepository.cachedAttributionsJson.collect { persistedJson ->
+                if (!persistedJson.isNullOrBlank()) {
+                    try {
+                        val response = json.decodeFromString<PlaygroundAttributionsResponse>(persistedJson)
+                        cachedAttributions = response.toDomain()
+                    } catch (_: Exception) {
+                        // Corrupted cache - ignore
+                    }
+                }
+            }
+        }
+    }
 
     override suspend fun setPlaygroundEnabled(enabled: Boolean) {
         playgroundSettingsRepository.setEnabled(enabled)
@@ -47,26 +72,53 @@ class PlaygroundRepositoryImpl(
         playgroundSettingsRepository.setDisclaimerAccepted(accepted)
     }
 
-    private var cachedAttributions: PlaygroundAttributions? = null
+    private suspend fun readPersistedAttributions(): PlaygroundAttributions? =
+        try {
+            val persistedJson = playgroundSettingsRepository.cachedAttributionsJson.first()
+            if (!persistedJson.isNullOrBlank()) {
+                val response = json.decodeFromString<PlaygroundAttributionsResponse>(persistedJson)
+                val domain = response.toDomain()
+                cachedAttributions = domain
+                domain
+            } else {
+                null
+            }
+        } catch (_: Exception) {
+            null
+        }
 
     override suspend fun getAttributions(): PlaygroundAttributions =
         withContext(Dispatchers.IO) {
-            cachedAttributions?.let { return@withContext it }
+            val isEnabled = playgroundSettingsRepository.settings.first().isEnabled
+            if (!isEnabled) {
+                // STRICT PRIVACY: zero API calls when code execution is disabled.
+                return@withContext cachedAttributions ?: readPersistedAttributions() ?: PlaygroundAttributions.DEFAULT_ATTRIBUTIONS
+            }
+
             if (!networkOnlineChecker()) {
-                return@withContext PlaygroundAttributions.DEFAULT_ATTRIBUTIONS
+                return@withContext cachedAttributions ?: readPersistedAttributions() ?: PlaygroundAttributions.DEFAULT_ATTRIBUTIONS
             }
             try {
                 val response = api.getAttributions()
                 val domain = response.toDomain()
                 cachedAttributions = domain
+                try {
+                    playgroundSettingsRepository.setCachedAttributionsJson(json.encodeToString(response))
+                } catch (_: Exception) {
+                    // Best effort cache persistence
+                }
                 domain
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
-                PlaygroundAttributions.DEFAULT_ATTRIBUTIONS
+                cachedAttributions ?: readPersistedAttributions() ?: PlaygroundAttributions.DEFAULT_ATTRIBUTIONS
             }
         }
 
-    override fun isLanguageSupported(language: String?): Boolean = PlaygroundLanguage.isSupported(language)
+    override fun isLanguageSupported(language: String?): Boolean {
+        if (language.isNullOrBlank()) return false
+        val current = cachedAttributions ?: PlaygroundAttributions.DEFAULT_ATTRIBUTIONS
+        return current.findForLanguage(language) != null || PlaygroundLanguage.isSupported(language)
+    }
 
     override fun isNetworkOnline(): Boolean = networkOnlineChecker()
 
@@ -96,10 +148,6 @@ class PlaygroundRepositoryImpl(
     ): PlaygroundExecutionResult =
         withContext(Dispatchers.IO) {
             try {
-                val targetLang =
-                    PlaygroundLanguage.fromLanguage(language)
-                        ?: return@withContext PlaygroundExecutionResult.NetworkError("Language '$language' is not supported.")
-
                 val settings = playgroundSettingsRepository.settings.first()
                 if (!settings.isEnabled) {
                     return@withContext PlaygroundExecutionResult.NetworkError("Code execution is currently disabled in Settings.")
@@ -109,6 +157,13 @@ class PlaygroundRepositoryImpl(
                     return@withContext PlaygroundExecutionResult.NetworkError("Code cannot be empty.")
                 }
 
+                val current = cachedAttributions ?: readPersistedAttributions() ?: PlaygroundAttributions.DEFAULT_ATTRIBUTIONS
+                val matchedAttribution = current.findForLanguage(language)
+                val fallbackEnum = PlaygroundLanguage.fromLanguage(language)
+                val resolvedLanguageIdentifier =
+                    matchedAttribution?.language ?: fallbackEnum?.identifier
+                        ?: return@withContext PlaygroundExecutionResult.NetworkError("Language '$language' is not supported.")
+
                 if (!networkOnlineChecker()) {
                     return@withContext PlaygroundExecutionResult.NetworkError("Internet connection required to run code.")
                 }
@@ -116,16 +171,18 @@ class PlaygroundRepositoryImpl(
                 val authToken = getAuthToken()
                 val authHeader = if (!authToken.isNullOrBlank()) "Bearer $authToken" else null
 
-                val edition = if (targetLang == PlaygroundLanguage.RUST) "2021" else null
+                val isRust = resolvedLanguageIdentifier.equals("rust", ignoreCase = true)
+                val isKotlin = resolvedLanguageIdentifier.equals("kotlin", ignoreCase = true)
+                val edition = if (isRust) "2021" else null
                 val cacheBypassHeader = if (bypassCache) "true" else null
 
                 val request =
                     PlaygroundExecuteRequest(
-                        language = targetLang.identifier,
+                        language = resolvedLanguageIdentifier,
                         code = code,
                         edition = edition,
                         bypassCache = bypassCache,
-                        autoWrapMain = targetLang == PlaygroundLanguage.KOTLIN,
+                        autoWrapMain = isKotlin,
                     )
 
                 val response =
