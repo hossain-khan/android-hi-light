@@ -22,6 +22,7 @@ android {
     val defaultToken =
         (project.findProperty("PLAYGROUND_AUTH_TOKEN") as? String)
             ?: localProperties.getProperty("PLAYGROUND_AUTH_TOKEN")
+            ?: System.getenv("PLAYGROUND_AUTH_TOKEN")
             ?: ""
 
     defaultConfig {
