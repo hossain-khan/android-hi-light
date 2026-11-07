@@ -63,6 +63,7 @@ class SnippetEditorPresenter(
         var isExecutingCode by remember { mutableStateOf(false) }
         var executionResult by remember { mutableStateOf<PlaygroundExecutionResult?>(null) }
         var showOutputSheet by remember { mutableStateOf(false) }
+        var snackbarMessage by remember { mutableStateOf<String?>(null) }
 
         val isPlaygroundSupported = playgroundRepository.isLanguageSupported(language)
 
@@ -128,23 +129,32 @@ class SnippetEditorPresenter(
             isExecutingCode = isExecutingCode,
             executionResult = executionResult,
             showOutputSheet = showOutputSheet,
+            snackbarMessage = snackbarMessage,
             eventSink = { event ->
                 when (event) {
                     is SnippetEditorEvent.RunCode -> {
                         if (code.isNotBlank() && isPlaygroundSupported && !isExecutingCode) {
-                            showOutputSheet = true
-                            isExecutingCode = true
-                            executionResult = null
-                            scope.launch {
-                                executionResult =
-                                    playgroundRepository.executeCode(
-                                        code = code,
-                                        language = language,
-                                        bypassCache = event.bypassCache,
-                                    )
-                                isExecutingCode = false
+                            if (!playgroundRepository.isNetworkOnline()) {
+                                snackbarMessage = "Cannot run code while offline. Check your internet connection."
+                            } else {
+                                showOutputSheet = true
+                                isExecutingCode = true
+                                executionResult = null
+                                scope.launch {
+                                    executionResult =
+                                        playgroundRepository.executeCode(
+                                            code = code,
+                                            language = language,
+                                            bypassCache = event.bypassCache,
+                                        )
+                                    isExecutingCode = false
+                                }
                             }
                         }
+                    }
+
+                    SnippetEditorEvent.DismissSnackbar -> {
+                        snackbarMessage = null
                     }
 
                     SnippetEditorEvent.DismissOutputSheet -> {

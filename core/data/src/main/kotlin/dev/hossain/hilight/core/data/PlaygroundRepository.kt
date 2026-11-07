@@ -12,6 +12,11 @@ interface PlaygroundRepository {
     fun isLanguageSupported(language: String?): Boolean
 
     /**
+     * Returns true if the device currently appears to have internet connectivity.
+     */
+    fun isNetworkOnline(): Boolean
+
+    /**
      * Executes the provided [code] snippet for the specified [language].
      *
      * @param code The source code text to compile and run.

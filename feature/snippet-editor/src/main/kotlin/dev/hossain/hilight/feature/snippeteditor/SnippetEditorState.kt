@@ -23,6 +23,7 @@ data class SnippetEditorState(
     val isExecutingCode: Boolean = false,
     val executionResult: PlaygroundExecutionResult? = null,
     val showOutputSheet: Boolean = false,
+    val snackbarMessage: String? = null,
     val eventSink: (SnippetEditorEvent) -> Unit,
 ) : CircuitUiState
 
@@ -32,6 +33,8 @@ sealed interface SnippetEditorEvent : CircuitUiEvent {
     ) : SnippetEditorEvent
 
     data object DismissOutputSheet : SnippetEditorEvent
+
+    data object DismissSnackbar : SnippetEditorEvent
 
     data class TitleChanged(
         val title: String,

@@ -295,4 +295,27 @@ class SnippetDetailPresenterTest {
                 assertFalse(dismissedState.showOutputSheet)
             }
         }
+
+    @Test
+    fun presenter_offline_surfaces_snackbar_and_does_not_open_sheet() =
+        runTest {
+            val playgroundRepo = FakePlaygroundRepository()
+            playgroundRepo.isOnline = false
+            val presenter = createPresenter(playgroundRepository = playgroundRepo)
+
+            presenterTestOf({ presenter.present() }) {
+                awaitItem() // initial
+                val loaded = awaitItem()
+                assertFalse(loaded.showOutputSheet)
+                assertNull(loaded.snackbarMessage)
+
+                loaded.eventSink(SnippetDetailEvent.RunCode())
+
+                val offlineState = awaitItem()
+                assertFalse(offlineState.showOutputSheet)
+                assertFalse(offlineState.isExecutingCode)
+                assertNotNull(offlineState.snackbarMessage)
+                assertTrue(offlineState.snackbarMessage!!.contains("offline"))
+            }
+        }
 }

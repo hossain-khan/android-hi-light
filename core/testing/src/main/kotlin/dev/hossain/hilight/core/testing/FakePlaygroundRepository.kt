@@ -18,8 +18,11 @@ class FakePlaygroundRepository : PlaygroundRepository {
     var lastExecutedLanguage: String? = null
     var lastBypassCache: Boolean = false
     var authToken: String? = null
+    var isOnline: Boolean = true
 
     override fun isLanguageSupported(language: String?): Boolean = PlaygroundLanguage.isSupported(language)
+
+    override fun isNetworkOnline(): Boolean = isOnline
 
     override suspend fun executeCode(
         code: String,
