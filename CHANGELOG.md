@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.26.1] - 2026-11-07
+
 ### Fixed
 - **Settings Code Playground Navigation Card Layout**:
   - Renamed settings navigation card title from "Code Execution (Playground)" to "Code Playground" under the "Code Execution" section header.

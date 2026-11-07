@@ -1,0 +1,5 @@
+Snippet v0.26.1:
+
+• Settings Layout Polish: Renamed Code Execution navigation card to "Code Playground" and prevented status badges from wrapping awkwardly on compact screens
+• Runner Attribution Layout: Placed maintainer information on its own dedicated line to prevent text squeezing on mobile displays
+• Upstream Links: Streamlined Website and Source action buttons with dedicated bottom alignment
