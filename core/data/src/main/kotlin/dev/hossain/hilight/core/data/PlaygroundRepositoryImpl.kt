@@ -5,9 +5,12 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import dev.hossain.hilight.core.datastore.CredentialKey
+import dev.hossain.hilight.core.datastore.PlaygroundSettingsRepository
 import dev.hossain.hilight.core.datastore.SecureCredentialStore
+import dev.hossain.hilight.core.model.PlaygroundAttributions
 import dev.hossain.hilight.core.model.PlaygroundExecutionResult
 import dev.hossain.hilight.core.model.PlaygroundLanguage
+import dev.hossain.hilight.core.model.PlaygroundSettings
 import dev.hossain.hilight.core.network.PlaygroundApi
 import dev.hossain.hilight.core.network.model.PlaygroundExecuteRequest
 import dev.zacsweers.metro.AppScope
@@ -16,6 +19,8 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import retrofit2.HttpException
 import java.io.IOException
@@ -28,8 +33,38 @@ class PlaygroundRepositoryImpl(
     private val api: PlaygroundApi,
     private val application: Application,
     private val credentialStore: SecureCredentialStore,
+    private val playgroundSettingsRepository: PlaygroundSettingsRepository,
 ) : PlaygroundRepository {
     internal var networkOnlineChecker: () -> Boolean = { checkSystemNetworkOnline() }
+
+    override val playgroundSettings: Flow<PlaygroundSettings> = playgroundSettingsRepository.settings
+
+    override suspend fun setPlaygroundEnabled(enabled: Boolean) {
+        playgroundSettingsRepository.setEnabled(enabled)
+    }
+
+    override suspend fun setDisclaimerAccepted(accepted: Boolean) {
+        playgroundSettingsRepository.setDisclaimerAccepted(accepted)
+    }
+
+    private var cachedAttributions: PlaygroundAttributions? = null
+
+    override suspend fun getAttributions(): PlaygroundAttributions =
+        withContext(Dispatchers.IO) {
+            cachedAttributions?.let { return@withContext it }
+            if (!networkOnlineChecker()) {
+                return@withContext PlaygroundAttributions.DEFAULT_ATTRIBUTIONS
+            }
+            try {
+                val response = api.getAttributions()
+                val domain = response.toDomain()
+                cachedAttributions = domain
+                domain
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                PlaygroundAttributions.DEFAULT_ATTRIBUTIONS
+            }
+        }
 
     override fun isLanguageSupported(language: String?): Boolean = PlaygroundLanguage.isSupported(language)
 
@@ -64,6 +99,11 @@ class PlaygroundRepositoryImpl(
                 val targetLang =
                     PlaygroundLanguage.fromLanguage(language)
                         ?: return@withContext PlaygroundExecutionResult.NetworkError("Language '$language' is not supported.")
+
+                val settings = playgroundSettingsRepository.settings.first()
+                if (!settings.isEnabled) {
+                    return@withContext PlaygroundExecutionResult.NetworkError("Code execution is currently disabled in Settings.")
+                }
 
                 if (code.isBlank()) {
                     return@withContext PlaygroundExecutionResult.NetworkError("Code cannot be empty.")

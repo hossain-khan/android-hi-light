@@ -8,6 +8,7 @@ import dev.hossain.hilight.core.data.SettingsRepository
 import dev.hossain.hilight.core.data.SnippetRepository
 import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.model.PlaygroundExecutionResult
+import dev.hossain.hilight.core.model.PlaygroundSettings
 import dev.hossain.hilight.core.model.Snippet
 import dev.hossain.hilight.core.model.SnippetNotificationMessages
 import dev.hossain.hilight.core.model.Tag
@@ -44,7 +45,10 @@ class SnippetDetailPresenterTest {
         navigator: Navigator = FakeNavigator(screen),
         snippetRepository: SnippetRepository = FakeSnippetRepository(listOf(testSnippet)),
         settingsRepository: SettingsRepository = FakeSettingsRepository(),
-        playgroundRepository: PlaygroundRepository = FakePlaygroundRepository(),
+        playgroundRepository: PlaygroundRepository =
+            FakePlaygroundRepository(
+                initialSettings = PlaygroundSettings(isEnabled = true, hasAcceptedDisclaimer = true),
+            ),
     ): SnippetDetailPresenter =
         SnippetDetailPresenter(
             screen = screen,
@@ -222,7 +226,10 @@ class SnippetDetailPresenterTest {
     @Test
     fun presenter_executes_code_and_updates_output_state() =
         runTest {
-            val playgroundRepo = FakePlaygroundRepository()
+            val playgroundRepo =
+                FakePlaygroundRepository(
+                    initialSettings = PlaygroundSettings(isEnabled = true, hasAcceptedDisclaimer = true),
+                )
             playgroundRepo.executionResult =
                 PlaygroundExecutionResult.Success(
                     output = "42",
@@ -266,7 +273,10 @@ class SnippetDetailPresenterTest {
     @Test
     fun presenter_offline_surfaces_snackbar_and_does_not_open_sheet() =
         runTest {
-            val playgroundRepo = FakePlaygroundRepository()
+            val playgroundRepo =
+                FakePlaygroundRepository(
+                    initialSettings = PlaygroundSettings(isEnabled = true, hasAcceptedDisclaimer = true),
+                )
             playgroundRepo.isOnline = false
             val presenter = createPresenter(playgroundRepository = playgroundRepo)
 
@@ -283,6 +293,22 @@ class SnippetDetailPresenterTest {
                 assertFalse(offlineState.isExecutingCode)
                 assertNotNull(offlineState.snackbarMessage)
                 assertTrue(offlineState.snackbarMessage!!.contains("offline"))
+            }
+        }
+
+    @Test
+    fun presenter_when_playground_disabled_in_settings_isPlaygroundSupported_is_false() =
+        runTest {
+            val playgroundRepo =
+                FakePlaygroundRepository(
+                    initialSettings = PlaygroundSettings(isEnabled = false, hasAcceptedDisclaimer = false),
+                )
+            val presenter = createPresenter(playgroundRepository = playgroundRepo)
+
+            presenterTestOf({ presenter.present() }) {
+                awaitItem() // initial
+                val loaded = awaitItem()
+                assertFalse(loaded.isPlaygroundSupported)
             }
         }
 }

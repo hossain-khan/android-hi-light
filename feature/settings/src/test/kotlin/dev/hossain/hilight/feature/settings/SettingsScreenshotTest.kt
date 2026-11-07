@@ -14,6 +14,7 @@ import dev.hossain.hilight.core.highlight.provider.HiLightHighlightProvider
 import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.model.ChatProvider
 import dev.hossain.hilight.core.model.ChatSettings
+import dev.hossain.hilight.core.model.PlaygroundSettings
 import dev.hossain.hilight.core.model.ProviderAccountInfo
 import dev.hossain.hilight.core.model.ThemeMode
 import dev.hossain.hilight.feature.settings.aitutor.AiTutorSettingsState
@@ -21,6 +22,8 @@ import dev.hossain.hilight.feature.settings.aitutor.AiTutorSettingsUi
 import dev.hossain.hilight.feature.settings.licenses.OSS_LICENSES_DATA
 import dev.hossain.hilight.feature.settings.licenses.OssLicensesState
 import dev.hossain.hilight.feature.settings.licenses.OssLicensesUi
+import dev.hossain.hilight.feature.settings.playground.PlaygroundSettingsState
+import dev.hossain.hilight.feature.settings.playground.PlaygroundSettingsUi
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -203,5 +206,35 @@ class SettingsScreenshotTest {
             }
         }
         composeTestRule.onRoot().captureRoboImage("src/test/screenshots/ai_tutor_settings_byok_openrouter_dark.png")
+    }
+
+    @Test
+    fun playground_settings_light() {
+        composeTestRule.setContent {
+            HiLightTheme(darkTheme = false, dynamicColor = false) {
+                PlaygroundSettingsUi(
+                    state =
+                        PlaygroundSettingsState(
+                            playgroundSettings = PlaygroundSettings(isEnabled = false, hasAcceptedDisclaimer = false),
+                        ),
+                )
+            }
+        }
+        composeTestRule.onRoot().captureRoboImage("src/test/screenshots/playground_settings_light.png")
+    }
+
+    @Test
+    fun playground_settings_dark() {
+        composeTestRule.setContent {
+            HiLightTheme(darkTheme = true, dynamicColor = false) {
+                PlaygroundSettingsUi(
+                    state =
+                        PlaygroundSettingsState(
+                            playgroundSettings = PlaygroundSettings(isEnabled = true, hasAcceptedDisclaimer = true),
+                        ),
+                )
+            }
+        }
+        composeTestRule.onRoot().captureRoboImage("src/test/screenshots/playground_settings_dark.png")
     }
 }

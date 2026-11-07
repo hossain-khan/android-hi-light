@@ -126,6 +126,15 @@ data object OssLicensesScreen : Screen, Parcelable
 data object AiTutorSettingsScreen : Screen, Parcelable
 
 /**
+ * Navigation destination for Code Playground execution settings, FTUE disclaimer,
+ * runner status, and upstream playground attributions.
+ *
+ * Owned and rendered by `:feature:settings`.
+ */
+@Parcelize
+data object PlaygroundSettingsScreen : Screen, Parcelable
+
+/**
  * Navigation destination for browsing, searching, and managing GitHub Gists.
  *
  * Top-level destination in the primary bottom navigation suite alongside Snippets and Chat.

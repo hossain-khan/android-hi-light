@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Opt-in Code Execution & FTUE Disclaimer ([#112](https://github.com/hossain-khan/android-hi-light/issues/112))**:
+  - Added dedicated Code Execution preferences screen (`PlaygroundSettingsScreen`) with remote execution toggle, disabled by default.
+  - Added First-Time User Experience (FTUE) disclaimer dialog (`PlaygroundDisclaimerDialog`) explaining that source code is sent over secure HTTPS to external community compiler runners and not executed locally.
+  - Added Code Execution settings navigation entry card in the main settings screen with reactive status badge (`ENABLED` / `DISABLED`).
+  - Added upstream service attribution cards for Kotlin, Rust, Go, Python, and TypeScript detailing upstream service names, maintainers, open-source licenses, attribution notices, and external links ("Website", "Source").
+  - Added upstream runner attribution footer and website link to the code execution output bottom sheet (`PlaygroundOutputBottomSheet`).
+  - Added dynamic upstream attributions API endpoint integration (`/api/v1/attributions`) with bundled static offline fallbacks.
+
+### Changed
+- **Hidden Code Execution Actions when Disabled ([#112](https://github.com/hossain-khan/android-hi-light/issues/112))**:
+  - Completely hid the Run action from the snippet detail view and snippet editor top app bar when Code Execution is disabled in Settings.
+  - Guarded code execution repository layer (`PlaygroundRepository.executeCode`) to prevent execution requests when opted out.
+
 ## [0.25.0] - 2026-11-06
 
 ### Added

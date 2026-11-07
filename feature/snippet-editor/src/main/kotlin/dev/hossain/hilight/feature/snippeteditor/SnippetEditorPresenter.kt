@@ -15,7 +15,9 @@ import dev.hossain.hilight.core.data.PlaygroundRepository
 import dev.hossain.hilight.core.data.SettingsRepository
 import dev.hossain.hilight.core.data.SnippetRepository
 import dev.hossain.hilight.core.model.AppearanceSettings
+import dev.hossain.hilight.core.model.PlaygroundAttributions
 import dev.hossain.hilight.core.model.PlaygroundExecutionResult
+import dev.hossain.hilight.core.model.PlaygroundSettings
 import dev.hossain.hilight.core.model.Snippet
 import dev.hossain.hilight.core.model.SnippetDraft
 import dev.hossain.hilight.core.model.SnippetSource
@@ -65,7 +67,19 @@ class SnippetEditorPresenter(
         var showOutputSheet by remember { mutableStateOf(false) }
         var snackbarMessage by remember { mutableStateOf<String?>(null) }
 
-        val isPlaygroundSupported = playgroundRepository.isLanguageSupported(language)
+        val playgroundSettings by playgroundRepository.playgroundSettings.collectAsState(
+            initial = PlaygroundSettings.Default,
+        )
+        val isPlaygroundSupported = playgroundSettings.isEnabled && playgroundRepository.isLanguageSupported(language)
+
+        var attributions by remember { mutableStateOf(PlaygroundAttributions.DEFAULT_ATTRIBUTIONS) }
+        LaunchedEffect(Unit) {
+            val fetched = playgroundRepository.getAttributions()
+            if (fetched != attributions) {
+                attributions = fetched
+            }
+        }
+        val matchedAttribution = attributions.findForLanguage(language)
 
         val screenId = screen.id
         val seedCode = screen.seedCode
@@ -129,6 +143,8 @@ class SnippetEditorPresenter(
             isExecutingCode = isExecutingCode,
             executionResult = executionResult,
             showOutputSheet = showOutputSheet,
+            attributionNotice = matchedAttribution?.attributionNotice,
+            upstreamUrl = matchedAttribution?.upstreamUrl,
             snackbarMessage = snackbarMessage,
             eventSink = { event ->
                 when (event) {

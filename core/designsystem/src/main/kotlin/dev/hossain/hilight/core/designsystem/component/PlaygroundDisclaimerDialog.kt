@@ -1,0 +1,136 @@
+package dev.hossain.hilight.core.designsystem.component
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
+import dev.hossain.hilight.core.designsystem.theme.ThemePreviews
+
+/**
+ * First-Time User Experience (FTUE) disclaimer dialog displayed before enabling remote code execution.
+ *
+ * Clearly explains that code execution transmits source text over secure HTTPS to remote community
+ * playground runners rather than running locally on the user's Android device.
+ *
+ * @param onConfirm Invoked when the user accepts the disclaimer and chooses to enable code execution.
+ * @param onDismiss Invoked when the user declines or cancels the prompt.
+ */
+@Composable
+fun PlaygroundDisclaimerDialog(
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        modifier = modifier,
+        icon = {
+            Icon(
+                imageVector = Icons.Default.Lock,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(28.dp),
+            )
+        },
+        title = {
+            Text(
+                text = "Enable Code Execution?",
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+            )
+        },
+        text = {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(
+                    text =
+                        "Execute code snippets in Kotlin, Rust, Go, Python, and TypeScript directly " +
+                            "within Snippet using remote community compiler runners.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+
+                Surface(
+                    shape = MaterialTheme.shapes.medium,
+                    color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.25f),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.35f)),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(12.dp),
+                        verticalAlignment = Alignment.Top,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Info,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.size(20.dp),
+                        )
+                        Text(
+                            text =
+                                "Security Notice: Your code is sent over secure HTTPS to external " +
+                                    "playground servers. Code is NOT executed locally on your device. Never execute " +
+                                    "snippets containing private keys, credentials, or sensitive secrets.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            fontWeight = FontWeight.Medium,
+                        )
+                    }
+                }
+
+                Text(
+                    text =
+                        "Powered by JetBrains Kotlin Playground, Rust Playground, The Go Playground, " +
+                            "Compiler Explorer, and Codapi.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.outline,
+                )
+            }
+        },
+        confirmButton = {
+            Button(onClick = onConfirm) {
+                Text("Accept & Enable")
+            }
+        },
+        dismissButton = {
+            OutlinedButton(onClick = onDismiss) {
+                Text("Cancel")
+            }
+        },
+    )
+}
+
+@ThemePreviews
+@Composable
+private fun PlaygroundDisclaimerDialogPreview() {
+    HiLightTheme {
+        Surface {
+            PlaygroundDisclaimerDialog(
+                onConfirm = {},
+                onDismiss = {},
+            )
+        }
+    }
+}

@@ -17,6 +17,8 @@ data class SnippetDetailState(
     val isExecutingCode: Boolean = false,
     val executionResult: PlaygroundExecutionResult? = null,
     val showOutputSheet: Boolean = false,
+    val attributionNotice: String? = null,
+    val upstreamUrl: String? = null,
     val eventSink: (SnippetDetailEvent) -> Unit = {},
 ) : CircuitUiState
 

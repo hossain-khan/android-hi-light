@@ -1,11 +1,36 @@
 package dev.hossain.hilight.core.data
 
+import dev.hossain.hilight.core.model.PlaygroundAttributions
 import dev.hossain.hilight.core.model.PlaygroundExecutionResult
+import dev.hossain.hilight.core.model.PlaygroundSettings
+import kotlinx.coroutines.flow.Flow
 
 /**
  * Repository interface for interacting with the Edge Code Playground execution microservice.
  */
 interface PlaygroundRepository {
+    /**
+     * Observable stream of user playground preferences (e.g. opt-in enable state, disclaimer acceptance).
+     */
+    val playgroundSettings: Flow<PlaygroundSettings>
+
+    /**
+     * Updates whether playground code execution is enabled.
+     */
+    suspend fun setPlaygroundEnabled(enabled: Boolean)
+
+    /**
+     * Updates whether the user has reviewed and accepted the remote execution disclaimer.
+     */
+    suspend fun setDisclaimerAccepted(accepted: Boolean)
+
+    /**
+     * Fetches attribution information for all supported playground runners.
+     *
+     * Falls back to bundled static defaults if offline or if network request fails.
+     */
+    suspend fun getAttributions(): PlaygroundAttributions
+
     /**
      * Checks if the given [language] is supported by the Edge Playground runner.
      */
