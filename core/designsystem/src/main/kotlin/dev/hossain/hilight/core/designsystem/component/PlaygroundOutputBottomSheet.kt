@@ -59,13 +59,14 @@ import dev.hossain.hilight.core.model.PlaygroundExecutionResult
 import kotlinx.coroutines.launch
 
 /**
- * Modal bottom sheet presenting code execution results from the Edge Code Playground gateway.
+ * Modal bottom sheet presenting code execution results from the code playground gateway.
  *
  * @param language The programming language of the executed snippet.
  * @param result The execution outcome, or `null` if currently loading.
  * @param isLoading Whether code is actively compiling/running.
  * @param onRerun Callback to trigger execution again.
  * @param onDismiss Request to close the bottom sheet.
+ * @param loadingMessage Informative status text displayed during code execution.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -76,6 +77,7 @@ fun PlaygroundOutputBottomSheet(
     onRerun: (bypassCache: Boolean) -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    loadingMessage: String = "Running code...",
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -88,6 +90,7 @@ fun PlaygroundOutputBottomSheet(
             isLoading = isLoading,
             onRerun = onRerun,
             onDismiss = onDismiss,
+            loadingMessage = loadingMessage,
         )
     }
 }
@@ -104,6 +107,7 @@ fun PlaygroundOutputContent(
     onRerun: (bypassCache: Boolean) -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    loadingMessage: String = "Running code...",
 ) {
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
@@ -195,7 +199,7 @@ fun PlaygroundOutputContent(
                         color = MaterialTheme.colorScheme.primary,
                     )
                     Text(
-                        text = "Running on Cloudflare Edge...",
+                        text = loadingMessage,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -404,6 +408,22 @@ private fun TerminalConsole(
                     color = textColor,
                 )
             }
+        }
+    }
+}
+
+@ThemePreviews
+@Composable
+private fun PlaygroundOutputBottomSheetLoadingPreview() {
+    HiLightTheme {
+        Surface {
+            PlaygroundOutputContent(
+                language = "kotlin",
+                result = null,
+                isLoading = true,
+                onRerun = {},
+                onDismiss = {},
+            )
         }
     }
 }
