@@ -33,6 +33,8 @@ class PlaygroundRepositoryImpl(
 
     override fun isLanguageSupported(language: String?): Boolean = PlaygroundLanguage.isSupported(language)
 
+    override fun isNetworkOnline(): Boolean = networkOnlineChecker()
+
     override suspend fun setAuthToken(token: String) {
         if (token.isBlank()) {
             credentialStore.remove(CredentialKey.PLAYGROUND_TOKEN)

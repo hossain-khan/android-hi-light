@@ -18,6 +18,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -522,6 +523,38 @@ class SnippetEditorPresenterTest {
                 state.eventSink(SnippetEditorEvent.DismissOutputSheet)
                 val dismissed = awaitItem()
                 assertFalse(dismissed.showOutputSheet)
+            }
+        }
+
+    @Test
+    fun editor_offline_surfaces_snackbar_and_does_not_open_sheet() =
+        runTest {
+            val playgroundRepo = FakePlaygroundRepository()
+            playgroundRepo.isOnline = false
+            val presenter =
+                createPresenter(
+                    screen = SnippetEditorScreen(id = 42L),
+                    snippetRepository = FakeSnippetRepository(listOf(testSnippet)),
+                    playgroundRepository = playgroundRepo,
+                )
+
+            presenterTestOf({ presenter.present() }) {
+                awaitItem() // Loading
+                val loaded = awaitItem()
+                assertFalse(loaded.showOutputSheet)
+                assertNull(loaded.snackbarMessage)
+
+                loaded.eventSink(SnippetEditorEvent.RunCode())
+
+                val offlineState = awaitItem()
+                assertFalse(offlineState.showOutputSheet)
+                assertFalse(offlineState.isExecutingCode)
+                assertNotNull(offlineState.snackbarMessage)
+                assertTrue(offlineState.snackbarMessage!!.contains("offline"))
+
+                offlineState.eventSink(SnippetEditorEvent.DismissSnackbar)
+                val dismissedSnackbarState = awaitItem()
+                assertNull(dismissedSnackbarState.snackbarMessage)
             }
         }
 }

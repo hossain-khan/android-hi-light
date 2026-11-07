@@ -83,17 +83,24 @@ class SnippetDetailPresenter(
                         val currentSnippet = snippet
                         val lang = effectiveLanguage
                         if (currentSnippet != null && lang != null && !isExecutingCode) {
-                            showOutputSheet = true
-                            isExecutingCode = true
-                            executionResult = null
-                            scope.launch {
-                                executionResult =
-                                    playgroundRepository.executeCode(
-                                        code = currentSnippet.code,
-                                        language = lang,
-                                        bypassCache = event.bypassCache,
+                            if (!playgroundRepository.isNetworkOnline()) {
+                                snackbarData =
+                                    SnackbarData(
+                                        message = "Cannot run code while offline. Check your internet connection.",
                                     )
-                                isExecutingCode = false
+                            } else {
+                                showOutputSheet = true
+                                isExecutingCode = true
+                                executionResult = null
+                                scope.launch {
+                                    executionResult =
+                                        playgroundRepository.executeCode(
+                                            code = currentSnippet.code,
+                                            language = lang,
+                                            bypassCache = event.bypassCache,
+                                        )
+                                    isExecutingCode = false
+                                }
                             }
                         }
                     }

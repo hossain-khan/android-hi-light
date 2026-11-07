@@ -19,6 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Replaced bookmark icon on copy button with checkmark icon and auto-reset copied state when new execution completes.
   - Expanded unit test coverage in `PlaygroundRepositoryTest` for rate limiting, timeouts, unauthorized requests, network failures, HTTP errors, and coroutine cancellation.
 
+### Changed
+- **Offline Code Execution Feedback**:
+  - Surfaced an immediate snackbar notification when tapping Run while offline, avoiding launching a bottom sheet for connectivity failures.
+
 ## [0.24.0] - 2026-11-01
 
 ### Added
