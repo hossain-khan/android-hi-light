@@ -15,6 +15,8 @@ enum class PlaygroundLanguage(
     PYTHON("python", "Python", setOf("python", "py", "python3")),
     RUST("rust", "Rust", setOf("rust", "rs")),
     TYPESCRIPT("typescript", "TypeScript", setOf("typescript", "ts")),
+    JAVA("java", "Java", setOf("java")),
+    SWIFT("swift", "Swift", setOf("swift")),
     ;
 
     companion object {
@@ -194,6 +196,28 @@ data class PlaygroundAttributions(
                             maintainer = "Anton Zhiyanov",
                             license = "Apache-2.0",
                             attributionNotice = "TypeScript code execution powered by Codapi (codapi.org).",
+                        ),
+                        LanguageAttribution(
+                            language = "java",
+                            name = "Java",
+                            aliases = listOf("java"),
+                            upstreamService = "Codapi",
+                            upstreamUrl = "https://codapi.org/",
+                            repositoryUrl = "https://github.com/nalgeon/codapi",
+                            maintainer = "Anton Zhiyanov",
+                            license = "Apache-2.0",
+                            attributionNotice = "Java code execution powered by Codapi (codapi.org).",
+                        ),
+                        LanguageAttribution(
+                            language = "swift",
+                            name = "Swift",
+                            aliases = listOf("swift"),
+                            upstreamService = "Codapi",
+                            upstreamUrl = "https://codapi.org/",
+                            repositoryUrl = "https://github.com/nalgeon/codapi",
+                            maintainer = "Anton Zhiyanov",
+                            license = "Apache-2.0",
+                            attributionNotice = "Swift code execution powered by Codapi (codapi.org).",
                         ),
                     ),
             )
