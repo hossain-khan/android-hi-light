@@ -713,6 +713,9 @@ private fun AiTutorNavigationCard(
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false),
                         )
                         Surface(
                             shape = RoundedCornerShape(4.dp),
@@ -733,6 +736,8 @@ private fun AiTutorNavigationCard(
                                     } else {
                                         MaterialTheme.colorScheme.onPrimaryContainer
                                     },
+                                maxLines = 1,
+                                softWrap = false,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                             )
                         }
@@ -845,6 +850,9 @@ private fun GitHubGistNavigationCard(
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false),
                         )
                         Surface(
                             shape = RoundedCornerShape(4.dp),
@@ -855,6 +863,8 @@ private fun GitHubGistNavigationCard(
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = badgeContentColor,
+                                maxLines = 1,
+                                softWrap = false,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                             )
                         }
@@ -935,7 +945,7 @@ private fun PlaygroundNavigationCard(
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     val isEnabled = playgroundSettings.isEnabled
-                    val title = "Code Execution (Playground)"
+                    val title = "Code Playground"
                     val subtitle = "Run Kotlin, Rust, Go, Python, TypeScript, Java, and Swift snippets remotely"
                     val badgeText = if (isEnabled) "ENABLED" else "DISABLED"
                     val badgeContainerColor =
@@ -960,6 +970,9 @@ private fun PlaygroundNavigationCard(
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false),
                         )
                         Surface(
                             shape = RoundedCornerShape(4.dp),
@@ -970,6 +983,8 @@ private fun PlaygroundNavigationCard(
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = badgeContentColor,
+                                maxLines = 1,
+                                softWrap = false,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                             )
                         }
