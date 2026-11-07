@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Added optional Bearer token authentication via `local.properties` (`PLAYGROUND_AUTH_TOKEN`) and secure hardware-encrypted keystore credential storage (`PLAYGROUND_TOKEN`).
 
 ### Fixed
+- **Keyboard Arrow Navigation in Code Editor ([#102](https://github.com/hossain-khan/android-hi-light/issues/102))**:
+  - Upgraded `dev.hossain:compose-highlight` to `0.41.1`, resolving keyboard-based vertical arrow navigation escaping the code editor into adjacent UI elements.
 - **System Bar Icons Contrast on Theme Override ([#107](https://github.com/hossain-khan/android-hi-light/issues/107))**:
   - Dynamically updated edge-to-edge system bar styles when overriding theme mode between light and dark, keeping status bar icons (time, battery, wifi) and navigation bar handles visible against contrasting backgrounds.
 - **Playground Output Sheet Copy Feedback and Test Coverage**:
@@ -22,6 +24,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Expanded unit test coverage in `PlaygroundRepositoryTest` for rate limiting, timeouts, unauthorized requests, network failures, HTTP errors, and coroutine cancellation.
 
 ### Changed
+- **Dependencies Upgrade**:
+  - Upgraded Android Gradle Plugin to `9.5.1`, Compose Material3 to `1.5.0-rc01`, KSP to `2.3.13`, and AndroidX UI Automator to `2.4.1`.
 - **Generic Code Execution Status Messaging**:
   - Replaced infrastructure-specific loading text ("Running on Cloudflare Edge...") with generic status messaging ("Running code...") in `PlaygroundOutputBottomSheet`.
 - **Offline Code Execution Feedback**:

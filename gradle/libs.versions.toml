@@ -7,7 +7,7 @@ minSdk = "24"
 
 # Compose Highlight - Syntax Highlighting 🎨
 # https://github.com/hossain-khan/android-compose-highlight/releases
-composeHighlight = "0.40.0"
+composeHighlight = "0.41.1"
 
 room = "2.8.5"
 truth = "1.4.5"
@@ -18,10 +18,10 @@ androidxTestCore = "1.7.0"
 activityCompose = "1.13.0"
 # https://developer.android.com/build/releases/gradle-plugin
 # AGP 9.1 requires Gradle 9.3.1 or higher
-agp = "9.4.1"
+agp = "9.5.1"
 circuit = "0.39.0"
 composeBom = "2026.09.00"
-material3 = "1.5.0-beta02"
+material3 = "1.5.0-rc01"
 material3Adaptive = "1.3.0"
 coreKtx = "1.19.1"
 # https://github.com/Kotlin/kotlinx.coroutines/releases
@@ -35,7 +35,7 @@ junitVersion = "1.3.0"
 kotlin = "2.4.21"
 # The KSP (Kotlin Symbol Processing) plugin version is managed separately in this template.
 # When upgrading Kotlin or KSP, verify that the selected KSP release is compatible with the configured Kotlin version.
-ksp = "2.3.12"
+ksp = "2.3.13"
 
 # Networking
 # https://square.github.io/okhttp/
@@ -67,7 +67,7 @@ androidxWebkit = "1.18.0"
 markdownRenderer = "0.46.0"
 androidxBenchmark = "1.5.0"
 androidxProfileinstaller = "1.4.1"
-androidxUiautomator = "2.4.0"
+androidxUiautomator = "2.4.1"
 
 
 
