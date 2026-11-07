@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -20,19 +19,21 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import dev.hossain.hilight.core.designsystem.R
 import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
 import dev.hossain.hilight.core.designsystem.theme.ThemePreviews
 
 /**
  * First-Time User Experience (FTUE) disclaimer dialog displayed before enabling remote code execution.
  *
- * Clearly explains that code execution transmits source text over secure HTTPS to remote community
- * playground runners rather than running locally on the user's Android device.
+ * Explains that code execution runs in remote community compiler sandboxes over secure HTTPS
+ * rather than running locally on the user's Android device.
  *
- * @param onConfirm Invoked when the user accepts the disclaimer and chooses to enable code execution.
- * @param onDismiss Invoked when the user declines or cancels the prompt.
+ * @param onConfirm Invoked when the user confirms and chooses to enable code execution.
+ * @param onDismiss Invoked when the user cancels or dismisses the prompt.
  */
 @Composable
 fun PlaygroundDisclaimerDialog(
@@ -45,10 +46,10 @@ fun PlaygroundDisclaimerDialog(
         modifier = modifier,
         icon = {
             Icon(
-                imageVector = Icons.Default.Lock,
+                painter = painterResource(R.drawable.play_arrow_24dp),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(28.dp),
+                modifier = Modifier.size(32.dp),
             )
         },
         title = {
@@ -61,42 +62,50 @@ fun PlaygroundDisclaimerDialog(
         text = {
             Column(
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 Text(
                     text =
-                        "Execute code snippets in Kotlin, Rust, Go, Python, and TypeScript directly " +
-                            "within Snippet using remote community compiler runners.",
+                        "Run snippets in Kotlin, Rust, Go, Python, and TypeScript directly " +
+                            "within Snippet using community compiler runners.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
 
                 Surface(
                     shape = MaterialTheme.shapes.medium,
-                    color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.25f),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.35f)),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Row(
-                        modifier = Modifier.padding(12.dp),
+                        modifier = Modifier.padding(14.dp),
                         verticalAlignment = Alignment.Top,
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         Icon(
                             imageVector = Icons.Default.Info,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.error,
+                            tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(20.dp),
                         )
-                        Text(
-                            text =
-                                "Security Notice: Your code is sent over secure HTTPS to external " +
-                                    "playground servers. Code is NOT executed locally on your device. Never execute " +
-                                    "snippets containing private keys, credentials, or sensitive secrets.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            fontWeight = FontWeight.Medium,
-                        )
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                        ) {
+                            Text(
+                                text = "Good to know",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            Text(
+                                text =
+                                    "Code is compiled and executed in remote cloud sandboxes over secure HTTPS. " +
+                                        "Please avoid running snippets containing private keys or credentials.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                 }
 
@@ -111,7 +120,7 @@ fun PlaygroundDisclaimerDialog(
         },
         confirmButton = {
             Button(onClick = onConfirm) {
-                Text("Accept & Enable")
+                Text("Enable")
             }
         },
         dismissButton = {

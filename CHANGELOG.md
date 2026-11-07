@@ -17,6 +17,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Added dynamic upstream attributions API endpoint integration (`/api/v1/attributions`) with bundled static offline fallbacks.
 
 ### Changed
+- **Friendly Code Execution Disclaimer & Onboarding**:
+  - Replaced high-alert warning styling and lockdown messaging in `PlaygroundDisclaimerDialog` with a friendly "Good to know" informative callout, feature play icon, and concise "Enable" action.
+  - Updated the Code Execution privacy card in Settings to use a clean cloud execution explanation with primary theme styling.
 - **Hidden Code Execution Actions when Disabled ([#112](https://github.com/hossain-khan/android-hi-light/issues/112))**:
   - Completely hid the Run action from the snippet detail view and snippet editor top app bar when Code Execution is disabled in Settings.
   - Guarded code execution repository layer (`PlaygroundRepository.executeCode`) to prevent execution requests when opted out.

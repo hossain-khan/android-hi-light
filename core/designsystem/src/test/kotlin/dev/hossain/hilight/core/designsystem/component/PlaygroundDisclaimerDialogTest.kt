@@ -30,7 +30,7 @@ class PlaygroundDisclaimerDialogTest {
         }
 
         composeTestRule.onNodeWithText("Enable Code Execution?").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Accept & Enable").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Enable").assertIsDisplayed()
         composeTestRule.onNodeWithText("Cancel").assertIsDisplayed()
     }
 
@@ -46,7 +46,7 @@ class PlaygroundDisclaimerDialogTest {
             }
         }
 
-        composeTestRule.onNodeWithText("Accept & Enable").performClick()
+        composeTestRule.onNodeWithText("Enable").performClick()
         assertTrue(confirmed)
     }
 
