@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Settings Code Playground Navigation Card Layout**:
+  - Renamed settings navigation card title from "Code Execution (Playground)" to "Code Playground" under the "Code Execution" section header.
+  - Constrained card title width with single-line truncation and prevented badge text from wrapping across lines (`DISABL`/`ED`), ensuring the status badge remains fully visible on all screen sizes and display scales.
+- **Upstream Runner Attribution Card Maintainer Layout**:
+  - Placed maintainer information on its own line and moved "Website" and "Source" action buttons to a dedicated bottom row aligned to the end, preventing maintainer text from being squeezed horizontally on narrow screens.
+
 ## [0.26.0] - 2026-11-07
 
 ### Added
