@@ -35,6 +35,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -107,6 +108,10 @@ fun PlaygroundOutputContent(
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     var copiedToClipboard by remember { mutableStateOf(false) }
+
+    LaunchedEffect(result) {
+        copiedToClipboard = false
+    }
 
     Column(
         modifier =
@@ -342,14 +347,19 @@ fun PlaygroundOutputContent(
                     },
                     modifier = Modifier.weight(1f),
                 ) {
-                    Icon(
-                        painter =
-                            painterResource(
-                                if (copiedToClipboard) R.drawable.bookmark_24dp else R.drawable.content_copy_24dp,
-                            ),
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp),
-                    )
+                    if (copiedToClipboard) {
+                        Icon(
+                            imageVector = Icons.Default.Check,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                        )
+                    } else {
+                        Icon(
+                            painter = painterResource(R.drawable.content_copy_24dp),
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                        )
+                    }
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(if (copiedToClipboard) "Copied!" else "Copy Output")
                 }

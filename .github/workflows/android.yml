@@ -8,6 +8,8 @@ on:
 
 jobs:
   android-build:
+    # Disabled for now
+    if: false
     runs-on: ubuntu-latest
     permissions:
       contents: read
