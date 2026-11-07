@@ -8,6 +8,7 @@ import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -90,6 +91,7 @@ object NetworkBindings {
      * Provides a [Json] instance configured to be lenient with unknown keys,
      * ensuring forward-compatibility as the API evolves.
      */
+    @OptIn(ExperimentalSerializationApi::class)
     @Provides
     @SingleIn(AppScope::class)
     fun provideJson(): Json =
@@ -97,6 +99,7 @@ object NetworkBindings {
             ignoreUnknownKeys = true
             isLenient = true
             encodeDefaults = true
+            explicitNulls = false
         }
 
     /**
