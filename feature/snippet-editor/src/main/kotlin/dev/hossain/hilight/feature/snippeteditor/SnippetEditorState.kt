@@ -23,6 +23,8 @@ data class SnippetEditorState(
     val isExecutingCode: Boolean = false,
     val executionResult: PlaygroundExecutionResult? = null,
     val showOutputSheet: Boolean = false,
+    val attributionNotice: String? = null,
+    val upstreamUrl: String? = null,
     val snackbarMessage: String? = null,
     val eventSink: (SnippetEditorEvent) -> Unit,
 ) : CircuitUiState

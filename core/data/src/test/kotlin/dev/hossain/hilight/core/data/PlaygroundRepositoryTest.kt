@@ -3,12 +3,20 @@ package dev.hossain.hilight.core.data
 import android.app.Application
 import com.google.common.truth.Truth.assertThat
 import dev.hossain.hilight.core.datastore.CredentialKey
+import dev.hossain.hilight.core.datastore.PlaygroundSettingsRepository
 import dev.hossain.hilight.core.datastore.SecureCredentialStore
 import dev.hossain.hilight.core.model.PlaygroundExecutionResult
+import dev.hossain.hilight.core.model.PlaygroundSettings
 import dev.hossain.hilight.core.network.PlaygroundApi
+import dev.hossain.hilight.core.network.model.LanguageAttributionDto
+import dev.hossain.hilight.core.network.model.PlaygroundAttributionsResponse
 import dev.hossain.hilight.core.network.model.PlaygroundExecuteRequest
 import dev.hossain.hilight.core.network.model.PlaygroundExecuteResponse
+import dev.hossain.hilight.core.network.model.PlaygroundServiceInfoDto
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.test.runTest
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertThrows
@@ -37,6 +45,26 @@ class PlaygroundRepositoryTest {
             var lastCacheBypass: String? = null
             var exceptionToThrow: Throwable? = null
 
+            var attributionsResponse =
+                PlaygroundAttributionsResponse(
+                    status = "ok",
+                    service = PlaygroundServiceInfoDto("edge-code-playground", "description", "ISC"),
+                    attributions =
+                        listOf(
+                            LanguageAttributionDto(
+                                language = "kotlin",
+                                name = "Kotlin",
+                                aliases = listOf("kt"),
+                                upstreamService = "JetBrains Kotlin Playground",
+                                upstreamUrl = "https://play.kotlinlang.org/",
+                                repositoryUrl = "https://github.com/JetBrains/kotlin-playground",
+                                maintainer = "JetBrains",
+                                license = "Apache-2.0",
+                                attributionNotice = "Kotlin code execution powered by JetBrains Kotlin Playground.",
+                            ),
+                        ),
+                )
+
             override suspend fun execute(
                 request: PlaygroundExecuteRequest,
                 authorization: String?,
@@ -47,6 +75,11 @@ class PlaygroundRepositoryTest {
                 lastAuthHeader = authorization
                 lastCacheBypass = cacheBypass
                 return responseToReturn
+            }
+
+            override suspend fun getAttributions(): PlaygroundAttributionsResponse {
+                exceptionToThrow?.let { throw it }
+                return attributionsResponse
             }
         }
 
@@ -67,6 +100,20 @@ class PlaygroundRepositoryTest {
             }
         }
 
+    private val fakeSettingsRepo =
+        object : PlaygroundSettingsRepository {
+            val state = MutableStateFlow(PlaygroundSettings(isEnabled = true, hasAcceptedDisclaimer = true))
+            override val settings: Flow<PlaygroundSettings> = state.asStateFlow()
+
+            override suspend fun setEnabled(enabled: Boolean) {
+                state.value = state.value.copy(isEnabled = enabled)
+            }
+
+            override suspend fun setDisclaimerAccepted(accepted: Boolean) {
+                state.value = state.value.copy(hasAcceptedDisclaimer = accepted)
+            }
+        }
+
     private lateinit var repository: PlaygroundRepositoryImpl
 
     @Before
@@ -76,12 +123,14 @@ class PlaygroundRepositoryTest {
         fakeApi.lastRequest = null
         fakeApi.lastAuthHeader = null
         fakeApi.lastCacheBypass = null
+        fakeSettingsRepo.state.value = PlaygroundSettings(isEnabled = true, hasAcceptedDisclaimer = true)
 
         repository =
             PlaygroundRepositoryImpl(
                 api = fakeApi,
                 application = Application(),
                 credentialStore = fakeCredentialStore,
+                playgroundSettingsRepository = fakeSettingsRepo,
             ).apply {
                 networkOnlineChecker = { true }
             }
@@ -284,5 +333,37 @@ class PlaygroundRepositoryTest {
                     repository.executeCode("println(1)", "kotlin")
                 }
             }
+        }
+
+    @Test
+    fun executeCode_whenDisabledInSettings_returnsDisabledError() =
+        runTest {
+            fakeSettingsRepo.setEnabled(false)
+
+            val result = repository.executeCode("println(1)", "kotlin")
+
+            assertThat(result).isInstanceOf(PlaygroundExecutionResult.NetworkError::class.java)
+            assertThat((result as PlaygroundExecutionResult.NetworkError).message).contains("disabled in Settings")
+        }
+
+    @Test
+    fun getAttributions_success_returnsDomainAttributions() =
+        runTest {
+            val attributions = repository.getAttributions()
+
+            assertThat(attributions.service.name).isEqualTo("edge-code-playground")
+            assertThat(attributions.attributions).hasSize(1)
+            assertThat(attributions.findForLanguage("kotlin")?.upstreamService).isEqualTo("JetBrains Kotlin Playground")
+        }
+
+    @Test
+    fun getAttributions_whenOffline_returnsDefaultAttributions() =
+        runTest {
+            repository.networkOnlineChecker = { false }
+
+            val attributions = repository.getAttributions()
+
+            assertThat(attributions.attributions).hasSize(5)
+            assertThat(attributions.findForLanguage("rust")?.upstreamService).isEqualTo("Rust Playground")
         }
 }

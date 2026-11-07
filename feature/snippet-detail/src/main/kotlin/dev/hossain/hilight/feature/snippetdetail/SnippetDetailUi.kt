@@ -481,6 +481,8 @@ fun SnippetDetailContent(
             language = effectiveLanguage,
             result = state.executionResult,
             isLoading = state.isExecutingCode,
+            attributionNotice = state.attributionNotice,
+            upstreamUrl = state.upstreamUrl,
             onRerun = { bypassCache ->
                 state.eventSink(SnippetDetailEvent.RunCode(bypassCache = bypassCache))
             },

@@ -51,4 +51,31 @@ class PlaygroundOutputBottomSheetTest {
 
         composeTestRule.onNodeWithText("Executing script...").assertIsDisplayed()
     }
+
+    @Test
+    fun `when result and attribution notice provided displays attribution notice and playground button`() {
+        composeTestRule.setContent {
+            HiLightTheme {
+                PlaygroundOutputContent(
+                    language = "rust",
+                    result =
+                        dev.hossain.hilight.core.model.PlaygroundExecutionResult.Success(
+                            output = "Hello, Rust!",
+                            executionTimeMs = 120,
+                            version = "1.82.0",
+                        ),
+                    isLoading = false,
+                    attributionNotice = "Rust code execution powered by the Rust Playground (play.rust-lang.org).",
+                    upstreamUrl = "https://play.rust-lang.org/",
+                    onRerun = {},
+                    onDismiss = {},
+                )
+            }
+        }
+
+        composeTestRule
+            .onNodeWithText("Rust code execution powered by the Rust Playground (play.rust-lang.org).")
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithText("Playground").assertIsDisplayed()
+    }
 }

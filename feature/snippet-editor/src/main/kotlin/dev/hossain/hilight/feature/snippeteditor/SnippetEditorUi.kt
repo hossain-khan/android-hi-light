@@ -456,6 +456,8 @@ fun SnippetEditorContent(
             language = state.language,
             result = state.executionResult,
             isLoading = state.isExecutingCode,
+            attributionNotice = state.attributionNotice,
+            upstreamUrl = state.upstreamUrl,
             onRerun = { bypassCache ->
                 state.eventSink(SnippetEditorEvent.RunCode(bypassCache = bypassCache))
             },

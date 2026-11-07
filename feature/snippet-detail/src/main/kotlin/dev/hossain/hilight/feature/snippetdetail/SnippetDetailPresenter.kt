@@ -15,7 +15,9 @@ import dev.hossain.hilight.core.data.PlaygroundRepository
 import dev.hossain.hilight.core.data.SettingsRepository
 import dev.hossain.hilight.core.data.SnippetRepository
 import dev.hossain.hilight.core.model.AppearanceSettings
+import dev.hossain.hilight.core.model.PlaygroundAttributions
 import dev.hossain.hilight.core.model.PlaygroundExecutionResult
+import dev.hossain.hilight.core.model.PlaygroundSettings
 import dev.hossain.hilight.core.model.SnippetNotificationMessages
 import dev.hossain.hilight.core.screens.GistEditorScreen
 import dev.hossain.hilight.core.screens.SnippetDetailScreen
@@ -61,10 +63,22 @@ class SnippetDetailPresenter(
             snippetRepository.markViewed(screen.id)
         }
 
+        val playgroundSettings by playgroundRepository.playgroundSettings.collectAsState(
+            initial = PlaygroundSettings.Default,
+        )
         val snippet by snippetRepository.getSnippet(screen.id).collectAsState(initial = null)
         val settings by settingsRepository.settings.collectAsState(initial = AppearanceSettings.Default)
         val effectiveLanguage = snippet?.language ?: snippet?.detectedLanguage
-        val isPlaygroundSupported = playgroundRepository.isLanguageSupported(effectiveLanguage)
+        val isPlaygroundSupported = playgroundSettings.isEnabled && playgroundRepository.isLanguageSupported(effectiveLanguage)
+
+        var attributions by remember { mutableStateOf(PlaygroundAttributions.DEFAULT_ATTRIBUTIONS) }
+        LaunchedEffect(Unit) {
+            val fetched = playgroundRepository.getAttributions()
+            if (fetched != attributions) {
+                attributions = fetched
+            }
+        }
+        val matchedAttribution = attributions.findForLanguage(effectiveLanguage)
 
         return SnippetDetailState(
             snippet = snippet,
@@ -77,6 +91,8 @@ class SnippetDetailPresenter(
             isExecutingCode = isExecutingCode,
             executionResult = executionResult,
             showOutputSheet = showOutputSheet,
+            attributionNotice = matchedAttribution?.attributionNotice,
+            upstreamUrl = matchedAttribution?.upstreamUrl,
             eventSink = { event ->
                 when (event) {
                     is SnippetDetailEvent.RunCode -> {

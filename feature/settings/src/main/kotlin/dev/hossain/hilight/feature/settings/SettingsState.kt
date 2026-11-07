@@ -4,6 +4,7 @@ import com.slack.circuit.runtime.CircuitUiEvent
 import com.slack.circuit.runtime.CircuitUiState
 import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.model.ChatSettings
+import dev.hossain.hilight.core.model.PlaygroundSettings
 import dev.hossain.hilight.core.model.ThemeMode
 
 sealed interface SettingsEvent : CircuitUiEvent {
@@ -38,6 +39,8 @@ sealed interface SettingsEvent : CircuitUiEvent {
 
     data object OpenAiTutorSettings : SettingsEvent
 
+    data object OpenPlaygroundSettings : SettingsEvent
+
     data object OpenShowcase : SettingsEvent
 
     data object OpenGists : SettingsEvent
@@ -48,6 +51,7 @@ sealed interface SettingsEvent : CircuitUiEvent {
 data class SettingsState(
     val settings: AppearanceSettings = AppearanceSettings.Default,
     val chatSettings: ChatSettings = ChatSettings.Default,
+    val playgroundSettings: PlaygroundSettings = PlaygroundSettings.Default,
     val gitHubAuthState: dev.hossain.hilight.core.model.GitHubAuthState = dev.hossain.hilight.core.model.GitHubAuthState.Unauthenticated,
     val appVersion: String = "0.9.0 (debug)",
     val eventSink: (SettingsEvent) -> Unit = {},

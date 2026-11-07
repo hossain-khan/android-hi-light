@@ -8,6 +8,7 @@ import dev.hossain.hilight.core.data.SettingsRepository
 import dev.hossain.hilight.core.data.SnippetRepository
 import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.model.PlaygroundExecutionResult
+import dev.hossain.hilight.core.model.PlaygroundSettings
 import dev.hossain.hilight.core.model.Snippet
 import dev.hossain.hilight.core.model.Tag
 import dev.hossain.hilight.core.screens.SnippetEditorScreen
@@ -483,7 +484,10 @@ class SnippetEditorPresenterTest {
     @Test
     fun editor_runs_code_and_updates_output_state() =
         runTest {
-            val playgroundRepo = FakePlaygroundRepository()
+            val playgroundRepo =
+                FakePlaygroundRepository(
+                    initialSettings = PlaygroundSettings(isEnabled = true, hasAcceptedDisclaimer = true),
+                )
             playgroundRepo.executionResult =
                 PlaygroundExecutionResult.Success(
                     output = "Hello from Editor",
@@ -529,7 +533,10 @@ class SnippetEditorPresenterTest {
     @Test
     fun editor_offline_surfaces_snackbar_and_does_not_open_sheet() =
         runTest {
-            val playgroundRepo = FakePlaygroundRepository()
+            val playgroundRepo =
+                FakePlaygroundRepository(
+                    initialSettings = PlaygroundSettings(isEnabled = true, hasAcceptedDisclaimer = true),
+                )
             playgroundRepo.isOnline = false
             val presenter =
                 createPresenter(
@@ -555,6 +562,27 @@ class SnippetEditorPresenterTest {
                 offlineState.eventSink(SnippetEditorEvent.DismissSnackbar)
                 val dismissedSnackbarState = awaitItem()
                 assertNull(dismissedSnackbarState.snackbarMessage)
+            }
+        }
+
+    @Test
+    fun editor_when_playground_disabled_in_settings_isPlaygroundSupported_is_false() =
+        runTest {
+            val playgroundRepo =
+                FakePlaygroundRepository(
+                    initialSettings = PlaygroundSettings(isEnabled = false, hasAcceptedDisclaimer = false),
+                )
+            val presenter =
+                createPresenter(
+                    screen = SnippetEditorScreen(id = 42L),
+                    snippetRepository = FakeSnippetRepository(listOf(testSnippet)),
+                    playgroundRepository = playgroundRepo,
+                )
+
+            presenterTestOf({ presenter.present() }) {
+                awaitItem() // Loading
+                val loaded = awaitItem()
+                assertFalse(loaded.isPlaygroundSupported)
             }
         }
 }

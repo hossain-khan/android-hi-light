@@ -80,3 +80,122 @@ sealed interface PlaygroundExecutionResult {
         val message: String,
     ) : PlaygroundExecutionResult
 }
+
+/**
+ * Attribution metadata for a remote language compiler or playground service.
+ */
+data class LanguageAttribution(
+    val language: String,
+    val name: String,
+    val aliases: List<String> = emptyList(),
+    val upstreamService: String,
+    val upstreamUrl: String,
+    val repositoryUrl: String,
+    val maintainer: String,
+    val license: String,
+    val attributionNotice: String,
+)
+
+/**
+ * Service description and licensing for the Edge Code Playground proxy gateway.
+ */
+data class PlaygroundServiceInfo(
+    val name: String,
+    val description: String,
+    val license: String,
+)
+
+/**
+ * Aggregated attribution bundle containing service information and per-language runner attributions.
+ */
+data class PlaygroundAttributions(
+    val service: PlaygroundServiceInfo,
+    val attributions: List<LanguageAttribution>,
+) {
+    /**
+     * Resolves the [LanguageAttribution] matching the given [language] identifier or alias,
+     * or `null` if not found.
+     */
+    fun findForLanguage(language: String?): LanguageAttribution? {
+        if (language.isNullOrBlank()) return null
+        val normalized = language.trim().lowercase()
+        return attributions.firstOrNull { attr ->
+            attr.language.equals(normalized, ignoreCase = true) ||
+                attr.aliases.any { it.equals(normalized, ignoreCase = true) }
+        }
+    }
+
+    companion object {
+        /**
+         * Bundled static fallback attributions ensuring credits and links remain available offline.
+         */
+        val DEFAULT_ATTRIBUTIONS =
+            PlaygroundAttributions(
+                service =
+                    PlaygroundServiceInfo(
+                        name = "edge-code-playground",
+                        description =
+                            "Cloudflare Workers playground proxy & execution microservice with global edge caching and pluggable language runners.",
+                        license = "ISC",
+                    ),
+                attributions =
+                    listOf(
+                        LanguageAttribution(
+                            language = "kotlin",
+                            name = "Kotlin",
+                            aliases = listOf("kotlin", "kt"),
+                            upstreamService = "JetBrains Kotlin Playground",
+                            upstreamUrl = "https://play.kotlinlang.org/",
+                            repositoryUrl = "https://github.com/JetBrains/kotlin-playground",
+                            maintainer = "JetBrains",
+                            license = "Apache-2.0",
+                            attributionNotice = "Kotlin code execution powered by JetBrains Kotlin Playground (play.kotlinlang.org).",
+                        ),
+                        LanguageAttribution(
+                            language = "rust",
+                            name = "Rust",
+                            aliases = listOf("rust", "rs"),
+                            upstreamService = "Rust Playground",
+                            upstreamUrl = "https://play.rust-lang.org/",
+                            repositoryUrl = "https://github.com/rust-lang/rust-playground",
+                            maintainer = "Rust Community",
+                            license = "MIT / Apache-2.0",
+                            attributionNotice = "Rust code execution powered by the Rust Playground (play.rust-lang.org).",
+                        ),
+                        LanguageAttribution(
+                            language = "go",
+                            name = "Go",
+                            aliases = listOf("go", "golang"),
+                            upstreamService = "The Go Playground",
+                            upstreamUrl = "https://go.dev/play/",
+                            repositoryUrl = "https://github.com/golang/playground",
+                            maintainer = "Google / Go Team",
+                            license = "BSD-3-Clause",
+                            attributionNotice = "Go code execution powered by The Go Playground (go.dev/play).",
+                        ),
+                        LanguageAttribution(
+                            language = "python",
+                            name = "Python",
+                            aliases = listOf("python", "py", "python3", "cpython"),
+                            upstreamService = "Compiler Explorer",
+                            upstreamUrl = "https://godbolt.org/",
+                            repositoryUrl = "https://github.com/compiler-explorer/compiler-explorer",
+                            maintainer = "Compiler Explorer (Matt Godbolt)",
+                            license = "BSD-2-Clause",
+                            attributionNotice = "Python code execution powered by Compiler Explorer (godbolt.org).",
+                        ),
+                        LanguageAttribution(
+                            language = "typescript",
+                            name = "TypeScript",
+                            aliases = listOf("typescript", "ts"),
+                            upstreamService = "Codapi",
+                            upstreamUrl = "https://codapi.org/",
+                            repositoryUrl = "https://github.com/nalgeon/codapi",
+                            maintainer = "Anton Zhiyanov",
+                            license = "Apache-2.0",
+                            attributionNotice = "TypeScript code execution powered by Codapi (codapi.org).",
+                        ),
+                    ),
+            )
+    }
+}

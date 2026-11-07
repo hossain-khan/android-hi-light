@@ -41,4 +41,39 @@ class PlaygroundModelsTest {
         assertThat(PlaygroundLanguage.isSupported("javascript")).isFalse()
         assertThat(PlaygroundLanguage.isSupported(null)).isFalse()
     }
+
+    @Test
+    fun playgroundSettings_defaultIsDisabled() {
+        val settings = PlaygroundSettings()
+        assertThat(settings.isEnabled).isFalse()
+        assertThat(settings.hasAcceptedDisclaimer).isFalse()
+    }
+
+    @Test
+    fun defaultAttributions_containsAllSupportedLanguages() {
+        val attributions = PlaygroundAttributions.DEFAULT_ATTRIBUTIONS
+        assertThat(attributions.attributions).hasSize(5)
+
+        val kotlin = attributions.findForLanguage("kotlin")
+        assertThat(kotlin).isNotNull()
+        assertThat(kotlin?.upstreamService).isEqualTo("JetBrains Kotlin Playground")
+
+        val rust = attributions.findForLanguage("rs")
+        assertThat(rust).isNotNull()
+        assertThat(rust?.upstreamService).isEqualTo("Rust Playground")
+
+        val go = attributions.findForLanguage("golang")
+        assertThat(go).isNotNull()
+        assertThat(go?.upstreamService).isEqualTo("The Go Playground")
+
+        val python = attributions.findForLanguage("py")
+        assertThat(python).isNotNull()
+        assertThat(python?.upstreamService).isEqualTo("Compiler Explorer")
+
+        val ts = attributions.findForLanguage("ts")
+        assertThat(ts).isNotNull()
+        assertThat(ts?.upstreamService).isEqualTo("Codapi")
+
+        assertThat(attributions.findForLanguage("swift")).isNull()
+    }
 }

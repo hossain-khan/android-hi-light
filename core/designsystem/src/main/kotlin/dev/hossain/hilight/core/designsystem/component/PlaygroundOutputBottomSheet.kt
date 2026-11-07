@@ -6,6 +6,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,6 +35,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -46,9 +48,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -78,6 +82,8 @@ fun PlaygroundOutputBottomSheet(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     loadingMessage: String = "Running code...",
+    attributionNotice: String? = null,
+    upstreamUrl: String? = null,
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -91,6 +97,8 @@ fun PlaygroundOutputBottomSheet(
             onRerun = onRerun,
             onDismiss = onDismiss,
             loadingMessage = loadingMessage,
+            attributionNotice = attributionNotice,
+            upstreamUrl = upstreamUrl,
         )
     }
 }
@@ -108,6 +116,8 @@ fun PlaygroundOutputContent(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     loadingMessage: String = "Running code...",
+    attributionNotice: String? = null,
+    upstreamUrl: String? = null,
 ) {
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
@@ -366,6 +376,32 @@ fun PlaygroundOutputContent(
                     }
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(if (copiedToClipboard) "Copied!" else "Copy Output")
+                }
+            }
+
+            if (!attributionNotice.isNullOrBlank()) {
+                Spacer(modifier = Modifier.height(12.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = attributionNotice,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    if (!upstreamUrl.isNullOrBlank()) {
+                        val uriHandler = LocalUriHandler.current
+                        TextButton(
+                            onClick = {
+                                runCatching { uriHandler.openUri(upstreamUrl) }
+                            },
+                        ) {
+                            Text("Playground", style = MaterialTheme.typography.labelMedium)
+                        }
+                    }
                 }
             }
         }
