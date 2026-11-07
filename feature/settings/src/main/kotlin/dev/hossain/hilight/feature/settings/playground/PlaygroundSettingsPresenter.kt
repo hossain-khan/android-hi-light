@@ -32,10 +32,12 @@ fun PlaygroundSettingsPresenter(
     var attributions by remember { mutableStateOf(PlaygroundAttributions.DEFAULT_ATTRIBUTIONS) }
     var isLoadingAttributions by remember { mutableStateOf(false) }
 
-    LaunchedEffect(Unit) {
-        val fetched = playgroundRepository.getAttributions()
-        if (fetched != attributions) {
-            attributions = fetched
+    LaunchedEffect(playgroundSettings.isEnabled) {
+        if (playgroundSettings.isEnabled) {
+            val fetched = playgroundRepository.getAttributions()
+            if (fetched != attributions) {
+                attributions = fetched
+            }
         }
     }
 

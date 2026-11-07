@@ -42,7 +42,8 @@ class FakePlaygroundRepository(
     var authToken: String? = null
     var isOnline: Boolean = true
 
-    override fun isLanguageSupported(language: String?): Boolean = PlaygroundLanguage.isSupported(language)
+    override fun isLanguageSupported(language: String?): Boolean =
+        attributions.findForLanguage(language) != null || PlaygroundLanguage.isSupported(language)
 
     override fun isNetworkOnline(): Boolean = isOnline
 

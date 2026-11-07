@@ -69,4 +69,16 @@ class PlaygroundSettingsRepositoryTest {
                 assertThat(awaitItem().hasAcceptedDisclaimer).isTrue()
             }
         }
+
+    @Test
+    fun cachedAttributionsJson_defaultsToNullAndPersistsValue() =
+        testScope.runTest {
+            repository.cachedAttributionsJson.test {
+                assertThat(awaitItem()).isNull()
+
+                val testJson = "{\"status\":\"ok\"}"
+                repository.setCachedAttributionsJson(testJson)
+                assertThat(awaitItem()).isEqualTo(testJson)
+            }
+        }
 }

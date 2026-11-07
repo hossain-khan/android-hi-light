@@ -7,6 +7,8 @@ import dev.hossain.hilight.core.data.PlaygroundRepository
 import dev.hossain.hilight.core.data.SettingsRepository
 import dev.hossain.hilight.core.data.SnippetRepository
 import dev.hossain.hilight.core.model.AppearanceSettings
+import dev.hossain.hilight.core.model.LanguageAttribution
+import dev.hossain.hilight.core.model.PlaygroundAttributions
 import dev.hossain.hilight.core.model.PlaygroundExecutionResult
 import dev.hossain.hilight.core.model.PlaygroundSettings
 import dev.hossain.hilight.core.model.Snippet
@@ -309,6 +311,44 @@ class SnippetDetailPresenterTest {
                 awaitItem() // initial
                 val loaded = awaitItem()
                 assertFalse(loaded.isPlaygroundSupported)
+            }
+        }
+
+    @Test
+    fun presenter_with_dynamically_discovered_language_supports_playground() =
+        runTest {
+            val rubySnippet = testSnippet.copy(language = "ruby")
+            val snippetRepo = FakeSnippetRepository(listOf(rubySnippet))
+            val playgroundRepo =
+                FakePlaygroundRepository(
+                    initialSettings = PlaygroundSettings(isEnabled = true, hasAcceptedDisclaimer = true),
+                ).apply {
+                    attributions =
+                        PlaygroundAttributions(
+                            service = PlaygroundAttributions.DEFAULT_ATTRIBUTIONS.service,
+                            attributions =
+                                listOf(
+                                    LanguageAttribution(
+                                        language = "ruby",
+                                        name = "Ruby",
+                                        aliases = listOf("rb"),
+                                        upstreamService = "Ruby Playground",
+                                        upstreamUrl = "https://play.ruby-lang.org/",
+                                        repositoryUrl = "https://github.com/ruby/ruby",
+                                        maintainer = "Ruby Community",
+                                        license = "BSD-2-Clause",
+                                        attributionNotice = "Ruby code execution powered by Ruby Playground.",
+                                    ),
+                                ),
+                        )
+                }
+            val presenter = createPresenter(snippetRepository = snippetRepo, playgroundRepository = playgroundRepo)
+
+            presenterTestOf({ presenter.present() }) {
+                awaitItem() // initial
+                val loaded = awaitItem()
+                assertTrue(loaded.isPlaygroundSupported)
+                assertEquals("Ruby code execution powered by Ruby Playground.", loaded.attributionNotice)
             }
         }
 }

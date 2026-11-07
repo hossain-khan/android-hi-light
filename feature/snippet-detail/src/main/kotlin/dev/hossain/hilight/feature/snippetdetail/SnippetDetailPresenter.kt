@@ -69,16 +69,20 @@ class SnippetDetailPresenter(
         val snippet by snippetRepository.getSnippet(screen.id).collectAsState(initial = null)
         val settings by settingsRepository.settings.collectAsState(initial = AppearanceSettings.Default)
         val effectiveLanguage = snippet?.language ?: snippet?.detectedLanguage
-        val isPlaygroundSupported = playgroundSettings.isEnabled && playgroundRepository.isLanguageSupported(effectiveLanguage)
 
         var attributions by remember { mutableStateOf(PlaygroundAttributions.DEFAULT_ATTRIBUTIONS) }
-        LaunchedEffect(Unit) {
-            val fetched = playgroundRepository.getAttributions()
-            if (fetched != attributions) {
-                attributions = fetched
+        LaunchedEffect(playgroundSettings.isEnabled) {
+            if (playgroundSettings.isEnabled) {
+                val fetched = playgroundRepository.getAttributions()
+                if (fetched != attributions) {
+                    attributions = fetched
+                }
             }
         }
         val matchedAttribution = attributions.findForLanguage(effectiveLanguage)
+        val isPlaygroundSupported =
+            playgroundSettings.isEnabled &&
+                (playgroundRepository.isLanguageSupported(effectiveLanguage) || matchedAttribution != null)
 
         return SnippetDetailState(
             snippet = snippet,

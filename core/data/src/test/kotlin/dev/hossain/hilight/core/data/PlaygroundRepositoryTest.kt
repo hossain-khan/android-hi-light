@@ -112,6 +112,13 @@ class PlaygroundRepositoryTest {
             override suspend fun setDisclaimerAccepted(accepted: Boolean) {
                 state.value = state.value.copy(hasAcceptedDisclaimer = accepted)
             }
+
+            val cachedJson = MutableStateFlow<String?>(null)
+            override val cachedAttributionsJson: Flow<String?> = cachedJson.asStateFlow()
+
+            override suspend fun setCachedAttributionsJson(json: String) {
+                cachedJson.value = json
+            }
         }
 
     private lateinit var repository: PlaygroundRepositoryImpl
@@ -124,6 +131,7 @@ class PlaygroundRepositoryTest {
         fakeApi.lastAuthHeader = null
         fakeApi.lastCacheBypass = null
         fakeSettingsRepo.state.value = PlaygroundSettings(isEnabled = true, hasAcceptedDisclaimer = true)
+        fakeSettingsRepo.cachedJson.value = null
 
         repository =
             PlaygroundRepositoryImpl(
@@ -365,5 +373,72 @@ class PlaygroundRepositoryTest {
 
             assertThat(attributions.attributions).hasSize(5)
             assertThat(attributions.findForLanguage("rust")?.upstreamService).isEqualTo("Rust Playground")
+        }
+
+    @Test
+    fun getAttributions_whenDisabled_doesNotCallApiAndReturnsLocalData() =
+        runTest {
+            fakeSettingsRepo.setEnabled(false)
+            fakeApi.exceptionToThrow = RuntimeException("Should not be called when disabled")
+
+            val attributions = repository.getAttributions()
+
+            assertThat(attributions.attributions).hasSize(5)
+            assertThat(attributions.findForLanguage("kotlin")).isNotNull()
+        }
+
+    @Test
+    fun getAttributions_whenEnabledAndOnline_savesToDataStore() =
+        runTest {
+            fakeSettingsRepo.setEnabled(true)
+            repository.networkOnlineChecker = { true }
+
+            val attributions = repository.getAttributions()
+
+            assertThat(attributions.attributions).hasSize(1)
+            assertThat(fakeSettingsRepo.cachedJson.value).isNotNull()
+            assertThat(fakeSettingsRepo.cachedJson.value).contains("JetBrains Kotlin Playground")
+        }
+
+    @Test
+    fun dynamicLanguageDiscovery_enablesLanguageSupportAndExecution() =
+        runTest {
+            fakeSettingsRepo.setEnabled(true)
+            repository.networkOnlineChecker = { true }
+
+            // Configure fake API with a newly added language (Ruby) not present in PlaygroundLanguage enum
+            fakeApi.attributionsResponse =
+                PlaygroundAttributionsResponse(
+                    status = "ok",
+                    service = PlaygroundServiceInfoDto("edge-code-playground", "description", "ISC"),
+                    attributions =
+                        listOf(
+                            LanguageAttributionDto(
+                                language = "ruby",
+                                name = "Ruby",
+                                aliases = listOf("rb"),
+                                upstreamService = "Ruby Playground",
+                                upstreamUrl = "https://play.ruby-lang.org/",
+                                repositoryUrl = "https://github.com/ruby/ruby",
+                                maintainer = "Ruby Community",
+                                license = "BSD-2-Clause",
+                                attributionNotice = "Ruby code execution powered by Ruby Playground.",
+                            ),
+                        ),
+                )
+
+            // Before fetching attributions, ruby is not yet dynamically discovered
+            // Trigger attributions fetch
+            val attributions = repository.getAttributions()
+            assertThat(attributions.findForLanguage("ruby")).isNotNull()
+
+            // Verify isLanguageSupported resolves the new dynamic language and its alias
+            assertThat(repository.isLanguageSupported("ruby")).isTrue()
+            assertThat(repository.isLanguageSupported("rb")).isTrue()
+
+            // Verify executeCode succeeds and sends canonical language identifier
+            val result = repository.executeCode("puts 'Hello Ruby'", "rb")
+            assertThat(result).isInstanceOf(PlaygroundExecutionResult.Success::class.java)
+            assertThat(fakeApi.lastRequest?.language).isEqualTo("ruby")
         }
 }

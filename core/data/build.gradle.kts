@@ -32,6 +32,7 @@ android {
 
 dependencies {
     implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.kotlinx.serialization.json)
     implementation(libs.retrofit)
     implementation(project(":core:model"))
     implementation(project(":core:database"))
