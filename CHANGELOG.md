@@ -14,6 +14,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Added terminal-styled `PlaygroundOutputBottomSheet` displaying stdout, diagnostic/compilation errors, compiler version, execution duration, and edge cache hit indicator (`⚡ Cached`).
   - Added optional Bearer token authentication via `local.properties` (`PLAYGROUND_AUTH_TOKEN`) and secure hardware-encrypted keystore credential storage (`PLAYGROUND_TOKEN`).
 
+### Fixed
+- **Playground Output Sheet Copy Feedback and Test Coverage**:
+  - Replaced bookmark icon on copy button with checkmark icon and auto-reset copied state when new execution completes.
+  - Expanded unit test coverage in `PlaygroundRepositoryTest` for rate limiting, timeouts, unauthorized requests, network failures, HTTP errors, and coroutine cancellation.
+
 ## [0.24.0] - 2026-11-01
 
 ### Added
