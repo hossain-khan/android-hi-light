@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Added optional Bearer token authentication via `local.properties` (`PLAYGROUND_AUTH_TOKEN`) and secure hardware-encrypted keystore credential storage (`PLAYGROUND_TOKEN`).
 
 ### Fixed
+- **System Bar Icons Contrast on Theme Override ([#107](https://github.com/hossain-khan/android-hi-light/issues/107))**:
+  - Dynamically updated edge-to-edge system bar styles when overriding theme mode between light and dark, keeping status bar icons (time, battery, wifi) and navigation bar handles visible against contrasting backgrounds.
 - **Playground Output Sheet Copy Feedback and Test Coverage**:
   - Replaced bookmark icon on copy button with checkmark icon and auto-reset copied state when new execution completes.
   - Expanded unit test coverage in `PlaygroundRepositoryTest` for rate limiting, timeouts, unauthorized requests, network failures, HTTP errors, and coroutine cancellation.
