@@ -1,0 +1,6 @@
+Snippet v0.25.0:
+
+• Code Playground: Run snippets remotely across Kotlin, Go, Python, Rust, and TypeScript with real-time output and compiler diagnostics
+• Arrow Navigation: Seamless keyboard cursor movement inside code editor
+• System Bar Contrast: Adaptive status bar icon colors matching light and dark theme overrides
+• Faster Performance: Dependency upgrades across Compose Material3 and AGP
