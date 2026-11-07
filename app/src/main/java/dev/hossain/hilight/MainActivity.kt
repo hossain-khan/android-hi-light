@@ -2,9 +2,11 @@ package dev.hossain.hilight
 
 import android.app.Activity
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -19,6 +21,7 @@ import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
@@ -108,6 +111,15 @@ class MainActivity
                         ThemeMode.DARK -> true
                         ThemeMode.SYSTEM -> isSystemInDarkTheme()
                     }
+
+                DisposableEffect(darkTheme) {
+                    val style = resolveSystemBarStyle(darkTheme)
+                    enableEdgeToEdge(
+                        statusBarStyle = style,
+                        navigationBarStyle = style,
+                    )
+                    onDispose {}
+                }
 
                 HiLightTheme(darkTheme = darkTheme) {
                     HiLightHighlightProvider(
@@ -292,4 +304,18 @@ class MainActivity
                 }
             }
         }
+    }
+
+/**
+ * Resolves the [SystemBarStyle] for the status and navigation bars matching the active theme mode.
+ *
+ * Configures transparent system bars with appropriate icon tinting so system icons (time, battery,
+ * wifi, and gesture handle) remain clearly visible regardless of whether the user overrides the theme
+ * to light or dark mode.
+ */
+internal fun resolveSystemBarStyle(darkTheme: Boolean): SystemBarStyle =
+    if (darkTheme) {
+        SystemBarStyle.dark(Color.TRANSPARENT)
+    } else {
+        SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
     }
