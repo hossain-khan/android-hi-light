@@ -22,6 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Expanded unit test coverage in `PlaygroundRepositoryTest` for rate limiting, timeouts, unauthorized requests, network failures, HTTP errors, and coroutine cancellation.
 
 ### Changed
+- **Generic Code Execution Status Messaging**:
+  - Replaced infrastructure-specific loading text ("Running on Cloudflare Edge...") with generic status messaging ("Running code...") in `PlaygroundOutputBottomSheet`.
 - **Offline Code Execution Feedback**:
   - Surfaced an immediate snackbar notification when tapping Run while offline, avoiding launching a bottom sheet for connectivity failures.
 
