@@ -18,6 +18,36 @@ class ComposableApiRecipesTest {
     fun `all recipes reference current gradle coordinate in sample snippets`() {
         for (recipe in ComposableApiRecipes.allRecipes) {
             assertThat(recipe.composeSnippet).contains(ComposeHighlightInfo.GRADLE_COORDINATE)
+            assertThat(recipe.docsUrl).startsWith("https://hossain-khan.github.io/android-compose-highlight/reference/")
         }
+    }
+
+    @Test
+    fun `editor recipe parameters match library defaults`() {
+        val editorRecipe =
+            ComposableApiRecipes.getRecipe(
+                dev.hossain.hilight.feature.showcase.model.ComposableRecipeId.SYNTAX_HIGHLIGHTED_TEXT_EDITOR,
+            )
+        val params = editorRecipe.keyParameters.toMap()
+
+        assertThat(params).containsKey("debounceMs")
+        assertThat(params["debounceMs"]).contains("150 ms")
+
+        assertThat(params).containsKey("escapeKeyClearsFocus")
+        assertThat(params).containsKey("contentPadding")
+        assertThat(params).containsKey("tabKeyInterceptionEnabled")
+    }
+
+    @Test
+    fun `code block recipe parameters include placeholder and style`() {
+        val codeRecipe =
+            ComposableApiRecipes.getRecipe(
+                dev.hossain.hilight.feature.showcase.model.ComposableRecipeId.SYNTAX_HIGHLIGHTED_CODE,
+            )
+        val params = codeRecipe.keyParameters.toMap()
+
+        assertThat(params).containsKey("style")
+        assertThat(params).containsKey("placeholder")
+        assertThat(params).containsKey("onCopyClick")
     }
 }

@@ -91,12 +91,14 @@ object ComposableApiRecipes {
                         "code" to "Raw source code string to highlight and render.",
                         "language" to "Target language identifier (e.g. \"kotlin\", \"python\", \"rust\").",
                         "theme" to "Active theme from remember*Theme() or LocalHighlightTheme.current.",
+                        "style" to "Visual style (CodeBlockStyle) - shape, padding, typography, line-number gutter.",
                         "showLineNumbers" to "Enables the gutter numbered line column.",
                         "scrollState" to "Hoisted ScrollState for horizontal scrolling (defaults to rememberScrollState()).",
                         "languageLabel" to "Custom composable slot for the language badge, or null to hide.",
                         "actions" to "Trailing action buttons slot with RowScope and pre-wired onCopy lambda, or null to hide.",
                         "header" to "Coarse-grained slot to replace the entire header chrome, or null for headerless mode.",
                         "onCopyClick" to "Optional callback invoked on copy to show a Snackbar or Toast.",
+                        "placeholder" to "Optional composable rendered while highlighting is in progress (defaults to plain code).",
                     ),
                 docsUrl = "https://hossain-khan.github.io/android-compose-highlight/reference/syntax-highlighted-code/",
             ),
@@ -143,13 +145,16 @@ object ComposableApiRecipes {
                         "code" to "Accumulated streaming source code string (grows dynamically as tokens arrive).",
                         "language" to "Target language identifier for syntax coloring.",
                         "theme" to "Active HighlightTheme (defaults to LocalHighlightTheme.current).",
+                        "style" to "Visual style configuration (CodeBlockStyle) for layout, shape, and padding.",
+                        "showLineNumbers" to "Enables the gutter numbered line column.",
                         "debounceMs" to "Delay (ms) after last token before triggering idle highlighting (defaults to 200 ms).",
                         "triggerOnNewline" to "Progressively styles completed lines as newlines arrive (defaults to true).",
                         "minThrottleMs" to "Minimum interval (ms) between consecutive newline highlight runs (defaults to 150 ms).",
-                        "showLineNumbers" to "Enables the gutter numbered line column.",
+                        "scrollState" to "Hoisted horizontal ScrollState preserving read position during streaming.",
                         "languageLabel" to "Custom composable slot for the language badge, or null to hide.",
                         "actions" to "Trailing action buttons slot with RowScope and pre-wired onCopy lambda, or null to hide.",
                         "header" to "Coarse-grained slot to replace the entire header chrome, or null for headerless mode.",
+                        "onCopyClick" to "Optional callback invoked on copy to show custom feedback.",
                     ),
                 docsUrl = "https://hossain-khan.github.io/android-compose-highlight/reference/streaming-syntax-highlighted-code/",
             ),
@@ -173,6 +178,7 @@ object ComposableApiRecipes {
                     // In build.gradle.kts:
                     // implementation("$GRADLE_DEPENDENCY_COORDINATE")
 
+                    import androidx.compose.foundation.layout.PaddingValues
                     import androidx.compose.foundation.layout.fillMaxWidth
                     import androidx.compose.runtime.Composable
                     import androidx.compose.runtime.getValue
@@ -181,6 +187,7 @@ object ComposableApiRecipes {
                     import androidx.compose.runtime.setValue
                     import androidx.compose.ui.Modifier
                     import androidx.compose.ui.text.input.TextFieldValue
+                    import androidx.compose.ui.unit.dp
                     import dev.hossain.highlight.ui.ExperimentalHighlightApi
                     import dev.hossain.highlight.ui.SyntaxHighlightedTextEditor
                     import dev.hossain.highlight.ui.rememberAtomOneDarkTheme
@@ -205,6 +212,7 @@ object ComposableApiRecipes {
                             onValueChange = { codeValue = it },
                             language = "kotlin",
                             theme = rememberAtomOneDarkTheme(),
+                            contentPadding = PaddingValues(12.dp),
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
@@ -214,14 +222,18 @@ object ComposableApiRecipes {
                         "value / onValueChange" to "Hoisted TextFieldValue representing editor text and cursor selection.",
                         "language" to "Language identifier used for real-time syntax coloring.",
                         "theme" to "Active HighlightTheme (defaults to LocalHighlightTheme.current).",
+                        "debounceMs" to "Typing pause (ms) before triggering the background highlight run (defaults to 150 ms).",
+                        "contentPadding" to "Inner padding between background edge and text (defaults to 0.dp).",
                         "horizontalScrollState" to
                             "Hoisted ScrollState. Passing rememberScrollState() disables soft-wrap and enables horizontal panning.",
+                        "verticalScrollState" to "Hoisted ScrollState for vertical scrolling, or null for unconstrained scrolling.",
                         "keyboardOptions" to "Defaults to CodeKeyboardOptions (autocorrect off, autocapitalization off, ASCII keyboard).",
                         "indentation" to "Indentation string inserted when Tab is pressed (defaults to 4 spaces).",
                         "autoIndentEnabled" to "Automatically copies leading indentation of previous line on newline (defaults to true).",
                         "tabKeyInterceptionEnabled" to
                             "Intercepts Tab key to insert spaces instead of shifting view focus (defaults to true).",
-                        "debounceMs" to "Typing pause (ms) before triggering the background highlight run (defaults to 500 ms).",
+                        "escapeKeyClearsFocus" to
+                            "Pressing Escape clears focus to prevent keyboard navigation focus traps (defaults to true).",
                     ),
                 docsUrl = "https://hossain-khan.github.io/android-compose-highlight/reference/syntax-highlighted-text-editor/",
             ),
