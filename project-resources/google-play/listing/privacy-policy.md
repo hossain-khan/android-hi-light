@@ -39,13 +39,17 @@ Snippet does not run an intermediary server. Any external communication occurs d
 2. **AI Language Model Providers (BYOK):**
    - When you prompt the AI Code Assistant, your query and configured API key are sent over secure HTTPS directly to your selected provider (e.g. Cloudflare Workers AI or OpenRouter).
    - Interaction data is governed by the privacy policy of the respective AI provider.
+3. **Remote Code Execution Playground (Opt-In):**
+   - When you explicitly enable Code Execution in Settings and tap "Run", the source code of the snippet is transmitted over secure HTTPS to remote community compiler runners (such as JetBrains Kotlin Playground, Rust Playground, Go Playground, Compiler Explorer, and Codapi) to compile and execute in secure cloud sandboxes.
+   - Code execution is strictly opt-in (disabled by default), and no code execution network requests are made unless explicitly enabled and triggered by the user.
+   - No personally identifiable information or authentication secrets are transmitted.
 
 ---
 
 ## 4. Device Permissions
 
 Snippet requests only the minimal necessary permission to function:
-- **`android.permission.INTERNET`:** Required solely for user-directed AI chat queries and GitHub Gist syncing.
+- **`android.permission.INTERNET`:** Required solely for user-directed AI chat queries, GitHub Gist syncing, and opt-in remote code execution over HTTPS.
 
 Snippet does not request access to device location, contacts, calendar, camera, microphone, or external storage.
 

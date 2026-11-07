@@ -17,7 +17,8 @@
 7. [System Ingestion & Android Intent Integration](#7-system-ingestion--android-intent-integration)
 8. [Showcase & Theme Gallery](#8-showcase--theme-gallery)
 9. [Settings, Appearance & AI Configuration](#9-settings-appearance--ai-configuration)
-10. [Architecture & Reliability Safeguards](#10-architecture--reliability-safeguards)
+10. [Multi-Language Code Execution Playground](#10-multi-language-code-execution-playground)
+11. [Architecture & Reliability Safeguards](#11-architecture--reliability-safeguards)
 
 ---
 
@@ -48,8 +49,9 @@
 - **True Syntax Highlighting**:
   - Rendered via [`compose-highlight`](https://github.com/hossain-khan/android-compose-highlight) with automatic light/dark theme adaptation.
 - **Customizable Typography & Ambient Settings**:
-  - Automatically adapts to global appearance preferences via `LocalAppearanceSettings`: font size scaling (10sp–24sp), monospace font family resolution (`"default"`, `"monospace"`, `"sans-serif"`, `"serif"`, `"cursive"`), line numbering toggle, soft-wrap toggle, and syntax themes.
+  - Automatically adapts to global appearance preferences via `LocalAppearanceSettings`: font size scaling (10sp-24sp), monospace font family resolution (`"default"`, `"monospace"`, `"sans-serif"`, `"serif"`, `"cursive"`), line numbering toggle, soft-wrap toggle, and syntax themes.
 - **Quick Action Bar**:
+  - **Run**: Executes code snippet remotely in Code Playground when remote execution is enabled.
   - **Edit**: Opens snippet in the syntax-highlighted editor.
   - **Save/Unsave Toggle**: One-tap promotion from recents to saved notebook (or demotion back).
   - **Copy**: Copies clean code to clipboard.
@@ -180,12 +182,44 @@
 - **AI Coding Tutor (BYOK) Configuration**:
   - Dedicated `AiTutorSettingsScreen` with provider selection cards: Cloudflare Workers AI (Free), OpenRouter (Recommended BYOK), OpenCode, and Custom Endpoints.
   - Live model discovery (`/v1/models`), searchable model bottom sheet, SWE-Bench leaderboard recommendations, and connectivity testing.
+- **Code Execution & Upstream Attribution Settings**:
+  - Dedicated `PlaygroundSettingsScreen` with master toggle for remote cloud code execution (disabled by default).
+  - Upstream runner attribution cards detailing service maintainers, open source licenses, attribution notices, and direct links to official websites and source repositories.
 - **Attribution & Licenses**:
   - Integrated open source license screen honoring Highlight.js BSD-3 and Apache 2.0 dependencies.
 
 ---
 
-## 10. Architecture & Reliability Safeguards
+## 10. Multi-Language Code Execution Playground
+**Modules:** [`:feature:snippet-detail`](file:///Users/hossain/dev/repos/android-apps/android-hi-light/feature/snippet-detail), [`:feature:snippet-editor`](file:///Users/hossain/dev/repos/android-apps/android-hi-light/feature/snippet-editor), [`:feature:settings`](file:///Users/hossain/dev/repos/android-apps/android-hi-light/feature/settings), [`:core:network`](file:///Users/hossain/dev/repos/android-apps/android-hi-light/core/network), [`:core:data`](file:///Users/hossain/dev/repos/android-apps/android-hi-light/core/data)
+
+- **Remote Cloud Sandbox Execution**:
+  - Run source code snippets directly from `SnippetDetailUi` and `SnippetEditorUi` in Kotlin, Rust, Go, Python, TypeScript, Java, and Swift.
+  - Remote compilation executes in secure, isolated sandboxes via community compiler runners over HTTPS without requiring local compilers or build tools.
+- **Terminal Output Bottom Sheet (`PlaygroundOutputBottomSheet`)**:
+  - Publication-grade terminal output sheet presenting standard output (`stdout`), compiler errors and diagnostics (`stderr`), compiler release version, execution duration in milliseconds, and exit status code.
+  - Edge caching indicator (`⚡ Cached`) surfaces cache hits when identical source code was recently evaluated.
+- **Strict Privacy Gating & Friendly FTUE Disclaimer**:
+  - Code execution is strictly opt-in and disabled by default.
+  - Interactive "Good to know" first-time user experience disclaimer (`PlaygroundDisclaimerDialog`) transparently informs users that snippets are compiled in remote cloud sandboxes over HTTPS before enabling.
+  - Run actions and icons are completely hidden from the detail view and editor when code execution is turned off in Settings.
+  - Zero network calls are made to compiler backends when code execution is disabled.
+- **Dynamic Compiler Runner Discovery (`/api/v1/attributions`)**:
+  - Discovers new compiler runners and language aliases dynamically deployed on Edge Playground without requiring app updates.
+  - Caches upstream attributions locally in DataStore preferences with bundled static offline fallbacks.
+- **Upstream Community Runner Attributions**:
+  - Dedicated attribution cards in `PlaygroundSettingsScreen` giving credit and transparency for upstream compiler runners:
+    - **Kotlin**: JetBrains Kotlin Playground (`play.kotlinlang.org`, Apache-2.0).
+    - **Rust**: Rust Playground (`play.rust-lang.org`, MIT / Apache-2.0).
+    - **Go**: The Go Playground (`go.dev/play`, BSD-3-Clause).
+    - **Python**: Compiler Explorer (`godbolt.org`, BSD-2-Clause).
+    - **TypeScript**: TypeScript Playground (`typescriptlang.org/play`, Apache-2.0).
+    - **Java & Swift**: Codapi (`codapi.org`, Apache-2.0).
+  - External link actions ("Website" and "Source") allowing users to inspect the upstream maintainers and source code repositories.
+
+---
+
+## 11. Architecture & Reliability Safeguards
 
 - **Strict 19-Module Decoupling**:
   - Features depend only on `:core:*`. Feature-to-feature dependencies are strictly forbidden and guarded by `./gradlew checkModuleBoundaries`.
@@ -195,7 +229,7 @@
   - Fast, pure Kotlin FIR compiler plugin dependency injection without runtime reflection.
 - **Baseline Profiles & Profile-Guided Optimization (`:benchmark`, `:app`)**:
   - Automatically captures critical user journeys (cold start, feed scrolling, tab navigation) into `baseline-prof.txt` with `androidx.benchmark` 1.5.0 and `androidx.profileinstaller`.
-  - ART ahead-of-time (AOT) pre-compilation delivers **30–40% faster cold starts** and smooth 120Hz frame rates from the first user launch.
+  - ART ahead-of-time (AOT) pre-compilation delivers **30-40% faster cold starts** and smooth 120Hz frame rates from the first user launch.
 - **Ambient Appearance Propagation (`LocalAppearanceSettings`)**:
   - Root-level ambient fallback ensures every code block, editor, and streaming surface seamlessly reflects user preferences.
 - **Resilient Degraded Mode (Decision D13)**:

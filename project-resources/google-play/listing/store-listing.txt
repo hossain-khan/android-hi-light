@@ -11,7 +11,7 @@ APP TITLE (Max 30 characters)
 --------------------------------------------------------------------------------
 Snippet - Code Notebook
 
-[Length: 28 / 30 characters]
+[Length: 23 / 30 characters]
 
 
 --------------------------------------------------------------------------------
@@ -44,6 +44,7 @@ NOTEBOOK & UTILITY FEATURES
 
 • Offline-First Storage: Keep snippets organized locally with tags and language metadata.
 • Instant Search: Fast full-text search powered by SQLite Room and FTS4.
+• Code Playground: Remotely run code snippets across Kotlin, Rust, Go, Python, TypeScript, Java, and Swift with instant execution output and compiler diagnostics (opt-in).
 • GitHub Gist Integration: Connect your GitHub Personal Access Token to browse multi-file Gists, create or edit gists, and import or export snippets.
 • AI Coding Assistant: Built-in demo powered by Cloudflare Workers AI (zero configuration needed), with optional Bring-Your-Own-Key (BYOK) support for OpenRouter.
 • System Share Target: Send code to Snippet from any browser or app via the Android share sheet with automatic code extraction.

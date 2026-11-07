@@ -1,8 +1,8 @@
 # Google Play Data Safety Declaration Guide
 
 > **Application:** `Snippet` (`dev.hossain.codesnippet`)  
-> **Target Version:** `0.9.0`  
-> **Last Updated:** September 2026  
+> **Target Version:** `0.26.1`  
+> **Last Updated:** November 2026  
 
 This document provides exact, verified answers for the Google Play Console **Data Safety** questionnaire.
 
@@ -62,7 +62,7 @@ This document provides exact, verified answers for the Google Play Console **Dat
 
 ## 3. Ephemeral User-Directed Network Activity (API Integrations)
 
-When using **AI Code Assistant** or **GitHub Gists**, Snippet interacts with third-party APIs **directly from the device** upon explicit user action:
+When using **AI Code Assistant**, **GitHub Gists**, or **Code Playground**, Snippet interacts with third-party APIs **directly from the device** upon explicit user action:
 
 1. **GitHub Gists (`api.github.com`):**
    - If the user provides a GitHub Personal Access Token (PAT), Snippet queries GitHub to fetch or export Gists.
@@ -71,13 +71,16 @@ When using **AI Code Assistant** or **GitHub Gists**, Snippet interacts with thi
    - The user's prompt text and API key are transmitted directly to the chosen provider via HTTPS.
    - API keys are encrypted at rest with Android Keystore, excluded from backups, and stored solely on the device.
    - Snippet operates on a **BYOK (Bring Your Own Key)** model; the developer runs no proxy or user tracking backend.
+3. **Remote Code Execution Playground (Opt-In):**
+   - When Code Execution is explicitly enabled by the user in Settings and the user taps "Run", the source code of the snippet is transmitted over secure HTTPS to remote community compiler runners (such as JetBrains Kotlin Playground, Rust Playground, Go Playground, Compiler Explorer, or Codapi) for sandboxed compilation and execution.
+   - Zero network requests are made when Code Execution is disabled. No personal identifiers or authentication secrets are transmitted.
 
 ---
 
 ## 4. Permissions Disclosure
 
 Snippet requests only **1 permission** in its `AndroidManifest.xml`:
-- `android.permission.INTERNET`: Used exclusively to communicate with the user-configured AI assistant endpoint and GitHub Gist API over HTTPS.
+- `android.permission.INTERNET`: Used exclusively to communicate with the user-configured AI assistant endpoint, GitHub Gist API, and opt-in code execution runners over HTTPS.
 - No storage permissions (Scoped Storage / cacheDir FileProvider used for image exports).
 - No location permissions.
 - No camera or microphone permissions.

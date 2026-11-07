@@ -16,6 +16,7 @@ flowchart LR
     S3 --> S4["4. Styled Code Cards<br/><b>Export & Share</b>"]
     S4 --> S5["5. GitHub Gists Sync<br/><b>Cloud Backup & Access</b>"]
     S5 --> S6["6. Live Syntax Editor<br/><b>Write & Tag on the Go</b>"]
+    S6 --> S7["7. Code Playground<br/><b>Run Code Remotely</b>"]
 ```
 
 ---
@@ -85,3 +86,14 @@ flowchart LR
   - Language chip selector (`Kotlin`, `TypeScript`, `Rust`, etc.).
   - Colorized text input field with active cursor.
   - Tag chips (`#android`, `#coroutines`, `#compose`).
+
+---
+
+### 📱 Slide 7: Remote Code Playground
+- **Top Headline:** `Run Code in 7+ Languages`
+- **Sub-caption:** `Execute Kotlin, Rust, Go, Python, TypeScript, Java, and Swift with instant compiler output.`
+- **Screen Shown:** `PlaygroundOutputBottomSheet` (terminal output bottom sheet showing standard output, execution duration, and compiler version badge).
+- **Key Visual Elements:**
+  - Terminal-styled execution card with monospace output.
+  - Success status indicator (`Exit code 0`) and execution timing badge.
+  - Upstream runner attribution footer.

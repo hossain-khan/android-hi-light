@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation
+- **Comprehensive Documentation Sync**:
+  - Updated `README.md`, `project-resources/docs/FEATURES.md`, and Google Play listing documentation to catalog the Multi-Language Code Playground, execution bottom sheet, privacy onboarding, and upstream runner attributions.
+  - Replaced remaining typographic en-dashes (`–`) with standard hyphens (`-`) across `README.md`, `RELEASE.md`, `DESIGN_GUIDELINES.md`, and `FEATURES.md`.
+  - Updated `RELEASE.md` to document the dedicated release branch and PR workflow.
+  - Updated Google Play Data Safety, Privacy Policy, and Screenshot Storyboard guides with opt-in cloud code execution details.
+  - Fixed workflow links in `keystore/README.md`.
+
 ## [0.26.1] - 2026-11-07
 
 ### Fixed

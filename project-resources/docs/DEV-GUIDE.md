@@ -65,11 +65,11 @@ Snippet is architected as an offline-first, highly modular Android application a
 | :--- | :--- | :--- |
 | **`:app`** | Application | Shell, `MainActivity`, Metro DI graph root, intent routing, and `ProfileInstaller` |
 | **`:feature:snippet-list`** | Android Feature | Home screen, notebook list, tags bar, search query bar, and quick actions |
-| **`:feature:snippet-detail`** | Android Feature | Code reader, copy/share bar, metadata viewer, and 1-tap export transitions |
-| **`:feature:snippet-editor`** | Android Feature | Code editor with live syntax highlighting, language picker, and tag manager |
+| **`:feature:snippet-detail`** | Android Feature | Code reader, copy/share bar, metadata viewer, remote code execution runner, and 1-tap export transitions |
+| **`:feature:snippet-editor`** | Android Feature | Code editor with live syntax highlighting, language picker, code runner, and tag manager |
 | **`:feature:chat`** | Android Feature | AI coding tutor with token-by-token streaming markdown and code blocks |
 | **`:feature:showcase`** | Android Feature | Interactive gallery demonstrating `compose-highlight` themes and languages |
-| **`:feature:settings`** | Android Feature | Appearance customization, syntax theme pickers, and BYOK AI configuration |
+| **`:feature:settings`** | Android Feature | Appearance customization, syntax theme pickers, BYOK AI configuration, and Code Playground execution & attributions |
 | **`:feature:gist`** | Android Feature | GitHub Gist PAT auth, cached gist browser, multi-file viewer, and Gist editor |
 | **`:core:screens`** | Android Library | Centralized Circuit `Screen` navigation keys (navigation decoupling seam) |
 | **`:core:highlight`** | Android Library | Encapsulated `compose-highlight` integration, theme registry, and code blocks |
@@ -77,7 +77,7 @@ Snippet is architected as an offline-first, highly modular Android application a
 | **`:core:data`** | Android Library | Repository implementations coordinating Room, DataStore, and Retrofit network |
 | **`:core:database`** | Android Library | SQLite Room database with FTS4 full-text search, entities, and migrations |
 | **`:core:datastore`** | Android Library | Preferences DataStore (appearance, non-sensitive settings) and Keystore-backed encrypted credential store |
-| **`:core:network`** | Android Library | OkHttp SSE client for AI streaming, Retrofit `GitHubGistApi`, and DTOs |
+| **`:core:network`** | Android Library | OkHttp SSE client for AI streaming, Retrofit `GitHubGistApi`, `PlaygroundApi` remote execution & attributions endpoints, and DTOs |
 | **`:core:designsystem`** | Android Library | Material 3 Expressive theme tokens, typography, colors, and reusable components |
 | **`:core:export`** | Android Library | Publication-quality code image rendering, gradients, and `FileProvider` sharing |
 | **`:core:testing`** | Android Library | Fakes, test doubles, and sample test fixtures |
@@ -159,9 +159,10 @@ Snippet utilizes **Profile-Guided Optimization (PGO)** via Baseline Profiles to 
 
 ## 🔑 Optional Local Configuration (BYOK)
 
-To develop with live AI Chat using a local proxy key, create a `local.properties` file in the root directory:
+To develop with live AI Chat or authenticated Edge Playground execution using local proxy keys, create a `local.properties` file in the root directory:
 ```properties
 SERVICE_API_KEY=your-cloudflare-or-proxy-key-here
+PLAYGROUND_AUTH_TOKEN=your-optional-edge-playground-token
 ```
 *(Never commit `local.properties` or real credentials into source control.)*
 

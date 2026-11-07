@@ -166,7 +166,7 @@ All land in the snippet library:
 | Breakpoint | Layout |
 | --- | --- |
 | Compact (< 600dp) | Bottom navigation, single scrolling column |
-| Medium (600–839dp) | `GridCells.Adaptive(minSize = 320.dp)` snippet grid |
+| Medium (600-839dp) | `GridCells.Adaptive(minSize = 320.dp)` snippet grid |
 | Expanded (≥ 840dp) | Navigation rail + `ListDetailPaneScaffold` two-pane; wider chat reading column |
 
 Snippet card → detail uses `Modifier.sharedBounds` keyed `SnippetCardKey(id)`, with a defensive check that a
@@ -248,11 +248,11 @@ The library's KDoc recommends one `HighlightThemeProvider` per screen. HiLight d
 every destination renders code, and the provider creates its engine with an unkeyed
 `remember { HighlightEngine(...) }`. Root placement therefore means:
 
-- **One WebView for the app lifetime.** Navigation never re-pays the ~120–180ms cold start. The library
+- **One WebView for the app lifetime.** Navigation never re-pays the ~120-180ms cold start. The library
   measures ~224ms vs ~866ms for 17 blocks with versus without a provider.
 - **Theme switching is instant.** Because the engine is not keyed on theme, changing the stored theme id is a
   recomposition, not a WebView rebuild.
-- **Cost:** ~1–2MB heap held while backgrounded. Correct for this app; wrong for an app with one incidental
+- **Cost:** ~1-2MB heap held while backgrounded. Correct for this app; wrong for an app with one incidental
   code screen.
 
 Two consequences:
