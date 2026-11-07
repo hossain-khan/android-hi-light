@@ -1,0 +1,6 @@
+Snippet v0.26.0:
+
+• Java & Swift Playground: Run Java and Swift code snippets remotely with full execution output
+• Dynamic Language Discovery: Automatically detect and support new compiler runners from Edge Playground
+• Privacy Gated Execution: Code execution settings disabled by default with friendly opt-in onboarding
+• Offline Credits: Upstream playground attributions cached for fast offline access
