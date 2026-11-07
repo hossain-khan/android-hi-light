@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import com.slack.circuit.runtime.CircuitUiEvent
 import com.slack.circuit.runtime.CircuitUiState
 import dev.hossain.hilight.core.model.AppearanceSettings
+import dev.hossain.hilight.core.model.PlaygroundExecutionResult
 
 @Immutable
 data class SnippetEditorState(
@@ -18,10 +19,20 @@ data class SnippetEditorState(
     val showDiscardDialog: Boolean = false,
     val showLanguagePicker: Boolean = false,
     val appearanceSettings: AppearanceSettings = AppearanceSettings.Default,
+    val isPlaygroundSupported: Boolean = false,
+    val isExecutingCode: Boolean = false,
+    val executionResult: PlaygroundExecutionResult? = null,
+    val showOutputSheet: Boolean = false,
     val eventSink: (SnippetEditorEvent) -> Unit,
 ) : CircuitUiState
 
 sealed interface SnippetEditorEvent : CircuitUiEvent {
+    data class RunCode(
+        val bypassCache: Boolean = false,
+    ) : SnippetEditorEvent
+
+    data object DismissOutputSheet : SnippetEditorEvent
+
     data class TitleChanged(
         val title: String,
     ) : SnippetEditorEvent

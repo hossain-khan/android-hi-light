@@ -1,14 +1,20 @@
 package dev.hossain.hilight.feature.snippetdetail
 
+import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.test.FakeNavigator
 import com.slack.circuit.test.presenterTestOf
+import dev.hossain.hilight.core.data.PlaygroundRepository
+import dev.hossain.hilight.core.data.SettingsRepository
+import dev.hossain.hilight.core.data.SnippetRepository
 import dev.hossain.hilight.core.model.AppearanceSettings
+import dev.hossain.hilight.core.model.PlaygroundExecutionResult
 import dev.hossain.hilight.core.model.Snippet
 import dev.hossain.hilight.core.model.SnippetNotificationMessages
 import dev.hossain.hilight.core.model.Tag
 import dev.hossain.hilight.core.screens.GistEditorScreen
 import dev.hossain.hilight.core.screens.SnippetDetailScreen
 import dev.hossain.hilight.core.screens.SnippetEditorScreen
+import dev.hossain.hilight.core.testing.FakePlaygroundRepository
 import dev.hossain.hilight.core.testing.FakeSettingsRepository
 import dev.hossain.hilight.core.testing.FakeSnippetRepository
 import kotlinx.coroutines.test.runTest
@@ -33,19 +39,26 @@ class SnippetDetailPresenterTest {
             lastViewedAt = 1000L,
         )
 
+    private fun createPresenter(
+        screen: SnippetDetailScreen = SnippetDetailScreen(42L),
+        navigator: Navigator = FakeNavigator(screen),
+        snippetRepository: SnippetRepository = FakeSnippetRepository(listOf(testSnippet)),
+        settingsRepository: SettingsRepository = FakeSettingsRepository(),
+        playgroundRepository: PlaygroundRepository = FakePlaygroundRepository(),
+    ): SnippetDetailPresenter =
+        SnippetDetailPresenter(
+            screen = screen,
+            navigator = navigator,
+            snippetRepository = snippetRepository,
+            settingsRepository = settingsRepository,
+            playgroundRepository = playgroundRepository,
+        )
+
     @Test
     fun presenter_loads_snippet_and_marks_viewed() =
         runTest {
-            val navigator = FakeNavigator(SnippetDetailScreen(42L))
             val snippetRepo = FakeSnippetRepository(listOf(testSnippet))
-            val settingsRepo = FakeSettingsRepository()
-            val presenter =
-                SnippetDetailPresenter(
-                    screen = SnippetDetailScreen(42L),
-                    navigator = navigator,
-                    snippetRepository = snippetRepo,
-                    settingsRepository = settingsRepo,
-                )
+            val presenter = createPresenter(snippetRepository = snippetRepo)
 
             presenterTestOf({ presenter.present() }) {
                 // Initial emission (snippet is null before flow collects)
@@ -57,6 +70,7 @@ class SnippetDetailPresenterTest {
                 assertFalse(loaded.isLoading)
                 assertEquals("Bubble Sort", loaded.snippet?.title)
                 assertFalse(loaded.snippet!!.isSaved)
+                assertTrue(loaded.isPlaygroundSupported)
 
                 // Verify marked viewed
                 val stored = snippetRepo.getSnippetSync(42L)
@@ -68,16 +82,8 @@ class SnippetDetailPresenterTest {
     @Test
     fun presenter_handles_toggle_saved() =
         runTest {
-            val navigator = FakeNavigator(SnippetDetailScreen(42L))
             val snippetRepo = FakeSnippetRepository(listOf(testSnippet))
-            val settingsRepo = FakeSettingsRepository()
-            val presenter =
-                SnippetDetailPresenter(
-                    screen = SnippetDetailScreen(42L),
-                    navigator = navigator,
-                    snippetRepository = snippetRepo,
-                    settingsRepository = settingsRepo,
-                )
+            val presenter = createPresenter(snippetRepository = snippetRepo)
 
             presenterTestOf({ presenter.present() }) {
                 awaitItem() // initial
@@ -113,16 +119,7 @@ class SnippetDetailPresenterTest {
     @Test
     fun presenter_shows_explanation_on_recent_badge_clicked() =
         runTest {
-            val navigator = FakeNavigator(SnippetDetailScreen(42L))
-            val snippetRepo = FakeSnippetRepository(listOf(testSnippet))
-            val settingsRepo = FakeSettingsRepository()
-            val presenter =
-                SnippetDetailPresenter(
-                    screen = SnippetDetailScreen(42L),
-                    navigator = navigator,
-                    snippetRepository = snippetRepo,
-                    settingsRepository = settingsRepo,
-                )
+            val presenter = createPresenter()
 
             presenterTestOf({ presenter.present() }) {
                 awaitItem()
@@ -141,15 +138,7 @@ class SnippetDetailPresenterTest {
     fun presenter_navigates_to_editor() =
         runTest {
             val navigator = FakeNavigator(SnippetDetailScreen(42L))
-            val snippetRepo = FakeSnippetRepository(listOf(testSnippet))
-            val settingsRepo = FakeSettingsRepository()
-            val presenter =
-                SnippetDetailPresenter(
-                    screen = SnippetDetailScreen(42L),
-                    navigator = navigator,
-                    snippetRepository = snippetRepo,
-                    settingsRepository = settingsRepo,
-                )
+            val presenter = createPresenter(navigator = navigator)
 
             presenterTestOf({ presenter.present() }) {
                 awaitItem()
@@ -164,15 +153,7 @@ class SnippetDetailPresenterTest {
     fun presenter_navigates_to_gist_editor_for_export() =
         runTest {
             val navigator = FakeNavigator(SnippetDetailScreen(42L))
-            val snippetRepo = FakeSnippetRepository(listOf(testSnippet))
-            val settingsRepo = FakeSettingsRepository()
-            val presenter =
-                SnippetDetailPresenter(
-                    screen = SnippetDetailScreen(42L),
-                    navigator = navigator,
-                    snippetRepository = snippetRepo,
-                    settingsRepository = settingsRepo,
-                )
+            val presenter = createPresenter(navigator = navigator)
 
             presenterTestOf({ presenter.present() }) {
                 awaitItem()
@@ -186,16 +167,7 @@ class SnippetDetailPresenterTest {
     @Test
     fun presenter_shows_and_dismisses_delete_dialog() =
         runTest {
-            val navigator = FakeNavigator(SnippetDetailScreen(42L))
-            val snippetRepo = FakeSnippetRepository(listOf(testSnippet))
-            val settingsRepo = FakeSettingsRepository()
-            val presenter =
-                SnippetDetailPresenter(
-                    screen = SnippetDetailScreen(42L),
-                    navigator = navigator,
-                    snippetRepository = snippetRepo,
-                    settingsRepository = settingsRepo,
-                )
+            val presenter = createPresenter()
 
             presenterTestOf({ presenter.present() }) {
                 awaitItem()
@@ -217,14 +189,7 @@ class SnippetDetailPresenterTest {
         runTest {
             val navigator = FakeNavigator(SnippetDetailScreen(42L))
             val snippetRepo = FakeSnippetRepository(listOf(testSnippet))
-            val settingsRepo = FakeSettingsRepository()
-            val presenter =
-                SnippetDetailPresenter(
-                    screen = SnippetDetailScreen(42L),
-                    navigator = navigator,
-                    snippetRepository = snippetRepo,
-                    settingsRepository = settingsRepo,
-                )
+            val presenter = createPresenter(navigator = navigator, snippetRepository = snippetRepo)
 
             presenterTestOf({ presenter.present() }) {
                 awaitItem()
@@ -243,15 +208,7 @@ class SnippetDetailPresenterTest {
     fun presenter_handles_back_navigation() =
         runTest {
             val navigator = FakeNavigator(SnippetDetailScreen(42L))
-            val snippetRepo = FakeSnippetRepository(listOf(testSnippet))
-            val settingsRepo = FakeSettingsRepository()
-            val presenter =
-                SnippetDetailPresenter(
-                    screen = SnippetDetailScreen(42L),
-                    navigator = navigator,
-                    snippetRepository = snippetRepo,
-                    settingsRepository = settingsRepo,
-                )
+            val presenter = createPresenter(navigator = navigator)
 
             presenterTestOf({ presenter.present() }) {
                 awaitItem()
@@ -271,15 +228,11 @@ class SnippetDetailPresenterTest {
                     language = null,
                     detectedLanguage = null,
                 )
-            val navigator = FakeNavigator(SnippetDetailScreen(43L))
             val snippetRepo = FakeSnippetRepository(listOf(unassignedSnippet))
-            val settingsRepo = FakeSettingsRepository()
             val presenter =
-                SnippetDetailPresenter(
+                createPresenter(
                     screen = SnippetDetailScreen(43L),
-                    navigator = navigator,
                     snippetRepository = snippetRepo,
-                    settingsRepository = settingsRepo,
                 )
 
             presenterTestOf({ presenter.present() }) {
@@ -296,6 +249,50 @@ class SnippetDetailPresenterTest {
 
                 val stored = checkNotNull(snippetRepo.getSnippetSync(43L))
                 assertEquals("kotlin", stored.detectedLanguage)
+            }
+        }
+
+    @Test
+    fun presenter_executes_code_and_updates_output_state() =
+        runTest {
+            val playgroundRepo = FakePlaygroundRepository()
+            playgroundRepo.executionResult =
+                PlaygroundExecutionResult.Success(
+                    output = "42",
+                    isCached = true,
+                    executionTimeMs = 15,
+                )
+            val presenter = createPresenter(playgroundRepository = playgroundRepo)
+
+            presenterTestOf({ presenter.present() }) {
+                awaitItem() // initial
+                val loaded = awaitItem()
+                assertTrue(loaded.isPlaygroundSupported)
+                assertFalse(loaded.showOutputSheet)
+                assertFalse(loaded.isExecutingCode)
+
+                loaded.eventSink(SnippetDetailEvent.RunCode(bypassCache = true))
+
+                // Consume intermediate emissions until completion
+                var state = awaitItem()
+                while (state.isExecutingCode || state.executionResult == null) {
+                    state = awaitItem()
+                }
+
+                assertTrue(state.showOutputSheet)
+                assertFalse(state.isExecutingCode)
+                assertNotNull(state.executionResult)
+                assertTrue(state.executionResult is PlaygroundExecutionResult.Success)
+                assertEquals("42", (state.executionResult as PlaygroundExecutionResult.Success).output)
+
+                assertEquals(testSnippet.code, playgroundRepo.lastExecutedCode)
+                assertEquals("kotlin", playgroundRepo.lastExecutedLanguage)
+                assertTrue(playgroundRepo.lastBypassCache)
+
+                // Dismiss sheet
+                state.eventSink(SnippetDetailEvent.DismissOutputSheet)
+                val dismissedState = awaitItem()
+                assertFalse(dismissedState.showOutputSheet)
             }
         }
 }

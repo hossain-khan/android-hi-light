@@ -63,6 +63,18 @@ jobs:
             exit 1
           fi
 
+      - name: Verify and configure Playground API secret
+        run: |
+          # Release builds fail closed: Playground secret must be configured
+          if [ -n "${{ secrets.PLAYGROUND_AUTH_TOKEN }}" ]; then
+            echo "✅ Configuring PLAYGROUND_AUTH_TOKEN in local.properties"
+            echo "PLAYGROUND_AUTH_TOKEN=${{ secrets.PLAYGROUND_AUTH_TOKEN }}" >> local.properties
+          else
+            echo "❌ ERROR: Required secret PLAYGROUND_AUTH_TOKEN is missing from repository secrets!"
+            echo "Release builds fail closed and require PLAYGROUND_AUTH_TOKEN to be configured."
+            exit 1
+          fi
+
       - name: Ensure gradlew is executable
         run: chmod +x gradlew
 

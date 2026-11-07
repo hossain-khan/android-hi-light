@@ -8,9 +8,10 @@ on:
 
 jobs:
   android-build:
-    # Disabled for now
-    if: false
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
 
     strategy:
       matrix:
@@ -31,6 +32,10 @@ jobs:
           filters: |
             src:
               - 'app/**'
+              - 'benchmark/**'
+              - 'build-logic/**'
+              - 'core/**'
+              - 'feature/**'
               - 'gradle/**'
               - 'build.gradle.kts'
               - 'settings.gradle.kts'
@@ -43,6 +48,18 @@ jobs:
               - '.github/workflows/android.yml'
               - '.github/workflows/android-lint.yml'
               - '.github/workflows/kover.yml'
+
+      - name: Verify and configure Playground API secret
+        if: steps.filter.outputs.src == 'true'
+        run: |
+          if [ -n "${{ secrets.PLAYGROUND_AUTH_TOKEN }}" ]; then
+            echo "✅ Configuring PLAYGROUND_AUTH_TOKEN in local.properties"
+            echo "PLAYGROUND_AUTH_TOKEN=${{ secrets.PLAYGROUND_AUTH_TOKEN }}" >> local.properties
+          else
+            echo "::error::Required secret PLAYGROUND_AUTH_TOKEN is not configured in repository secrets!"
+            echo "CI fails early when PLAYGROUND_AUTH_TOKEN is missing."
+            exit 1
+          fi
 
       - name: set up JDK
         if: steps.filter.outputs.src == 'true'

@@ -8,6 +8,7 @@ import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -90,6 +91,7 @@ object NetworkBindings {
      * Provides a [Json] instance configured to be lenient with unknown keys,
      * ensuring forward-compatibility as the API evolves.
      */
+    @OptIn(ExperimentalSerializationApi::class)
     @Provides
     @SingleIn(AppScope::class)
     fun provideJson(): Json =
@@ -97,6 +99,7 @@ object NetworkBindings {
             ignoreUnknownKeys = true
             isLenient = true
             encodeDefaults = true
+            explicitNulls = false
         }
 
     /**
@@ -130,5 +133,38 @@ object NetworkBindings {
             .addConverterFactory(json.asConverterFactory(contentType))
             .build()
             .create(GitHubGistApi::class.java)
+    }
+
+    /**
+     * Provides configured [PlaygroundApi] Retrofit service for Edge Code Playground.
+     */
+    @Provides
+    @SingleIn(AppScope::class)
+    fun providePlaygroundApi(
+        okHttpClient: OkHttpClient,
+        json: Json,
+    ): PlaygroundApi {
+        val playgroundClient =
+            okHttpClient
+                .newBuilder()
+                .connectTimeout(15, TimeUnit.SECONDS)
+                .readTimeout(30, TimeUnit.SECONDS)
+                .addInterceptor { chain ->
+                    val original = chain.request()
+                    val requestBuilder =
+                        original
+                            .newBuilder()
+                            .header("X-Client-Id", "Snippet-Android")
+                    chain.proceed(requestBuilder.build())
+                }.build()
+
+        val contentType = "application/json".toMediaType()
+        return Retrofit
+            .Builder()
+            .baseUrl(PlaygroundApi.DEFAULT_BASE_URL)
+            .client(playgroundClient)
+            .addConverterFactory(json.asConverterFactory(contentType))
+            .build()
+            .create(PlaygroundApi::class.java)
     }
 }

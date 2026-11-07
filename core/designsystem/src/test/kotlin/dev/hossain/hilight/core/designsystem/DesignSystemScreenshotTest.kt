@@ -265,4 +265,51 @@ class DesignSystemScreenshotTest {
         }
         composeTestRule.onRoot().captureRoboImage("src/test/screenshots/language_picker_dark.png")
     }
+
+    @Test
+    fun playgroundOutput_success_cached_light() {
+        composeTestRule.setContent {
+            HiLightTheme(darkTheme = false, dynamicColor = false) {
+                Surface {
+                    dev.hossain.hilight.core.designsystem.component.PlaygroundOutputContent(
+                        language = "kotlin",
+                        result =
+                            dev.hossain.hilight.core.model.PlaygroundExecutionResult.Success(
+                                output = "Result: 42\nProgram executed in 18ms",
+                                isCached = true,
+                                executionTimeMs = 18,
+                                version = "Kotlin 2.4.0",
+                            ),
+                        isLoading = false,
+                        onRerun = {},
+                        onDismiss = {},
+                    )
+                }
+            }
+        }
+        composeTestRule.onRoot().captureRoboImage("src/test/screenshots/playground_output_success_cached_light.png")
+    }
+
+    @Test
+    fun playgroundOutput_compilation_error_dark() {
+        composeTestRule.setContent {
+            HiLightTheme(darkTheme = true, dynamicColor = false) {
+                Surface {
+                    dev.hossain.hilight.core.designsystem.component.PlaygroundOutputContent(
+                        language = "rust",
+                        result =
+                            dev.hossain.hilight.core.model.PlaygroundExecutionResult.CompilationError(
+                                diagnostic = "error[E0425]: cannot find value `x` in this scope\n --> src/main.rs:2:5",
+                                isCached = false,
+                                executionTimeMs = 85,
+                            ),
+                        isLoading = false,
+                        onRerun = {},
+                        onDismiss = {},
+                    )
+                }
+            }
+        }
+        composeTestRule.onRoot().captureRoboImage("src/test/screenshots/playground_output_compilation_error_dark.png")
+    }
 }
