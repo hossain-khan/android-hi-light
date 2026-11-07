@@ -23,6 +23,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Offline Code Execution Feedback**:
   - Surfaced an immediate snackbar notification when tapping Run while offline, avoiding launching a bottom sheet for connectivity failures.
 
+### Removed
+- **Language Auto-Detection and Editor Suggestion Chip ([#103](https://github.com/hossain-khan/android-hi-light/issues/103))**:
+  - Removed auto-detected language suggestion chip from snippet editor to eliminate false positives while writing or editing code.
+  - Disabled automatic background language detection and database updates when opening snippets in detail view.
+
 ## [0.24.0] - 2026-11-01
 
 ### Added
