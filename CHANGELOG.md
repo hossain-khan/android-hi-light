@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Multi-Language Code Execution via Edge Code Playground ([#100](https://github.com/hossain-khan/android-hi-light/issues/100))**:
+  - Integrated remote execution support for Kotlin, Go, Python, Rust, and TypeScript snippets backed by Edge Code Playground.
+  - Added run action in snippet detail view and snippet editor top app bar when viewing or editing supported languages.
+  - Added terminal-styled `PlaygroundOutputBottomSheet` displaying stdout, diagnostic/compilation errors, compiler version, execution duration, and sub-50ms cache hit indicators (`⚡ Cached (<50ms)`).
+  - Added optional Bearer token authentication via `local.properties` (`PLAYGROUND_AUTH_TOKEN`) and secure hardware-encrypted keystore credential storage (`PLAYGROUND_TOKEN`).
+
 ## [0.24.0] - 2026-11-01
 
 ### Added

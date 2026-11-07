@@ -18,6 +18,7 @@ roborazzi {
 }
 
 dependencies {
+    implementation(project(":core:model"))
     implementation(libs.androidx.material3.adaptive.navigation.suite)
 
     testImplementation(libs.robolectric)

@@ -131,4 +131,37 @@ object NetworkBindings {
             .build()
             .create(GitHubGistApi::class.java)
     }
+
+    /**
+     * Provides configured [PlaygroundApi] Retrofit service for Edge Code Playground.
+     */
+    @Provides
+    @SingleIn(AppScope::class)
+    fun providePlaygroundApi(
+        okHttpClient: OkHttpClient,
+        json: Json,
+    ): PlaygroundApi {
+        val playgroundClient =
+            okHttpClient
+                .newBuilder()
+                .connectTimeout(15, TimeUnit.SECONDS)
+                .readTimeout(30, TimeUnit.SECONDS)
+                .addInterceptor { chain ->
+                    val original = chain.request()
+                    val requestBuilder =
+                        original
+                            .newBuilder()
+                            .header("X-Client-Id", "Snippet-Android")
+                    chain.proceed(requestBuilder.build())
+                }.build()
+
+        val contentType = "application/json".toMediaType()
+        return Retrofit
+            .Builder()
+            .baseUrl(PlaygroundApi.DEFAULT_BASE_URL)
+            .client(playgroundClient)
+            .addConverterFactory(json.asConverterFactory(contentType))
+            .build()
+            .create(PlaygroundApi::class.java)
+    }
 }

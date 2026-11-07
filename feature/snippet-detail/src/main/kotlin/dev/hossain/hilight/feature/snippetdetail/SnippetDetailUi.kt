@@ -67,6 +67,7 @@ import dev.hossain.highlight.ui.LocalHighlightTheme
 import dev.hossain.highlight.ui.SyntaxHighlightedCodeDefaults
 import dev.hossain.highlight.ui.rememberHighlightEngine
 import dev.hossain.hilight.core.designsystem.component.ExpressiveEmptyState
+import dev.hossain.hilight.core.designsystem.component.PlaygroundOutputBottomSheet
 import dev.hossain.hilight.core.designsystem.component.RecentBadge
 import dev.hossain.hilight.core.designsystem.component.TagChip
 import dev.hossain.hilight.core.designsystem.component.TopicEmblem
@@ -113,6 +114,7 @@ fun SnippetDetailContent(
     modifier: Modifier = Modifier,
 ) {
     val snippet = state.snippet
+    val effectiveLanguage = snippet?.language ?: snippet?.detectedLanguage ?: "plaintext"
     val isInspection = LocalInspectionMode.current
     if (!isInspection && snippet != null && snippet.language == null && snippet.detectedLanguage == null) {
         val engine = rememberHighlightEngine()
@@ -432,6 +434,19 @@ fun SnippetDetailContent(
                             appearanceSettings = state.appearanceSettings,
                             isAutoDetected = isAutoDetected,
                             actions = { onCopy ->
+                                if (state.isPlaygroundSupported) {
+                                    IconButton(
+                                        onClick = { state.eventSink(SnippetDetailEvent.RunCode()) },
+                                        modifier = Modifier.size(actionButtonContainerSize),
+                                    ) {
+                                        Icon(
+                                            painter = painterResource(DesignR.drawable.play_arrow_24dp),
+                                            contentDescription = "Run code snippet",
+                                            modifier = Modifier.size(actionButtonIconSize),
+                                            tint = MaterialTheme.colorScheme.primary,
+                                        )
+                                    }
+                                }
                                 IconButton(
                                     onClick = { showExportSheet = true },
                                     modifier = Modifier.size(actionButtonContainerSize),
@@ -474,6 +489,18 @@ fun SnippetDetailContent(
             appearanceSettings = state.appearanceSettings,
             onExportGist = { state.eventSink(SnippetDetailEvent.ExportToGist) },
             onDismissRequest = { showExportSheet = false },
+        )
+    }
+
+    if (state.showOutputSheet && snippet != null) {
+        PlaygroundOutputBottomSheet(
+            language = effectiveLanguage,
+            result = state.executionResult,
+            isLoading = state.isExecutingCode,
+            onRerun = { bypassCache ->
+                state.eventSink(SnippetDetailEvent.RunCode(bypassCache = bypassCache))
+            },
+            onDismiss = { state.eventSink(SnippetDetailEvent.DismissOutputSheet) },
         )
     }
 

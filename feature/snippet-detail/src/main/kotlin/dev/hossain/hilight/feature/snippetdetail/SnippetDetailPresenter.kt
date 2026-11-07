@@ -11,9 +11,11 @@ import androidx.compose.runtime.setValue
 import com.slack.circuit.codegen.annotations.CircuitInject
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
+import dev.hossain.hilight.core.data.PlaygroundRepository
 import dev.hossain.hilight.core.data.SettingsRepository
 import dev.hossain.hilight.core.data.SnippetRepository
 import dev.hossain.hilight.core.model.AppearanceSettings
+import dev.hossain.hilight.core.model.PlaygroundExecutionResult
 import dev.hossain.hilight.core.model.SnippetNotificationMessages
 import dev.hossain.hilight.core.screens.GistEditorScreen
 import dev.hossain.hilight.core.screens.SnippetDetailScreen
@@ -35,6 +37,7 @@ class SnippetDetailPresenter(
     @Assisted private val navigator: Navigator,
     private val snippetRepository: SnippetRepository,
     private val settingsRepository: SettingsRepository,
+    private val playgroundRepository: PlaygroundRepository,
 ) : Presenter<SnippetDetailState> {
     @CircuitInject(SnippetDetailScreen::class, AppScope::class)
     @AssistedFactory
@@ -50,6 +53,9 @@ class SnippetDetailPresenter(
         val scope = rememberCoroutineScope()
         var showDeleteConfirmation by remember { mutableStateOf(false) }
         var snackbarData by remember { mutableStateOf<SnackbarData?>(null) }
+        var isExecutingCode by remember { mutableStateOf(false) }
+        var executionResult by remember { mutableStateOf<PlaygroundExecutionResult?>(null) }
+        var showOutputSheet by remember { mutableStateOf(false) }
 
         LaunchedEffect(screen.id) {
             snippetRepository.markViewed(screen.id)
@@ -57,6 +63,8 @@ class SnippetDetailPresenter(
 
         val snippet by snippetRepository.getSnippet(screen.id).collectAsState(initial = null)
         val settings by settingsRepository.settings.collectAsState(initial = AppearanceSettings.Default)
+        val effectiveLanguage = snippet?.language ?: snippet?.detectedLanguage
+        val isPlaygroundSupported = playgroundRepository.isLanguageSupported(effectiveLanguage)
 
         return SnippetDetailState(
             snippet = snippet,
@@ -65,8 +73,35 @@ class SnippetDetailPresenter(
             showDeleteConfirmation = showDeleteConfirmation,
             snackbarMessage = snackbarData?.message,
             snackbarActionLabel = snackbarData?.actionLabel,
+            isPlaygroundSupported = isPlaygroundSupported,
+            isExecutingCode = isExecutingCode,
+            executionResult = executionResult,
+            showOutputSheet = showOutputSheet,
             eventSink = { event ->
                 when (event) {
+                    is SnippetDetailEvent.RunCode -> {
+                        val currentSnippet = snippet
+                        val lang = effectiveLanguage
+                        if (currentSnippet != null && lang != null) {
+                            showOutputSheet = true
+                            isExecutingCode = true
+                            executionResult = null
+                            scope.launch {
+                                executionResult =
+                                    playgroundRepository.executeCode(
+                                        code = currentSnippet.code,
+                                        language = lang,
+                                        bypassCache = event.bypassCache,
+                                    )
+                                isExecutingCode = false
+                            }
+                        }
+                    }
+
+                    SnippetDetailEvent.DismissOutputSheet -> {
+                        showOutputSheet = false
+                    }
+
                     SnippetDetailEvent.ToggleSaved -> {
                         scope.launch {
                             snippet?.let {

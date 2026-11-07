@@ -71,6 +71,7 @@ import com.slack.circuit.codegen.annotations.CircuitInject
 import dev.hossain.highlight.ui.LocalHighlightTheme
 import dev.hossain.highlight.ui.rememberHighlightEngine
 import dev.hossain.hilight.core.designsystem.component.LanguagePickerSheet
+import dev.hossain.hilight.core.designsystem.component.PlaygroundOutputBottomSheet
 import dev.hossain.hilight.core.designsystem.component.ambientRadialScrim
 import dev.hossain.hilight.core.designsystem.component.languageDisplayName
 import dev.hossain.hilight.core.designsystem.component.languageThemeColor
@@ -176,6 +177,18 @@ fun SnippetEditorContent(
                     }
                 },
                 actions = {
+                    if (state.isPlaygroundSupported && state.code.isNotBlank()) {
+                        IconButton(
+                            onClick = { state.eventSink(SnippetEditorEvent.RunCode()) },
+                            enabled = !state.isSaving,
+                        ) {
+                            Icon(
+                                painter = painterResource(dev.hossain.hilight.core.designsystem.R.drawable.play_arrow_24dp),
+                                contentDescription = "Run code snippet",
+                                tint = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                    }
                     if (state.isSaving) {
                         CircularWavyProgressIndicator(
                             modifier = Modifier.size(24.dp).padding(end = 8.dp),
@@ -474,6 +487,18 @@ fun SnippetEditorContent(
             selectedLanguage = state.language,
             onLanguageSelected = { state.eventSink(SnippetEditorEvent.LanguageSelected(it)) },
             onDismiss = { state.eventSink(SnippetEditorEvent.DismissLanguagePicker) },
+        )
+    }
+
+    if (state.showOutputSheet) {
+        PlaygroundOutputBottomSheet(
+            language = state.language,
+            result = state.executionResult,
+            isLoading = state.isExecutingCode,
+            onRerun = { bypassCache ->
+                state.eventSink(SnippetEditorEvent.RunCode(bypassCache = bypassCache))
+            },
+            onDismiss = { state.eventSink(SnippetEditorEvent.DismissOutputSheet) },
         )
     }
 }

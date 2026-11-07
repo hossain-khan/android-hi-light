@@ -3,6 +3,7 @@ package dev.hossain.hilight.feature.snippetdetail
 import com.slack.circuit.runtime.CircuitUiEvent
 import com.slack.circuit.runtime.CircuitUiState
 import dev.hossain.hilight.core.model.AppearanceSettings
+import dev.hossain.hilight.core.model.PlaygroundExecutionResult
 import dev.hossain.hilight.core.model.Snippet
 
 data class SnippetDetailState(
@@ -12,10 +13,20 @@ data class SnippetDetailState(
     val showDeleteConfirmation: Boolean = false,
     val snackbarMessage: String? = null,
     val snackbarActionLabel: String? = null,
+    val isPlaygroundSupported: Boolean = false,
+    val isExecutingCode: Boolean = false,
+    val executionResult: PlaygroundExecutionResult? = null,
+    val showOutputSheet: Boolean = false,
     val eventSink: (SnippetDetailEvent) -> Unit = {},
 ) : CircuitUiState
 
 sealed interface SnippetDetailEvent : CircuitUiEvent {
+    data class RunCode(
+        val bypassCache: Boolean = false,
+    ) : SnippetDetailEvent
+
+    data object DismissOutputSheet : SnippetDetailEvent
+
     data object ToggleSaved : SnippetDetailEvent
 
     data object UndoToggleSaved : SnippetDetailEvent

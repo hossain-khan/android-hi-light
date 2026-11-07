@@ -11,9 +11,11 @@ import androidx.compose.runtime.setValue
 import com.slack.circuit.codegen.annotations.CircuitInject
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
+import dev.hossain.hilight.core.data.PlaygroundRepository
 import dev.hossain.hilight.core.data.SettingsRepository
 import dev.hossain.hilight.core.data.SnippetRepository
 import dev.hossain.hilight.core.model.AppearanceSettings
+import dev.hossain.hilight.core.model.PlaygroundExecutionResult
 import dev.hossain.hilight.core.model.Snippet
 import dev.hossain.hilight.core.model.SnippetDraft
 import dev.hossain.hilight.core.model.SnippetSource
@@ -31,6 +33,7 @@ class SnippetEditorPresenter(
     @Assisted private val navigator: Navigator,
     private val snippetRepository: SnippetRepository,
     private val settingsRepository: SettingsRepository,
+    private val playgroundRepository: PlaygroundRepository,
 ) : Presenter<SnippetEditorState> {
     @CircuitInject(SnippetEditorScreen::class, AppScope::class)
     @AssistedFactory
@@ -57,6 +60,11 @@ class SnippetEditorPresenter(
         var isSaving by remember { mutableStateOf(false) }
         var showDiscardDialog by remember { mutableStateOf(false) }
         var showLanguagePicker by remember { mutableStateOf(false) }
+        var isExecutingCode by remember { mutableStateOf(false) }
+        var executionResult by remember { mutableStateOf<PlaygroundExecutionResult?>(null) }
+        var showOutputSheet by remember { mutableStateOf(false) }
+
+        val isPlaygroundSupported = playgroundRepository.isLanguageSupported(language)
 
         val screenId = screen.id
         val seedCode = screen.seedCode
@@ -116,8 +124,33 @@ class SnippetEditorPresenter(
             showDiscardDialog = showDiscardDialog,
             showLanguagePicker = showLanguagePicker,
             appearanceSettings = appearanceSettings,
+            isPlaygroundSupported = isPlaygroundSupported,
+            isExecutingCode = isExecutingCode,
+            executionResult = executionResult,
+            showOutputSheet = showOutputSheet,
             eventSink = { event ->
                 when (event) {
+                    is SnippetEditorEvent.RunCode -> {
+                        if (code.isNotBlank() && isPlaygroundSupported) {
+                            showOutputSheet = true
+                            isExecutingCode = true
+                            executionResult = null
+                            scope.launch {
+                                executionResult =
+                                    playgroundRepository.executeCode(
+                                        code = code,
+                                        language = language,
+                                        bypassCache = event.bypassCache,
+                                    )
+                                isExecutingCode = false
+                            }
+                        }
+                    }
+
+                    SnippetEditorEvent.DismissOutputSheet -> {
+                        showOutputSheet = false
+                    }
+
                     is SnippetEditorEvent.TitleChanged -> {
                         title = event.title
                     }
