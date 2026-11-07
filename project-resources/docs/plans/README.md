@@ -20,7 +20,7 @@ to Google Play.
 
 ## Why milestones are coarse
 
-Four milestones cover Phase 0 and Phase 1. Phases 2–4 are deliberately unplanned: they get their
+Four milestones cover Phase 0 and Phase 1. Phases 2-4 are deliberately unplanned: they get their
 milestone files after M3 lands, informed by the [Learned during implementation](#learned-during-implementation)
 section below. Planning four phases ahead produces plans that are wrong by the time they are read.
 
@@ -40,7 +40,7 @@ implementer is authorised to make alone. Ambiguity is a defect; deferral is a de
 | [M6](M6-github-gist-integration.md) | 3 | Open testing | GitHub Gist Integration (Retrofit, Room cache, PAT auth, multi-file viewer, CRUD, import/export) | Complete |
 
 **Ordering is strictly sequential.** Each milestone's preconditions name the milestones that must be
-merged first. Nothing in M0–M3 is parallelisable across milestones; work *within* a milestone is
+merged first. Nothing in M0-M3 is parallelisable across milestones; work *within* a milestone is
 parallelisable at the checkpoint boundaries listed in each file.
 
 ---
@@ -170,11 +170,11 @@ literal command and its expected result are.
 
 ## Learned during implementation
 
-Append findings here as milestones land. This is the input to planning M4–M6 - not a changelog, but
+Append findings here as milestones land. This is the input to planning M4-M6 - not a changelog, but
 the things that would have changed the plan had we known them.
 
 ### M0 · Bootstrap
-- **`minSdk = 24` was kept.** Requiring adaptive icon resources to be qualified in `mipmap-anydpi-v26/` (leaving legacy PNGs for API 24–25) and annotating `ComposeAppComponentFactory` with `@RequiresApi(Build.VERSION_CODES.P)`.
+- **`minSdk = 24` was kept.** Requiring adaptive icon resources to be qualified in `mipmap-anydpi-v26/` (leaving legacy PNGs for API 24-25) and annotating `ComposeAppComponentFactory` with `@RequiresApi(Build.VERSION_CODES.P)`.
 - **`checkModuleBoundaries` implementation:** Implemented as a root Gradle verification task inspecting all `:feature:*` subprojects' `configurations` for `ProjectDependency` targeting another `:feature:*` module, wired into subproject `check` tasks. Proven to fail on violations with an explicit remediation hint pointing to `:core:screens` and D10.
 - **Worker multibinding:** Kept a lightweight `NoOpWorker` in `:app:work` satisfying Metro's assisted factory multibinding for `AppWorkerFactory` without scheduling unnecessary work.
 - **AGP 9.4 & Kover:**
@@ -223,7 +223,7 @@ HiLight is the first serious multi-module external consumer of the library. Fric
 back as issues on `hossain-khan/android-compose-highlight`. Already identified, before any code:
 
 1. **Document long-lived root providers.** The KDoc recommends one `HighlightThemeProvider` per
-   screen; an app-lifetime root provider is better for code-centric apps, with the ~1–2MB heap
+   screen; an app-lifetime root provider is better for code-centric apps, with the ~1-2MB heap
    trade-off stated (D11).
 2. **Three `remember*` hooks are unexercised by `:sample`** - `rememberHighlightedCode`,
    `rememberStreamingHighlightedCode`, `rememberSyntaxHighlightedEditorValue`. M2's `CodeBlock`
@@ -249,7 +249,7 @@ Two things follow, and they pull in opposite directions:
 
 ## Open spec items
 
-None of these blocks M0–M3.
+None of these blocks M0-M3.
 
 - **O2** - does the proxy retain prompts? Decides the Data Safety declaration. Needed before M4.
 - **O4** - chat history persistence in v1? Needed before M4.

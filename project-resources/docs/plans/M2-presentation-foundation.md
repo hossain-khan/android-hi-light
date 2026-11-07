@@ -41,7 +41,7 @@ appearance settings (D12). Three problems, one seam.
 - `Type` - typography per the guidelines' typography scale.
 - `AmbientScrim` - the radial gradient scrim modifier or composable. **Applied to a card's inner
   container, never the `Card` modifier**, because `Card` paints `containerColor` on its internal
-  surface. 10–15% alpha at top-centre.
+  surface. 10-15% alpha at top-centre.
 - `ExpressiveEmptyState` - source is given verbatim in the guidelines; use it.
 - `SnippetCard` - `surfaceContainerLow`, `MaterialTheme.shapes.large`,
   `BorderStroke(1.dp, outlineVariant.copy(alpha = 0.35f))`, no elevation.
@@ -77,7 +77,7 @@ preference does not silently re-fail on every launch.
 is `(darkTheme: Boolean, lightHighlightTheme: HighlightTheme, darkHighlightTheme: HighlightTheme, content)`.
 The wrapper takes `AppearanceSettings`, resolves both ids through the registry, and passes them down. It
 mounts **once, at the app root** (D11) - one WebView for the app lifetime, so navigation never re-pays
-the ~120–180ms cold start, and a theme change is a recomposition rather than a WebView rebuild.
+the ~120-180ms cold start, and a theme change is a recomposition rather than a WebView rebuild.
 
 **The wrappers features actually use:**
 
@@ -114,7 +114,7 @@ Handle by `HighlightException` subtype, per spec §8:
 
 **Two consequences of the root provider to document in KDoc, not discover twice:** the provider
 short-circuits under `LocalInspectionMode`, providing themes but no engine, so **IDE previews of code
-render as unhighlighted plain text - expected, not a bug**; and the engine holds ~1–2MB of heap while
+render as unhighlighted plain text - expected, not a bug**; and the engine holds ~1-2MB of heap while
 the app is backgrounded, which is the correct trade for this app.
 
 ### Checkpoint 2.3 - Roborazzi harness

@@ -26,8 +26,9 @@ Capture code from anywhere - system share sheets, clipboard, local files, GitHub
 - 📓 **Personal Code Notebook**: Save, tag, and organize snippets locally. Instant full-text search powered by SQLite FTS4 lets you find any snippet, function, or tag in milliseconds.
 - 🐙 **GitHub Gists Cloud Integration**: Connect your GitHub account with a Personal Access Token (PAT) to browse, view, and edit multi-file Gists with 1-tap import and export between your local notebook and GitHub.
 - 💬 **AI Code Assistant (BYOK)**: Ask coding questions, debug syntax, and explore concepts with streaming responses and live highlighted code blocks. Bring Your Own Key (BYOK) for Cloudflare Workers AI, OpenRouter, or custom OpenAI-compatible endpoints.
+- ▶️ **Code Playground & Execution**: Run code snippets remotely across Kotlin, Rust, Go, Python, TypeScript, Java, and Swift with instant compiler output, diagnostics, and metrics via community compiler runners (100% opt-in).
 - 🖼️ **Styled Code Cards**: Turn snippets into beautiful, high-resolution code images with customizable padding, gradient backdrops, and macOS-style window controls (*Carbon / Ray.so style*) to share on social media or with your team.
-- 🎨 **Custom Typography & Themes**: Tailor font sizing (10sp–24sp), monospace font families, line numbers, and theme switching to your exact reading preference.
+- 🎨 **Custom Typography & Themes**: Tailor font sizing (10sp-24sp), monospace font families, line numbers, and theme switching to your exact reading preference.
 - 🚀 **Blazing Fast**: Engineered with AndroidX Baseline Profiles for sub-second cold starts and smooth 120Hz scrolling out of the box.
 - 🔒 **100% Private & Offline-First**: Zero ads, zero tracking SDKs, zero telemetry. All snippets, tags, and search indexes remain strictly on your device in a private SQLite Room database.
 
@@ -56,8 +57,8 @@ Snippet is designed as a reference implementation of state-of-the-art native And
 # Build debug APK
 ./gradlew assembleDebug
 
-# Run verification suite (formatting, lints, architectural module boundaries, and unit tests)
-./gradlew formatKotlin lintKotlin checkModuleBoundaries testDebugUnitTest
+# Run verification suite (formatting, lints, architectural module boundaries, screenshot tests, and unit tests)
+./gradlew formatKotlin lintKotlin checkModuleBoundaries testDebugUnitTest verifyRoborazziDebug
 ```
 
 ---

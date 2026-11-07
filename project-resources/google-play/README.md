@@ -46,7 +46,7 @@ Use this step-by-step checklist when preparing a new release in the [Google Play
 - [ ] **Government Apps:** Select "No".
 
 ### 2. Store Presence & Listing
-- [ ] **App Name:** `Snippet - Code Notebook & AI` (28 chars, see [Store Listing](listing/store-listing.txt)).
+- [ ] **App Name:** `Snippet - Code Notebook` (see [Store Listing](listing/store-listing.txt)).
 - [ ] **Short Description:** `Code notebook & demo for the compose-highlight Jetpack Compose library.` (71 chars).
 - [ ] **App Category:** `Libraries & Demo` (`LIBRARIES_AND_DEMO`, Secondary: `Tools / Productivity`).
 - [ ] **Tags:** `Developer tools`, `Programming`, `Code editor`, `Software libraries`, `Demo`.
@@ -62,12 +62,13 @@ Use this step-by-step checklist when preparing a new release in the [Google Play
 - [ ] Obtain signed Android App Bundle (AAB):
   ```bash
   # Option A (Recommended): Download from GitHub Release
-  gh release download 0.12.0 -p "*.aab"
+  gh release download <version-tag> -p "*.aab"
+  # Example: gh release download 0.26.1 -p "*.aab"
 
   # Option B (Manual local build fallback):
   ./gradlew bundleRelease
   ```
 - [ ] Create release in **Production** (or **Closed Testing** / **Internal Testing**).
-- [ ] Paste release notes from [`release-notes/12-v0.12.0-release-notes.txt`](release-notes/12-v0.12.0-release-notes.txt).
+- [ ] Paste release notes from latest [`release-notes/<code-version>-release-notes.txt`](release-notes/) (e.g. `30-v0.26.1-release-notes.txt`).
 - [ ] Review rollout percentage and submit for review.
 

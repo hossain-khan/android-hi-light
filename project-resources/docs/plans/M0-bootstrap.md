@@ -248,4 +248,4 @@ Delete the template's `ExampleUnitTest` and `ExampleInstrumentedTest` rather tha
 Record in [`README.md` → Learned during implementation](README.md#learned-during-implementation):
 whether `minSdk = 24` was kept, how `checkModuleBoundaries` was implemented, whether the
 `AppWorkerFactory` multibinding needed a no-op worker, and anything about AGP 9.4 multi-module
-behaviour that M1–M3 should know.
+behaviour that M1-M3 should know.

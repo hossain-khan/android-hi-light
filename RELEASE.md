@@ -65,7 +65,7 @@ In [`CHANGELOG.md`](CHANGELOG.md):
 ---
 
 ### 4. Regenerate Baseline Profiles (Recommended for Major/Feature Releases)
-When new screens, dependencies, or navigation flows are added, regenerate Baseline Profiles to guarantee **30–40% faster cold starts** on user devices:
+When new screens, dependencies, or navigation flows are added, regenerate Baseline Profiles to guarantee **30-40% faster cold starts** on user devices:
 
 1. **Start an Android Emulator or connect a device:**
    ```bash
@@ -98,20 +98,37 @@ Keep project documentation aligned with the new version:
 
 ---
 
-### 6. Commit, Tag, and Push
+### 6. Create Dedicated Branch, Commit, and PR
+
+Follow the repository workflow by cutting a dedicated release branch:
 
 ```bash
+# Create dedicated release branch
+git checkout -b release/<version>
+
 # Stage changes
 git add -A
 
 # Commit release metadata
-git commit -m "release: v0.10.0 - <brief summary of highlights>"
+git commit -m "release: v<version> - <brief summary of highlights>"
 
-# Tag the release (use semver without 'v' prefix to match repo tags: 0.1.0, 0.2.0, etc.)
-git tag -a 0.11.0 -m "Snippet 0.11.0 Release"
+# Push branch and open Pull Request
+git push -u origin release/<version>
+gh pr create --title "Release v<version> (versionCode <code-number>)" --body "..."
+```
 
-# Push commit and tags to GitHub
-git push origin main --tags
+Once the PR is reviewed and merged into `main`:
+
+```bash
+# Switch to main and pull latest
+git checkout main
+git pull origin main
+
+# Tag the release (use semver without 'v' prefix to match repo tags: 0.26.1, etc.)
+git tag -a <version> -m "Snippet <version> Release"
+
+# Push tag to GitHub
+git push origin <version>
 ```
 
 ---

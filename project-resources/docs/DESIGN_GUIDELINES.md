@@ -48,7 +48,7 @@ Material 3 replaces arbitrary drop shadows with semantic **Surface Container** c
 ### Ambient Gradient Scrims
 
 To introduce modern ambient lighting:
-- **Root Screen Scaffolds**: Apply a subtle radial gradient at the top-center of the screen canvas (typically 10%–15% alpha of the primary or active category color) underneath the top app bar.
+- **Root Screen Scaffolds**: Apply a subtle radial gradient at the top-center of the screen canvas (typically 10%-15% alpha of the primary or active category color) underneath the top app bar.
 - **Card-Level Ambient Glow**: Because `Card` paints its `containerColor` on its internal surface, apply radial gradient scrims to the **inner container** (`Row` or `Column`) rather than the outer card modifier.
 - **Subtle Outline Borders**: Complement surface containers with subtle borders instead of heavy elevation:
   ```kotlin
@@ -115,8 +115,8 @@ val isExpanded = windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_
 | Breakpoint | Window Width | Recommended Layout Strategy |
 | :--- | :--- | :--- |
 | **Compact** | `< 600dp` (Phones) | Single vertical scrolling column. Secondary actions accessible via horizontal carousels or bottom sheets. |
-| **Medium** | `600dp – 839dp` (Foldables, Small Tablets) | Two-column grid (`GridCells.Adaptive(minSize = 320.dp)`) or split header/content layout. |
-| **Expanded** | `>= 840dp` (Tablets, Desktop/DeX) | Two-pane master-detail layout: Fixed left navigation/sidebar pane (340dp–380dp) + Expanded main content pane. |
+| **Medium** | `600dp - 839dp` (Foldables, Small Tablets) | Two-column grid (`GridCells.Adaptive(minSize = 320.dp)`) or split header/content layout. |
+| **Expanded** | `>= 840dp` (Tablets, Desktop/DeX) | Two-pane master-detail layout: Fixed left navigation/sidebar pane (340dp - 380dp) + Expanded main content pane. |
 
 ---
 
@@ -269,7 +269,7 @@ Every composable screen, component, or modular state variant MUST include compre
 When rendering dynamic user content (such as code snippets, receipts, or badges) to shareable bitmap images in Jetpack Compose:
 
 ### The Viewport Clamping Trap
-Mobile screens have narrow viewports (typically 360dp–412dp in portrait). If an exportable card uses `Modifier.fillMaxWidth()` inside a modal sheet or preview dialog, the card layout is clamped to the phone's screen width. If the content contains elements that scroll horizontally (like code lines in `Modifier.horizontalScroll`), the scroll container clips drawing to its layout bounds. Capturing this layer with `GraphicsLayer` will produce a truncated bitmap with cut-off text.
+Mobile screens have narrow viewports (typically 360dp-412dp in portrait). If an exportable card uses `Modifier.fillMaxWidth()` inside a modal sheet or preview dialog, the card layout is clamped to the phone's screen width. If the content contains elements that scroll horizontally (like code lines in `Modifier.horizontalScroll`), the scroll container clips drawing to its layout bounds. Capturing this layer with `GraphicsLayer` will produce a truncated bitmap with cut-off text.
 
 ### The Decoupled Viewport & Capture Architecture
 
