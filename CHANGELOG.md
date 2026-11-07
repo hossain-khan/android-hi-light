@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.25.0] - 2026-11-06
+
 ### Added
 - **Multi-Language Code Execution via Edge Code Playground ([#100](https://github.com/hossain-khan/android-hi-light/issues/100))**:
   - Integrated remote execution support for Kotlin, Go, Python, Rust, and TypeScript snippets backed by Edge Code Playground.
