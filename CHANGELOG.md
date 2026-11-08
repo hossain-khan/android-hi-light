@@ -8,6 +8,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- **Streaming Code Block Notice Dismissal Animation ([#134](https://github.com/hossain-khan/android-hi-light/pull/134))**:
+  - Added vertical expand and shrink transitions (`expandVertically()` and `shrinkVertically()`) to the degraded syntax notice `AnimatedVisibility` in `StreamingCodeBlock`, aligning with `CodeBlock` and eliminating layout snapping upon dismissal.
+- **AI Tutor Settings Provider Configuration Crossfade ([#135](https://github.com/hossain-khan/android-hi-light/pull/135))**:
+  - Replaced un-animated branch swapping inside `animateContentSize` with `Crossfade` when toggling between AI provider configuration cards in `AiTutorSettingsUi`.
+  - Rendered provider cards strictly from the content lambda target (`provider ->`).
+  - Removed unused `AnimatedVisibility` import.
+- **Snippet Editor Inline Tag Creator Animation ([#136](https://github.com/hossain-khan/android-hi-light/pull/136))**:
+  - Animated inline tag input row appearance and dismissal in `SnippetEditorUi` with `AnimatedVisibility(enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically())`.
+- **Showcase Ambient Radial Glow Color Transition ([#137](https://github.com/hossain-khan/android-hi-light/pull/137))**:
+  - Smoothly animated ambient radial scrim background glow color using `animateColorAsState` in `ShowcaseContent` to transition seamlessly in sync with the 220ms directional section tab slide.
+- **Playground Bottom Sheet Loading vs Output Crossfade ([#138](https://github.com/hossain-khan/android-hi-light/pull/138))**:
+  - Replaced abrupt loading-to-results tree swapping with `Crossfade(targetState = isLoading)` in `PlaygroundOutputBottomSheet`.
+- **GitHub Gist Search, List, and Detail Screen Motion ([#139](https://github.com/hossain-khan/android-hi-light/pull/139))**:
+  - Added `AnimatedVisibility(enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically())` to search bar in `GistListUi`.
+  - Added modern `Modifier.animateItem()` to gist list cards in `LazyColumn` for fluid reordering, insertion, and deletion animations.
+  - Added `Crossfade(targetState = activeFile)` when toggling file tabs in multi-file gists in `GistDetailUi`.
 - **Snippet Editor State and Draft Preservation ([#125](https://github.com/hossain-khan/android-hi-light/pull/125))**:
   - Saved snippet editor title, code, language, and tag drafts across device rotation and activity recreation using `rememberSaveable`.
   - Guarded initial snippet load in `SnippetEditorPresenter` to prevent database loads from overwriting active user drafts.
