@@ -1,6 +1,6 @@
 package dev.hossain.hilight.feature.settings.aitutor
 
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
@@ -188,8 +188,12 @@ fun AiTutorSettingsUi(
                 color = MaterialTheme.colorScheme.primary,
             )
 
-            Box(modifier = Modifier.animateContentSize()) {
-                when (state.chatSettings.provider) {
+            Crossfade(
+                targetState = state.chatSettings.provider,
+                modifier = Modifier.animateContentSize(),
+                label = "ProviderConfigCrossfade",
+            ) { provider ->
+                when (provider) {
                     ChatProvider.CLOUDFLARE_DEMO -> {
                         CloudflareConfigCard(
                             onOpenChat = { state.eventSink(AiTutorSettingsEvent.OpenChat) },
