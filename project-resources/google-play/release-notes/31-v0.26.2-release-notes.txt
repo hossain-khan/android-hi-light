@@ -1,0 +1,6 @@
+Snippet v0.26.2:
+
+• Playground Polish: Execution bottom sheet now opens directly to full height, with streamlined "Re-run" action and refreshed run icon
+• State Retention: Preserved snippet editor drafts, chat prompts, gist inputs, and filter selections across device rotation
+• Motion & Transitions: Added fluid enter/exit and crossfade transitions across code blocks, tag creator, and settings
+• Settings: Multi-line subtitles for AI Tutor and Playground navigation cards

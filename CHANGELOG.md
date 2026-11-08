@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.26.2] - 2026-11-08
+
 ### Changed
 - **Playground UI Refinements and Settings Navigation Cards ([#141](https://github.com/hossain-khan/android-hi-light/pull/141))**:
   - Configured `PlaygroundOutputBottomSheet` with `rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))` so code execution output bottom sheet opens directly to full height without pausing at half-expanded.
