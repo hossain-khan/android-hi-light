@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.slack.circuit.codegen.annotations.CircuitInject
 import com.slack.circuit.runtime.Navigator
@@ -50,21 +51,21 @@ class SnippetEditorPresenter(
     override fun present(): SnippetEditorState {
         val scope = rememberCoroutineScope()
         val appearanceSettings by settingsRepository.settings.collectAsState(initial = AppearanceSettings.Default)
-        var isLoaded by remember { mutableStateOf(screen.id == null) }
+        var isLoaded by rememberSaveable { mutableStateOf(screen.id == null) }
         var initialSnippet by remember { mutableStateOf<Snippet?>(null) }
 
-        var title by remember { mutableStateOf("") }
-        var code by remember { mutableStateOf(screen.seedCode.orEmpty()) }
-        var language by remember {
+        var title by rememberSaveable { mutableStateOf("") }
+        var code by rememberSaveable { mutableStateOf(screen.seedCode.orEmpty()) }
+        var language by rememberSaveable {
             mutableStateOf(if (screen.id == null && screen.seedCode == null) "plaintext" else "")
         }
-        var tags by remember { mutableStateOf(emptyList<String>()) }
+        var tags by rememberSaveable { mutableStateOf(emptyList<String>()) }
         var isSaving by remember { mutableStateOf(false) }
-        var showDiscardDialog by remember { mutableStateOf(false) }
-        var showLanguagePicker by remember { mutableStateOf(false) }
+        var showDiscardDialog by rememberSaveable { mutableStateOf(false) }
+        var showLanguagePicker by rememberSaveable { mutableStateOf(false) }
         var isExecutingCode by remember { mutableStateOf(false) }
         var executionResult by remember { mutableStateOf<PlaygroundExecutionResult?>(null) }
-        var showOutputSheet by remember { mutableStateOf(false) }
+        var showOutputSheet by rememberSaveable { mutableStateOf(false) }
         var snackbarMessage by remember { mutableStateOf<String?>(null) }
 
         val playgroundSettings by playgroundRepository.playgroundSettings.collectAsState(
@@ -93,11 +94,13 @@ class SnippetEditorPresenter(
                 val loaded = snippetRepository.getSnippetSync(screenId)
                 if (loaded != null) {
                     initialSnippet = loaded
-                    title = loaded.title
-                    code = loaded.code
-                    language = loaded.language ?: loaded.detectedLanguage ?: "plaintext"
-                    tags = normalizeTags(loaded.tags.map { it.name })
-                    isLoaded = true
+                    if (!isLoaded) {
+                        title = loaded.title
+                        code = loaded.code
+                        language = loaded.language ?: loaded.detectedLanguage ?: "plaintext"
+                        tags = normalizeTags(loaded.tags.map { it.name })
+                        isLoaded = true
+                    }
                 }
             }
         }
