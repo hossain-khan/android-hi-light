@@ -8,7 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
-- **Playground Action Icon and Re-run Button Label ([#141](https://github.com/hossain-khan/android-hi-light/pull/141))**:
+- **Playground UI Refinements and Settings Navigation Cards ([#141](https://github.com/hossain-khan/android-hi-light/pull/141))**:
+  - Configured `PlaygroundOutputBottomSheet` with `rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))` so code execution output bottom sheet opens directly to full height without pausing at half-expanded.
   - Simplified playground bottom sheet re-run action button label from "Re-run (Fresh)" to "Re-run".
   - Updated code playground run action icon from play arrow to slideshow icon in snippet detail header, snippet editor, and playground disclaimer dialog for visual consistency with other action icons.
   - Increased subtitle line limit to 2 lines (`maxLines = 2`) for AI Tutor, GitHub Gist, and Playground navigation cards in Settings to avoid text clipping.
