@@ -110,9 +110,9 @@ fun CodeBlock(
 ) {
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
-    var lastException by remember { mutableStateOf<HighlightException?>(null) }
-    var isNoticeDismissed by remember { mutableStateOf(false) }
-    var retryCount by remember { mutableIntStateOf(0) }
+    var lastException by remember(code, language) { mutableStateOf<HighlightException?>(null) }
+    var isNoticeDismissed by remember(code, language) { mutableStateOf(false) }
+    var retryCount by remember(code, language) { mutableIntStateOf(0) }
 
     val effectiveDegraded = isDegradedOverride || lastException != null
     val showLineNumbers = appearanceSettings.showLineNumbers
