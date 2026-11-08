@@ -124,8 +124,8 @@ fun SnippetEditorContent(
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val tagFocusRequester = remember { FocusRequester() }
-    var isAddingTag by remember { mutableStateOf(false) }
-    var newTagText by remember { mutableStateOf("") }
+    var isAddingTag by rememberSaveable { mutableStateOf(false) }
+    var newTagText by rememberSaveable { mutableStateOf("") }
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val snackbarHostState = remember { SnackbarHostState() }
 
