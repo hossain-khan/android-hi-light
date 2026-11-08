@@ -3,7 +3,7 @@
 > **Application Name:** `Snippet`  
 > **Google Play Application ID:** `dev.hossain.codesnippet`  
 > **Google Play Store URL:** [dev.hossain.codesnippet](https://play.google.com/store/apps/details?id=dev.hossain.codesnippet)  
-> **Current Version:** `0.26.1` (versionCode `30`)  
+> **Current Version:** `0.26.2` (versionCode `31`)  
 > **Target SDK:** `compileSdk = 37`, `targetSdk = 37`, `minSdk = 24`  
 
 This directory contains all documentation, marketing copy, graphics specifications, and release notes required to publish and maintain **Snippet** on the Google Play Store Console.
@@ -63,12 +63,12 @@ Use this step-by-step checklist when preparing a new release in the [Google Play
   ```bash
   # Option A (Recommended): Download from GitHub Release
   gh release download <version-tag> -p "*.aab"
-  # Example: gh release download 0.26.1 -p "*.aab"
+  # Example: gh release download 0.26.2 -p "*.aab"
 
   # Option B (Manual local build fallback):
   ./gradlew bundleRelease
   ```
 - [ ] Create release in **Production** (or **Closed Testing** / **Internal Testing**).
-- [ ] Paste release notes from latest [`release-notes/<code-version>-release-notes.txt`](release-notes/) (e.g. `30-v0.26.1-release-notes.txt`).
+- [ ] Paste release notes from latest [`release-notes/<code-version>-release-notes.txt`](release-notes/) (e.g. `31-v0.26.2-release-notes.txt`).
 - [ ] Review rollout percentage and submit for review.
 
