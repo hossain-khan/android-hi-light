@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.slack.circuit.codegen.annotations.CircuitInject
 import com.slack.circuit.runtime.Navigator
@@ -28,8 +29,8 @@ fun GistListPresenter(
     val authState by gistRepository.authState.collectAsState(initial = GitHubAuthState.Unauthenticated)
     val allGists by gistRepository.gists.collectAsState(initial = emptyList())
 
-    var filter by remember { mutableStateOf(GistFilter.ALL) }
-    var searchQuery by remember { mutableStateOf("") }
+    var filter by rememberSaveable { mutableStateOf(GistFilter.ALL) }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
     var isRefreshing by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
 

@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.slack.circuit.codegen.annotations.CircuitInject
 import com.slack.circuit.runtime.Navigator
@@ -31,7 +32,7 @@ fun GistDetailPresenter(
     val gist by gistRepository.getGist(screen.gistId).collectAsState(initial = null)
     val appearanceSettings by settingsRepository.settings.collectAsState(initial = AppearanceSettings.Default)
 
-    var selectedFileIndex by remember { mutableIntStateOf(0) }
+    var selectedFileIndex by rememberSaveable { mutableIntStateOf(0) }
     var isLoading by remember { mutableStateOf(false) }
     var isImporting by remember { mutableStateOf(false) }
     var isDeleting by remember { mutableStateOf(false) }

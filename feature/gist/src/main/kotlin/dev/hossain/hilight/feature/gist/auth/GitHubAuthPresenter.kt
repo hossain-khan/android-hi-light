@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.slack.circuit.codegen.annotations.CircuitInject
 import com.slack.circuit.runtime.Navigator
@@ -48,8 +49,8 @@ fun GitHubAuthPresenter(
             }
         }
 
-    var tokenInput by remember { mutableStateOf("") }
-    var isTokenVisible by remember { mutableStateOf(false) }
+    var tokenInput by rememberSaveable { mutableStateOf("") }
+    var isTokenVisible by rememberSaveable { mutableStateOf(false) }
     var isValidating by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var successMessage by remember { mutableStateOf<String?>(null) }
