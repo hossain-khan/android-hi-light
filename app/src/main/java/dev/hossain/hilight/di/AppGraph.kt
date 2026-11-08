@@ -4,12 +4,12 @@ import android.app.Activity
 import android.app.Application
 import android.content.Context
 import androidx.work.WorkManager
+import androidx.work.WorkerFactory
 import com.slack.circuit.foundation.Circuit
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.DependencyGraph
 import dev.zacsweers.metro.Multibinds
 import dev.zacsweers.metro.Provides
-import dev.zacsweers.metro.SingleIn
 import kotlin.reflect.KClass
 
 /**
@@ -19,8 +19,7 @@ import kotlin.reflect.KClass
  * which makes all bindings in this graph singletons within the application lifecycle.
  *
  * Key Metro features used:
- * - [DependencyGraph]: Marks this as a Metro dependency graph (similar to Dagger's @Component)
- * - [SingleIn]: Declares the scope for this graph (AppScope in this case)
+ * - [DependencyGraph]: Marks this as a Metro dependency graph scoped to [AppScope]
  * - [Provides]: Functions that provide dependencies to the graph
  * - [DependencyGraph.Factory]: Factory interface for creating the graph with runtime inputs
  * - Multibindings: `activityProviders` is a map multibinding for Activity injection
@@ -30,7 +29,6 @@ import kotlin.reflect.KClass
  * See https://zacsweers.github.io/metro/latest/bindings/ for more information on bindings and multibindings.
  */
 @DependencyGraph(scope = AppScope::class)
-@SingleIn(AppScope::class)
 interface AppGraph {
     /**
      * Map of Activity classes to their providers. This is a multibinding that allows
@@ -52,7 +50,7 @@ interface AppGraph {
     val circuit: Circuit
 
     val workManager: WorkManager
-    val workerFactory: AppWorkerFactory
+    val workerFactory: WorkerFactory
 
     @Provides
     fun providesWorkManager(application: Application): WorkManager = WorkManager.getInstance(application)

@@ -16,7 +16,6 @@ import dev.hossain.hilight.core.network.model.PlaygroundAttributionsResponse
 import dev.hossain.hilight.core.network.model.PlaygroundExecuteRequest
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
-import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -34,7 +33,6 @@ import java.net.SocketTimeoutException
 
 @ContributesBinding(AppScope::class)
 @SingleIn(AppScope::class)
-@Inject
 class PlaygroundRepositoryImpl(
     private val api: PlaygroundApi,
     private val application: Application,
