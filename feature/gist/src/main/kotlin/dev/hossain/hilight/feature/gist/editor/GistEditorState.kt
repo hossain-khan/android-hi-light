@@ -21,7 +21,7 @@ data class GistEditorState(
 data class EditableGistFile(
     val filename: String,
     val content: String,
-)
+) : java.io.Serializable
 
 sealed interface GistEditorEvent : CircuitUiEvent {
     data class UpdateDescription(

@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.slack.circuit.codegen.annotations.CircuitInject
 import com.slack.circuit.runtime.Navigator
@@ -33,10 +34,11 @@ fun GistEditorPresenter(
     settingsRepository: SettingsRepository,
 ): GistEditorState {
     val coroutineScope = rememberCoroutineScope()
+    var isLoaded by rememberSaveable { mutableStateOf(screen.gistId == null && screen.initialSnippetId == null) }
 
-    var description by remember { mutableStateOf("") }
-    var isPublic by remember { mutableStateOf(false) }
-    var editorFiles by remember { mutableStateOf(EditorFilesState()) }
+    var description by rememberSaveable { mutableStateOf("") }
+    var isPublic by rememberSaveable { mutableStateOf(false) }
+    var editorFiles by rememberSaveable { mutableStateOf(EditorFilesState()) }
     var isSaving by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var originalFilenames by remember { mutableStateOf<Set<String>>(emptySet()) }
@@ -44,14 +46,17 @@ fun GistEditorPresenter(
     // Seed from existing gist if editing
     LaunchedEffect(screen.gistId) {
         screen.gistId?.let { id ->
-            val existing = gistRepository.getGist(id).firstOrNull()
-            if (existing != null) {
-                description = existing.description ?: ""
-                isPublic = existing.isPublic
-                if (existing.files.isNotEmpty()) {
-                    val initialFiles = existing.files.map { EditableGistFile(it.filename, it.content) }
-                    editorFiles = EditorFilesState(files = initialFiles, activeFileIndex = 0)
-                    originalFilenames = existing.files.map { it.filename }.toSet()
+            if (!isLoaded) {
+                val existing = gistRepository.getGist(id).firstOrNull()
+                if (existing != null) {
+                    description = existing.description ?: ""
+                    isPublic = existing.isPublic
+                    if (existing.files.isNotEmpty()) {
+                        val initialFiles = existing.files.map { EditableGistFile(it.filename, it.content) }
+                        editorFiles = EditorFilesState(files = initialFiles, activeFileIndex = 0)
+                        originalFilenames = existing.files.map { it.filename }.toSet()
+                    }
+                    isLoaded = true
                 }
             }
         }
@@ -60,24 +65,27 @@ fun GistEditorPresenter(
     // Seed from snippet if exporting
     LaunchedEffect(screen.initialSnippetId) {
         screen.initialSnippetId?.let { snippetId ->
-            val snippet = snippetRepository.getSnippetSync(snippetId)
-            if (snippet != null) {
-                description = snippet.title
-                val ext =
-                    when (snippet.language?.lowercase()) {
-                        "kotlin" -> "kt"
-                        "python" -> "py"
-                        "javascript", "js" -> "js"
-                        "json" -> "json"
-                        else -> "txt"
-                    }
-                val safeName =
-                    snippet.title
-                        .replace(Regex("[^a-zA-Z0-9_-]"), "_")
-                        .trim('_')
-                        .ifBlank { "snippet" }
-                val initialFiles = listOf(EditableGistFile(filename = "$safeName.$ext", content = snippet.code))
-                editorFiles = EditorFilesState(files = initialFiles, activeFileIndex = 0)
+            if (!isLoaded) {
+                val snippet = snippetRepository.getSnippetSync(snippetId)
+                if (snippet != null) {
+                    description = snippet.title
+                    val ext =
+                        when (snippet.language?.lowercase()) {
+                            "kotlin" -> "kt"
+                            "python" -> "py"
+                            "javascript", "js" -> "js"
+                            "json" -> "json"
+                            else -> "txt"
+                        }
+                    val safeName =
+                        snippet.title
+                            .replace(Regex("[^a-zA-Z0-9_-]"), "_")
+                            .trim('_')
+                            .ifBlank { "snippet" }
+                    val initialFiles = listOf(EditableGistFile(filename = "$safeName.$ext", content = snippet.code))
+                    editorFiles = EditorFilesState(files = initialFiles, activeFileIndex = 0)
+                    isLoaded = true
+                }
             }
         }
     }
@@ -205,4 +213,4 @@ fun GistEditorPresenter(
 private data class EditorFilesState(
     val files: List<EditableGistFile> = listOf(EditableGistFile(filename = "snippet.txt", content = "")),
     val activeFileIndex: Int = 0,
-)
+) : java.io.Serializable
