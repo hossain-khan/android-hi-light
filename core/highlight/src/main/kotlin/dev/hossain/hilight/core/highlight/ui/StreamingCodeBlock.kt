@@ -91,8 +91,8 @@ fun StreamingCodeBlock(
 ) {
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
-    var lastException by remember { mutableStateOf<HighlightException?>(null) }
-    var isNoticeDismissed by remember { mutableStateOf(false) }
+    var lastException by remember(language) { mutableStateOf<HighlightException?>(null) }
+    var isNoticeDismissed by remember(language) { mutableStateOf(false) }
 
     val effectiveDegraded = isDegradedOverride || lastException != null
     val showLineNumbers = appearanceSettings.showLineNumbers
