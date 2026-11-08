@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.slack.circuit.codegen.annotations.CircuitInject
 import com.slack.circuit.runtime.Navigator
@@ -53,11 +54,11 @@ class SnippetDetailPresenter(
     @Composable
     override fun present(): SnippetDetailState {
         val scope = rememberCoroutineScope()
-        var showDeleteConfirmation by remember { mutableStateOf(false) }
+        var showDeleteConfirmation by rememberSaveable { mutableStateOf(false) }
         var snackbarData by remember { mutableStateOf<SnackbarData?>(null) }
         var isExecutingCode by remember { mutableStateOf(false) }
         var executionResult by remember { mutableStateOf<PlaygroundExecutionResult?>(null) }
-        var showOutputSheet by remember { mutableStateOf(false) }
+        var showOutputSheet by rememberSaveable { mutableStateOf(false) }
 
         LaunchedEffect(screen.id) {
             snippetRepository.markViewed(screen.id)
