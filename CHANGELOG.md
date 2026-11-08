@@ -8,7 +8,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
-- **Settings State and Lifecycle Preservation**:
+- **Snippet Editor State and Draft Preservation ([#125](https://github.com/hossain-khan/android-hi-light/pull/125))**:
+  - Saved snippet editor title, code, language, and tag drafts across device rotation and activity recreation using `rememberSaveable`.
+  - Guarded initial snippet load in `SnippetEditorPresenter` to prevent database loads from overwriting active user drafts.
+  - Preserved language picker sheet and discard confirmation dialog visibility across configuration changes using `rememberSaveable`.
+- **Chat State and Prompt Input Preservation ([#126](https://github.com/hossain-khan/android-hi-light/pull/126))**:
+  - Saved prompt input text and selected language across device rotation using `rememberSaveable` in `ChatPresenter`.
+- **GitHub Gist State and Draft Preservation ([#128](https://github.com/hossain-khan/android-hi-light/pull/128))**:
+  - Preserved multi-file gist editor drafts, description, and visibility flags across configuration changes with `rememberSaveable`, making `EditableGistFile` serializable.
+  - Guarded remote gist re-fetching to prevent overwriting local user modifications on rotation.
+  - Preserved GitHub Personal Access Token input and token visibility in `GitHubAuthPresenter`.
+  - Preserved gist filter tabs, search queries, active search state, and detail file selection indices across configuration changes.
+- **Code Block Exception Reset and State Keying ([#129](https://github.com/hossain-khan/android-hi-light/pull/129))**:
+  - Keyed exception state, degraded notice dismissal, and retry count on `code` and `language` in `CodeBlock` so error states reset when content or language changes.
+  - Keyed exception state and notice dismissal on `language` in `StreamingCodeBlock`.
+- **Design System Scroll Extensions and Sheet Preservation ([#130](https://github.com/hossain-khan/android-hi-light/pull/130))**:
+  - Keyed `produceState` to scroll state instances in `LazyGridState.isScrollingUp()`, `LazyListState.isScrollingUp()`, and `ScrollState.isScrollingUp()`.
+  - Preserved search query text in `LanguagePickerSheet` across configuration changes using `rememberSaveable`.
+- **Snippet Detail Dialog and Sheet Preservation ([#131](https://github.com/hossain-khan/android-hi-light/pull/131))**:
+  - Preserved delete confirmation dialog and playground output sheet visibility in `SnippetDetailPresenter` across rotation with `rememberSaveable`.
+  - Preserved export sheet and overflow menu state in `SnippetDetailUi` using `rememberSaveable`.
+- **Snippet List Search and Filter Preservation ([#132](https://github.com/hossain-khan/android-hi-light/pull/132))**:
+  - Preserved search query text, search bar active state, and filter selections (tab filter, language, tag) across device rotation using `rememberSaveable`.
+- **Settings State and Lifecycle Preservation ([#124](https://github.com/hossain-khan/android-hi-light/pull/124))**:
   - Saved open-source license expansion state across lazy column item recycling and configuration changes using `rememberSaveable` in `OssLicensesUi`.
   - Saved playground disclaimer dialog visibility and AI model picker bottom sheet visibility across configuration changes using `rememberSaveable`.
   - Preserved model filter chips and search queries in `ModelSelectionBottomSheet` across process recreation using `rememberSaveable`.
