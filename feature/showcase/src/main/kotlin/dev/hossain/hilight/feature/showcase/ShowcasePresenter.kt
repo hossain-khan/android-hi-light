@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.input.TextFieldValue
 import com.slack.circuit.codegen.annotations.CircuitInject
@@ -39,20 +40,20 @@ fun ShowcasePresenter(
     val coroutineScope = rememberCoroutineScope()
     val appearanceSettings by settingsRepository.settings.collectAsState(initial = AppearanceSettings.Default)
 
-    var selectedSection by remember { mutableStateOf(ShowcaseSection.THEMES) }
-    var selectedThemeId by remember { mutableStateOf(HiLightThemeRegistry.DEFAULT_DARK_ID) }
+    var selectedSection by rememberSaveable { mutableStateOf(ShowcaseSection.THEMES) }
+    var selectedThemeId by rememberSaveable { mutableStateOf(HiLightThemeRegistry.DEFAULT_DARK_ID) }
     var selectedSample by remember { mutableStateOf<ShowcaseSample>(ShowcaseSamples.pythonSample) }
 
     val fullStreamingCode = remember { ShowcaseSamples.streamingSample }
-    var streamingProgressIndex by remember { mutableIntStateOf(0) }
+    var streamingProgressIndex by rememberSaveable { mutableIntStateOf(0) }
     var isStreamingActive by remember { mutableStateOf(false) }
-    var streamingSpeed by remember { mutableFloatStateOf(1.0f) }
+    var streamingSpeed by rememberSaveable { mutableFloatStateOf(1.0f) }
 
     var parseDurationMs by remember { mutableStateOf<Long?>(null) }
     var userMessage by remember { mutableStateOf<String?>(null) }
 
-    var isApiRecipesSheetVisible by remember { mutableStateOf(false) }
-    var selectedRecipeId by remember { mutableStateOf(ComposableRecipeId.SYNTAX_HIGHLIGHTED_CODE) }
+    var isApiRecipesSheetVisible by rememberSaveable { mutableStateOf(false) }
+    var selectedRecipeId by rememberSaveable { mutableStateOf(ComposableRecipeId.SYNTAX_HIGHLIGHTED_CODE) }
     var recipeEditorCode by remember {
         mutableStateOf(
             TextFieldValue(
@@ -62,16 +63,17 @@ fun ShowcasePresenter(
     }
 
     // Streaming simulation loop
-    LaunchedEffect(isStreamingActive, streamingSpeed, streamingProgressIndex) {
+    LaunchedEffect(isStreamingActive, streamingSpeed) {
         if (!isStreamingActive) return@LaunchedEffect
+        while (isStreamingActive && streamingProgressIndex < fullStreamingCode.length) {
+            val delayInterval = (40L / streamingSpeed).toLong().coerceAtLeast(10L)
+            delay(delayInterval)
+            val chunkSize = (3..8).random().coerceAtMost(fullStreamingCode.length - streamingProgressIndex)
+            streamingProgressIndex = (streamingProgressIndex + chunkSize).coerceAtMost(fullStreamingCode.length)
+        }
         if (streamingProgressIndex >= fullStreamingCode.length) {
             isStreamingActive = false
-            return@LaunchedEffect
         }
-        val delayInterval = (40L / streamingSpeed).toLong().coerceAtLeast(10L)
-        delay(delayInterval)
-        val chunkSize = (3..8).random().coerceAtMost(fullStreamingCode.length - streamingProgressIndex)
-        streamingProgressIndex = (streamingProgressIndex + chunkSize).coerceAtMost(fullStreamingCode.length)
     }
 
     val activeHighlightTheme =
