@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- **Plain Compose UI Interaction Tests**:
+- **Plain Compose UI Interaction Tests ([#143](https://github.com/hossain-khan/android-hi-light/pull/143))**:
   - Added `SnippetListUiTest` verifying empty states, snippet selection, and create FAB callback dispatching.
   - Added `SnippetDetailUiTest` verifying edit FAB, run code action, notebook bookmark, and delete confirmation dialog flows.
   - Added `ShowcaseUiTest` verifying section tab transitions, API recipes bottom sheet trigger, and back navigation.
