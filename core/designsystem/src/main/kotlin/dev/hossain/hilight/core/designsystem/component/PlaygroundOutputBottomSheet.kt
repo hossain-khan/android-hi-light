@@ -1,6 +1,7 @@
 package dev.hossain.hilight.core.designsystem.component
 
 import android.content.ClipData
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -192,214 +193,221 @@ fun PlaygroundOutputContent(
         Spacer(modifier = Modifier.height(12.dp))
 
         // Body: Loading vs Results
-        if (isLoading) {
-            Box(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .height(180.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
+        Crossfade(
+            targetState = isLoading,
+            label = "PlaygroundOutputCrossfade",
+        ) { loading ->
+            if (loading) {
+                Box(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .height(180.dp),
+                    contentAlignment = Alignment.Center,
                 ) {
-                    CircularWavyProgressIndicator(
-                        modifier = Modifier.size(36.dp),
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                    Text(
-                        text = loadingMessage,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-        } else if (result != null) {
-            when (result) {
-                is PlaygroundExecutionResult.Success -> {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Check,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(16.dp),
-                            )
-                            Text(
-                                text = "Completed successfully",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.primary,
-                                fontWeight = FontWeight.SemiBold,
-                            )
-                        }
-
-                        val runtimeInfo =
-                            buildString {
-                                result.version?.let { append("$it • ") }
-                                append("${result.executionTimeMs}ms")
-                            }
+                        CircularWavyProgressIndicator(
+                            modifier = Modifier.size(36.dp),
+                            color = MaterialTheme.colorScheme.primary,
+                        )
                         Text(
-                            text = runtimeInfo,
-                            style = MaterialTheme.typography.labelSmall,
+                            text = loadingMessage,
+                            style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    TerminalConsole(
-                        text = result.output,
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-                        borderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-                        textColor = MaterialTheme.colorScheme.onSurface,
-                        fontSize = 13.sp,
-                        lineHeight = 18.sp,
-                    )
                 }
+            } else if (result != null) {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    when (result) {
+                        is PlaygroundExecutionResult.Success -> {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Check,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(16.dp),
+                                    )
+                                    Text(
+                                        text = "Completed successfully",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        fontWeight = FontWeight.SemiBold,
+                                    )
+                                }
 
-                is PlaygroundExecutionResult.CompilationError -> {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.warning_24dp),
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.error,
-                            modifier = Modifier.size(16.dp),
-                        )
-                        Text(
-                            text = "Compilation / Runtime Error",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.error,
-                            fontWeight = FontWeight.Bold,
-                        )
+                                val runtimeInfo =
+                                    buildString {
+                                        result.version?.let { append("$it • ") }
+                                        append("${result.executionTimeMs}ms")
+                                    }
+                                Text(
+                                    text = runtimeInfo,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+
+                            Spacer(modifier = Modifier.height(8.dp))
+
+                            TerminalConsole(
+                                text = result.output,
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                                borderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                                textColor = MaterialTheme.colorScheme.onSurface,
+                                fontSize = 13.sp,
+                                lineHeight = 18.sp,
+                            )
+                        }
+
+                        is PlaygroundExecutionResult.CompilationError -> {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                Icon(
+                                    painter = painterResource(R.drawable.warning_24dp),
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.error,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                                Text(
+                                    text = "Compilation / Runtime Error",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.error,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                            }
+
+                            Spacer(modifier = Modifier.height(8.dp))
+
+                            TerminalConsole(
+                                text = result.diagnostic,
+                                containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.25f),
+                                borderColor = MaterialTheme.colorScheme.error.copy(alpha = 0.35f),
+                                textColor = MaterialTheme.colorScheme.onErrorContainer,
+                                fontSize = 12.sp,
+                                lineHeight = 17.sp,
+                            )
+                        }
+
+                        is PlaygroundExecutionResult.NetworkError -> {
+                            Surface(
+                                shape = MaterialTheme.shapes.medium,
+                                color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(16.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Icon(
+                                        painter = painterResource(R.drawable.warning_24dp),
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.error,
+                                        modifier = Modifier.size(24.dp),
+                                    )
+                                    Text(
+                                        text = result.message,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                    )
+                                }
+                            }
+                        }
                     }
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(16.dp))
 
-                    TerminalConsole(
-                        text = result.diagnostic,
-                        containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.25f),
-                        borderColor = MaterialTheme.colorScheme.error.copy(alpha = 0.35f),
-                        textColor = MaterialTheme.colorScheme.onErrorContainer,
-                        fontSize = 12.sp,
-                        lineHeight = 17.sp,
-                    )
-                }
-
-                is PlaygroundExecutionResult.NetworkError -> {
-                    Surface(
-                        shape = MaterialTheme.shapes.medium,
-                        color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                    // Action Buttons
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Row(
-                            modifier = Modifier.padding(16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
+                        OutlinedButton(
+                            onClick = { onRerun(true) },
+                            modifier = Modifier.weight(1f),
                         ) {
                             Icon(
-                                painter = painterResource(R.drawable.warning_24dp),
+                                imageVector = Icons.Default.Refresh,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.error,
-                                modifier = Modifier.size(24.dp),
+                                modifier = Modifier.size(16.dp),
                             )
-                            Text(
-                                text = result.message,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("Re-run (Fresh)")
                         }
-                    }
-                }
-            }
 
-            Spacer(modifier = Modifier.height(16.dp))
+                        val textToCopy =
+                            when (result) {
+                                is PlaygroundExecutionResult.Success -> result.output
+                                is PlaygroundExecutionResult.CompilationError -> result.diagnostic
+                                is PlaygroundExecutionResult.NetworkError -> result.message
+                            }
 
-            // Action Buttons
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                OutlinedButton(
-                    onClick = { onRerun(true) },
-                    modifier = Modifier.weight(1f),
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Refresh,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp),
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text("Re-run (Fresh)")
-                }
-
-                val textToCopy =
-                    when (result) {
-                        is PlaygroundExecutionResult.Success -> result.output
-                        is PlaygroundExecutionResult.CompilationError -> result.diagnostic
-                        is PlaygroundExecutionResult.NetworkError -> result.message
-                    }
-
-                FilledTonalButton(
-                    onClick = {
-                        scope.launch {
-                            clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("output", textToCopy)))
-                            copiedToClipboard = true
-                        }
-                    },
-                    modifier = Modifier.weight(1f),
-                ) {
-                    if (copiedToClipboard) {
-                        Icon(
-                            imageVector = Icons.Default.Check,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp),
-                        )
-                    } else {
-                        Icon(
-                            painter = painterResource(R.drawable.content_copy_24dp),
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp),
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(if (copiedToClipboard) "Copied!" else "Copy Output")
-                }
-            }
-
-            if (!attributionNotice.isNullOrBlank()) {
-                Spacer(modifier = Modifier.height(12.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = attributionNotice,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.weight(1f, fill = false),
-                    )
-                    if (!upstreamUrl.isNullOrBlank()) {
-                        val uriHandler = LocalUriHandler.current
-                        TextButton(
+                        FilledTonalButton(
                             onClick = {
-                                runCatching { uriHandler.openUri(upstreamUrl) }
+                                scope.launch {
+                                    clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("output", textToCopy)))
+                                    copiedToClipboard = true
+                                }
                             },
+                            modifier = Modifier.weight(1f),
                         ) {
-                            Text("Playground", style = MaterialTheme.typography.labelMedium)
+                            if (copiedToClipboard) {
+                                Icon(
+                                    imageVector = Icons.Default.Check,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                            } else {
+                                Icon(
+                                    painter = painterResource(R.drawable.content_copy_24dp),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(if (copiedToClipboard) "Copied!" else "Copy Output")
+                        }
+                    }
+
+                    if (!attributionNotice.isNullOrBlank()) {
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = attributionNotice,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.weight(1f, fill = false),
+                            )
+                            if (!upstreamUrl.isNullOrBlank()) {
+                                val uriHandler = LocalUriHandler.current
+                                TextButton(
+                                    onClick = {
+                                        runCatching { uriHandler.openUri(upstreamUrl) }
+                                    },
+                                ) {
+                                    Text("Playground", style = MaterialTheme.typography.labelMedium)
+                                }
+                            }
                         }
                     }
                 }
