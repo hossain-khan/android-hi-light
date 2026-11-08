@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Settings State and Lifecycle Preservation**:
+  - Saved open-source license expansion state across lazy column item recycling and configuration changes using `rememberSaveable` in `OssLicensesUi`.
+  - Saved playground disclaimer dialog visibility and AI model picker bottom sheet visibility across configuration changes using `rememberSaveable`.
+  - Preserved model filter chips and search queries in `ModelSelectionBottomSheet` across process recreation using `rememberSaveable`.
+  - Properly keyed theme resolution in `SettingsUi` with `remember(activeThemeId, isDark)` to react accurately to theme mode changes.
+  - Keyed API key visibility and advanced options toggles in `ByokConfigCard` by provider name to reset properly when switching AI providers.
+
 ### Changed
 - **Showcase Composable API Recipes Synchronization**:
   - Synchronized public composable recipes and parameter references in `:feature:showcase` (`ComposableApiRecipe`) with the latest `compose-highlight` library source.

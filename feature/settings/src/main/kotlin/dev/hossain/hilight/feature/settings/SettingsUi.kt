@@ -1027,7 +1027,7 @@ private fun ThemePaletteCard(
 ) {
     val activeThemeId = if (isDark) themeSet.darkThemeId else themeSet.lightThemeId
     val highlightTheme =
-        remember(activeThemeId) {
+        remember(activeThemeId, isDark) {
             HiLightThemeRegistry.resolveOrDefault(activeThemeId, isDark)
         }
 

@@ -69,8 +69,8 @@ internal fun ByokConfigCard(
     onOpenUrl: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var showApiKey by remember { mutableStateOf(false) }
-    var showAdvanced by remember { mutableStateOf(chatSettings.customEndpointUrl.isNotBlank()) }
+    var showApiKey by remember(providerName) { mutableStateOf(false) }
+    var showAdvanced by remember(providerName) { mutableStateOf(chatSettings.customEndpointUrl.isNotBlank()) }
 
     Card(
         modifier = modifier.fillMaxWidth(),
