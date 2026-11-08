@@ -118,4 +118,10 @@ metro {
     // Leave this disabled by default. Generating reports can be verbose and expensive.
     // ./gradlew :app:analyzeMetroGraph :app:generateMetroGraphHtml
     reportsDestination.set(layout.buildDirectory.dir("reports/metro"))
+
+    // Validate that no upstream module contributions are hidden from compile classpath (new in Metro 1.5.0)
+    @OptIn(dev.zacsweers.metro.gradle.ExperimentalMetroGradleApi::class)
+    hiddenDependencies {
+        checkOnCompile.set(true)
+    }
 }

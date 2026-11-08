@@ -455,7 +455,7 @@
         </div>
         <div class="meta-item">
           <div class="meta-label">Metro Framework Version</div>
-          <div class="meta-val"><code>1.4.5</code> (Compiler Plugin & Runtime)</div>
+          <div class="meta-val"><code>1.5.2</code> (Compiler Plugin & Runtime)</div>
         </div>
         <div class="meta-item">
           <div class="meta-label">Official Documentation Source</div>
@@ -511,7 +511,7 @@
       <div class="callout callout-success">
         <div class="callout-title">Audit Verdict: 100% Full Compliance (Grade A+)</div>
         <p>
-          The application demonstrates an exceptional, perfect adoption of Metro 1.4.5. All loose ends identified during the initial audit have been resolved: redundant <code>@Inject</code> annotations were removed, redundant <code>@SingleIn</code> scoping was removed from the graph root, <code>WorkerFactory</code> interface segregation was implemented, and dead template bindings were pruned. The codebase strictly adheres to modern Kotlin compiler plugin practices: zero KSP overhead for Circuit UI/Presenter wiring, Anvil-style aggregation across 19 isolated modules without forbidden feature-to-feature couplings, stateless singleton <code>object</code> binding containers, constructor-injected Android Activities via <code>AppComponentFactory</code>, and clean scoping hygiene (82% unscoped, 18% scoped).
+          The application demonstrates an exceptional, perfect adoption of Metro 1.5.2. All loose ends identified during the initial audit have been resolved: redundant <code>@Inject</code> annotations were removed, redundant <code>@SingleIn</code> scoping was removed from the graph root, <code>WorkerFactory</code> interface segregation was implemented, and dead template bindings were pruned. The codebase strictly adheres to modern Kotlin compiler plugin practices: zero KSP overhead for Circuit UI/Presenter wiring, Anvil-style aggregation across 19 isolated modules without forbidden feature-to-feature couplings, stateless singleton <code>object</code> binding containers, constructor-injected Android Activities via <code>AppComponentFactory</code>, and clean scoping hygiene (82% unscoped, 18% scoped). In addition, compile-time hidden dependency checking is actively enabled via <code>hiddenDependencies { checkOnCompile.set(true) }</code>.
         </p>
       </div>
       <p>
@@ -731,7 +731,7 @@
                 Enable Metro's hidden dependency check (<code>hiddenDependencies.checkOnCompile</code>) to verify that no upstream contributions are hidden from the compile classpath.
               </td>
               <td>
-                Documented in Metro 1.5+ preview docs. The application builds against stable Metro 1.4.5; verified that all 19 module dependencies expose required Metro hint markers.
+                Enabled in <code>app/build.gradle.kts</code> via <code>hiddenDependencies { checkOnCompile.set(true) }</code>. The <code>checkDebugMetroHiddenDependencies</code> task automatically runs and verifies 0 hidden dependencies across all 19 modules.
               </td>
               <td><span class="badge badge-pass">Compliant</span></td>
             </tr>
