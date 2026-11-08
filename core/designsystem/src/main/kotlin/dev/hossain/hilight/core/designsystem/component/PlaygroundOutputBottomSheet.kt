@@ -348,7 +348,7 @@ fun PlaygroundOutputContent(
                                 modifier = Modifier.size(16.dp),
                             )
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Re-run (Fresh)")
+                            Text("Re-run")
                         }
 
                         val textToCopy =

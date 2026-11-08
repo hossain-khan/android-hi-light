@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Playground Action Icon and Re-run Button Label**:
+  - Simplified playground bottom sheet re-run action button label from "Re-run (Fresh)" to "Re-run".
+  - Updated code playground run action icon from play arrow to slideshow icon in snippet detail header, snippet editor, and playground disclaimer dialog for visual consistency with other action icons.
+  - Increased subtitle line limit to 2 lines (`maxLines = 2`) for AI Tutor, GitHub Gist, and Playground navigation cards in Settings to avoid text clipping.
+
 ### Fixed
 - **Streaming Code Block Notice Dismissal Animation ([#134](https://github.com/hossain-khan/android-hi-light/pull/134))**:
   - Added vertical expand and shrink transitions (`expandVertically()` and `shrinkVertically()`) to the degraded syntax notice `AnimatedVisibility` in `StreamingCodeBlock`, aligning with `CodeBlock` and eliminating layout snapping upon dismissal.

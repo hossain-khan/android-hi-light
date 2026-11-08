@@ -46,7 +46,7 @@ fun PlaygroundDisclaimerDialog(
         modifier = modifier,
         icon = {
             Icon(
-                painter = painterResource(R.drawable.play_arrow_24dp),
+                painter = painterResource(R.drawable.slideshow_24dp),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(32.dp),
