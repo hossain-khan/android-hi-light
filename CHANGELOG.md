@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Refactored
+- **Metro DI Best Practices and Graph Cleanup**:
+  - Dropped redundant `@Inject` annotations on `@ContributesBinding` classes (`GistRepositoryImpl` and `PlaygroundRepositoryImpl`) adhering to Metro's implicit constructor injection convention.
+  - Removed redundant `@SingleIn(AppScope::class)` on `AppGraph` as `@DependencyGraph(scope = ...)` acts as implicit `@SingleIn`.
+  - Switched `AppGraph.workerFactory` accessor return type from concrete `AppWorkerFactory` to `WorkerFactory` interface, matching `@ContributesBinding` registration.
+  - Removed unused legacy template file `NetworkMonitor.kt`, resulting in zero unreferenced bindings in the compiled Metro graph.
+
 ### Added
 - **Plain Compose UI Interaction Tests ([#143](https://github.com/hossain-khan/android-hi-light/pull/143))**:
   - Added `SnippetListUiTest` verifying empty states, snippet selection, and create FAB callback dispatching.
