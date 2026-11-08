@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.slack.circuit.codegen.annotations.CircuitInject
 import com.slack.circuit.runtime.Navigator
@@ -28,7 +29,7 @@ fun PlaygroundSettingsPresenter(
     )
     val coroutineScope = rememberCoroutineScope()
 
-    var showDisclaimerDialog by remember { mutableStateOf(false) }
+    var showDisclaimerDialog by rememberSaveable { mutableStateOf(false) }
     var attributions by remember { mutableStateOf(PlaygroundAttributions.DEFAULT_ATTRIBUTIONS) }
     var isLoadingAttributions by remember { mutableStateOf(false) }
 
