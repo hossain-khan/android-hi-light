@@ -2,6 +2,7 @@ package dev.hossain.hilight.feature.showcase
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -52,6 +53,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -177,12 +179,17 @@ fun ShowcaseContent(
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
-        val sectionGlow =
+        val targetSectionGlow =
             when (state.selectedSection) {
                 ShowcaseSection.THEMES -> MaterialTheme.colorScheme.primary
                 ShowcaseSection.LANGUAGES -> MaterialTheme.colorScheme.secondary
                 ShowcaseSection.STREAMING -> MaterialTheme.colorScheme.tertiary
             }
+        val sectionGlow by animateColorAsState(
+            targetValue = targetSectionGlow,
+            animationSpec = tween(durationMillis = 220),
+            label = "ShowcaseSectionGlowColor",
+        )
 
         Box(
             modifier =
