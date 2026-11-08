@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.slack.circuit.codegen.annotations.CircuitInject
 import com.slack.circuit.runtime.Navigator
@@ -41,10 +42,10 @@ fun SnippetListPresenter(
 ): SnippetListState {
     val coroutineScope = rememberCoroutineScope()
     val appearanceSettings by settingsRepository.settings.collectAsState(initial = AppearanceSettings.Default)
-    var searchQuery by remember { mutableStateOf("") }
-    var selectedFilter by remember { mutableStateOf(SnippetFilter.ALL) }
-    var selectedLanguage by remember { mutableStateOf<String?>(null) }
-    var selectedTag by remember { mutableStateOf<String?>(null) }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
+    var selectedFilter by rememberSaveable { mutableStateOf(SnippetFilter.ALL) }
+    var selectedLanguage by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectedTag by rememberSaveable { mutableStateOf<String?>(null) }
     var recentlyDeletedSnippet by remember { mutableStateOf<Snippet?>(null) }
     var recentlyUnsavedSnippetId by remember { mutableStateOf<Long?>(null) }
     var snackbarData by remember { mutableStateOf<SnackbarData?>(null) }
