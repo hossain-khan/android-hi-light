@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Plain Compose UI Interaction Tests**:
+  - Added `SnippetListUiTest` verifying empty states, snippet selection, and create FAB callback dispatching.
+  - Added `SnippetDetailUiTest` verifying edit FAB, run code action, notebook bookmark, and delete confirmation dialog flows.
+  - Added `ShowcaseUiTest` verifying section tab transitions, API recipes bottom sheet trigger, and back navigation.
+  - Added `GistListUiTest` verifying unauthenticated token setup prompts, authenticated gist selection, and create gist FAB interactions.
+
 ## [0.26.2] - 2026-11-08
 
 ### Changed
