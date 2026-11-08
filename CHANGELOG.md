@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Upgraded Metro Dependency Injection to 1.5.2**:
+  - Upgraded `dev.zacsweers.metro` from `1.4.5` to `1.5.2`.
+  - Enabled compile-time hidden dependency checking (`metro.hiddenDependencies.checkOnCompile = true`) across application compilations.
+  - Leveraged Metro 1.5.x optimizations including package-private JVM generated graph fields, direct static invocations for companion providers, and in-place multibinding construction.
+
 ### Refactored
 - **Metro DI Best Practices and Graph Cleanup**:
   - Dropped redundant `@Inject` annotations on `@ContributesBinding` classes (`GistRepositoryImpl` and `PlaygroundRepositoryImpl`) adhering to Metro's implicit constructor injection convention.
