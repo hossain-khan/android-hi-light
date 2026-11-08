@@ -19,7 +19,7 @@ import kotlin.math.abs
 @Composable
 fun LazyGridState.isScrollingUp(): State<Boolean> {
     val gridState = this
-    return produceState(initialValue = true) {
+    return produceState(initialValue = true, gridState) {
         var previousIndex = gridState.firstVisibleItemIndex
         var previousScrollOffset = gridState.firstVisibleItemScrollOffset
         snapshotFlow { gridState.firstVisibleItemIndex to gridState.firstVisibleItemScrollOffset }
@@ -51,7 +51,7 @@ fun LazyGridState.isScrollingUp(): State<Boolean> {
 @Composable
 fun LazyListState.isScrollingUp(): State<Boolean> {
     val listState = this
-    return produceState(initialValue = true) {
+    return produceState(initialValue = true, listState) {
         var previousIndex = listState.firstVisibleItemIndex
         var previousScrollOffset = listState.firstVisibleItemScrollOffset
         snapshotFlow { listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset }
@@ -83,7 +83,7 @@ fun LazyListState.isScrollingUp(): State<Boolean> {
 @Composable
 fun ScrollState.isScrollingUp(): State<Boolean> {
     val scrollState = this
-    return produceState(initialValue = true) {
+    return produceState(initialValue = true, scrollState) {
         var previousScrollPosition = scrollState.value
         snapshotFlow { scrollState.value }
             .collect { currentPosition ->
