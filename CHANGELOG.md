@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Increased Gradle Daemon Max Heap Size**:
+  - Upgraded `-Xmx` in `gradle.properties` from `2048m` to `4096m` with G1 Garbage Collector enabled (`-XX:+UseG1GC`) to resolve `java.lang.OutOfMemoryError: Java heap space` during memory-intensive Gradle compilation and dex merging tasks.
+
 ### Changed
 - **Upgraded Metro Dependency Injection to 1.5.2**:
   - Upgraded `dev.zacsweers.metro` from `1.4.5` to `1.5.2`.
