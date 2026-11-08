@@ -173,7 +173,7 @@ fun SnippetEditorContent(
                             enabled = !state.isSaving,
                         ) {
                             Icon(
-                                painter = painterResource(dev.hossain.hilight.core.designsystem.R.drawable.play_arrow_24dp),
+                                painter = painterResource(dev.hossain.hilight.core.designsystem.R.drawable.slideshow_24dp),
                                 contentDescription = "Run code snippet",
                                 tint = MaterialTheme.colorScheme.primary,
                             )
