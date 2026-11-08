@@ -1,5 +1,6 @@
 package dev.hossain.hilight.feature.gist.detail
 
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -198,14 +199,19 @@ fun GistDetailUi(
                     // Active File View
                     val activeFile = gist.files.getOrNull(state.selectedFileIndex) ?: gist.files.firstOrNull()
                     if (activeFile != null) {
-                        ActiveFileCard(
-                            file = activeFile,
-                            gist = gist,
-                            appearanceSettings = state.appearanceSettings,
-                            isImporting = state.isImporting,
-                            onImportFile = { state.eventSink(GistDetailEvent.ImportActiveFileToNotebook) },
-                            onImportAll = { state.eventSink(GistDetailEvent.ImportAllFilesToNotebook) },
-                        )
+                        Crossfade(
+                            targetState = activeFile,
+                            label = "GistFileSwitch",
+                        ) { file ->
+                            ActiveFileCard(
+                                file = file,
+                                gist = gist,
+                                appearanceSettings = state.appearanceSettings,
+                                isImporting = state.isImporting,
+                                onImportFile = { state.eventSink(GistDetailEvent.ImportActiveFileToNotebook) },
+                                onImportAll = { state.eventSink(GistDetailEvent.ImportAllFilesToNotebook) },
+                            )
+                        }
                     }
                 }
             }
