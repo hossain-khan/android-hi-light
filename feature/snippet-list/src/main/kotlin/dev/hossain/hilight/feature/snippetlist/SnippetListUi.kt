@@ -540,13 +540,15 @@ fun SnippetList(
                                         null
                                     }
 
+                                val tagNames = remember(snippet.id, snippet.tags) { snippet.tags.map { it.name } }
+
                                 if (isCompact) {
                                     SnippetCompactCard(
                                         title = snippet.title.ifBlank { "Untitled Snippet" },
                                         language = effectiveLanguage,
                                         sourceLabel = sourceLabel,
                                         updatedAtFormatted = formatTimestamp(snippet.updatedAt),
-                                        tags = snippet.tags.map { it.name },
+                                        tags = tagNames,
                                         isSaved = snippet.isSaved,
                                         onClick = { state.eventSink(SnippetListEvent.SnippetClicked(snippet.id)) },
                                         onSaveClick = { state.eventSink(SnippetListEvent.ToggleSave(snippet.id, !snippet.isSaved)) },
@@ -558,7 +560,7 @@ fun SnippetList(
                                         language = effectiveLanguage,
                                         sourceLabel = sourceLabel,
                                         updatedAtFormatted = formatTimestamp(snippet.updatedAt),
-                                        tags = snippet.tags.map { it.name },
+                                        tags = tagNames,
                                         isSaved = snippet.isSaved,
                                         onClick = { state.eventSink(SnippetListEvent.SnippetClicked(snippet.id)) },
                                         onSaveClick = { state.eventSink(SnippetListEvent.ToggleSave(snippet.id, !snippet.isSaved)) },

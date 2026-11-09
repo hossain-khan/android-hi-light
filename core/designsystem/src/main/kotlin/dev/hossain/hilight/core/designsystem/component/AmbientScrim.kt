@@ -12,6 +12,44 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 
 /**
+ * Applies an atmospheric radial gradient lighting effect at the top-center using a color provider.
+ *
+ * Reading [colorProvider] inside the draw phase avoids composition invalidations when animating
+ * or frequently updating the ambient scrim color.
+ *
+ * @param colorProvider Lambda providing the color of the radial glow on each draw pass.
+ * @param alpha Peak opacity at top-center. If null, automatically resolves based on token luminance.
+ * @param centerRatio Relative center coordinates (defaults to top-center (0.5f, 0f)).
+ * @param radiusMultiplier Multiplier applied to the maximum dimension for the gradient falloff.
+ */
+fun Modifier.ambientRadialScrim(
+    colorProvider: () -> Color,
+    alpha: Float? = null,
+    centerRatio: Offset = Offset(0.5f, 0f),
+    radiusMultiplier: Float = 0.85f,
+): Modifier =
+    drawBehind {
+        val glowColor = colorProvider()
+        if (glowColor == Color.Unspecified) return@drawBehind
+
+        val resolvedAlpha = alpha ?: if (glowColor.luminance() > 0.4f) 0.12f else 0.08f
+        val center = Offset(size.width * centerRatio.x, size.height * centerRatio.y)
+        val radius = size.maxDimension * radiusMultiplier
+        drawRect(
+            brush =
+                Brush.radialGradient(
+                    colors =
+                        listOf(
+                            glowColor.copy(alpha = resolvedAlpha),
+                            Color.Transparent,
+                        ),
+                    center = center,
+                    radius = radius,
+                ),
+        )
+    }
+
+/**
  * Applies an atmospheric radial gradient lighting effect at the top-center.
  *
  * Automatically calibrates glow opacity between light and dark modes:
@@ -33,26 +71,12 @@ fun Modifier.ambientRadialScrim(
     centerRatio: Offset = Offset(0.5f, 0f),
     radiusMultiplier: Float = 0.85f,
 ): Modifier =
-    drawBehind {
-        val glowColor = color ?: Color.Unspecified
-        if (glowColor == Color.Unspecified) return@drawBehind
-
-        val resolvedAlpha = alpha ?: if (glowColor.luminance() > 0.4f) 0.12f else 0.08f
-        val center = Offset(size.width * centerRatio.x, size.height * centerRatio.y)
-        val radius = size.maxDimension * radiusMultiplier
-        drawRect(
-            brush =
-                Brush.radialGradient(
-                    colors =
-                        listOf(
-                            glowColor.copy(alpha = resolvedAlpha),
-                            Color.Transparent,
-                        ),
-                    center = center,
-                    radius = radius,
-                ),
-        )
-    }
+    ambientRadialScrim(
+        colorProvider = { color ?: Color.Unspecified },
+        alpha = alpha,
+        centerRatio = centerRatio,
+        radiusMultiplier = radiusMultiplier,
+    )
 
 /**
  * Composable container wrapping content with an ambient radial scrim.

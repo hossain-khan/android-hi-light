@@ -148,7 +148,7 @@ internal fun HighlightPreviewStrip(
                 contentPadding = PaddingValues(horizontal = 2.dp),
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                items(tiles) { tile ->
+                items(tiles, key = { it.language }) { tile ->
                     val activeTheme = if (isDark) tile.darkTheme else tile.lightTheme
 
                     // CodeBlock already renders the language chip in its header -

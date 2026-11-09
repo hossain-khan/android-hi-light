@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Performance
+- **Optimized Compose Runtime Performance and Parameter Stability**:
+  - Added Compose compiler stability configuration (`compose-stability.conf`) across all Compose modules to classify pure JVM `:core:model` domain types (`AppearanceSettings`, `ChatSettings`, `Tag`, `PlaygroundSettings`, etc.) as stable, unlocking structural equality skipping (`equals`) across `CodeBlock`, `CodeEditor`, and screen composables.
+  - Added a `colorProvider: () -> Color` overload to `Modifier.ambientRadialScrim` and deferred the frame-rate `animateColorAsState` read in `ShowcaseContent` to the draw phase, eliminating all 14-26 recompositions during tab transition.
+  - Eliminated transient `ArrayList` allocations inside `SnippetList` items by remembering `tagNames` per snippet, enabling `SnippetCard` and `SnippetCompactCard` to skip recomposition.
+  - Hoisted and remembered `isSnippetSaved`, `onSaveToNotebook`, `onExportImage`, and `onShowSnackbar` callbacks in `ChatContent` to provide stable references across assistant message items.
+  - Added stable item key (`key = { it.language }`) to `HighlightPreviewStrip`'s `LazyRow`.
+
 ### Fixed
 - **Increased Gradle Daemon Max Heap Size**:
   - Upgraded `-Xmx` in `gradle.properties` from `2048m` to `4096m` with G1 Garbage Collector enabled (`-XX:+UseG1GC`) to resolve `java.lang.OutOfMemoryError: Java heap space` during memory-intensive Gradle compilation and dex merging tasks.

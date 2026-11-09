@@ -319,6 +319,23 @@ fun ChatContent(
                         modifier = Modifier.fillMaxSize(),
                     )
                 } else {
+                    val isSnippetSaved =
+                        remember(state.savedSnippetFingerprints) {
+                            { code: String -> snippetFingerprint(code) in state.savedSnippetFingerprints }
+                        }
+                    val onSaveToNotebook =
+                        remember(state.eventSink) {
+                            { code: String, lang: String? -> state.eventSink(ChatEvent.SaveToNotebook(code, lang)) }
+                        }
+                    val onExportImage =
+                        remember {
+                            { code: String, lang: String? -> exportSegment = code to lang }
+                        }
+                    val onShowSnackbar =
+                        remember(state.eventSink) {
+                            { message: String -> state.eventSink(ChatEvent.ShowSnackbar(message)) }
+                        }
+
                     LazyColumn(
                         state = listState,
                         modifier = Modifier.fillMaxSize(),
@@ -342,16 +359,10 @@ fun ChatContent(
                                     AssistantSegment(
                                         segment = item.segment,
                                         appearanceSettings = state.appearanceSettings,
-                                        isSnippetSaved = { code ->
-                                            snippetFingerprint(code) in state.savedSnippetFingerprints
-                                        },
-                                        onSaveToNotebook = { code, lang ->
-                                            state.eventSink(ChatEvent.SaveToNotebook(code, lang))
-                                        },
-                                        onExportImage = { code, lang ->
-                                            exportSegment = code to lang
-                                        },
-                                        onShowSnackbar = { state.eventSink(ChatEvent.ShowSnackbar(it)) },
+                                        isSnippetSaved = isSnippetSaved,
+                                        onSaveToNotebook = onSaveToNotebook,
+                                        onExportImage = onExportImage,
+                                        onShowSnackbar = onShowSnackbar,
                                     )
                                 }
                             }

@@ -125,3 +125,14 @@ metro {
         checkOnCompile.set(true)
     }
 }
+
+composeCompiler {
+    val stabilityConfigFile = rootProject.layout.projectDirectory.file("compose-stability.conf")
+    if (stabilityConfigFile.asFile.exists()) {
+        stabilityConfigurationFiles.add(stabilityConfigFile)
+    }
+    if (providers.gradleProperty("composeReports").orNull == "true") {
+        reportsDestination.set(layout.buildDirectory.dir("compose_compiler"))
+        metricsDestination.set(layout.buildDirectory.dir("compose_compiler"))
+    }
+}

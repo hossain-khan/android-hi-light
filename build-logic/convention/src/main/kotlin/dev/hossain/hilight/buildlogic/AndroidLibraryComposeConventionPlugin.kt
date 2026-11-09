@@ -7,6 +7,7 @@ import org.gradle.api.artifacts.VersionCatalogsExtension
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.dependencies
 import org.gradle.kotlin.dsl.getByType
+import org.jetbrains.kotlin.compose.compiler.gradle.ComposeCompilerGradlePluginExtension
 
 class AndroidLibraryComposeConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
@@ -19,6 +20,17 @@ class AndroidLibraryComposeConventionPlugin : Plugin<Project> {
             extensions.configure<LibraryExtension> {
                 buildFeatures {
                     compose = true
+                }
+            }
+
+            extensions.configure<ComposeCompilerGradlePluginExtension> {
+                val stabilityConfigFile = rootProject.layout.projectDirectory.file("compose-stability.conf")
+                if (stabilityConfigFile.asFile.exists()) {
+                    stabilityConfigurationFiles.add(stabilityConfigFile)
+                }
+                if (providers.gradleProperty("composeReports").orNull == "true") {
+                    reportsDestination.set(layout.buildDirectory.dir("compose_compiler"))
+                    metricsDestination.set(layout.buildDirectory.dir("compose_compiler"))
                 }
             }
 

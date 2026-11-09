@@ -185,18 +185,19 @@ fun ShowcaseContent(
                 ShowcaseSection.LANGUAGES -> MaterialTheme.colorScheme.secondary
                 ShowcaseSection.STREAMING -> MaterialTheme.colorScheme.tertiary
             }
-        val sectionGlow by animateColorAsState(
-            targetValue = targetSectionGlow,
-            animationSpec = tween(durationMillis = 220),
-            label = "ShowcaseSectionGlowColor",
-        )
+        val sectionGlow =
+            animateColorAsState(
+                targetValue = targetSectionGlow,
+                animationSpec = tween(durationMillis = 220),
+                label = "ShowcaseSectionGlowColor",
+            )
 
         Box(
             modifier =
                 Modifier
                     .fillMaxSize()
                     .padding(innerPadding)
-                    .ambientRadialScrim(color = sectionGlow),
+                    .ambientRadialScrim(colorProvider = { sectionGlow.value }),
             contentAlignment = Alignment.TopCenter,
         ) {
             Column(
