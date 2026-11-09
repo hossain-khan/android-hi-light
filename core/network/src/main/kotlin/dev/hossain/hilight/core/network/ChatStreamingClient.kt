@@ -1,6 +1,7 @@
 package dev.hossain.hilight.core.network
 
 import dev.hossain.hilight.core.model.AiModelInfo
+import dev.hossain.hilight.core.model.ChatSettings
 import dev.hossain.hilight.core.model.ProviderAccountInfo
 import dev.hossain.hilight.core.network.model.CloudflareChatRequest
 import dev.hossain.hilight.core.network.model.OpenRouterChatRequest
@@ -56,9 +57,9 @@ interface ChatStreamingClient {
     ): List<AiModelInfo>
 
     companion object {
-        const val DEFAULT_CLOUDFLARE_URL = dev.hossain.hilight.core.model.ChatSettings.DEFAULT_CLOUDFLARE_URL
-        const val DEFAULT_OPENROUTER_URL = dev.hossain.hilight.core.model.ChatSettings.DEFAULT_OPENROUTER_URL
-        const val DEFAULT_OPENCODE_URL = dev.hossain.hilight.core.model.ChatSettings.DEFAULT_OPENCODE_URL
+        const val DEFAULT_CLOUDFLARE_URL = ChatSettings.DEFAULT_CLOUDFLARE_URL
+        const val DEFAULT_OPENROUTER_URL = ChatSettings.DEFAULT_OPENROUTER_URL
+        const val DEFAULT_OPENCODE_URL = ChatSettings.DEFAULT_OPENCODE_URL
     }
 }
 
