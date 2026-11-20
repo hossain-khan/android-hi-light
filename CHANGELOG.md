@@ -7,18 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.26.3] - 2026-11-20
+
 ### Fixed
-- **Increased Gradle Daemon Max Heap Size**:
+- **Increased Gradle Daemon Max Heap Size ([#146](https://github.com/hossain-khan/android-hi-light/pull/146))**:
   - Upgraded `-Xmx` in `gradle.properties` from `2048m` to `4096m` with G1 Garbage Collector enabled (`-XX:+UseG1GC`) to resolve `java.lang.OutOfMemoryError: Java heap space` during memory-intensive Gradle compilation and dex merging tasks.
 
 ### Changed
-- **Upgraded Metro Dependency Injection to 1.5.2**:
+- **Updated Library Dependencies ([#149](https://github.com/hossain-khan/android-hi-light/pull/149))**:
+  - Upgraded `material3` to `1.5.0`, `metro` to `1.6.0`, `ksp` to `2.3.14`, `kotlinx-serialization-json` to `1.13.0`, `lifecycle-runtime-ktx` to `2.11.1`, `roborazzi` to `1.79.0`, and `robolectric` to `4.18.1`.
+- **Upgraded Metro Dependency Injection to 1.5.2 ([#145](https://github.com/hossain-khan/android-hi-light/pull/145))**:
   - Upgraded `dev.zacsweers.metro` from `1.4.5` to `1.5.2`.
   - Enabled compile-time hidden dependency checking (`metro.hiddenDependencies.checkOnCompile = true`) across application compilations.
   - Leveraged Metro 1.5.x optimizations including package-private JVM generated graph fields, direct static invocations for companion providers, and in-place multibinding construction.
 
 ### Refactored
-- **Metro DI Best Practices and Graph Cleanup**:
+- **Replaced Fully Qualified Class Names with Imports ([#148](https://github.com/hossain-khan/android-hi-light/pull/148))**:
+  - Replaced inline fully qualified class names with explicit imports across 27 Kotlin files and formatted all Kotlin sources with Kotlinter.
+- **Metro DI Best Practices and Graph Cleanup ([#144](https://github.com/hossain-khan/android-hi-light/pull/144))**:
   - Dropped redundant `@Inject` annotations on `@ContributesBinding` classes (`GistRepositoryImpl` and `PlaygroundRepositoryImpl`) adhering to Metro's implicit constructor injection convention.
   - Removed redundant `@SingleIn(AppScope::class)` on `AppGraph` as `@DependencyGraph(scope = ...)` acts as implicit `@SingleIn`.
   - Switched `AppGraph.workerFactory` accessor return type from concrete `AppWorkerFactory` to `WorkerFactory` interface, matching `@ContributesBinding` registration.
