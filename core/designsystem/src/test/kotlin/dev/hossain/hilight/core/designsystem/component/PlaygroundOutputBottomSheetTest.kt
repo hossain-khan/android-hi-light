@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
+import dev.hossain.hilight.core.model.PlaygroundExecutionResult
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -59,7 +60,7 @@ class PlaygroundOutputBottomSheetTest {
                 PlaygroundOutputContent(
                     language = "rust",
                     result =
-                        dev.hossain.hilight.core.model.PlaygroundExecutionResult.Success(
+                        PlaygroundExecutionResult.Success(
                             output = "Hello, Rust!",
                             executionTimeMs = 120,
                             version = "1.82.0",

@@ -2,6 +2,7 @@ package dev.hossain.hilight.core.network.model
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
 
 /**
  * Message in conversation history for chat API requests.
@@ -52,7 +53,7 @@ data class ChatStreamChunkDto(
     @SerialName("response")
     val response: String? = null,
     @SerialName("error")
-    val error: kotlinx.serialization.json.JsonElement? = null,
+    val error: JsonElement? = null,
 )
 
 @Serializable

@@ -51,9 +51,11 @@ import dev.hossain.highlight.engine.HighlightException
 import dev.hossain.highlight.engine.HighlightResult
 import dev.hossain.highlight.engine.HighlightTheme
 import dev.hossain.highlight.ui.CodeBlockStyle
+import dev.hossain.highlight.ui.ExperimentalHighlightApi
 import dev.hossain.highlight.ui.LocalHighlightTheme
 import dev.hossain.highlight.ui.StreamingSyntaxHighlightedCode
 import dev.hossain.highlight.ui.StreamingSyntaxHighlightedCodeDefaults
+import dev.hossain.highlight.ui.SyntaxHighlightedCodeDefaults
 import dev.hossain.hilight.core.designsystem.component.LanguageChip
 import dev.hossain.hilight.core.designsystem.theme.MonospaceCodeStyle
 import dev.hossain.hilight.core.designsystem.theme.resolveMonospaceFontFamily
@@ -71,7 +73,7 @@ import kotlinx.coroutines.launch
  */
 @OptIn(
     ExperimentalMaterial3ExpressiveApi::class,
-    dev.hossain.highlight.ui.ExperimentalHighlightApi::class,
+    ExperimentalHighlightApi::class,
 )
 @Composable
 fun StreamingCodeBlock(
@@ -171,7 +173,7 @@ fun StreamingCodeBlock(
                             if (actions != null) {
                                 actions(this, handleCopy)
                             } else {
-                                dev.hossain.highlight.ui.SyntaxHighlightedCodeDefaults
+                                SyntaxHighlightedCodeDefaults
                                     .CopyButton(onClick = handleCopy)
                             }
                         }
@@ -299,7 +301,7 @@ fun StreamingCodeBlock(
             },
             actions =
                 actions ?: { onCopy ->
-                    dev.hossain.highlight.ui.SyntaxHighlightedCodeDefaults
+                    SyntaxHighlightedCodeDefaults
                         .CopyButton(onClick = onCopy)
                 },
             onCopyClick = onCopyClick,

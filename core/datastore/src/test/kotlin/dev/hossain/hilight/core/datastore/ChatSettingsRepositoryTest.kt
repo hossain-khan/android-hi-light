@@ -1,6 +1,8 @@
 package dev.hossain.hilight.core.datastore
 
+import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import app.cash.turbine.test
@@ -27,7 +29,7 @@ class ChatSettingsRepositoryTest {
 
     private lateinit var secureCredentialStore: InMemorySecureCredentialStore
     private lateinit var repository: ChatSettingsRepository
-    private lateinit var dataStore: androidx.datastore.core.DataStore<androidx.datastore.preferences.core.Preferences>
+    private lateinit var dataStore: DataStore<Preferences>
 
     @Before
     fun setup() {

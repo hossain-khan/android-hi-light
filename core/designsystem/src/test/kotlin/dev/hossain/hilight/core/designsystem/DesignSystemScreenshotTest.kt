@@ -7,19 +7,24 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
 import dev.hossain.hilight.core.designsystem.component.ExpressiveEmptyState
 import dev.hossain.hilight.core.designsystem.component.LanguageChip
+import dev.hossain.hilight.core.designsystem.component.PlaygroundOutputContent
 import dev.hossain.hilight.core.designsystem.component.SnippetCard
 import dev.hossain.hilight.core.designsystem.component.TagChipRow
 import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
+import dev.hossain.hilight.core.model.PlaygroundExecutionResult
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -122,13 +127,13 @@ class DesignSystemScreenshotTest {
                         modifier = Modifier.padding(16.dp),
                         codePreview = {
                             Surface(
-                                color = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerLowest,
-                                shape = androidx.compose.material3.MaterialTheme.shapes.small,
+                                color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                                shape = MaterialTheme.shapes.small,
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
                                 Text(
                                     text = "val db = Room.databaseBuilder(ctx, AppDb::class.java, \"app.db\").build()",
-                                    style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
+                                    style = MaterialTheme.typography.labelSmall,
                                     modifier = Modifier.padding(8.dp),
                                 )
                             }
@@ -156,13 +161,13 @@ class DesignSystemScreenshotTest {
                         modifier = Modifier.padding(16.dp),
                         codePreview = {
                             Surface(
-                                color = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerLowest,
-                                shape = androidx.compose.material3.MaterialTheme.shapes.small,
+                                color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                                shape = MaterialTheme.shapes.small,
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
                                 Text(
                                     text = "val db = Room.databaseBuilder(ctx, AppDb::class.java, \"app.db\").build()",
-                                    style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
+                                    style = MaterialTheme.typography.labelSmall,
                                     modifier = Modifier.padding(8.dp),
                                 )
                             }
@@ -190,13 +195,13 @@ class DesignSystemScreenshotTest {
                         modifier = Modifier.padding(16.dp),
                         codePreview = {
                             Surface(
-                                color = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerLowest,
-                                shape = androidx.compose.material3.MaterialTheme.shapes.small,
+                                color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                                shape = MaterialTheme.shapes.small,
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
                                 Text(
                                     text = "ch := make(chan int)\nch <- 1 // DEADLOCK!",
-                                    style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
+                                    style = MaterialTheme.typography.labelSmall,
                                     modifier = Modifier.padding(8.dp),
                                 )
                             }
@@ -216,8 +221,8 @@ class DesignSystemScreenshotTest {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Text(
                             text = "Select Language",
-                            style = androidx.compose.material3.MaterialTheme.typography.titleLarge,
-                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
                         )
                         Row(
                             modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
@@ -225,9 +230,9 @@ class DesignSystemScreenshotTest {
                         ) {
                             Text(
                                 text = "kotlin",
-                                fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
-                                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-                                color = androidx.compose.material3.MaterialTheme.colorScheme.primary,
+                                fontFamily = FontFamily.Monospace,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary,
                             )
                         }
                     }
@@ -245,8 +250,8 @@ class DesignSystemScreenshotTest {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Text(
                             text = "Select Language",
-                            style = androidx.compose.material3.MaterialTheme.typography.titleLarge,
-                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
                         )
                         Row(
                             modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
@@ -254,9 +259,9 @@ class DesignSystemScreenshotTest {
                         ) {
                             Text(
                                 text = "kotlin",
-                                fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
-                                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-                                color = androidx.compose.material3.MaterialTheme.colorScheme.primary,
+                                fontFamily = FontFamily.Monospace,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary,
                             )
                         }
                     }
@@ -271,10 +276,10 @@ class DesignSystemScreenshotTest {
         composeTestRule.setContent {
             HiLightTheme(darkTheme = false, dynamicColor = false) {
                 Surface {
-                    dev.hossain.hilight.core.designsystem.component.PlaygroundOutputContent(
+                    PlaygroundOutputContent(
                         language = "kotlin",
                         result =
-                            dev.hossain.hilight.core.model.PlaygroundExecutionResult.Success(
+                            PlaygroundExecutionResult.Success(
                                 output = "Result: 42\nProgram executed in 18ms",
                                 isCached = true,
                                 executionTimeMs = 18,
@@ -295,10 +300,10 @@ class DesignSystemScreenshotTest {
         composeTestRule.setContent {
             HiLightTheme(darkTheme = true, dynamicColor = false) {
                 Surface {
-                    dev.hossain.hilight.core.designsystem.component.PlaygroundOutputContent(
+                    PlaygroundOutputContent(
                         language = "rust",
                         result =
-                            dev.hossain.hilight.core.model.PlaygroundExecutionResult.CompilationError(
+                            PlaygroundExecutionResult.CompilationError(
                                 diagnostic = "error[E0425]: cannot find value `x` in this scope\n --> src/main.rs:2:5",
                                 isCached = false,
                                 executionTimeMs = 85,

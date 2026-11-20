@@ -1,5 +1,7 @@
 package dev.hossain.hilight.feature.showcase
 
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
@@ -8,6 +10,7 @@ import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
 import dev.hossain.hilight.core.highlight.provider.HiLightHighlightProvider
 import dev.hossain.hilight.core.highlight.theme.HiLightThemeRegistry
 import dev.hossain.hilight.core.model.AppearanceSettings
+import dev.hossain.hilight.feature.showcase.model.ComposableRecipeId
 import dev.hossain.hilight.feature.showcase.model.ShowcaseSamples
 import org.junit.Rule
 import org.junit.Test
@@ -124,15 +127,15 @@ class ShowcaseScreenshotTest {
                 streamingCode = ShowcaseSamples.streamingSample.take(180),
                 isStreamingActive = false,
                 isApiRecipesSheetVisible = true,
-                selectedRecipeId = dev.hossain.hilight.feature.showcase.model.ComposableRecipeId.SYNTAX_HIGHLIGHTED_CODE,
+                selectedRecipeId = ComposableRecipeId.SYNTAX_HIGHLIGHTED_CODE,
                 eventSink = {},
             )
 
         composeTestRule.setContent {
             HiLightTheme(darkTheme = true, dynamicColor = false) {
                 HiLightHighlightProvider(appearanceSettings = AppearanceSettings.Default, darkTheme = true) {
-                    androidx.compose.material3.Surface(
-                        color = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerLow,
+                    Surface(
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
                     ) {
                         ShowcaseApiRecipesSheetContent(
                             state = state,

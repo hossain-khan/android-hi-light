@@ -57,6 +57,7 @@ import dev.hossain.hilight.core.highlight.provider.LocalAppearanceSettings
 import dev.hossain.hilight.core.highlight.theme.HiLightThemeRegistry
 import dev.hossain.hilight.core.model.AppearanceSettings
 import kotlinx.coroutines.launch
+import dev.hossain.hilight.core.designsystem.R as DesignSystemR
 
 /**
  * Modal bottom sheet presenting a live preview of the styled snippet image card
@@ -321,7 +322,7 @@ fun SnippetExportBottomSheet(
                             modifier = Modifier.weight(1f),
                         ) {
                             Icon(
-                                painter = painterResource(dev.hossain.hilight.core.designsystem.R.drawable.save_24dp),
+                                painter = painterResource(DesignSystemR.drawable.save_24dp),
                                 contentDescription = null,
                                 modifier = Modifier.size(18.dp),
                             )
@@ -365,7 +366,7 @@ fun SnippetExportBottomSheet(
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Icon(
-                                painter = painterResource(dev.hossain.hilight.core.designsystem.R.drawable.ic_github_gist_24dp),
+                                painter = painterResource(DesignSystemR.drawable.ic_github_gist_24dp),
                                 contentDescription = null,
                                 modifier = Modifier.size(18.dp),
                             )

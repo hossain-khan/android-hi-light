@@ -33,7 +33,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.hossain.hilight.core.designsystem.component.LanguageChip
+import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
 import dev.hossain.hilight.core.designsystem.theme.MonospaceCodeStyle
+import dev.hossain.hilight.core.designsystem.theme.ThemePreviews
 import dev.hossain.hilight.core.highlight.provider.LocalAppearanceSettings
 import dev.hossain.hilight.core.highlight.theme.HiLightThemeRegistry
 import dev.hossain.hilight.core.highlight.ui.CodeBlock
@@ -303,10 +305,10 @@ fun ExportableSnippetCard(
     }
 }
 
-@dev.hossain.hilight.core.designsystem.theme.ThemePreviews
+@ThemePreviews
 @Composable
 private fun ExportableSnippetCardPreview() {
-    dev.hossain.hilight.core.designsystem.theme.HiLightTheme {
+    HiLightTheme {
         ExportableSnippetCard(
             code = "fun main() {\n    println(\"Hello, World!\")\n}",
             language = "kotlin",

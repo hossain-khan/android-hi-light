@@ -9,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import com.slack.circuit.codegen.annotations.CircuitInject
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
@@ -192,7 +193,7 @@ class SnippetEditorPresenter(
                     }
 
                     is SnippetEditorEvent.LanguageSelected -> {
-                        androidx.compose.runtime.snapshots.Snapshot.withMutableSnapshot {
+                        Snapshot.withMutableSnapshot {
                             language = event.language
                             showLanguagePicker = false
                         }
