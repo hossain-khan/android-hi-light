@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import com.slack.circuit.runtime.CircuitUiEvent
 import com.slack.circuit.runtime.CircuitUiState
 import dev.hossain.hilight.core.model.AppearanceSettings
+import java.io.Serializable
 
 @Immutable
 data class GistEditorState(
@@ -21,7 +22,7 @@ data class GistEditorState(
 data class EditableGistFile(
     val filename: String,
     val content: String,
-) : java.io.Serializable
+) : Serializable
 
 sealed interface GistEditorEvent : CircuitUiEvent {
     data class UpdateDescription(

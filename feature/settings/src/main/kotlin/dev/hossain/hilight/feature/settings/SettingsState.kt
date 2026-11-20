@@ -4,6 +4,7 @@ import com.slack.circuit.runtime.CircuitUiEvent
 import com.slack.circuit.runtime.CircuitUiState
 import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.model.ChatSettings
+import dev.hossain.hilight.core.model.GitHubAuthState
 import dev.hossain.hilight.core.model.PlaygroundSettings
 import dev.hossain.hilight.core.model.ThemeMode
 
@@ -52,7 +53,7 @@ data class SettingsState(
     val settings: AppearanceSettings = AppearanceSettings.Default,
     val chatSettings: ChatSettings = ChatSettings.Default,
     val playgroundSettings: PlaygroundSettings = PlaygroundSettings.Default,
-    val gitHubAuthState: dev.hossain.hilight.core.model.GitHubAuthState = dev.hossain.hilight.core.model.GitHubAuthState.Unauthenticated,
+    val gitHubAuthState: GitHubAuthState = GitHubAuthState.Unauthenticated,
     val appVersion: String = "0.9.0 (debug)",
     val eventSink: (SettingsEvent) -> Unit = {},
 ) : CircuitUiState

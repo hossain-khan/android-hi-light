@@ -1,11 +1,13 @@
 package dev.hossain.hilight.buildlogic
 
 import com.android.build.api.dsl.ApplicationExtension
+import org.gradle.api.GradleException
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.artifacts.VersionCatalogsExtension
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.getByType
+import java.util.Properties
 
 class AndroidApplicationConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
@@ -19,7 +21,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
 
             val localProperties =
                 rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use {
-                    java.util.Properties().apply { load(it) }
+                    Properties().apply { load(it) }
                 }
 
             fun resolveSigningProperty(key: String): String? =
@@ -97,13 +99,13 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                         val releaseBuildType = appExt.buildTypes.getByName("release")
 
                         if (!releaseBuildType.isMinifyEnabled) {
-                            throw org.gradle.api.GradleException(
+                            throw GradleException(
                                 "Unsafe release configuration: 'isMinifyEnabled' must be true for release build type.",
                             )
                         }
 
                         if (!releaseBuildType.isShrinkResources) {
-                            throw org.gradle.api.GradleException(
+                            throw GradleException(
                                 "Unsafe release configuration: 'isShrinkResources' must be true for release build type.",
                             )
                         }
@@ -113,17 +115,17 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                         if (storePath != null &&
                             (storePath.contains("debug.keystore") || releaseSigning.storeFile?.name == "debug.keystore")
                         ) {
-                            throw org.gradle.api.GradleException(
+                            throw GradleException(
                                 "Unsafe release configuration: Release signing config must NOT reference 'debug.keystore' ($storePath).",
                             )
                         }
                         if (releaseSigning.storePassword == "android" || releaseSigning.keyPassword == "android") {
-                            throw org.gradle.api.GradleException(
+                            throw GradleException(
                                 "Unsafe release configuration: Release signing config must NOT use default debug password ('android').",
                             )
                         }
                         if (releaseSigning.keyAlias == "androiddebugkey") {
-                            throw org.gradle.api.GradleException(
+                            throw GradleException(
                                 "Unsafe release configuration: Release signing config must NOT use default debug key alias ('androiddebugkey').",
                             )
                         }
@@ -142,7 +144,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                     val store = releaseSigning.storeFile
 
                     if (store == null || releaseSigning.storePassword.isNullOrBlank() || releaseSigning.keyAlias.isNullOrBlank()) {
-                        throw org.gradle.api.GradleException(
+                        throw GradleException(
                             """
                             |========================================================================================
                             | RELEASE SIGNING ERROR: Release signing credentials are not configured!
@@ -163,25 +165,25 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                     }
 
                     if (store.path.contains("debug.keystore") || store.name == "debug.keystore") {
-                        throw org.gradle.api.GradleException(
+                        throw GradleException(
                             "Unsafe release signing: Release builds must NOT reference 'debug.keystore' (${store.path}).",
                         )
                     }
 
                     if (releaseSigning.storePassword == "android" || releaseSigning.keyPassword == "android") {
-                        throw org.gradle.api.GradleException(
+                        throw GradleException(
                             "Unsafe release signing: Release builds must NOT use default debug password ('android').",
                         )
                     }
 
                     if (releaseSigning.keyAlias == "androiddebugkey") {
-                        throw org.gradle.api.GradleException(
+                        throw GradleException(
                             "Unsafe release signing: Release builds must NOT use default debug key alias ('androiddebugkey').",
                         )
                     }
 
                     if (!store.exists()) {
-                        throw org.gradle.api.GradleException(
+                        throw GradleException(
                             "Release keystore file does not exist at: ${store.absolutePath}",
                         )
                     }

@@ -87,6 +87,7 @@ import dev.hossain.hilight.core.highlight.catalog.LanguageCatalog
 import dev.hossain.hilight.core.highlight.ui.CodeEditor
 import dev.hossain.hilight.core.screens.SnippetEditorScreen
 import dev.zacsweers.metro.AppScope
+import dev.hossain.hilight.core.designsystem.R as DesignSystemR
 
 @CircuitInject(SnippetEditorScreen::class, AppScope::class)
 @Composable
@@ -173,7 +174,7 @@ fun SnippetEditorContent(
                             enabled = !state.isSaving,
                         ) {
                             Icon(
-                                painter = painterResource(dev.hossain.hilight.core.designsystem.R.drawable.slideshow_24dp),
+                                painter = painterResource(DesignSystemR.drawable.slideshow_24dp),
                                 contentDescription = "Run code snippet",
                                 tint = MaterialTheme.colorScheme.primary,
                             )
@@ -188,7 +189,7 @@ fun SnippetEditorContent(
                             onClick = { state.eventSink(SnippetEditorEvent.SaveSnippet) },
                         ) {
                             Icon(
-                                painter = painterResource(dev.hossain.hilight.core.designsystem.R.drawable.save_24dp),
+                                painter = painterResource(DesignSystemR.drawable.save_24dp),
                                 contentDescription = null,
                                 modifier = Modifier.size(18.dp),
                             )

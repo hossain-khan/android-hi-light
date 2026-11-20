@@ -4,6 +4,8 @@ import android.content.Intent
 import dev.hossain.hilight.core.testing.FakeSnippetRepository
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -60,10 +62,10 @@ class IntentHandlerTest {
             assertTrue(result is IntentHandler.IntentResult.Success)
             val id = (result as IntentHandler.IntentResult.Success).snippetId
             val saved = repository.getSnippetSync(id)
-            org.junit.Assert.assertNotNull(saved)
+            assertNotNull(saved)
             assertEquals("val x = 42", saved!!.code)
             assertEquals("Shared Code", saved.title)
-            org.junit.Assert.assertFalse(saved.isSaved)
+            assertFalse(saved.isSaved)
         }
 
     @Test

@@ -1,9 +1,14 @@
 package dev.hossain.hilight.core.network
 
+import dev.hossain.hilight.core.model.AiModelInfo
+import dev.hossain.hilight.core.model.ProviderAccountInfo
 import dev.hossain.hilight.core.network.model.ApiErrorResponse
 import dev.hossain.hilight.core.network.model.ChatStreamChunkDto
 import dev.hossain.hilight.core.network.model.CloudflareChatRequest
+import dev.hossain.hilight.core.network.model.OpenCodeModelsResponseDto
+import dev.hossain.hilight.core.network.model.OpenRouterAuthKeyResponseDto
 import dev.hossain.hilight.core.network.model.OpenRouterChatRequest
+import dev.hossain.hilight.core.network.model.OpenRouterModelsResponseDto
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
@@ -15,6 +20,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -27,6 +33,7 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import okio.BufferedSource
 import java.io.IOException
+import java.util.UUID
 import java.util.concurrent.TimeUnit
 
 /**
@@ -119,7 +126,7 @@ class ChatStreamingClientImpl(
                 requestBuilder.addHeader(
                     "x-opencode-session",
                     "snippet-" +
-                        java.util.UUID
+                        UUID
                             .randomUUID()
                             .toString(),
                 )
@@ -132,8 +139,8 @@ class ChatStreamingClientImpl(
             }
         }.flowOn(ioDispatcher)
 
-    override suspend fun fetchOpenRouterModels(apiKey: String): List<dev.hossain.hilight.core.model.AiModelInfo> =
-        kotlinx.coroutines.withContext(ioDispatcher) {
+    override suspend fun fetchOpenRouterModels(apiKey: String): List<AiModelInfo> =
+        withContext(ioDispatcher) {
             val requestBuilder =
                 Request
                     .Builder()
@@ -151,12 +158,12 @@ class ChatStreamingClientImpl(
                     throw ChatApiException(parseErrorMessage(errorBody, resp.code), resp.code)
                 }
                 val body = resp.body.string()
-                val parsed = json.decodeFromString<dev.hossain.hilight.core.network.model.OpenRouterModelsResponseDto>(body)
+                val parsed = json.decodeFromString<OpenRouterModelsResponseDto>(body)
                 parsed.data.map { dto ->
                     val isFree =
                         dto.id.endsWith(":free") ||
                             (dto.pricing?.prompt == "0" && dto.pricing.completion == "0")
-                    dev.hossain.hilight.core.model.AiModelInfo(
+                    AiModelInfo(
                         id = dto.id,
                         name = dto.name ?: dto.id,
                         isFree = isFree,
@@ -167,10 +174,10 @@ class ChatStreamingClientImpl(
             }
         }
 
-    override suspend fun fetchOpenRouterKeyInfo(apiKey: String): dev.hossain.hilight.core.model.ProviderAccountInfo =
-        kotlinx.coroutines.withContext(ioDispatcher) {
+    override suspend fun fetchOpenRouterKeyInfo(apiKey: String): ProviderAccountInfo =
+        withContext(ioDispatcher) {
             if (apiKey.isBlank()) {
-                return@withContext dev.hossain.hilight.core.model.ProviderAccountInfo(
+                return@withContext ProviderAccountInfo(
                     isValid = false,
                     message = "API key is required",
                 )
@@ -188,15 +195,15 @@ class ChatStreamingClientImpl(
                 response.use { resp ->
                     if (!resp.isSuccessful) {
                         val errorBody = resp.body.string()
-                        return@withContext dev.hossain.hilight.core.model.ProviderAccountInfo(
+                        return@withContext ProviderAccountInfo(
                             isValid = false,
                             message = parseErrorMessage(errorBody, resp.code),
                         )
                     }
                     val body = resp.body.string()
-                    val parsed = json.decodeFromString<dev.hossain.hilight.core.network.model.OpenRouterAuthKeyResponseDto>(body)
+                    val parsed = json.decodeFromString<OpenRouterAuthKeyResponseDto>(body)
                     val data = parsed.data
-                    dev.hossain.hilight.core.model.ProviderAccountInfo(
+                    ProviderAccountInfo(
                         isValid = true,
                         label = data?.label,
                         creditRemaining = data?.limitRemaining,
@@ -204,7 +211,7 @@ class ChatStreamingClientImpl(
                     )
                 }
             } catch (e: Exception) {
-                dev.hossain.hilight.core.model.ProviderAccountInfo(
+                ProviderAccountInfo(
                     isValid = false,
                     message = e.message ?: "Failed to validate key",
                 )
@@ -214,8 +221,8 @@ class ChatStreamingClientImpl(
     override suspend fun fetchOpenCodeModels(
         apiKey: String,
         endpointUrl: String,
-    ): List<dev.hossain.hilight.core.model.AiModelInfo> =
-        kotlinx.coroutines.withContext(ioDispatcher) {
+    ): List<AiModelInfo> =
+        withContext(ioDispatcher) {
             val modelsUrl =
                 if (endpointUrl.endsWith("/chat/completions")) {
                     endpointUrl.removeSuffix("/chat/completions") + "/models"
@@ -242,9 +249,9 @@ class ChatStreamingClientImpl(
                     throw ChatApiException(parseErrorMessage(errorBody, resp.code), resp.code)
                 }
                 val body = resp.body.string()
-                val parsed = json.decodeFromString<dev.hossain.hilight.core.network.model.OpenCodeModelsResponseDto>(body)
+                val parsed = json.decodeFromString<OpenCodeModelsResponseDto>(body)
                 parsed.data.map { dto ->
-                    dev.hossain.hilight.core.model.AiModelInfo(
+                    AiModelInfo(
                         id = dto.id,
                         name = dto.id,
                         isFree = false,

@@ -1,6 +1,8 @@
 package dev.hossain.hilight.core.datastore
 
+import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.Preferences
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import dev.hossain.hilight.core.model.PlaygroundSettings
@@ -22,7 +24,7 @@ class PlaygroundSettingsRepositoryTest {
     private val testScope = TestScope(testDispatcher)
 
     private lateinit var repository: PlaygroundSettingsRepository
-    private lateinit var dataStore: androidx.datastore.core.DataStore<androidx.datastore.preferences.core.Preferences>
+    private lateinit var dataStore: DataStore<Preferences>
 
     @Before
     fun setup() {

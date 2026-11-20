@@ -51,6 +51,7 @@ import dev.hossain.hilight.core.model.PlaygroundAttributions
 import dev.hossain.hilight.core.model.PlaygroundSettings
 import dev.hossain.hilight.core.screens.PlaygroundSettingsScreen
 import dev.zacsweers.metro.AppScope
+import dev.hossain.hilight.core.designsystem.R as DesignSystemR
 
 @OptIn(ExperimentalMaterial3Api::class)
 @CircuitInject(PlaygroundSettingsScreen::class, AppScope::class)
@@ -322,7 +323,7 @@ private fun AttributionCard(
                             Text("Website")
                             Spacer(modifier = Modifier.width(4.dp))
                             Icon(
-                                painter = painterResource(dev.hossain.hilight.core.designsystem.R.drawable.public_24dp),
+                                painter = painterResource(DesignSystemR.drawable.public_24dp),
                                 contentDescription = null,
                                 modifier = Modifier.size(14.dp),
                             )
@@ -338,7 +339,7 @@ private fun AttributionCard(
                             Text("Source")
                             Spacer(modifier = Modifier.width(4.dp))
                             Icon(
-                                painter = painterResource(dev.hossain.hilight.core.designsystem.R.drawable.public_24dp),
+                                painter = painterResource(DesignSystemR.drawable.public_24dp),
                                 contentDescription = null,
                                 modifier = Modifier.size(14.dp),
                             )

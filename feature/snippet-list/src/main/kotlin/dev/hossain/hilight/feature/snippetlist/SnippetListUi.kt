@@ -1,5 +1,6 @@
 package dev.hossain.hilight.feature.snippetlist
 
+import android.util.Log
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -126,7 +127,7 @@ fun SnippetList(
 
     LaunchedEffect(state.snackbarMessage) {
         state.snackbarMessage?.let { message ->
-            android.util.Log.d(TAG, "Showing snackbar: '$message'")
+            Log.d(TAG, "Showing snackbar: '$message'")
             val result =
                 snackbarHostState.showSnackbar(
                     message = message,
@@ -134,10 +135,10 @@ fun SnippetList(
                     duration = SnackbarDuration.Short,
                 )
             if (result == SnackbarResult.ActionPerformed) {
-                android.util.Log.d(TAG, "Undo action tapped, restoring snippet")
+                Log.d(TAG, "Undo action tapped, restoring snippet")
                 state.eventSink(SnippetListEvent.UndoAction)
             } else {
-                android.util.Log.d(TAG, "Snackbar dismissed, clearing snackbar state")
+                Log.d(TAG, "Snackbar dismissed, clearing snackbar state")
                 state.eventSink(SnippetListEvent.DismissSnackbar)
             }
         }
@@ -469,7 +470,7 @@ fun SnippetList(
 
                             LaunchedEffect(dismissState.currentValue) {
                                 if (dismissState.currentValue != SwipeToDismissBoxValue.Settled) {
-                                    android.util.Log.d(
+                                    Log.d(
                                         TAG,
                                         "Snippet swiped to delete: id=${snippet.id}, title='${snippet.title}'",
                                     )

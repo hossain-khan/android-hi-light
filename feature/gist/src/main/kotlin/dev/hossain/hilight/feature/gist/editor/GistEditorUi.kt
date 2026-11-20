@@ -69,6 +69,7 @@ import dev.hossain.hilight.core.highlight.ui.CodeEditor
 import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.screens.GistEditorScreen
 import dev.zacsweers.metro.AppScope
+import dev.hossain.hilight.core.designsystem.R as DesignSystemR
 
 @OptIn(ExperimentalMaterial3Api::class)
 @CircuitInject(GistEditorScreen::class, AppScope::class)
@@ -112,7 +113,7 @@ fun GistEditorUi(
                             )
                         } else {
                             Icon(
-                                painter = painterResource(dev.hossain.hilight.core.designsystem.R.drawable.save_24dp),
+                                painter = painterResource(DesignSystemR.drawable.save_24dp),
                                 contentDescription = "Save Gist",
                             )
                         }

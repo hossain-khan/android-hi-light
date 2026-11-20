@@ -1,9 +1,11 @@
 package dev.hossain.hilight.core.testing
 
 import dev.hossain.hilight.core.data.SettingsRepository
+import dev.hossain.hilight.core.model.AiModelInfo
 import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.model.ChatProvider
 import dev.hossain.hilight.core.model.ChatSettings
+import dev.hossain.hilight.core.model.ProviderAccountInfo
 import dev.hossain.hilight.core.model.SnippetListViewMode
 import dev.hossain.hilight.core.model.ThemeMode
 import kotlinx.coroutines.flow.Flow
@@ -76,12 +78,12 @@ class FakeSettingsRepository(
         _chatSettings.value = settings
     }
 
-    var availableModelsResult: Result<List<dev.hossain.hilight.core.model.AiModelInfo>> =
+    var availableModelsResult: Result<List<AiModelInfo>> =
         Result.success(emptyList())
 
-    var validateKeyResult: Result<dev.hossain.hilight.core.model.ProviderAccountInfo> =
+    var validateKeyResult: Result<ProviderAccountInfo> =
         Result.success(
-            dev.hossain.hilight.core.model.ProviderAccountInfo(
+            ProviderAccountInfo(
                 isValid = true,
                 label = "Test Provider",
             ),
@@ -91,10 +93,10 @@ class FakeSettingsRepository(
         provider: ChatProvider,
         apiKey: String,
         endpointUrl: String,
-    ): Result<List<dev.hossain.hilight.core.model.AiModelInfo>> = availableModelsResult
+    ): Result<List<AiModelInfo>> = availableModelsResult
 
     override suspend fun validateKey(
         provider: ChatProvider,
         apiKey: String,
-    ): Result<dev.hossain.hilight.core.model.ProviderAccountInfo> = validateKeyResult
+    ): Result<ProviderAccountInfo> = validateKeyResult
 }

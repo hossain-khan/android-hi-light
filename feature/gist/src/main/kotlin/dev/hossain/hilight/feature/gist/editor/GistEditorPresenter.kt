@@ -23,6 +23,7 @@ import dev.hossain.hilight.core.screens.GistEditorScreen
 import dev.zacsweers.metro.AppScope
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
+import java.io.Serializable
 
 @CircuitInject(GistEditorScreen::class, AppScope::class)
 @Composable
@@ -213,4 +214,4 @@ fun GistEditorPresenter(
 private data class EditorFilesState(
     val files: List<EditableGistFile> = listOf(EditableGistFile(filename = "snippet.txt", content = "")),
     val activeFileIndex: Int = 0,
-) : java.io.Serializable
+) : Serializable
