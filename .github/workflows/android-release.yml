@@ -141,14 +141,14 @@ jobs:
       - name: Rename APK and AAB
         run: |
           mkdir -p artifact
-          cp app/build/outputs/apk/release/app-release.apk artifact/app-v${{ steps.version.outputs.VERSION }}.apk
-          cp app/build/outputs/bundle/release/app-release.aab artifact/app-v${{ steps.version.outputs.VERSION }}.aab
+          cp app/build/outputs/apk/release/app-release.apk artifact/snippet-hilight-v${{ steps.version.outputs.VERSION }}.apk
+          cp app/build/outputs/bundle/release/app-release.aab artifact/snippet-hilight-v${{ steps.version.outputs.VERSION }}.aab
 
       - name: Upload Release APK
         uses: actions/upload-artifact@v7
         with:
           name: app-apk
-          path: artifact/app-v${{ steps.version.outputs.VERSION }}.apk
+          path: artifact/snippet-hilight-v${{ steps.version.outputs.VERSION }}.apk
           # Use maximum allowed retention period
           # https://github.com/actions/upload-artifact?tab=readme-ov-file#retention-period
           retention-days: 90
@@ -157,7 +157,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: app-aab
-          path: artifact/app-v${{ steps.version.outputs.VERSION }}.aab
+          path: artifact/snippet-hilight-v${{ steps.version.outputs.VERSION }}.aab
           retention-days: 90
 
       # If this is running due to a GitHub release, attach the APK and AAB to the release
@@ -168,8 +168,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           echo "Attaching APK and AAB to GitHub release ${{ github.ref_name }}..."
-          APK_FILE="artifact/app-v${{ steps.version.outputs.VERSION }}.apk"
-          AAB_FILE="artifact/app-v${{ steps.version.outputs.VERSION }}.aab"
+          APK_FILE="artifact/snippet-hilight-v${{ steps.version.outputs.VERSION }}.apk"
+          AAB_FILE="artifact/snippet-hilight-v${{ steps.version.outputs.VERSION }}.aab"
           
           echo "Uploading $APK_FILE and $AAB_FILE to release ${{ github.ref_name }}..."
           gh release upload "${{ github.ref_name }}" "$APK_FILE" "$AAB_FILE" --clobber
