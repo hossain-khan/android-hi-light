@@ -7,8 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.27.0] - 2026-11-22
+
 ### Changed
-- **Adopted Jetpack Compose 1.13.0 (`compose-bom:2026.11.01`) & `compileSdk 37.1`**:
+- **Adopted Jetpack Compose 1.13.0 (`compose-bom:2026.11.01`) & `compileSdk 37.1` ([#152](https://github.com/hossain-khan/android-hi-light/pull/152))**:
   - Configured `compileSdk 37.1` in `build-logic` and `benchmark`, and upgraded `composeBom` and `ui-text-google-fonts` to `2026.11.01` / `1.13.0`.
   - Added adaptive `LazyLayoutCacheWindow` preloading (`HiLightComposeDefaults.DefaultListCacheWindow`) to `LazyColumn` and `LazyVerticalGrid` in AI Chat, Snippet List, Gist List, Language Picker, and AI Model Selection sheets.
   - Added hardware-accelerated background blur (`HiLightComposeDefaults.DefaultDialogProperties`, `blurBehindRadius = 12.dp`) to modal confirmation and disclaimer dialogs.
