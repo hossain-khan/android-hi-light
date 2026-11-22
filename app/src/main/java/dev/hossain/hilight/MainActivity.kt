@@ -24,7 +24,7 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.res.painterResource
@@ -139,10 +139,10 @@ class MainActivity
                             val navStack = rememberSaveableNavStack(root = SnippetListScreen)
                             val navigator = rememberCircuitNavigator(navStack)
                             val currentDestination by remember {
-                                derivedStateOf { navStack.rootRecord?.screen ?: SnippetListScreen }
+                                computedStateOf { navStack.rootRecord?.screen ?: SnippetListScreen }
                             }
                             val currentTopScreen by remember {
-                                derivedStateOf { navStack.topRecord?.screen }
+                                computedStateOf { navStack.topRecord?.screen }
                             }
 
                             BackHandler(enabled = currentDestination != SnippetListScreen && navStack.size == 1) {

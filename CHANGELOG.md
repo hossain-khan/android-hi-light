@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Adopted Jetpack Compose 1.13.0 (`compose-bom:2026.11.01`) & `compileSdk 37.1`**:
+  - Configured `compileSdk 37.1` in `build-logic` and `benchmark`, and upgraded `composeBom` and `ui-text-google-fonts` to `2026.11.01` / `1.13.0`.
+  - Added adaptive `LazyLayoutCacheWindow` preloading (`HiLightComposeDefaults.DefaultListCacheWindow`) to `LazyColumn` and `LazyVerticalGrid` in AI Chat, Snippet List, Gist List, Language Picker, and AI Model Selection sheets.
+  - Added hardware-accelerated background blur (`HiLightComposeDefaults.DefaultDialogProperties`, `blurBehindRadius = 12.dp`) to modal confirmation and disclaimer dialogs.
+  - Migrated password and API key inputs in `GitHubAuthUi` and `ByokConfigCard` from deprecated `VisualTransformation` `OutlinedTextField`s to state-based `OutlinedSecureTextField`.
+  - Replaced lightweight `derivedStateOf` threshold checks in `SnippetDetailUi` and `MainActivity` with `computedStateOf`.
+
 ## [0.26.3] - 2026-11-20
 
 ### Fixed

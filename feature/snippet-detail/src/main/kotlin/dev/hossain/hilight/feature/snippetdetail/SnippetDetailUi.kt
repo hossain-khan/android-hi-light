@@ -47,7 +47,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -65,6 +65,7 @@ import androidx.compose.ui.unit.dp
 import com.slack.circuit.codegen.annotations.CircuitInject
 import dev.hossain.highlight.ui.SyntaxHighlightedCodeDefaults
 import dev.hossain.hilight.core.designsystem.component.ExpressiveEmptyState
+import dev.hossain.hilight.core.designsystem.component.HiLightComposeDefaults
 import dev.hossain.hilight.core.designsystem.component.PlaygroundOutputBottomSheet
 import dev.hossain.hilight.core.designsystem.component.RecentBadge
 import dev.hossain.hilight.core.designsystem.component.TagChip
@@ -138,7 +139,7 @@ fun SnippetDetailContent(
 
     // Collapse top bar title when the page's large headline is visible at top of scroll
     val showTopBarTitle by remember {
-        derivedStateOf { scrollState.value > 48 }
+        computedStateOf { scrollState.value > 48 }
     }
 
     Scaffold(
@@ -494,6 +495,7 @@ fun SnippetDetailContent(
     if (state.showDeleteConfirmation && snippet != null) {
         AlertDialog(
             onDismissRequest = { state.eventSink(SnippetDetailEvent.DismissDeleteDialog) },
+            properties = HiLightComposeDefaults.DefaultDialogProperties,
             title = { Text("Delete snippet?") },
             text = {
                 Text(

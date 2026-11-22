@@ -39,6 +39,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import dev.hossain.hilight.core.designsystem.component.HiLightComposeDefaults
 import dev.hossain.hilight.core.model.AiModelInfo
 import dev.hossain.hilight.core.model.ChatProvider
 
@@ -153,6 +154,7 @@ internal fun ModelSelectionBottomSheet(
             }
 
             LazyColumn(
+                cacheWindow = HiLightComposeDefaults.DefaultListCacheWindow,
                 modifier =
                     Modifier
                         .fillMaxWidth()

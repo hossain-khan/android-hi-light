@@ -44,6 +44,7 @@ fun PlaygroundDisclaimerDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = modifier,
+        properties = HiLightComposeDefaults.DefaultDialogProperties,
         icon = {
             Icon(
                 painter = painterResource(R.drawable.slideshow_24dp),

@@ -14,7 +14,12 @@ internal fun Project.configureKotlinAndroid(
 ) {
     val libs = extensions.getByType<VersionCatalogsExtension>().named("libs")
 
-    commonExtension.compileSdk = libs.findVersion("compileSdk").get().toString().toInt()
+    commonExtension.compileSdk {
+        version =
+            release(libs.findVersion("compileSdk").get().toString().toInt()) {
+                minorApiLevel = 1
+            }
+    }
 
     commonExtension.defaultConfig.minSdk = libs.findVersion("minSdk").get().toString().toInt()
 

@@ -62,6 +62,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.slack.circuit.codegen.annotations.CircuitInject
 import dev.hossain.highlight.ui.SyntaxHighlightedCodeDefaults
+import dev.hossain.hilight.core.designsystem.component.HiLightComposeDefaults
 import dev.hossain.hilight.core.designsystem.component.LanguageChip
 import dev.hossain.hilight.core.designsystem.component.ambientRadialScrim
 import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
@@ -220,6 +221,7 @@ fun GistDetailUi(
         if (showDeleteConfirmation) {
             AlertDialog(
                 onDismissRequest = { showDeleteConfirmation = false },
+                properties = HiLightComposeDefaults.DefaultDialogProperties,
                 title = { Text("Delete Gist?") },
                 text = { Text("This will permanently delete this Gist from GitHub and your local cache. This action cannot be undone.") },
                 confirmButton = {

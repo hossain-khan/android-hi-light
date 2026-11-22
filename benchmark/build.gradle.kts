@@ -6,7 +6,12 @@ plugins {
 
 android {
     namespace = "dev.hossain.hilight.benchmark"
-    compileSdk = 37
+    compileSdk {
+        version =
+            release(37) {
+                minorApiLevel = 1
+            }
+    }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
