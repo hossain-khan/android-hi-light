@@ -13,6 +13,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
@@ -28,21 +32,22 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.hossain.hilight.core.model.AiModelInfo
@@ -106,32 +111,15 @@ internal fun ByokConfigCard(
             }
 
             // API Key Input Field
-            OutlinedTextField(
-                value = chatSettings.apiKey,
-                onValueChange = { eventSink(AiTutorSettingsEvent.SetApiKey(it.trim())) },
-                label = { Text("$providerName API Key") },
-                placeholder = { Text(keyPlaceholder) },
-                singleLine = true,
-                visualTransformation =
-                    if (showApiKey) VisualTransformation.None else PasswordVisualTransformation(),
-                trailingIcon = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (chatSettings.apiKey.isNotEmpty()) {
-                            IconButton(onClick = { eventSink(AiTutorSettingsEvent.SetApiKey("")) }) {
-                                Icon(Icons.Default.Close, contentDescription = "Clear API key")
-                            }
-                        }
-                        TextButton(onClick = { showApiKey = !showApiKey }) {
-                            Text(
-                                text = if (showApiKey) "Hide" else "Show",
-                                style = MaterialTheme.typography.labelSmall,
-                            )
-                        }
-                    }
-                },
-                supportingText = {
-                    Text("Stored encrypted on-device in DataStore")
-                },
+            ApiKeySecureTextField(
+                apiKey = chatSettings.apiKey,
+                onApiKeyChange = { eventSink(AiTutorSettingsEvent.SetApiKey(it)) },
+                label = "$providerName API Key",
+                placeholder = keyPlaceholder,
+                showApiKey = showApiKey,
+                onToggleShowApiKey = { showApiKey = !showApiKey },
+                showClearButton = true,
+                supportingText = "Stored encrypted on-device in DataStore",
                 modifier = Modifier.fillMaxWidth(),
             )
 
@@ -380,22 +368,15 @@ internal fun CustomEndpointConfigCard(
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            OutlinedTextField(
-                value = chatSettings.apiKey,
-                onValueChange = { eventSink(AiTutorSettingsEvent.SetApiKey(it.trim())) },
-                label = { Text("API Key / Bearer Token (Optional)") },
-                placeholder = { Text("Optional authorization token") },
-                singleLine = true,
-                visualTransformation =
-                    if (showApiKey) VisualTransformation.None else PasswordVisualTransformation(),
-                trailingIcon = {
-                    TextButton(onClick = { showApiKey = !showApiKey }) {
-                        Text(
-                            text = if (showApiKey) "Hide" else "Show",
-                            style = MaterialTheme.typography.labelSmall,
-                        )
-                    }
-                },
+            ApiKeySecureTextField(
+                apiKey = chatSettings.apiKey,
+                onApiKeyChange = { eventSink(AiTutorSettingsEvent.SetApiKey(it)) },
+                label = "API Key / Bearer Token (Optional)",
+                placeholder = "Optional authorization token",
+                showApiKey = showApiKey,
+                onToggleShowApiKey = { showApiKey = !showApiKey },
+                showClearButton = false,
+                supportingText = null,
                 modifier = Modifier.fillMaxWidth(),
             )
 
@@ -455,4 +436,65 @@ internal fun ProviderAccountBadge(
             }
         }
     }
+}
+
+@Composable
+private fun ApiKeySecureTextField(
+    apiKey: String,
+    onApiKeyChange: (String) -> Unit,
+    label: String,
+    placeholder: String,
+    showApiKey: Boolean,
+    onToggleShowApiKey: () -> Unit,
+    showClearButton: Boolean,
+    supportingText: String?,
+    modifier: Modifier = Modifier,
+) {
+    val fieldState = rememberTextFieldState(initialText = apiKey)
+    LaunchedEffect(apiKey) {
+        if (fieldState.text.toString().trim() != apiKey) {
+            fieldState.setTextAndPlaceCursorAtEnd(apiKey)
+        }
+    }
+    LaunchedEffect(fieldState) {
+        snapshotFlow { fieldState.text.toString().trim() }.collect { trimmed ->
+            if (trimmed != apiKey) {
+                onApiKeyChange(trimmed)
+            }
+        }
+    }
+
+    OutlinedSecureTextField(
+        state = fieldState,
+        label = { Text(label) },
+        placeholder = { Text(placeholder) },
+        textObfuscationMode =
+            if (showApiKey) {
+                TextObfuscationMode.Visible
+            } else {
+                TextObfuscationMode.RevealLastTyped
+            },
+        trailingIcon = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (showClearButton && fieldState.text.isNotEmpty()) {
+                    IconButton(
+                        onClick = {
+                            fieldState.clearText()
+                            onApiKeyChange("")
+                        },
+                    ) {
+                        Icon(Icons.Default.Close, contentDescription = "Clear API key")
+                    }
+                }
+                TextButton(onClick = onToggleShowApiKey) {
+                    Text(
+                        text = if (showApiKey) "Hide" else "Show",
+                        style = MaterialTheme.typography.labelSmall,
+                    )
+                }
+            }
+        },
+        supportingText = supportingText?.let { { Text(it) } },
+        modifier = modifier,
+    )
 }

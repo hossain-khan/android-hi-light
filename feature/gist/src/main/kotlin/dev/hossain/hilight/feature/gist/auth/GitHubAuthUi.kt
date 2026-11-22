@@ -13,6 +13,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -30,7 +33,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -41,12 +44,11 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.slack.circuit.codegen.annotations.CircuitInject
 import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
@@ -315,17 +317,29 @@ private fun UnauthenticatedSetupCard(
                 Text("Generate Token on GitHub")
             }
 
-            OutlinedTextField(
-                value = tokenInput,
-                onValueChange = onTokenChanged,
+            val tokenFieldState = rememberTextFieldState(initialText = tokenInput)
+            LaunchedEffect(tokenInput) {
+                if (tokenFieldState.text.toString() != tokenInput) {
+                    tokenFieldState.setTextAndPlaceCursorAtEnd(tokenInput)
+                }
+            }
+            LaunchedEffect(tokenFieldState) {
+                snapshotFlow { tokenFieldState.text.toString() }.collect { currentText ->
+                    if (currentText != tokenInput) {
+                        onTokenChanged(currentText)
+                    }
+                }
+            }
+
+            OutlinedSecureTextField(
+                state = tokenFieldState,
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text("GitHub Token (ghp_... or github_pat_...)") },
-                singleLine = true,
-                visualTransformation =
+                textObfuscationMode =
                     if (isTokenVisible) {
-                        VisualTransformation.None
+                        TextObfuscationMode.Visible
                     } else {
-                        PasswordVisualTransformation()
+                        TextObfuscationMode.RevealLastTyped
                     },
                 trailingIcon = {
                     IconButton(onClick = onToggleVisibility) {

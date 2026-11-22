@@ -67,6 +67,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.slack.circuit.codegen.annotations.CircuitInject
+import dev.hossain.hilight.core.designsystem.component.HiLightComposeDefaults
 import dev.hossain.hilight.core.designsystem.component.ambientRadialScrim
 import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
 import dev.hossain.hilight.core.designsystem.theme.ThemePreviews
@@ -234,6 +235,7 @@ fun GistListUi(
                     )
                 } else {
                     LazyColumn(
+                        cacheWindow = HiLightComposeDefaults.DefaultListCacheWindow,
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(16.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),

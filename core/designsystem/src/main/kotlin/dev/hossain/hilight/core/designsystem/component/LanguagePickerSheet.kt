@@ -95,6 +95,7 @@ fun LanguagePickerSheet(
             Spacer(modifier = Modifier.height(16.dp))
 
             LazyColumn(
+                cacheWindow = HiLightComposeDefaults.DefaultListCacheWindow,
                 modifier =
                     Modifier
                         .fillMaxWidth()

@@ -75,6 +75,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.slack.circuit.codegen.annotations.CircuitInject
 import dev.hossain.highlight.ui.rememberHighlightEngine
+import dev.hossain.hilight.core.designsystem.component.HiLightComposeDefaults
 import dev.hossain.hilight.core.designsystem.component.LanguagePickerSheet
 import dev.hossain.hilight.core.designsystem.component.PlaygroundOutputBottomSheet
 import dev.hossain.hilight.core.designsystem.component.ambientRadialScrim
@@ -433,6 +434,7 @@ fun SnippetEditorContent(
     if (state.showDiscardDialog) {
         AlertDialog(
             onDismissRequest = { state.eventSink(SnippetEditorEvent.DismissDiscardDialog) },
+            properties = HiLightComposeDefaults.DefaultDialogProperties,
             title = { Text("Discard changes?") },
             text = { Text("You have unsaved changes. Are you sure you want to discard them?") },
             confirmButton = {

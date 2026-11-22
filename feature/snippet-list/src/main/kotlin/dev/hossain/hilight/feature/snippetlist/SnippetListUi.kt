@@ -85,6 +85,7 @@ import androidx.compose.ui.unit.dp
 import com.slack.circuit.codegen.annotations.CircuitInject
 import dev.hossain.highlight.engine.HighlightTheme
 import dev.hossain.hilight.core.designsystem.component.ExpressiveEmptyState
+import dev.hossain.hilight.core.designsystem.component.HiLightComposeDefaults
 import dev.hossain.hilight.core.designsystem.component.SnippetCard
 import dev.hossain.hilight.core.designsystem.component.SnippetCompactCard
 import dev.hossain.hilight.core.designsystem.component.ambientRadialScrim
@@ -455,6 +456,7 @@ fun SnippetList(
                         columns = GridCells.Adaptive(minSize = 320.dp),
                         modifier = Modifier.fillMaxSize(),
                         state = gridState,
+                        cacheWindow = HiLightComposeDefaults.DefaultListCacheWindow,
                         contentPadding =
                             PaddingValues(
                                 start = 16.dp + startPadding,
