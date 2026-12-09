@@ -13,6 +13,8 @@ permissions:
 
 jobs:
   review:
+    # Only allow repository maintainers/collaborators to trigger PR reviews via issue comments
+    if: github.event_name != 'issue_comment' || (github.event.issue.pull_request != null && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association))
     # Pin to immutable commit SHA for supply-chain security (prevents code tampering
     # since workflow has pull-requests write permission and sensitive secret access)
     uses: antongulin/robin/.github/workflows/review.yml@3c3c2adf29f06277761f827c64ee9d08d90c00c6 # v2.12.3

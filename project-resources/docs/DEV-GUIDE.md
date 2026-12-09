@@ -159,9 +159,8 @@ Snippet utilizes **Profile-Guided Optimization (PGO)** via Baseline Profiles to 
 
 ## 🔑 Optional Local Configuration (BYOK)
 
-To develop with live AI Chat or authenticated Edge Playground execution using local proxy keys, create a `local.properties` file in the root directory:
+To develop with authenticated Edge Playground execution using a local token, create a `local.properties` file in the root directory:
 ```properties
-SERVICE_API_KEY=your-cloudflare-or-proxy-key-here
 PLAYGROUND_AUTH_TOKEN=your-optional-edge-playground-token
 ```
 *(Never commit `local.properties` or real credentials into source control.)*

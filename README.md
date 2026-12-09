@@ -49,6 +49,7 @@ Snippet is designed as a reference implementation of state-of-the-art native And
 - 🎨 **[Design Guidelines](project-resources/docs/DESIGN_GUIDELINES.md)**: Material 3 Expressive styling, color systems, and component rules.
 - 📦 **[Google Play Store Resources](project-resources/google-play/README.md)**: Plain-text store listing copy (Libraries & Demo category), Data Safety guide, and privacy policy.
 - 🚀 **[Release Process Guide](RELEASE.md)**: Step-by-step checklist for cutting and publishing new releases.
+- 🤝 **[Contributing Guide](CONTRIBUTING.md)**: Setup, PR workflow, and local verification checklist.
 - 🤖 **[Agent Guidelines](AGENTS.md)**: Architectural boundaries and constraints for AI coding agents.
 
 ### Quick Build & Test Commands
