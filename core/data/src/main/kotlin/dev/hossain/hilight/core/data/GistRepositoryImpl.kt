@@ -55,11 +55,18 @@ class GistRepositoryImpl(
                     htmlUrl = userDto.htmlUrl,
                 )
             gitHubAuthRepository.saveAuth(token.trim(), domainUser)
-            // Trigger initial refresh in background to populate gists and sync counts
-            refreshGists().let { /* Best-effort initial sync; token save still succeeds */ }
+            syncGistsBestEffort()
             val updatedUser = gitHubAuthRepository.authState.firstOrNull()?.user
             updatedUser ?: domainUser
         }
+
+    /**
+     * Populates the local gist cache and syncs counts after saving auth; failures are
+     * intentionally ignored so token validation still succeeds when the gist list fetch fails.
+     */
+    private suspend fun syncGistsBestEffort() {
+        refreshGists().fold(onSuccess = {}, onFailure = {})
+    }
 
     override suspend fun clearAuth(): Result<Unit> =
         runCatching {

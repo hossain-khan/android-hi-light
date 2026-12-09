@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import com.slack.circuit.codegen.annotations.CircuitInject
 import dev.hossain.hilight.core.designsystem.component.PlaygroundDisclaimerDialog
 import dev.hossain.hilight.core.designsystem.component.ambientRadialScrim
+import dev.hossain.hilight.core.designsystem.component.openUriSafely
 import dev.hossain.hilight.core.designsystem.theme.DevicePreviews
 import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
 import dev.hossain.hilight.core.designsystem.theme.ThemePreviews
@@ -317,11 +318,7 @@ private fun AttributionCard(
                     if (attribution.upstreamUrl.isNotBlank()) {
                         TextButton(
                             onClick = {
-                                try {
-                                    uriHandler.openUri(attribution.upstreamUrl)
-                                } catch (_: Exception) {
-                                    // Ignore if no browser/handler is available to open the URL
-                                }
+                                uriHandler.openUriSafely(attribution.upstreamUrl)
                             },
                         ) {
                             Text("Website")
@@ -337,11 +334,7 @@ private fun AttributionCard(
                     if (attribution.repositoryUrl.isNotBlank()) {
                         OutlinedButton(
                             onClick = {
-                                try {
-                                    uriHandler.openUri(attribution.repositoryUrl)
-                                } catch (_: Exception) {
-                                    // Ignore if no browser/handler is available to open the URL
-                                }
+                                uriHandler.openUriSafely(attribution.repositoryUrl)
                             },
                         ) {
                             Text("Source")

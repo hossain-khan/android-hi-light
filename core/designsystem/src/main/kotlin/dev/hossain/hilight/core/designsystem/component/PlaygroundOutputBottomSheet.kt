@@ -411,11 +411,7 @@ fun PlaygroundOutputContent(
                                 val uriHandler = LocalUriHandler.current
                                 TextButton(
                                     onClick = {
-                                        try {
-                                            uriHandler.openUri(upstreamUrl)
-                                        } catch (_: Exception) {
-                                            // Ignore if no browser/handler is available to open the URL
-                                        }
+                                        uriHandler.openUriSafely(upstreamUrl)
                                     },
                                 ) {
                                     Text("Playground", style = MaterialTheme.typography.labelMedium)
