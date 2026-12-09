@@ -1,5 +1,3 @@
-import java.util.Properties
-
 plugins {
     alias(libs.plugins.hilight.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -16,14 +14,6 @@ android {
         applicationId = "dev.hossain.codesnippet"
         versionCode = 33
         versionName = "0.27.0"
-
-        // Read key or other properties from local.properties
-        val localProperties =
-            project.rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use {
-                Properties().apply { load(it) }
-            }
-        val apiKey = localProperties?.getProperty("SERVICE_API_KEY") ?: "MISSING-KEY"
-        buildConfigField("String", "SERVICE_API_KEY", "\"$apiKey\"")
     }
 
     buildFeatures {
