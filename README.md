@@ -34,33 +34,23 @@ Capture code from anywhere - system share sheets, clipboard, local files, GitHub
 
 ---
 
-## 👨‍💻 For Developers & Contributors
+## 🛠️ Architecture & Tech Stack
 
-Snippet is designed as a reference implementation of state-of-the-art native Android craftsmanship. It features an enterprise-grade **multi-module architecture (19 modules)** demonstrating modern patterns:
+Snippet uses a **19-module Android architecture**:
 - **UI & Presentation:** Jetpack Compose, Material 3 Expressive, Slack Circuit (UDF architecture).
 - **Dependency Injection:** Metro compile-time DI (no KSP/kapt overhead).
 - **Data & Persistence:** Room SQLite with FTS4 full-text search, Android DataStore.
 - **Syntax Highlighting:** Direct integration with `dev.hossain:compose-highlight`.
 - **Performance & Benchmarking:** AndroidX Baseline Profiles & Macrobenchmark.
 
-### 📚 Documentation Links
+### 📚 Documentation
 - 📖 **[Developer & Architecture Guide](project-resources/docs/DEV-GUIDE.md)**: Deep dive into the 19-module graph, Circuit UDF, Metro DI, and local setup.
 - 📑 **[Complete Features Inventory](project-resources/docs/FEATURES.md)**: Screen-by-screen inventory of all app capabilities.
 - 🎨 **[Design Guidelines](project-resources/docs/DESIGN_GUIDELINES.md)**: Material 3 Expressive styling, color systems, and component rules.
 - 📦 **[Google Play Store Resources](project-resources/google-play/README.md)**: Plain-text store listing copy (Libraries & Demo category), Data Safety guide, and privacy policy.
 - 🚀 **[Release Process Guide](RELEASE.md)**: Step-by-step checklist for cutting and publishing new releases.
-- 🤝 **[Contributing Guide](CONTRIBUTING.md)**: Setup, PR workflow, and local verification checklist.
+- 🤝 **[Contributing Guide](CONTRIBUTING.md)**: Setup, PR workflow, and build/verification commands.
 - 🤖 **[Agent Guidelines](AGENTS.md)**: Architectural boundaries and constraints for AI coding agents.
-
-### Quick Build & Test Commands
-
-```bash
-# Build debug APK
-./gradlew assembleDebug
-
-# Run verification suite (formatting, lints, architectural module boundaries, screenshot tests, and unit tests)
-./gradlew formatKotlin lintKotlin checkModuleBoundaries testDebugUnitTest verifyRoborazziDebug
-```
 
 ---
 
