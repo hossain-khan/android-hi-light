@@ -1,15 +1,3 @@
-# Snippet
-
-<div align="center">
-
-**A personal code notebook for Android and the flagship demonstration showcase for [`dev.hossain:compose-highlight`](https://github.com/hossain-khan/android-compose-highlight).**
-
-[Website](https://liquidlabs.ca/android/snippet/) • [Privacy](https://liquidlabs.ca/android/snippet/privacy.html) • [Terms](https://liquidlabs.ca/android/snippet/terms-of-service.html) • [Features](project-resources/docs/FEATURES.md) • [Developer Guide](project-resources/docs/DEV-GUIDE.md)
-
-</div>
-
----
-
 ## 🌟 What is Snippet?
 
 **Snippet** is an offline-first code notebook and developer companion for Android. It serves as the official live demonstration showcase for [`dev.hossain:compose-highlight`](https://github.com/hossain-khan/android-compose-highlight), bringing desktop-grade syntax highlighting to Jetpack Compose on mobile.
