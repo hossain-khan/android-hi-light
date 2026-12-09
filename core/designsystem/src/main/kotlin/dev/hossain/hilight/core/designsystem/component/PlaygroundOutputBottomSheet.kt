@@ -411,7 +411,7 @@ fun PlaygroundOutputContent(
                                 val uriHandler = LocalUriHandler.current
                                 TextButton(
                                     onClick = {
-                                        runCatching { uriHandler.openUri(upstreamUrl) }
+                                        uriHandler.openUriSafely(upstreamUrl)
                                     },
                                 ) {
                                     Text("Playground", style = MaterialTheme.typography.labelMedium)

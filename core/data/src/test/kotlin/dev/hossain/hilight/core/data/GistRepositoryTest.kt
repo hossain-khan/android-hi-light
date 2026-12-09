@@ -76,6 +76,28 @@ class GistRepositoryTest {
         }
 
     @Test
+    fun saveToken_whenInitialGistSyncFails_stillSavesAuthAndSucceeds() =
+        runTest(testDispatcher) {
+            fakeApi.userToReturn =
+                GitHubUserDto(
+                    login = "octocat",
+                    publicGists = 5,
+                    totalPrivateGists = 1,
+                )
+            fakeApi.listGistsError = IllegalStateException("Network error")
+
+            val result = gistRepo.saveToken("ghp_test123")
+            assertThat(result.isSuccess).isTrue()
+            assertThat(result.getOrThrow().login).isEqualTo("octocat")
+
+            gistRepo.authState.test {
+                val state = awaitItem()
+                assertThat(state.isAuthenticated).isTrue()
+                assertThat(state.token).isEqualTo("ghp_test123")
+            }
+        }
+
+    @Test
     fun refreshGists_authenticated_populatesCache() =
         runTest(testDispatcher) {
             fakeAuthRepo.setAuthenticated("ghp_test123", GitHubUser("octocat"))
@@ -179,6 +201,7 @@ class GistRepositoryTest {
 private class FakeGitHubGistApi : GitHubGistApi {
     var userToReturn: GitHubUserDto = GitHubUserDto("test_user")
     var gistsToReturn: List<GitHubGistDto> = emptyList()
+    var listGistsError: Throwable? = null
     var lastCreateRequest: CreateGistRequestDto? = null
 
     override suspend fun getUserProfile(authHeader: String?): GitHubUserDto = userToReturn
@@ -187,7 +210,10 @@ private class FakeGitHubGistApi : GitHubGistApi {
         authHeader: String?,
         page: Int,
         perPage: Int,
-    ): List<GitHubGistDto> = gistsToReturn
+    ): List<GitHubGistDto> {
+        listGistsError?.let { throw it }
+        return gistsToReturn
+    }
 
     override suspend fun getGist(
         gistId: String,
