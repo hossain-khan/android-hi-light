@@ -317,7 +317,11 @@ private fun AttributionCard(
                     if (attribution.upstreamUrl.isNotBlank()) {
                         TextButton(
                             onClick = {
-                                runCatching { uriHandler.openUri(attribution.upstreamUrl) }
+                                try {
+                                    uriHandler.openUri(attribution.upstreamUrl)
+                                } catch (_: Exception) {
+                                    // Ignore if no browser/handler is available to open the URL
+                                }
                             },
                         ) {
                             Text("Website")
@@ -333,7 +337,11 @@ private fun AttributionCard(
                     if (attribution.repositoryUrl.isNotBlank()) {
                         OutlinedButton(
                             onClick = {
-                                runCatching { uriHandler.openUri(attribution.repositoryUrl) }
+                                try {
+                                    uriHandler.openUri(attribution.repositoryUrl)
+                                } catch (_: Exception) {
+                                    // Ignore if no browser/handler is available to open the URL
+                                }
                             },
                         ) {
                             Text("Source")

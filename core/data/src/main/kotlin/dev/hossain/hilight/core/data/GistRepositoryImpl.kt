@@ -56,7 +56,7 @@ class GistRepositoryImpl(
                 )
             gitHubAuthRepository.saveAuth(token.trim(), domainUser)
             // Trigger initial refresh in background to populate gists and sync counts
-            runCatching { refreshGists() }
+            refreshGists().let { /* Best-effort initial sync; token save still succeeds */ }
             val updatedUser = gitHubAuthRepository.authState.firstOrNull()?.user
             updatedUser ?: domainUser
         }
