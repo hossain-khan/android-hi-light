@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- **Prepare Repository for Open-Source Release ([#156](https://github.com/hossain-khan/android-hi-light/pull/156))**:
+  - Added `CONTRIBUTING.md` and linked it from `README.md`.
+  - Restricted `issue_comment` triggers in `.github/workflows/robin.yml` to repository maintainers and collaborators on pull requests.
+  - Removed the unused `SERVICE_API_KEY` template `buildConfigField` from `app/build.gradle.kts` and updated developer documentation.
 - **Updated Dependencies to Latest Stable Versions ([#155](https://github.com/hossain-khan/android-hi-light/pull/155))**:
   - Upgraded `agp` to `9.5.3`, `kotlin` to `2.5.0`, `ksp` to `2.3.15`, `composeBom` to `2026.12.00`, `ui-text-google-fonts` to `1.13.1`, `circuit` to `0.40.0`, `metro` to `1.6.1`, `roborazzi` to `1.81.0`, and `kotlinter` to `5.7.1`.
   - Resolved Kotlin 2.5.0 unused return value warnings in `PlaygroundOutputBottomSheet`, `GistRepositoryImpl`, and `PlaygroundSettingsUi`.

@@ -120,9 +120,8 @@ Every milestone's requirements implicitly include this section. Values are exact
 
 - **No bare `.getOrNull()` on a `HighlightEngine` `Result`.** Every call site either renders the
   degraded fallback or surfaces something. Silent empty states are how this class of app rots.
-- No API key, token, or secret in the APK (D6). The chat proxy base URL may live in
-  `local.properties` → `buildConfigField`, following the template's `SERVICE_API_KEY` pattern; the
-  credential itself never leaves the server.
+- No API key, token, or secret in the APK (D6). Optional local config (such as `PLAYGROUND_AUTH_TOKEN`) lives in
+  `local.properties` → `buildConfigField`; user credentials never leave the device or server.
 - Every new composable gets `@ThemePreviews`; every full-screen composable also gets
   `@DevicePreviews`. Non-negotiable - see `DESIGN_GUIDELINES.md`.
 - New modules use `src/main/kotlin/`, not the template's `src/main/java/`.

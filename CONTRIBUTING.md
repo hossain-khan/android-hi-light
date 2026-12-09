@@ -1,6 +1,6 @@
 # Contributing to Snippet
 
-Thank you for your interest in contributing to Snippet! This guide covers the project setup, architecture rules, and verification steps required before submitting a pull request.
+Thank you for your interest in contributing to Snippet!
 
 ## Prerequisites
 
@@ -14,20 +14,8 @@ Thank you for your interest in contributing to Snippet! This guide covers the pr
    git clone https://github.com/<your-username>/android-hi-light.git
    cd android-hi-light
    ```
-2. Create a dedicated branch for your work:
-   ```bash
-   git checkout -b feature/<short-name>
-   ```
-   (or `fix/<short-name>` for bug fixes).
-
-## Project Guidelines
-
-- **Multi-Module Architecture**: Feature modules (`:feature:*`) may only depend on `:core:*` modules. Feature-to-feature dependencies are forbidden and enforced by `./gradlew checkModuleBoundaries`.
-- **Navigation Keys**: All Circuit `Screen` keys live in `:core:screens`.
-- **Syntax Highlighting**: `:core:highlight` is the only module that declares a direct dependency on `dev.hossain:compose-highlight`.
-- **UI & Theming**: Use `MaterialTheme.colorScheme.*` tokens rather than hardcoded colors, and include `@ThemePreviews` for new composables.
-- **Formatting & Linting**: The project uses Kotlinter (`ktlint`) and treats Kotlin compiler warnings as errors (`-Werror`).
-- **Changelog**: Update `CHANGELOG.md` under `[Unreleased]` for user-facing features, bug fixes, or notable architectural changes.
+2. Create a dedicated branch for your work (`feature/<short-name>` or `fix/<short-name>`).
+3. Review the architecture rules, module boundaries, and styling constraints in [AGENTS.md](AGENTS.md) and the [Developer & Architecture Guide](project-resources/docs/DEV-GUIDE.md) (plus [DESIGN_GUIDELINES.md](project-resources/docs/DESIGN_GUIDELINES.md) for UI changes).
 
 ## Verification Before Opening a PR
 
@@ -49,6 +37,6 @@ If you modify Compose UI or screenshot-tested screens, also verify Roborazzi gol
 
 ## Pull Request Process
 
-1. Push your branch to your fork and open a pull request against `main`.
-2. Describe what changed, why, and how it was verified.
+1. Update `CHANGELOG.md` under `[Unreleased]` for user-facing features, bug fixes, or notable changes.
+2. Push your branch to your fork and open a pull request against `main`, describing what changed, why, and how it was verified.
 3. Ensure all CI checks and review feedback are addressed.
