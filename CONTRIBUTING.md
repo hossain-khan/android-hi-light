@@ -1,6 +1,6 @@
 # Contributing to Snippet
 
-Thank you for your interest in contributing to Snippet!
+Thank you for your interest in contributing to Snippet! Please open an issue first to discuss proposal before making any pull-requests.
 
 ## Prerequisites
 
