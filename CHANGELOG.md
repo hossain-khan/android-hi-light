@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- **Revamp Google Play Store Screenshots & Feature Graphics**:
+  - Captured fresh `v0.27.0` screenshots on `Pixel_10_Pro_XL` and `Pixel_Tablet` in both Light Mode and Dark Mode (`project-resources/screenshots/`).
+  - Added reproducible Play Store asset generator (`scripts/play-store/generate_listing_assets.py`) with `config.v0.27.0.json` and `config.v0.27.0-dark.json`.
+  - Generated framed Phone (`1080x1920`), 10-inch Tablet (`1920x1200`), all 4 Feature Graphic (`1024x500`) variants, and GitHub README hero banners (`1800x600`).
+  - Updated `project-resources/google-play/listing/store-listing.txt` target version to `0.27.0 (versionCode 33)`.
 - **Prepare Repository for Open-Source Release ([#156](https://github.com/hossain-khan/android-hi-light/pull/156))**:
   - Added `CONTRIBUTING.md` and linked it from `README.md`.
   - Restricted `issue_comment` triggers in `.github/workflows/robin.yml` to repository maintainers and collaborators on pull requests.
