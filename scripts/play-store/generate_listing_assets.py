@@ -595,9 +595,9 @@ def build_feature_graphic_html(
   overflow: hidden;
 }
 .fan-phone-screen {
-  width: 100%; height: 100%; overflow: hidden; background: #FFF;
+  width: 100%; height: 100%; overflow: hidden; background: #181614;
 }
-.fan-phone-screen img { display: block; width: 100%; height: auto; }
+.fan-phone-screen img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
 .fan-left {
   left: 44px; top: 108px; width: 176px; height: 390px;
   padding: 6px; border-radius: 24px;
@@ -642,9 +642,9 @@ def build_feature_graphic_html(
   overflow: hidden;
 }
 .stagger-screen {
-  width: 100%; height: 100%; overflow: hidden; background: #FFF;
+  width: 100%; height: 100%; overflow: hidden; background: #181614;
 }
-.stagger-screen img { display: block; width: 100%; height: auto; }
+.stagger-screen img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
 .stagger-back {
   left: 56px; top: 96px; width: 188px; height: 410px;
   padding: 6px; border-radius: 25px;
