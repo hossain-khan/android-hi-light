@@ -133,6 +133,7 @@
       "slot": "phone_playground"
     }
   ],
+  "tablet_layouts": ["top_header", "side_by_side"],
   "tablet_slides": [
     {
       "filename": "01_tablet_notebook.png",
