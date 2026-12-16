@@ -3,12 +3,14 @@ package dev.hossain.hilight.feature.chat
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -35,7 +37,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -44,6 +45,8 @@ import dev.hossain.hilight.core.designsystem.component.ambientRadialScrim
 import dev.hossain.hilight.core.designsystem.component.languageThemeColor
 import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
 import dev.hossain.hilight.core.designsystem.theme.ThemePreviews
+import dev.hossain.hilight.core.highlight.ui.CodeBlock
+import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.designsystem.R as DesignR
 
 private data class ContextualQuickAction(
@@ -69,10 +72,6 @@ private val CONTEXTUAL_QUICK_ACTIONS =
             label = "Write unit tests",
             prompt = "Write comprehensive unit tests for this code.",
         ),
-        ContextualQuickAction(
-            label = "Convert language",
-            prompt = "Convert this code into another popular language idiomatically and explain key differences.",
-        ),
     )
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -81,6 +80,7 @@ internal fun EmptyStateView(
     selectedLanguage: String?,
     onSuggestionClicked: (prompt: String, language: String?) -> Unit,
     modifier: Modifier = Modifier,
+    appearanceSettings: AppearanceSettings = AppearanceSettings.Default,
     attachedContext: AttachedCodeContext? = null,
     onDismissContext: () -> Unit = {},
     onQuickActionClicked: (actionLabel: String, prompt: String) -> Unit = { _, _ -> },
@@ -106,6 +106,7 @@ internal fun EmptyStateView(
         if (attachedContext != null) {
             AttachedCodeContextCard(
                 context = attachedContext,
+                appearanceSettings = appearanceSettings,
                 onDismiss = onDismissContext,
             )
 
@@ -222,6 +223,7 @@ internal fun EmptyStateView(
 @Composable
 internal fun AttachedCodeContextCard(
     context: AttachedCodeContext,
+    appearanceSettings: AppearanceSettings,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -291,23 +293,21 @@ internal fun AttachedCodeContextCard(
             }
 
             AnimatedVisibility(visible = isExpanded) {
-                Surface(
-                    shape = MaterialTheme.shapes.small,
-                    color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                    modifier = Modifier.fillMaxWidth(),
+                Box(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .heightIn(max = 220.dp)
+                            .verticalScroll(rememberScrollState()),
                 ) {
-                    Text(
-                        text =
-                            context.code
-                                .lines()
-                                .take(12)
-                                .joinToString("\n"),
-                        style = MaterialTheme.typography.bodySmall,
-                        fontFamily = FontFamily.Monospace,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 12,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(10.dp),
+                    CodeBlock(
+                        code = context.code,
+                        language = context.language ?: "plaintext",
+                        appearanceSettings = appearanceSettings,
+                        showLanguage = false,
+                        showCopyButton = false,
+                        header = {},
+                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
             }
