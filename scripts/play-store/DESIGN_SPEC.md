@@ -1,4 +1,4 @@
-# Snippet Play Store Design Spec (v0.27.0)
+# Snippet Play Store Design Spec (v0.28.0)
 
 ## Brand & Palette
 - **App Name:** Snippet (`dev.hossain.codesnippet`)
