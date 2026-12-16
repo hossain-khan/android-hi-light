@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Persistent AI Chat History & Multiple Threads ([#163](https://github.com/hossain-khan/android-hi-light/issues/163))**:
+  - Upgraded `HiLightDatabase` to version 3 with `MIGRATION_2_3`, `chat_threads` and `chat_messages` tables (cascade delete), and `ChatDao`.
+  - Added automatic persistence of AI conversations with hybrid in-memory streaming overlay (preserving partial output on stop/error), lazy thread creation, auto-derived thread titles, 20-message LLM context windowing, and deterministic 50-thread pruning for unpinned conversations.
+  - Added adaptive Conversation History UI: Material 3 `ModalBottomSheet` on compact/medium screens and a permanent left sidebar on expanded tablets/foldables, with search, time-grouped sections (Pinned, Today, Previous 7 Days, Older), Pin/Unpin, Rename, Delete, and non-destructive back handling.
+
 ### Changed
 - **Revamp Google Play Store Screenshots & Feature Graphics**:
   - Captured fresh `v0.27.0` screenshots on `Pixel_10_Pro_XL` and `Pixel_Tablet` in both Light Mode and Dark Mode (`project-resources/screenshots/`).

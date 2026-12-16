@@ -1,6 +1,7 @@
 package dev.hossain.hilight.feature.chat
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -22,6 +23,7 @@ import dev.hossain.hilight.core.model.ChatSettings
 import dev.hossain.hilight.core.model.MarkdownStreamSegmenter
 import dev.hossain.hilight.core.model.SnippetDraft
 import dev.hossain.hilight.core.model.SnippetSource
+import dev.hossain.hilight.core.model.deriveThreadTitle
 import dev.hossain.hilight.core.model.snippetFingerprint
 import dev.hossain.hilight.core.screens.AiTutorSettingsScreen
 import dev.hossain.hilight.core.screens.ChatScreen
@@ -29,6 +31,7 @@ import dev.hossain.hilight.core.screens.SnippetEditorScreen
 import dev.zacsweers.metro.AppScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import java.util.UUID
 
@@ -71,13 +74,106 @@ fun ChatPresenter(
             }
         }
 
-    var messages by remember { mutableStateOf(emptyList<ChatUiMessage>()) }
+    // Launches on a fresh New Chat (null) while surviving rotation via rememberSaveable.
+    var activeThreadId by rememberSaveable { mutableStateOf<String?>(null) }
     var currentInput by rememberSaveable { mutableStateOf("") }
     var selectedLanguage by rememberSaveable { mutableStateOf<String?>(null) }
+    var threadSearchQuery by rememberSaveable { mutableStateOf("") }
+    var isHistorySheetVisible by rememberSaveable { mutableStateOf(false) }
+
     var isStreaming by remember { mutableStateOf(false) }
+    var streamingMessage by remember { mutableStateOf<ChatUiMessage?>(null) }
+    var streamingThreadId by remember { mutableStateOf<String?>(null) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var snackbarMessage by remember { mutableStateOf<String?>(null) }
     var activeJob by remember { mutableStateOf<Job?>(null) }
+
+    val threadsFlow =
+        remember(threadSearchQuery) {
+            if (threadSearchQuery.isBlank()) {
+                chatRepository.observeThreads()
+            } else {
+                chatRepository.searchThreads(threadSearchQuery)
+            }
+        }
+    val threads by threadsFlow.collectAsState(initial = emptyList())
+
+    val activeThreadFlow =
+        remember(activeThreadId) {
+            activeThreadId?.let { chatRepository.observeThread(it) } ?: flowOf(null)
+        }
+    val activeThread by activeThreadFlow.collectAsState(initial = null)
+
+    val persistedMessagesFlow =
+        remember(activeThreadId) {
+            activeThreadId?.let { chatRepository.observeMessages(it) } ?: flowOf(emptyList())
+        }
+    val persistedMessages by persistedMessagesFlow.collectAsState(initial = emptyList())
+
+    // Sync language selector when switching into a persisted thread.
+    LaunchedEffect(activeThread?.id) {
+        activeThread?.let { thread ->
+            selectedLanguage = thread.language
+        }
+    }
+
+    // Memoize Markdown segmentation for persisted messages so streaming tokens do not re-parse history.
+    val persistedUiMessages =
+        remember(persistedMessages) {
+            persistedMessages.map { msg ->
+                ChatUiMessage(
+                    id = msg.id,
+                    isUser = msg.role == ChatRole.USER,
+                    rawText = msg.content,
+                    segments =
+                        if (msg.role == ChatRole.USER) {
+                            listOf(ChatSegment.Prose(msg.content))
+                        } else {
+                            MarkdownStreamSegmenter.parse(msg.content)
+                        },
+                    isStreaming = false,
+                )
+            }
+        }
+
+    // Overlay the in-flight streaming message onto persisted Room messages without duplicating it on commit.
+    val combinedMessages =
+        remember(persistedUiMessages, streamingMessage, streamingThreadId, activeThreadId) {
+            val activeStream = streamingMessage
+            if (activeStream != null &&
+                streamingThreadId == activeThreadId &&
+                persistedUiMessages.none { it.id == activeStream.id }
+            ) {
+                persistedUiMessages + activeStream
+            } else {
+                persistedUiMessages
+            }
+        }
+
+    fun stopActiveStreamAndPersistPartial() {
+        val job = activeJob
+        val partial = streamingMessage
+        val threadId = streamingThreadId
+        activeJob = null
+        job?.cancel()
+        isStreaming = false
+        streamingMessage = null
+        streamingThreadId = null
+
+        if (partial != null && partial.rawText.isNotBlank() && threadId != null) {
+            coroutineScope.launch {
+                chatRepository.saveMessage(
+                    threadId = threadId,
+                    message =
+                        ChatMessage(
+                            id = partial.id,
+                            role = ChatRole.ASSISTANT,
+                            content = partial.rawText,
+                        ),
+                )
+            }
+        }
+    }
 
     fun startStreamingPrompt(
         prompt: String,
@@ -87,89 +183,96 @@ fun ChatPresenter(
         if (trimmedPrompt.isEmpty() || isStreaming) return
 
         val lang = languageOverride ?: selectedLanguage
-        val userMsg =
-            ChatUiMessage(
+        val priorHistory = persistedMessages.filter { it.content.isNotBlank() }
+        val userMessage =
+            ChatMessage(
                 id = UUID.randomUUID().toString(),
-                isUser = true,
-                rawText = trimmedPrompt,
-                segments = listOf(ChatSegment.Prose(trimmedPrompt)),
-                isStreaming = false,
+                role = ChatRole.USER,
+                content = trimmedPrompt,
             )
-
         val assistantId = UUID.randomUUID().toString()
-        val assistantMsg =
-            ChatUiMessage(
-                id = assistantId,
-                isUser = false,
-                rawText = "",
-                segments = emptyList(),
-                isStreaming = true,
-            )
 
-        val priorHistory =
-            messages
-                .filter { it.rawText.isNotBlank() }
-                .map {
-                    ChatMessage(
-                        id = it.id,
-                        role = if (it.isUser) ChatRole.USER else ChatRole.ASSISTANT,
-                        content = it.rawText,
-                    )
-                }
-
-        messages = messages + userMsg + assistantMsg
         currentInput = ""
         errorMessage = null
         isStreaming = true
 
         activeJob =
             coroutineScope.launch {
+                val threadId =
+                    activeThreadId
+                        ?: chatRepository
+                            .createThread(
+                                title = deriveThreadTitle(trimmedPrompt),
+                                language = lang,
+                            ).id
+                            .also { activeThreadId = it }
+
+                chatRepository.saveMessage(threadId = threadId, message = userMessage)
+
+                streamingThreadId = threadId
+                streamingMessage =
+                    ChatUiMessage(
+                        id = assistantId,
+                        isUser = false,
+                        rawText = "",
+                        segments = emptyList(),
+                        isStreaming = true,
+                    )
+
+                var latestText = ""
+                var hadError = false
+
                 chatRepository
                     .sendPrompt(
                         prompt = trimmedPrompt,
                         language = lang,
                         conversationHistory = priorHistory,
+                        sessionId = threadId,
                     ).catch { throwable ->
-                        isStreaming = false
+                        hadError = true
                         errorMessage = throwable.message ?: "Failed to connect to AI assistant"
-                        messages =
-                            messages.map { msg ->
-                                if (msg.id == assistantId) {
-                                    msg.copy(isStreaming = false)
-                                } else {
-                                    msg
-                                }
-                            }
                     }.collect { accumulatedText ->
+                        latestText = accumulatedText
                         val segments = MarkdownStreamSegmenter.parse(accumulatedText)
-                        messages =
-                            messages.map { msg ->
-                                if (msg.id == assistantId) {
-                                    msg.copy(
-                                        rawText = accumulatedText,
-                                        segments = segments,
-                                        isStreaming = true,
-                                    )
-                                } else {
-                                    msg
-                                }
-                            }
+                        streamingMessage =
+                            ChatUiMessage(
+                                id = assistantId,
+                                isUser = false,
+                                rawText = accumulatedText,
+                                segments = segments,
+                                isStreaming = true,
+                            )
                     }
 
-                messages =
-                    messages.map { msg ->
-                        if (msg.id == assistantId) {
-                            msg.copy(isStreaming = false)
-                        } else {
-                            msg
-                        }
-                    }
+                if (latestText.isNotBlank()) {
+                    chatRepository.saveMessage(
+                        threadId = threadId,
+                        message =
+                            ChatMessage(
+                                id = assistantId,
+                                role = ChatRole.ASSISTANT,
+                                content = latestText,
+                            ),
+                    )
+                }
+
+                streamingMessage = null
+                streamingThreadId = null
                 isStreaming = false
+                if (!hadError) {
+                    errorMessage = null
+                }
             }
     }
 
     return ChatState(
-        messages = messages,
+        activeThreadId = activeThreadId,
+        activeThreadTitle = activeThread?.title,
+        isActiveThreadPinned = activeThread?.isPinned == true,
+        threads = threads,
+        threadSearchQuery = threadSearchQuery,
+        isHistorySheetVisible = isHistorySheetVisible,
+        messages = combinedMessages,
         currentInput = currentInput,
         selectedLanguage = selectedLanguage,
         isStreaming = isStreaming,
@@ -186,6 +289,12 @@ fun ChatPresenter(
 
             is ChatEvent.SelectLanguage -> {
                 selectedLanguage = event.language
+                val threadId = activeThreadId
+                if (threadId != null) {
+                    coroutineScope.launch {
+                        chatRepository.updateThreadLanguage(threadId, event.language)
+                    }
+                }
             }
 
             ChatEvent.SendMessage -> {
@@ -193,19 +302,65 @@ fun ChatPresenter(
             }
 
             ChatEvent.StopStreaming -> {
-                activeJob?.cancel()
-                isStreaming = false
-                messages =
-                    messages.map { msg ->
-                        if (msg.isStreaming) msg.copy(isStreaming = false) else msg
-                    }
+                stopActiveStreamAndPersistPartial()
             }
 
-            ChatEvent.ClearConversation -> {
-                activeJob?.cancel()
-                isStreaming = false
-                messages = emptyList()
+            ChatEvent.StartNewChat -> {
+                stopActiveStreamAndPersistPartial()
+                activeThreadId = null
                 errorMessage = null
+                isHistorySheetVisible = false
+            }
+
+            is ChatEvent.SelectThread -> {
+                if (event.threadId != activeThreadId) {
+                    stopActiveStreamAndPersistPartial()
+                    activeThreadId = event.threadId
+                    errorMessage = null
+                }
+                isHistorySheetVisible = false
+            }
+
+            is ChatEvent.RenameThread -> {
+                coroutineScope.launch {
+                    chatRepository.renameThread(event.threadId, event.newTitle)
+                    snackbarMessage = "Conversation renamed"
+                }
+            }
+
+            is ChatEvent.TogglePinThread -> {
+                coroutineScope.launch {
+                    chatRepository.setThreadPinned(event.threadId, event.isPinned)
+                    snackbarMessage = if (event.isPinned) "Conversation pinned" else "Conversation unpinned"
+                }
+            }
+
+            is ChatEvent.DeleteThread -> {
+                if (event.threadId == activeThreadId) {
+                    activeJob?.cancel()
+                    activeJob = null
+                    isStreaming = false
+                    streamingMessage = null
+                    streamingThreadId = null
+                    activeThreadId = null
+                    errorMessage = null
+                }
+                coroutineScope.launch {
+                    chatRepository.deleteThread(event.threadId)
+                    snackbarMessage = "Conversation deleted"
+                }
+            }
+
+            is ChatEvent.UpdateThreadSearchQuery -> {
+                threadSearchQuery = event.query
+            }
+
+            ChatEvent.OpenHistorySheet -> {
+                isHistorySheetVisible = true
+            }
+
+            ChatEvent.CloseHistorySheet -> {
+                isHistorySheetVisible = false
             }
 
             ChatEvent.DismissError -> {

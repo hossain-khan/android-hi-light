@@ -22,6 +22,7 @@ dependencies {
     implementation(project(":core:highlight"))
     implementation(project(":core:export"))
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.material3.adaptive)
 
     testImplementation(project(":core:testing"))
     testImplementation(libs.circuit.test)

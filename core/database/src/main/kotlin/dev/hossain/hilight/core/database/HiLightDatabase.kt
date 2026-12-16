@@ -21,8 +21,10 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         SnippetFts::class,
         GistEntity::class,
         GistFileEntity::class,
+        ChatThreadEntity::class,
+        ChatMessageEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -36,6 +38,11 @@ abstract class HiLightDatabase : RoomDatabase() {
      * Provides data access operations for GitHub Gists and their files.
      */
     abstract fun gistDao(): GistDao
+
+    /**
+     * Provides data access operations for persisted AI chat threads and messages.
+     */
+    abstract fun chatDao(): ChatDao
 
     companion object {
         val MIGRATION_1_2 =
@@ -73,6 +80,45 @@ abstract class HiLightDatabase : RoomDatabase() {
                     )
                     db.execSQL(
                         "CREATE INDEX IF NOT EXISTS `index_gist_files_gistId` ON `gist_files` (`gistId`)",
+                    )
+                }
+            }
+
+        val MIGRATION_2_3 =
+            object : Migration(2, 3) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    db.execSQL(
+                        """
+                        CREATE TABLE IF NOT EXISTS `chat_threads` (
+                            `id` TEXT NOT NULL,
+                            `title` TEXT NOT NULL,
+                            `language` TEXT,
+                            `isPinned` INTEGER NOT NULL,
+                            `createdAt` INTEGER NOT NULL,
+                            `updatedAt` INTEGER NOT NULL,
+                            PRIMARY KEY(`id`)
+                        )
+                        """.trimIndent(),
+                    )
+                    db.execSQL(
+                        "CREATE INDEX IF NOT EXISTS `index_chat_threads_isPinned_updatedAt` ON `chat_threads` (`isPinned`, `updatedAt`)",
+                    )
+                    db.execSQL(
+                        """
+                        CREATE TABLE IF NOT EXISTS `chat_messages` (
+                            `id` TEXT NOT NULL,
+                            `threadId` TEXT NOT NULL,
+                            `role` TEXT NOT NULL,
+                            `content` TEXT NOT NULL,
+                            `timestamp` INTEGER NOT NULL,
+                            `sequenceOrder` INTEGER NOT NULL,
+                            PRIMARY KEY(`id`),
+                            FOREIGN KEY(`threadId`) REFERENCES `chat_threads`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE
+                        )
+                        """.trimIndent(),
+                    )
+                    db.execSQL(
+                        "CREATE INDEX IF NOT EXISTS `index_chat_messages_threadId_sequenceOrder` ON `chat_messages` (`threadId`, `sequenceOrder`)",
                     )
                 }
             }
