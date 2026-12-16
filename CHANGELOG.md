@@ -39,8 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Resolved Kotlin 2.5.0 unused return value warnings in `PlaygroundOutputBottomSheet`, `GistRepositoryImpl`, and `PlaygroundSettingsUi`.
 
 ### Fixed
-- **Code Editor Soft-Wrap & Consistent Run Icon**:
-  - Updated `CodeEditor` in `:core:highlight` to default `horizontalScrollState` to `null` when `appearanceSettings.softWrap` is enabled so long lines wrap cleanly instead of clipping off the right edge, and removed the explicit `rememberScrollState()` override in `SnippetEditorUi`.
+- **Consistent Run Icon Across Snippet Screens**:
   - Standardized the Run action icon across `SnippetEditorUi` and `SnippetDetailUi` to `play_arrow_24dp` (matching AI Chat code blocks) instead of `slideshow_24dp`.
 
 ## [0.27.0] - 2026-11-22
