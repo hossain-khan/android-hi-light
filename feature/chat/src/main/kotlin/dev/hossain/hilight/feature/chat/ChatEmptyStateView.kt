@@ -72,10 +72,6 @@ private val CONTEXTUAL_QUICK_ACTIONS =
             label = "Write unit tests",
             prompt = "Write comprehensive unit tests for this code.",
         ),
-        ContextualQuickAction(
-            label = "Convert language",
-            prompt = "Convert this code into another popular language idiomatically and explain key differences.",
-        ),
     )
 
 @OptIn(ExperimentalLayoutApi::class)
