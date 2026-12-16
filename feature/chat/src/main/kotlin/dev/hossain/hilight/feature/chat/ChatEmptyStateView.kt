@@ -297,13 +297,6 @@ internal fun AttachedCodeContextCard(
             }
 
             AnimatedVisibility(visible = isExpanded) {
-                val previewCode =
-                    remember(context.code) {
-                        context.code
-                            .lines()
-                            .take(25)
-                            .joinToString("\n")
-                    }
                 Box(
                     modifier =
                         Modifier
@@ -312,7 +305,7 @@ internal fun AttachedCodeContextCard(
                             .verticalScroll(rememberScrollState()),
                 ) {
                     CodeBlock(
-                        code = previewCode,
+                        code = context.code,
                         language = context.language ?: "plaintext",
                         appearanceSettings = appearanceSettings,
                         showLanguage = false,
