@@ -22,7 +22,7 @@ import dev.hossain.hilight.core.model.AppearanceSettings
  * Wraps [SyntaxHighlightedTextEditor] for code editing in HiLight.
  *
  * Configures typography and styling according to [AppearanceSettings].
- * Disables line wrapping and enables horizontal scrolling when [horizontalScrollState] is provided.
+ * Wraps lines when `appearanceSettings.softWrap` is enabled, or enables horizontal scrolling when disabled.
  */
 @OptIn(ExperimentalHighlightApi::class)
 @Composable
@@ -32,7 +32,7 @@ fun CodeEditor(
     language: String,
     modifier: Modifier = Modifier,
     appearanceSettings: AppearanceSettings = LocalAppearanceSettings.current,
-    horizontalScrollState: ScrollState? = rememberScrollState(),
+    horizontalScrollState: ScrollState? = if (appearanceSettings.softWrap) null else rememberScrollState(),
 ) {
     val fontSize = appearanceSettings.fontSize.sp
     val lineHeight = (appearanceSettings.fontSize * 1.45f).sp

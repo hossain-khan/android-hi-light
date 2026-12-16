@@ -433,7 +433,7 @@ fun SnippetDetailContent(
                                         modifier = Modifier.size(actionButtonContainerSize),
                                     ) {
                                         Icon(
-                                            painter = painterResource(DesignR.drawable.slideshow_24dp),
+                                            painter = painterResource(DesignR.drawable.play_arrow_24dp),
                                             contentDescription = "Run code snippet",
                                             modifier = Modifier.size(actionButtonIconSize),
                                             tint = MaterialTheme.colorScheme.primary,
