@@ -9,6 +9,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import com.slack.circuit.codegen.annotations.CircuitInject
 import com.slack.circuit.runtime.Navigator
+import dev.hossain.hilight.core.data.ChatRepository
 import dev.hossain.hilight.core.data.SettingsRepository
 import dev.hossain.hilight.core.model.AiModelInfo
 import dev.hossain.hilight.core.model.ChatProvider
@@ -24,8 +25,10 @@ import kotlinx.coroutines.launch
 fun AiTutorSettingsPresenter(
     navigator: Navigator,
     settingsRepository: SettingsRepository,
+    chatRepository: ChatRepository,
 ): AiTutorSettingsState {
     val chatSettings by settingsRepository.chatSettings.collectAsState(initial = ChatSettings.Default)
+    val threads by chatRepository.observeThreads().collectAsState(initial = emptyList())
     val coroutineScope = rememberCoroutineScope()
 
     var availableModels by remember { mutableStateOf<List<AiModelInfo>>(emptyList()) }
@@ -121,6 +124,8 @@ fun AiTutorSettingsPresenter(
         isLoadingModels = isLoadingModels,
         isValidatingKey = isValidatingKey,
         accountInfo = accountInfo,
+        savedThreadCount = threads.size,
+        unpinnedThreadCount = threads.count { !it.thread.isPinned },
         errorMessage = errorMessage,
         successMessage = successMessage,
         eventSink = { event ->
@@ -188,6 +193,22 @@ fun AiTutorSettingsPresenter(
 
                 AiTutorSettingsEvent.TestConnection -> {
                     testConnection()
+                }
+
+                AiTutorSettingsEvent.ClearUnpinnedHistory -> {
+                    coroutineScope.launch {
+                        chatRepository.deleteUnpinnedThreads()
+                        errorMessage = null
+                        successMessage = "Unpinned conversations cleared."
+                    }
+                }
+
+                AiTutorSettingsEvent.ClearAllHistory -> {
+                    coroutineScope.launch {
+                        chatRepository.deleteAllThreads()
+                        errorMessage = null
+                        successMessage = "All chat history cleared."
+                    }
                 }
 
                 AiTutorSettingsEvent.DismissFeedback -> {

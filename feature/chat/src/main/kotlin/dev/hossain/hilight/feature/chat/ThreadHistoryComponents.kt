@@ -104,6 +104,7 @@ internal fun ThreadHistoryBottomSheet(
     onTogglePin: (ChatThreadSummary) -> Unit,
     onRequestRename: (ChatThreadSummary) -> Unit,
     onRequestDelete: (ChatThreadSummary) -> Unit,
+    onRequestClearHistory: () -> Unit,
     onDismissRequest: () -> Unit,
 ) {
     ModalBottomSheet(
@@ -120,6 +121,7 @@ internal fun ThreadHistoryBottomSheet(
             onTogglePin = onTogglePin,
             onRequestRename = onRequestRename,
             onRequestDelete = onRequestDelete,
+            onRequestClearHistory = onRequestClearHistory,
             modifier =
                 Modifier
                     .fillMaxWidth()
@@ -140,6 +142,7 @@ internal fun ThreadHistoryContent(
     onRequestRename: (ChatThreadSummary) -> Unit,
     onRequestDelete: (ChatThreadSummary) -> Unit,
     modifier: Modifier = Modifier,
+    onRequestClearHistory: () -> Unit = {},
 ) {
     val nowMillis = remember(threads) { System.currentTimeMillis() }
     val groupedThreads = remember(threads, nowMillis) { groupThreads(threads, nowMillis) }
@@ -158,20 +161,34 @@ internal fun ThreadHistoryContent(
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface,
             )
-            FilledTonalButton(
-                onClick = onNewChat,
-                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                Icon(
-                    painter = painterResource(DesignR.drawable.chat_add_24dp),
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                )
-                Spacer(Modifier.width(6.dp))
-                Text(
-                    text = "New Chat",
-                    style = MaterialTheme.typography.labelLarge,
-                )
+                if (threads.isNotEmpty()) {
+                    IconButton(onClick = onRequestClearHistory) {
+                        Icon(
+                            imageVector = Icons.Default.Delete,
+                            contentDescription = "Clear History",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                FilledTonalButton(
+                    onClick = onNewChat,
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                ) {
+                    Icon(
+                        painter = painterResource(DesignR.drawable.chat_add_24dp),
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = "New Chat",
+                        style = MaterialTheme.typography.labelLarge,
+                    )
+                }
             }
         }
 
@@ -547,6 +564,51 @@ internal fun DeleteThreadDialog(
                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
             ) {
                 Text("Delete")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Cancel")
+            }
+        },
+    )
+}
+
+@Composable
+internal fun ClearChatHistoryDialog(
+    totalCount: Int,
+    unpinnedCount: Int,
+    onClearUnpinned: () -> Unit,
+    onClearAll: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val pinnedCount = (totalCount - unpinnedCount).coerceAtLeast(0)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Clear Chat History?") },
+        text = {
+            val summary =
+                if (pinnedCount > 0) {
+                    "You have $totalCount saved conversations ($pinnedCount pinned). " +
+                        "You can clear only unpinned conversations or delete all history."
+                } else {
+                    "Delete all $totalCount saved conversations and their messages? This cannot be undone."
+                }
+            Text(summary)
+        },
+        confirmButton = {
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (pinnedCount > 0 && unpinnedCount > 0) {
+                    TextButton(onClick = onClearUnpinned) {
+                        Text("Clear Unpinned")
+                    }
+                }
+                TextButton(
+                    onClick = onClearAll,
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                ) {
+                    Text("Clear All")
+                }
             }
         },
         dismissButton = {

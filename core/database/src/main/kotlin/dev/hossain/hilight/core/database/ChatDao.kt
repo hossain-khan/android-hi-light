@@ -87,6 +87,9 @@ interface ChatDao {
     @Query("DELETE FROM chat_threads WHERE id = :threadId")
     suspend fun deleteThread(threadId: String): Int
 
+    @Query("DELETE FROM chat_threads WHERE isPinned = 0")
+    suspend fun deleteUnpinnedThreads(): Int
+
     @Query("DELETE FROM chat_threads")
     suspend fun deleteAllThreads(): Int
 

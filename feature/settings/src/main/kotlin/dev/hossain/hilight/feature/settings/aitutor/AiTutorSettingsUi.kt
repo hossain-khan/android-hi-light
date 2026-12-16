@@ -28,9 +28,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -39,6 +41,7 @@ import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -87,6 +90,7 @@ fun AiTutorSettingsUi(
 ) {
     val uriHandler = LocalUriHandler.current
     var showModelPickerBottomSheet by rememberSaveable { mutableStateOf(false) }
+    var showClearHistoryDialog by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -269,7 +273,70 @@ fun AiTutorSettingsUi(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 4.dp),
             )
+
+            HorizontalDivider(
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
+            )
+
+            Text(
+                text = "Chat History",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary,
+            )
+
+            ChatHistoryManagementCard(
+                savedThreadCount = state.savedThreadCount,
+                unpinnedThreadCount = state.unpinnedThreadCount,
+                onClearHistoryClick = { showClearHistoryDialog = true },
+            )
         }
+    }
+
+    if (showClearHistoryDialog) {
+        val pinnedCount = (state.savedThreadCount - state.unpinnedThreadCount).coerceAtLeast(0)
+        AlertDialog(
+            onDismissRequest = { showClearHistoryDialog = false },
+            title = { Text("Clear Chat History?") },
+            text = {
+                val summary =
+                    if (pinnedCount > 0) {
+                        "You have ${state.savedThreadCount} saved conversations ($pinnedCount pinned). " +
+                            "Clear only unpinned conversations or delete all history?"
+                    } else {
+                        "Delete all ${state.savedThreadCount} saved conversations and their messages? This cannot be undone."
+                    }
+                Text(summary)
+            },
+            confirmButton = {
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (pinnedCount > 0 && state.unpinnedThreadCount > 0) {
+                        TextButton(
+                            onClick = {
+                                showClearHistoryDialog = false
+                                state.eventSink(AiTutorSettingsEvent.ClearUnpinnedHistory)
+                            },
+                        ) {
+                            Text("Clear Unpinned")
+                        }
+                    }
+                    TextButton(
+                        onClick = {
+                            showClearHistoryDialog = false
+                            state.eventSink(AiTutorSettingsEvent.ClearAllHistory)
+                        },
+                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                    ) {
+                        Text("Clear All")
+                    }
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showClearHistoryDialog = false }) {
+                    Text("Cancel")
+                }
+            },
+        )
     }
 
     if (showModelPickerBottomSheet) {
@@ -282,6 +349,74 @@ fun AiTutorSettingsUi(
             },
             onDismiss = { showModelPickerBottomSheet = false },
         )
+    }
+}
+
+@Composable
+private fun ChatHistoryManagementCard(
+    savedThreadCount: Int,
+    unpinnedThreadCount: Int,
+    onClearHistoryClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val pinnedCount = (savedThreadCount - unpinnedThreadCount).coerceAtLeast(0)
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        colors =
+            CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            ),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(
+                    text =
+                        when (savedThreadCount) {
+                            0 -> "No saved conversations"
+                            1 -> "1 saved conversation"
+                            else -> "$savedThreadCount saved conversations"
+                        },
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text =
+                        if (pinnedCount > 0) {
+                            "$pinnedCount pinned • Stored locally in SQLite"
+                        } else {
+                            "Stored locally on your device"
+                        },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            OutlinedButton(
+                onClick = onClearHistoryClick,
+                enabled = savedThreadCount > 0,
+                colors =
+                    ButtonDefaults.outlinedButtonColors(
+                        contentColor = MaterialTheme.colorScheme.error,
+                    ),
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Delete,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(Modifier.width(6.dp))
+                Text("Clear")
+            }
+        }
     }
 }
 

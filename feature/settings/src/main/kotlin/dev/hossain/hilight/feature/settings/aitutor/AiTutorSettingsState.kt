@@ -39,6 +39,10 @@ sealed interface AiTutorSettingsEvent : CircuitUiEvent {
 
     data object TestConnection : AiTutorSettingsEvent
 
+    data object ClearUnpinnedHistory : AiTutorSettingsEvent
+
+    data object ClearAllHistory : AiTutorSettingsEvent
+
     data object DismissFeedback : AiTutorSettingsEvent
 }
 
@@ -51,6 +55,8 @@ data class AiTutorSettingsState(
     val isLoadingModels: Boolean = false,
     val isValidatingKey: Boolean = false,
     val accountInfo: ProviderAccountInfo? = null,
+    val savedThreadCount: Int = 0,
+    val unpinnedThreadCount: Int = 0,
     val errorMessage: String? = null,
     val successMessage: String? = null,
     val eventSink: (AiTutorSettingsEvent) -> Unit = {},

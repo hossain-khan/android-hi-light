@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Share AI Thread as Markdown & Clear Chat History ([#166](https://github.com/hossain-khan/android-hi-light/issues/166))**:
+  - Added `formatThreadAsMarkdown(...)` in `:core:model` and a **Share as Markdown** action in the Chat Thread Options menu (`⋮`) to export conversations via Android's native share sheet.
+  - Added `deleteUnpinnedThreads()` in `ChatDao` / `ChatRepository` and **Clear Chat History** controls (with **Clear Unpinned** vs. **Clear All** confirmation dialogs) in both the Conversations sheet/sidebar and `AiTutorSettingsUi`.
 - **"Ask AI" Entry Point from Snippets & Gists ([#165](https://github.com/hossain-khan/android-hi-light/issues/165))**:
   - Added 1-tap **Ask AI** actions in Snippet Detail, Snippet Editor, and Gist Detail (active file tab) that launch AI Chat with the code, language, and title pre-attached.
   - Added `AttachedCodeContextCard` (with collapsible code preview and dismiss button) and 1-tap contextual quick actions (*Explain this code*, *Find bugs & edge cases*, *Optimize & refactor*, *Write unit tests*, *Convert language*) that create persisted Room threads automatically.

@@ -64,6 +64,8 @@ interface ChatRepository {
 
     suspend fun deleteThread(threadId: String)
 
+    suspend fun deleteUnpinnedThreads()
+
     suspend fun deleteAllThreads()
 
     /**

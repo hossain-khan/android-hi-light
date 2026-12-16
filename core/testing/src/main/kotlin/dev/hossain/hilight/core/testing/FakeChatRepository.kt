@@ -150,6 +150,16 @@ class FakeChatRepository(
         messagesFlow.update { it - threadId }
     }
 
+    override suspend fun deleteUnpinnedThreads() {
+        val unpinnedIds =
+            threadsFlow.value.values
+                .filterNot { it.isPinned }
+                .map { it.id }
+                .toSet()
+        threadsFlow.update { it - unpinnedIds }
+        messagesFlow.update { it - unpinnedIds }
+    }
+
     override suspend fun deleteAllThreads() {
         threadsFlow.value = emptyMap()
         messagesFlow.value = emptyMap()

@@ -137,6 +137,12 @@ class ChatRepositoryImpl(
             Unit
         }
 
+    override suspend fun deleteUnpinnedThreads() =
+        withContext(ioDispatcher) {
+            chatDao.deleteUnpinnedThreads()
+            Unit
+        }
+
     override suspend fun deleteAllThreads() =
         withContext(ioDispatcher) {
             chatDao.deleteAllThreads()
