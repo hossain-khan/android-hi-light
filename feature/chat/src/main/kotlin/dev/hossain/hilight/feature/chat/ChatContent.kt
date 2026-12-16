@@ -644,6 +644,7 @@ private fun ChatMainPane(
                 if (state.messages.isEmpty()) {
                     EmptyStateView(
                         selectedLanguage = state.selectedLanguage,
+                        appearanceSettings = state.appearanceSettings,
                         attachedContext = state.attachedContext,
                         onDismissContext = { state.eventSink(ChatEvent.DismissAttachedContext) },
                         onQuickActionClicked = { label, prompt ->
