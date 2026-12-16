@@ -50,11 +50,13 @@ jobs:
               - '.github/workflows/kover.yml'
 
       - name: Verify and configure Playground API secret
-        if: steps.filter.outputs.src == 'true'
+        if: steps.filter.outputs.src == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        env:
+          PLAYGROUND_AUTH_TOKEN: ${{ secrets.PLAYGROUND_AUTH_TOKEN }}
         run: |
-          if [ -n "${{ secrets.PLAYGROUND_AUTH_TOKEN }}" ]; then
+          if [ -n "$PLAYGROUND_AUTH_TOKEN" ]; then
             echo "✅ Configuring PLAYGROUND_AUTH_TOKEN in local.properties"
-            echo "PLAYGROUND_AUTH_TOKEN=${{ secrets.PLAYGROUND_AUTH_TOKEN }}" >> local.properties
+            printf 'PLAYGROUND_AUTH_TOKEN=%s\n' "$PLAYGROUND_AUTH_TOKEN" >> local.properties
           else
             echo "::error::Required secret PLAYGROUND_AUTH_TOKEN is not configured in repository secrets!"
             echo "CI fails early when PLAYGROUND_AUTH_TOKEN is missing."

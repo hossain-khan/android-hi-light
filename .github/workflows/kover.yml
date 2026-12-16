@@ -8,6 +8,7 @@ on:
 
 # https://docs.github.com/en/actions/using-jobs/assigning-permissions-to-jobs
 permissions:
+  contents: read
   pull-requests: write
 
 jobs:
@@ -27,6 +28,10 @@ jobs:
           filters: |
             src:
               - 'app/**'
+              - 'benchmark/**'
+              - 'build-logic/**'
+              - 'core/**'
+              - 'feature/**'
               - 'gradle/**'
               - 'build.gradle.kts'
               - 'settings.gradle.kts'
@@ -80,7 +85,7 @@ jobs:
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: ./app/build/reports/kover/reportDebug.xml
-          slug: hossain-khan/android-compose-app-template
+          slug: hossain-khan/android-hi-light
 
       - if: steps.filter.outputs.src != 'true' && github.event_name != 'push'
         name: Skip build

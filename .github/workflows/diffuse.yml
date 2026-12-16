@@ -66,8 +66,8 @@ jobs:
         run: |
           git fetch origin ${{ github.base_ref }}
           git checkout origin/${{ github.base_ref }}
-          ./gradlew assembleRelease --parallel --daemon
-          cp app/build/outputs/apk/release/app-release.apk base.apk
+          ./gradlew assembleDebug --parallel --daemon
+          cp app/build/outputs/apk/debug/app-debug.apk base.apk
           echo "Base APK ($(git rev-parse --short HEAD)) size: $(du -sh base.apk | cut -f1)"
 
       # Build PR APK (switch back to the PR merge commit)
@@ -75,8 +75,8 @@ jobs:
         if: steps.filter.outputs.src == 'true'
         run: |
           git checkout ${{ github.sha }}
-          ./gradlew assembleRelease --parallel --daemon
-          echo "PR APK size: $(du -sh app/build/outputs/apk/release/app-release.apk | cut -f1)"
+          ./gradlew assembleDebug --parallel --daemon
+          echo "PR APK size: $(du -sh app/build/outputs/apk/debug/app-debug.apk | cut -f1)"
 
       - name: List APK outputs
         if: steps.filter.outputs.src == 'true'
@@ -93,7 +93,7 @@ jobs:
         continue-on-error: true
         with:
           old-file-path: base.apk
-          new-file-path: app/build/outputs/apk/release/app-release.apk
+          new-file-path: app/build/outputs/apk/debug/app-debug.apk
 
       # Post or update comment on PR
       - name: Find existing Diffuse comment
@@ -129,5 +129,5 @@ jobs:
           name: apks-comparison
           path: |
             base.apk
-            app/build/outputs/apk/release/app-release.apk
+            app/build/outputs/apk/debug/app-debug.apk
           retention-days: 7
