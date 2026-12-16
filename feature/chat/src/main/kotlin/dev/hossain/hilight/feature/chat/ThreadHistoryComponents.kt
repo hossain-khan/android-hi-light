@@ -19,7 +19,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
@@ -164,7 +163,7 @@ internal fun ThreadHistoryContent(
                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
             ) {
                 Icon(
-                    imageVector = Icons.Default.Add,
+                    painter = painterResource(DesignR.drawable.chat_add_24dp),
                     contentDescription = null,
                     modifier = Modifier.size(18.dp),
                 )
@@ -458,7 +457,7 @@ private fun ThreadHistoryEmptyState(
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Icon(
-                    painter = painterResource(DesignR.drawable.view_list_24dp),
+                    painter = painterResource(DesignR.drawable.history_24dp),
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(28.dp),

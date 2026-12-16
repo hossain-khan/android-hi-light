@@ -28,7 +28,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
@@ -324,7 +323,7 @@ private fun ChatMainPane(
                                 onClick = { state.eventSink(ChatEvent.OpenHistorySheet) },
                             ) {
                                 Icon(
-                                    painter = painterResource(DesignR.drawable.view_list_24dp),
+                                    painter = painterResource(DesignR.drawable.history_24dp),
                                     contentDescription = "Conversation History",
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -364,7 +363,7 @@ private fun ChatMainPane(
                                 onClick = { state.eventSink(ChatEvent.StartNewChat) },
                             ) {
                                 Icon(
-                                    imageVector = Icons.Default.Add,
+                                    painter = painterResource(DesignR.drawable.chat_add_24dp),
                                     contentDescription = "New Chat",
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
