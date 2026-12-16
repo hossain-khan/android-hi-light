@@ -12,8 +12,6 @@ permissions:
 
 jobs:
   kover-coverage:
-    # Disabled for now
-    if: false
     runs-on: ubuntu-latest
 
     steps:

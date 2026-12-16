@@ -7,9 +7,6 @@ on:
 
 jobs:
   android-post-check:
-    # Disabled for now
-    if: false
-
     runs-on: ubuntu-latest
 
     steps:
