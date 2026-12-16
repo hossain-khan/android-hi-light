@@ -1,7 +1,7 @@
 # Snippet - Current Feature Tour & Inventory
 
-> **Version:** `0.27.0` (Current Release)  
-> **Last Verified:** November 2026  
+> **Version:** `0.28.0` (Current Release)  
+> **Last Verified:** December 2026  
 > This document details the **actual implemented and shipped features** currently present in the Snippet codebase.
 
 ---
@@ -105,6 +105,9 @@
   - Supports searching threads by title or message content, Pin/Unpin, Rename, Delete with confirmation, **Share as Markdown** via Android's native share sheet, **Clear History** (unpinned-only or all) from AI Tutor Settings, deterministic 50-thread pruning for unpinned threads, and 20-message context windowing for long threads.
 - **Contextual "Ask AI" from Snippets & Gists**:
   - 1-tap **Ask AI** entry points from Snippet Detail, Snippet Editor, and Gist Detail pre-attach code context with collapsible preview and quick actions (*Explain this code*, *Find bugs & edge cases*, *Optimize & refactor*, *Write unit tests*) into a new persisted chat thread.
+- **Background AI Title & Tag Generation (`EnrichSnippetMetadataWorker`)**:
+  - When saving a code block from AI Chat with the free **Cloudflare Workers AI** provider active and **Auto-title & tag saved snippets** enabled (ON by default), a `WorkManager` background job generates a concise descriptive title and topic tags and updates the Room snippet reactively.
+  - Strictly skips non-Cloudflare / BYOK providers so users' paid API tokens are never spent on background metadata generation, and preserves manual renames made before the worker completes.
 
 ---
 
@@ -187,7 +190,7 @@
   - Direct entry point to manage Gists or configure/revoke Personal Access Tokens.
 - **AI Coding Tutor (BYOK) Configuration**:
   - Dedicated `AiTutorSettingsScreen` with provider selection cards: Cloudflare Workers AI (Free), OpenRouter (Recommended BYOK), OpenCode, and Custom Endpoints.
-  - Live model discovery (`/v1/models`), searchable model bottom sheet, SWE-Bench leaderboard recommendations, and connectivity testing.
+  - Live model discovery (`/v1/models`), searchable model bottom sheet, SWE-Bench leaderboard recommendations, connectivity testing, **Auto-title & tag saved snippets** toggle (ON by default), and **Clear History** controls.
 - **Code Execution & Upstream Attribution Settings**:
   - Dedicated `PlaygroundSettingsScreen` with master toggle for remote cloud code execution (disabled by default).
   - Upstream runner attribution cards detailing service maintainers, open source licenses, attribution notices, and direct links to official websites and source repositories.

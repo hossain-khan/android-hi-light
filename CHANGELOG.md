@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.28.0] - 2026-12-16
+
 ### Added
 - **Background AI Title & Tag Generation for Chat-Saved Snippets ([#173](https://github.com/hossain-khan/android-hi-light/issues/173))**:
   - Added `EnrichSnippetMetadataWorker` (`WorkManager` + Metro `@WorkerKey`) and `SnippetMetadataEnricher` to automatically generate a concise descriptive title and topic tags in the background when saving code blocks from AI Chat.
