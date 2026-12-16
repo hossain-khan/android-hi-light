@@ -369,11 +369,12 @@ private fun ChatMainPane(
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
+                        } else {
+                            LanguageSelectorChip(
+                                currentLanguage = state.selectedLanguage,
+                                onLanguageSelected = { state.eventSink(ChatEvent.SelectLanguage(it)) },
+                            )
                         }
-                        LanguageSelectorChip(
-                            currentLanguage = state.selectedLanguage,
-                            onLanguageSelected = { state.eventSink(ChatEvent.SelectLanguage(it)) },
-                        )
                         if (state.activeThreadId != null) {
                             Box {
                                 IconButton(onClick = { threadMenuExpanded = true }) {
