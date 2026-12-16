@@ -12,6 +12,7 @@ import androidx.compose.runtime.setValue
 import com.slack.circuit.codegen.annotations.CircuitInject
 import com.slack.circuit.runtime.Navigator
 import dev.hossain.hilight.core.data.ChatRepository
+import dev.hossain.hilight.core.data.PlaygroundRepository
 import dev.hossain.hilight.core.data.SettingsRepository
 import dev.hossain.hilight.core.data.SnippetRepository
 import dev.hossain.hilight.core.model.AppearanceSettings
@@ -22,6 +23,11 @@ import dev.hossain.hilight.core.model.ChatSegment
 import dev.hossain.hilight.core.model.ChatSettings
 import dev.hossain.hilight.core.model.DEFAULT_CHAT_THREAD_TITLE
 import dev.hossain.hilight.core.model.MarkdownStreamSegmenter
+import dev.hossain.hilight.core.model.PlaygroundAttributions
+import dev.hossain.hilight.core.model.PlaygroundLanguage
+import dev.hossain.hilight.core.model.PlaygroundRunnabilityChecker
+import dev.hossain.hilight.core.model.PlaygroundSettings
+import dev.hossain.hilight.core.model.RunnabilityStatus
 import dev.hossain.hilight.core.model.SnippetDraft
 import dev.hossain.hilight.core.model.SnippetSource
 import dev.hossain.hilight.core.model.deriveThreadTitle
@@ -47,10 +53,14 @@ fun ChatPresenter(
     chatRepository: ChatRepository,
     snippetRepository: SnippetRepository,
     settingsRepository: SettingsRepository,
+    playgroundRepository: PlaygroundRepository,
 ): ChatState {
     val coroutineScope = rememberCoroutineScope()
     val chatSettings by chatRepository.chatSettings.collectAsState(initial = ChatSettings.Default)
     val appearanceSettings by settingsRepository.settings.collectAsState(initial = AppearanceSettings.Default)
+    val playgroundSettings by playgroundRepository.playgroundSettings.collectAsState(
+        initial = PlaygroundSettings.Default,
+    )
     val savedSnippets by snippetRepository.saved.collectAsState(initial = emptyList())
     val savedSnippetFingerprints =
         remember(savedSnippets) {
@@ -94,6 +104,18 @@ fun ChatPresenter(
     var snackbarMessage by remember { mutableStateOf<String?>(null) }
     var shareMarkdownPayload by remember { mutableStateOf<Pair<String, String>?>(null) }
     var activeJob by remember { mutableStateOf<Job?>(null) }
+    var playgroundAttributions by remember { mutableStateOf(PlaygroundAttributions.DEFAULT_ATTRIBUTIONS) }
+    var runnabilityPromptTarget by remember { mutableStateOf<RunnabilityPromptTarget?>(null) }
+    var activePlaygroundExecution by remember { mutableStateOf<ChatPlaygroundExecution?>(null) }
+
+    LaunchedEffect(playgroundSettings.isEnabled) {
+        if (playgroundSettings.isEnabled) {
+            val fetched = playgroundRepository.getAttributions()
+            if (fetched != playgroundAttributions) {
+                playgroundAttributions = fetched
+            }
+        }
+    }
 
     val threadsFlow =
         remember(threadSearchQuery) {
@@ -329,6 +351,10 @@ fun ChatPresenter(
         providerSubtitle = providerSubtitle,
         savedSnippetFingerprints = savedSnippetFingerprints,
         appearanceSettings = appearanceSettings,
+        isPlaygroundEnabled = playgroundSettings.isEnabled,
+        playgroundAttributions = playgroundAttributions,
+        runnabilityPromptTarget = runnabilityPromptTarget,
+        activePlaygroundExecution = activePlaygroundExecution,
     ) { event ->
         when (event) {
             is ChatEvent.UpdateInput -> {
@@ -527,7 +553,138 @@ fun ChatPresenter(
             }
 
             is ChatEvent.OpenInEditor -> {
+                activePlaygroundExecution = null
+                runnabilityPromptTarget = null
                 navigator.goTo(SnippetEditorScreen(seedCode = event.code))
+            }
+
+            is ChatEvent.RunCodeBlock -> {
+                if (!playgroundSettings.isEnabled) return@ChatState
+                val isSupported =
+                    playgroundRepository.isLanguageSupported(event.language) ||
+                        playgroundAttributions.findForLanguage(event.language) != null
+                if (!isSupported) return@ChatState
+
+                val checkResult = PlaygroundRunnabilityChecker.check(event.code, event.language)
+                if (checkResult?.status == RunnabilityStatus.MISSING_ENTRY_POINT) {
+                    runnabilityPromptTarget =
+                        RunnabilityPromptTarget(
+                            code = event.code,
+                            language = event.language,
+                            result = checkResult,
+                        )
+                } else {
+                    if (!playgroundRepository.isNetworkOnline()) {
+                        snackbarMessage = "Cannot run code while offline. Check your internet connection."
+                    } else {
+                        val matchedAttribution = playgroundAttributions.findForLanguage(event.language)
+                        activePlaygroundExecution =
+                            ChatPlaygroundExecution(
+                                code = event.code,
+                                language = event.language,
+                                isExecuting = true,
+                                result = null,
+                                attributionNotice = matchedAttribution?.attributionNotice,
+                                upstreamUrl = matchedAttribution?.upstreamUrl,
+                            )
+                        coroutineScope.launch {
+                            val result =
+                                playgroundRepository.executeCode(
+                                    code = event.code,
+                                    language = event.language,
+                                    bypassCache = false,
+                                )
+                            activePlaygroundExecution =
+                                activePlaygroundExecution?.copy(
+                                    isExecuting = false,
+                                    result = result,
+                                )
+                        }
+                    }
+                }
+            }
+
+            is ChatEvent.RunCodeBlockAnyway -> {
+                runnabilityPromptTarget = null
+                if (!playgroundSettings.isEnabled) return@ChatState
+                if (!playgroundRepository.isNetworkOnline()) {
+                    snackbarMessage = "Cannot run code while offline. Check your internet connection."
+                } else {
+                    val matchedAttribution = playgroundAttributions.findForLanguage(event.language)
+                    activePlaygroundExecution =
+                        ChatPlaygroundExecution(
+                            code = event.code,
+                            language = event.language,
+                            isExecuting = true,
+                            result = null,
+                            attributionNotice = matchedAttribution?.attributionNotice,
+                            upstreamUrl = matchedAttribution?.upstreamUrl,
+                        )
+                    coroutineScope.launch {
+                        val result =
+                            playgroundRepository.executeCode(
+                                code = event.code,
+                                language = event.language,
+                                bypassCache = false,
+                            )
+                        activePlaygroundExecution =
+                            activePlaygroundExecution?.copy(
+                                isExecuting = false,
+                                result = result,
+                            )
+                    }
+                }
+            }
+
+            ChatEvent.DismissRunnabilityDialog -> {
+                runnabilityPromptTarget = null
+            }
+
+            is ChatEvent.AskAiToMakeRunnable -> {
+                runnabilityPromptTarget = null
+                val langDisplay = PlaygroundLanguage.fromLanguage(event.language)?.displayName ?: event.language
+                val followUp =
+                    "Wrap this $langDisplay snippet in a complete runnable example " +
+                        "with a `main` entry point and sample output:\n" +
+                        "```${event.language}\n${event.code}\n```"
+                startStreamingPrompt(followUp, languageOverride = event.language)
+            }
+
+            is ChatEvent.AskAiToFixError -> {
+                activePlaygroundExecution = null
+                val langDisplay = PlaygroundLanguage.fromLanguage(event.language)?.displayName ?: event.language
+                val followUp =
+                    "This $langDisplay snippet failed to run with the following error. " +
+                        "Explain why and provide a fixed, runnable version:\n" +
+                        "```${event.language}\n${event.code}\n```\n\nError:\n```\n${event.diagnostic}\n```"
+                startStreamingPrompt(followUp, languageOverride = event.language)
+            }
+
+            is ChatEvent.RerunPlayground -> {
+                val current = activePlaygroundExecution ?: return@ChatState
+                if (current.isExecuting) return@ChatState
+                if (!playgroundRepository.isNetworkOnline()) {
+                    snackbarMessage = "Cannot run code while offline. Check your internet connection."
+                } else {
+                    activePlaygroundExecution = current.copy(isExecuting = true, result = null)
+                    coroutineScope.launch {
+                        val result =
+                            playgroundRepository.executeCode(
+                                code = current.code,
+                                language = current.language,
+                                bypassCache = event.bypassCache,
+                            )
+                        activePlaygroundExecution =
+                            activePlaygroundExecution?.copy(
+                                isExecuting = false,
+                                result = result,
+                            )
+                    }
+                }
+            }
+
+            ChatEvent.DismissPlaygroundSheet -> {
+                activePlaygroundExecution = null
             }
 
             ChatEvent.OpenAiTutorSettings -> {

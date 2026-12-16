@@ -24,6 +24,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -93,6 +94,8 @@ fun PlaygroundOutputBottomSheet(
     loadingMessage: String = "Running code...",
     attributionNotice: String? = null,
     upstreamUrl: String? = null,
+    onOpenInEditor: (() -> Unit)? = null,
+    onFixWithAi: ((diagnostic: String) -> Unit)? = null,
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -109,6 +112,8 @@ fun PlaygroundOutputBottomSheet(
             loadingMessage = loadingMessage,
             attributionNotice = attributionNotice,
             upstreamUrl = upstreamUrl,
+            onOpenInEditor = onOpenInEditor,
+            onFixWithAi = onFixWithAi,
         )
     }
 }
@@ -128,6 +133,8 @@ fun PlaygroundOutputContent(
     loadingMessage: String = "Running code...",
     attributionNotice: String? = null,
     upstreamUrl: String? = null,
+    onOpenInEditor: (() -> Unit)? = null,
+    onFixWithAi: ((diagnostic: String) -> Unit)? = null,
 ) {
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
@@ -391,6 +398,46 @@ fun PlaygroundOutputContent(
                             }
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(if (copiedToClipboard) "Copied!" else "Copy Output")
+                        }
+                    }
+
+                    if (result is PlaygroundExecutionResult.CompilationError &&
+                        (onFixWithAi != null || onOpenInEditor != null)
+                    ) {
+                        Spacer(modifier = Modifier.height(10.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            if (onFixWithAi != null) {
+                                FilledTonalButton(
+                                    onClick = { onFixWithAi(result.diagnostic) },
+                                    modifier = Modifier.weight(1f),
+                                ) {
+                                    Icon(
+                                        painter = painterResource(R.drawable.chatbot_24dp),
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp),
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text("Fix with AI")
+                                }
+                            }
+                            if (onOpenInEditor != null) {
+                                OutlinedButton(
+                                    onClick = onOpenInEditor,
+                                    modifier = Modifier.weight(1f),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Edit,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp),
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text("Open in Editor")
+                                }
+                            }
                         }
                     }
 

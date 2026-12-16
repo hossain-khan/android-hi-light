@@ -79,7 +79,12 @@ internal fun AssistantSegment(
     onShowSnackbar: (String) -> Unit,
     modifier: Modifier = Modifier,
     appearanceSettings: AppearanceSettings = AppearanceSettings.Default,
+    isStreaming: Boolean = false,
+    onOpenInEditor: ((String, String?) -> Unit)? = null,
+    canRunLanguage: ((String) -> Boolean)? = null,
+    onRunCode: ((String, String) -> Unit)? = null,
 ) {
+    val activeRunCode = if (isStreaming) null else onRunCode
     when (segment) {
         is ChatSegment.Prose -> {
             if (segment.text.isNotBlank()) {
@@ -89,6 +94,9 @@ internal fun AssistantSegment(
                     appearanceSettings = appearanceSettings,
                     isSnippetSaved = isSnippetSaved,
                     onSaveToNotebook = onSaveToNotebook,
+                    onOpenInEditor = onOpenInEditor,
+                    canRunLanguage = canRunLanguage,
+                    onRunCode = activeRunCode,
                     onExportImage = onExportImage,
                     onShowSnackbar = onShowSnackbar,
                 )
@@ -98,7 +106,7 @@ internal fun AssistantSegment(
         is ChatSegment.Code -> {
             // Re-wrap code in fenced backticks so StreamingMarkdown's AST parses it into StreamingCodeBlock,
             // automatically wiring language badge chips, syntax theme selection, and the full action row
-            // (Save to Notebook, Export Image, Copy) without duplicating code block UI chrome.
+            // (Run, Save to Notebook, Open in Editor, Export Image, Copy) without duplicating code block UI chrome.
             val fence = "```${segment.language.orEmpty()}\n${segment.code}\n```"
             StreamingMarkdown(
                 content = fence,
@@ -107,6 +115,9 @@ internal fun AssistantSegment(
                 fallbackLanguage = segment.language,
                 isSnippetSaved = isSnippetSaved,
                 onSaveToNotebook = onSaveToNotebook,
+                onOpenInEditor = onOpenInEditor,
+                canRunLanguage = canRunLanguage,
+                onRunCode = activeRunCode,
                 onExportImage = onExportImage,
                 onShowSnackbar = onShowSnackbar,
             )

@@ -35,7 +35,9 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -50,6 +52,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.VerticalDivider
@@ -76,6 +79,7 @@ import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass
 import com.slack.circuit.codegen.annotations.CircuitInject
 import dev.hossain.hilight.core.designsystem.component.HiLightComposeDefaults
+import dev.hossain.hilight.core.designsystem.component.PlaygroundOutputBottomSheet
 import dev.hossain.hilight.core.designsystem.component.ambientRadialScrim
 import dev.hossain.hilight.core.designsystem.component.languageThemeColor
 import dev.hossain.hilight.core.designsystem.theme.DevicePreviews
@@ -84,6 +88,7 @@ import dev.hossain.hilight.core.designsystem.theme.ThemePreviews
 import dev.hossain.hilight.core.export.SnippetExportBottomSheet
 import dev.hossain.hilight.core.model.ChatSegment
 import dev.hossain.hilight.core.model.ChatThreadSummary
+import dev.hossain.hilight.core.model.PlaygroundLanguage
 import dev.hossain.hilight.core.model.snippetFingerprint
 import dev.hossain.hilight.core.screens.ChatScreen
 import dev.zacsweers.metro.AppScope
@@ -237,6 +242,87 @@ fun ChatContent(
             onDismiss = { deleteTarget = null },
         )
     }
+
+    state.runnabilityPromptTarget?.let { target ->
+        RunnabilityWarningDialog(
+            target = target,
+            onMakeRunnableWithAi = {
+                state.eventSink(ChatEvent.AskAiToMakeRunnable(target.code, target.language))
+            },
+            onOpenInEditor = {
+                state.eventSink(ChatEvent.OpenInEditor(target.code))
+            },
+            onRunAnyway = {
+                state.eventSink(ChatEvent.RunCodeBlockAnyway(target.code, target.language))
+            },
+            onDismiss = {
+                state.eventSink(ChatEvent.DismissRunnabilityDialog)
+            },
+        )
+    }
+
+    state.activePlaygroundExecution?.let { execution ->
+        PlaygroundOutputBottomSheet(
+            language = execution.language,
+            result = execution.result,
+            isLoading = execution.isExecuting,
+            onRerun = { bypassCache -> state.eventSink(ChatEvent.RerunPlayground(bypassCache)) },
+            onDismiss = { state.eventSink(ChatEvent.DismissPlaygroundSheet) },
+            attributionNotice = execution.attributionNotice,
+            upstreamUrl = execution.upstreamUrl,
+            onOpenInEditor = { state.eventSink(ChatEvent.OpenInEditor(execution.code)) },
+            onFixWithAi = { diagnostic ->
+                state.eventSink(
+                    ChatEvent.AskAiToFixError(
+                        code = execution.code,
+                        language = execution.language,
+                        diagnostic = diagnostic,
+                    ),
+                )
+            },
+        )
+    }
+}
+
+@Composable
+private fun RunnabilityWarningDialog(
+    target: RunnabilityPromptTarget,
+    onMakeRunnableWithAi: () -> Unit,
+    onOpenInEditor: () -> Unit,
+    onRunAnyway: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(target.result.title) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(target.result.message)
+                TextButton(
+                    onClick = onOpenInEditor,
+                    contentPadding = PaddingValues(horizontal = 0.dp),
+                ) {
+                    Text("Open in Editor")
+                }
+                TextButton(
+                    onClick = onRunAnyway,
+                    contentPadding = PaddingValues(horizontal = 0.dp),
+                ) {
+                    Text("Run anyway")
+                }
+            }
+        },
+        confirmButton = {
+            FilledTonalButton(onClick = onMakeRunnableWithAi) {
+                Text("Make runnable with AI")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Cancel")
+            }
+        },
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -593,11 +679,25 @@ private fun ChatMainPane(
                                     AssistantSegment(
                                         segment = item.segment,
                                         appearanceSettings = state.appearanceSettings,
+                                        isStreaming = state.isStreaming && item.messageId == lastMessage?.id,
                                         isSnippetSaved = { code ->
                                             snippetFingerprint(code) in state.savedSnippetFingerprints
                                         },
                                         onSaveToNotebook = { code, lang ->
                                             state.eventSink(ChatEvent.SaveToNotebook(code, lang))
+                                        },
+                                        onOpenInEditor = { code, _ ->
+                                            state.eventSink(ChatEvent.OpenInEditor(code))
+                                        },
+                                        canRunLanguage = { lang ->
+                                            state.isPlaygroundEnabled &&
+                                                (
+                                                    PlaygroundLanguage.isSupported(lang) ||
+                                                        state.playgroundAttributions.findForLanguage(lang) != null
+                                                )
+                                        },
+                                        onRunCode = { code, lang ->
+                                            state.eventSink(ChatEvent.RunCodeBlock(code, lang))
                                         },
                                         onExportImage = { code, lang ->
                                             exportSegment = code to lang

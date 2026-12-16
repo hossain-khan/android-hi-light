@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -61,6 +62,9 @@ fun StreamingMarkdown(
     fallbackLanguage: String? = null,
     isSnippetSaved: ((code: String) -> Boolean)? = null,
     onSaveToNotebook: ((code: String, language: String?) -> Unit)? = null,
+    onOpenInEditor: ((code: String, language: String?) -> Unit)? = null,
+    canRunLanguage: ((language: String) -> Boolean)? = null,
+    onRunCode: ((code: String, language: String) -> Unit)? = null,
     onExportImage: ((code: String, language: String?) -> Unit)? = null,
     onShowSnackbar: ((message: String) -> Unit)? = null,
 ) {
@@ -91,6 +95,9 @@ fun StreamingMarkdown(
                         appearanceSettings = appearanceSettings,
                         isSnippetSaved = isSnippetSaved,
                         onSaveToNotebook = onSaveToNotebook,
+                        onOpenInEditor = onOpenInEditor,
+                        canRunLanguage = canRunLanguage,
+                        onRunCode = onRunCode,
                         onExportImage = onExportImage,
                         onShowSnackbar = onShowSnackbar,
                     )
@@ -104,6 +111,9 @@ fun StreamingMarkdown(
                         appearanceSettings = appearanceSettings,
                         isSnippetSaved = isSnippetSaved,
                         onSaveToNotebook = onSaveToNotebook,
+                        onOpenInEditor = onOpenInEditor,
+                        canRunLanguage = canRunLanguage,
+                        onRunCode = onRunCode,
                         onExportImage = onExportImage,
                         onShowSnackbar = onShowSnackbar,
                     )
@@ -119,6 +129,9 @@ private fun CodeBlockContainer(
     appearanceSettings: AppearanceSettings,
     isSnippetSaved: ((code: String) -> Boolean)?,
     onSaveToNotebook: ((code: String, language: String?) -> Unit)?,
+    onOpenInEditor: ((code: String, language: String?) -> Unit)?,
+    canRunLanguage: ((language: String) -> Boolean)?,
+    onRunCode: ((code: String, language: String) -> Unit)?,
     onExportImage: ((code: String, language: String?) -> Unit)?,
     onShowSnackbar: ((message: String) -> Unit)?,
     modifier: Modifier = Modifier,
@@ -126,11 +139,27 @@ private fun CodeBlockContainer(
     val clipboard = LocalClipboard.current
     val coroutineScope = rememberCoroutineScope()
 
+    val hasActionCallbacks =
+        onSaveToNotebook != null || onOpenInEditor != null || onRunCode != null || onExportImage != null
     val actions: (@Composable RowScope.(onCopy: () -> Unit) -> Unit)? =
-        if (code.isNotBlank() && (onSaveToNotebook != null || onExportImage != null)) {
+        if (code.isNotBlank() && hasActionCallbacks) {
             { onCopy ->
                 val actionButtonContainerSize: Dp = 32.dp
                 val actionButtonIconSize: Dp = 20.dp
+
+                if (onRunCode != null && canRunLanguage?.invoke(language) == true) {
+                    IconButton(
+                        onClick = { onRunCode(code, language) },
+                        modifier = Modifier.size(actionButtonContainerSize),
+                    ) {
+                        Icon(
+                            painter = painterResource(DesignR.drawable.play_arrow_24dp),
+                            contentDescription = "Run code snippet",
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(actionButtonIconSize),
+                        )
+                    }
+                }
 
                 if (onSaveToNotebook != null) {
                     val isSaved = isSnippetSaved?.invoke(code) == true
@@ -142,6 +171,20 @@ private fun CodeBlockContainer(
                             imageVector = if (isSaved) Icons.Default.Check else Icons.Default.Add,
                             contentDescription = if (isSaved) "Saved to Notebook" else "Save to Notebook",
                             tint = if (isSaved) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(actionButtonIconSize),
+                        )
+                    }
+                }
+
+                if (onOpenInEditor != null) {
+                    IconButton(
+                        onClick = { onOpenInEditor(code, language.ifBlank { null }) },
+                        modifier = Modifier.size(actionButtonContainerSize),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Edit,
+                            contentDescription = "Open in Editor",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(actionButtonIconSize),
                         )
                     }

@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Run in Playground & Open in Editor on AI Chat Code Blocks ([#167](https://github.com/hossain-khan/android-hi-light/issues/167))**:
+  - Wired **Open in Editor** (`Icons.Default.Edit`) and **Run** (`play_arrow_24dp`) actions into `StreamingMarkdown` code blocks in AI Chat.
+  - Gated the **Run** action strictly on `PlaygroundSettings.isEnabled`, supported Playground languages (`PlaygroundLanguage` / `PlaygroundAttributions`), and completed streaming.
+  - Added `PlaygroundRunnabilityChecker` in `:core:model` to detect missing `main()` entry points in compiled languages (`Kotlin`, `Rust`, `Go`, `Java`) and present a helpful dialog with **Make runnable with AI**, **Open in Editor**, and **Run anyway** actions.
+  - Extended `PlaygroundOutputBottomSheet` with **Fix with AI** and **Open in Editor** recovery actions on compilation errors.
 - **Share AI Thread as Markdown & Clear Chat History ([#166](https://github.com/hossain-khan/android-hi-light/issues/166))**:
   - Added `formatThreadAsMarkdown(...)` in `:core:model` and a **Share as Markdown** action in the Chat Thread Options menu (`⋮`) to export conversations via Android's native share sheet.
   - Added `deleteUnpinnedThreads()` in `ChatDao` / `ChatRepository` and **Clear Chat History** controls (with **Clear Unpinned** vs. **Clear All** confirmation dialog) in `AiTutorSettingsUi`.

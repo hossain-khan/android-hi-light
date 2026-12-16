@@ -5,6 +5,9 @@ import com.slack.circuit.runtime.CircuitUiState
 import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.model.ChatSegment
 import dev.hossain.hilight.core.model.ChatThreadSummary
+import dev.hossain.hilight.core.model.PlaygroundAttributions
+import dev.hossain.hilight.core.model.PlaygroundExecutionResult
+import dev.hossain.hilight.core.model.PlaygroundRunnabilityResult
 
 /**
  * Code context pre-attached when launching AI Chat from Snippet Detail, Editor, or Gist Detail.
@@ -15,6 +18,27 @@ data class AttachedCodeContext(
     val language: String?,
     val lineCount: Int,
     val isTruncated: Boolean = false,
+)
+
+/**
+ * Pending confirmation when a user taps Run on a code block that lacks a `main()` entry point.
+ */
+data class RunnabilityPromptTarget(
+    val code: String,
+    val language: String,
+    val result: PlaygroundRunnabilityResult,
+)
+
+/**
+ * Active Code Playground execution state presented in [PlaygroundOutputBottomSheet].
+ */
+data class ChatPlaygroundExecution(
+    val code: String,
+    val language: String,
+    val isExecuting: Boolean,
+    val result: PlaygroundExecutionResult? = null,
+    val attributionNotice: String? = null,
+    val upstreamUrl: String? = null,
 )
 
 /**
@@ -50,6 +74,10 @@ data class ChatState(
     val providerSubtitle: String = "Gemma on Cloudflare AI",
     val savedSnippetFingerprints: Set<String> = emptySet(),
     val appearanceSettings: AppearanceSettings = AppearanceSettings.Default,
+    val isPlaygroundEnabled: Boolean = false,
+    val playgroundAttributions: PlaygroundAttributions = PlaygroundAttributions.DEFAULT_ATTRIBUTIONS,
+    val runnabilityPromptTarget: RunnabilityPromptTarget? = null,
+    val activePlaygroundExecution: ChatPlaygroundExecution? = null,
     val eventSink: (ChatEvent) -> Unit,
 ) : CircuitUiState
 
@@ -137,4 +165,33 @@ sealed interface ChatEvent : CircuitUiEvent {
     data class OpenInEditor(
         val code: String,
     ) : ChatEvent
+
+    data class RunCodeBlock(
+        val code: String,
+        val language: String,
+    ) : ChatEvent
+
+    data class RunCodeBlockAnyway(
+        val code: String,
+        val language: String,
+    ) : ChatEvent
+
+    data object DismissRunnabilityDialog : ChatEvent
+
+    data class AskAiToMakeRunnable(
+        val code: String,
+        val language: String,
+    ) : ChatEvent
+
+    data class AskAiToFixError(
+        val code: String,
+        val language: String,
+        val diagnostic: String,
+    ) : ChatEvent
+
+    data class RerunPlayground(
+        val bypassCache: Boolean = true,
+    ) : ChatEvent
+
+    data object DismissPlaygroundSheet : ChatEvent
 }
