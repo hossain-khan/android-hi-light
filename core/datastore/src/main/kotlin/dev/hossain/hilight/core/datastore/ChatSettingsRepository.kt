@@ -15,5 +15,7 @@ interface ChatSettingsRepository {
 
     suspend fun setCustomEndpointUrl(url: String)
 
+    suspend fun setAutoTitleAndTagging(enabled: Boolean)
+
     suspend fun updateSettings(settings: ChatSettings)
 }

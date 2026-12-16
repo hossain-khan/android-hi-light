@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Background AI Title & Tag Generation for Chat-Saved Snippets ([#173](https://github.com/hossain-khan/android-hi-light/issues/173))**:
+  - Added `EnrichSnippetMetadataWorker` (`WorkManager` + Metro `@WorkerKey`) and `SnippetMetadataEnricher` to automatically generate a concise descriptive title and topic tags in the background when saving code blocks from AI Chat.
+  - Strictly scoped to the included free Cloudflare Workers AI provider (`ChatProvider.CLOUDFLARE_DEMO`) so non-Cloudflare / BYOK API tokens are never spent on background metadata generation.
+  - Added an **Auto-title & tag saved snippets** toggle (ON by default) in `AiTutorSettingsUi`, backed by `ChatSettings.autoTitleAndTagging` in DataStore, plus user-edit safety guards so manual renames are preserved.
 - **Run in Playground & Open in Editor on AI Chat Code Blocks ([#167](https://github.com/hossain-khan/android-hi-light/issues/167))**:
   - Wired **Open in Editor** (`Icons.Default.Edit`) and **Run** (`play_arrow_24dp`) actions into `StreamingMarkdown` code blocks in AI Chat.
   - Gated the **Run** action strictly on `PlaygroundSettings.isEnabled`, supported Playground languages (`PlaygroundLanguage` / `PlaygroundAttributions`), and completed streaming.

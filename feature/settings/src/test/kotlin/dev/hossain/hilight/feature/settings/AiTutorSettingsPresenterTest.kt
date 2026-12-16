@@ -236,4 +236,22 @@ class AiTutorSettingsPresenterTest {
                 cancelAndIgnoreRemainingEvents()
             }
         }
+
+    @Test
+    fun `set auto title and tagging updates chat settings`() =
+        runTest {
+            val repository = FakeSettingsRepository()
+            val chatRepository = FakeChatRepository()
+            val navigator = FakeNavigator(root = AiTutorSettingsScreen)
+
+            presenterTestOf({ AiTutorSettingsPresenter(navigator, repository, chatRepository) }) {
+                val initial = awaitItem()
+                assertThat(initial.chatSettings.autoTitleAndTagging).isTrue()
+
+                initial.eventSink(AiTutorSettingsEvent.SetAutoTitleAndTagging(false))
+                val updated = awaitItem()
+                assertThat(updated.chatSettings.autoTitleAndTagging).isFalse()
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
 }

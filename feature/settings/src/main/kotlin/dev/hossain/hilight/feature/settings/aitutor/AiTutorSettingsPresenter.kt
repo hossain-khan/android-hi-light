@@ -181,6 +181,12 @@ fun AiTutorSettingsPresenter(
                     }
                 }
 
+                is AiTutorSettingsEvent.SetAutoTitleAndTagging -> {
+                    coroutineScope.launch {
+                        settingsRepository.setChatAutoTitleAndTagging(event.enabled)
+                    }
+                }
+
                 AiTutorSettingsEvent.FetchModels -> {
                     loadModels()
                 }
