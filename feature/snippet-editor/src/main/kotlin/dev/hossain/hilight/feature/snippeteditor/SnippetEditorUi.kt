@@ -187,7 +187,7 @@ fun SnippetEditorContent(
                             enabled = !state.isSaving,
                         ) {
                             Icon(
-                                painter = painterResource(DesignSystemR.drawable.slideshow_24dp),
+                                painter = painterResource(DesignSystemR.drawable.play_arrow_24dp),
                                 contentDescription = "Run code snippet",
                                 tint = MaterialTheme.colorScheme.primary,
                             )
@@ -425,8 +425,6 @@ fun SnippetEditorContent(
                         }
                     }
 
-                    val horizontalScrollState = rememberScrollState()
-
                     CodeEditor(
                         value = textFieldValue,
                         onValueChange = { newValue ->
@@ -435,7 +433,6 @@ fun SnippetEditorContent(
                         },
                         language = state.language.ifBlank { "plaintext" },
                         appearanceSettings = state.appearanceSettings,
-                        horizontalScrollState = horizontalScrollState,
                         modifier = Modifier.fillMaxSize(),
                     )
                 }

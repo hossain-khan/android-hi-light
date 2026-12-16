@@ -21,8 +21,8 @@ import dev.hossain.hilight.core.model.AppearanceSettings
 /**
  * Wraps [SyntaxHighlightedTextEditor] for code editing in HiLight.
  *
- * Configures typography and styling according to [AppearanceSettings].
- * Disables line wrapping and enables horizontal scrolling when [horizontalScrollState] is provided.
+ * Configures typography and styling according to [AppearanceSettings] with horizontal scrolling
+ * enabled by default so each logical line is preserved as-is.
  */
 @OptIn(ExperimentalHighlightApi::class)
 @Composable
