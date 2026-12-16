@@ -40,7 +40,7 @@ class AiTutorSettingsPresenterTest {
                 val initial = awaitItem()
                 initial.eventSink(AiTutorSettingsEvent.OpenChat)
 
-                assertThat(navigator.awaitNextScreen()).isEqualTo(ChatScreen)
+                assertThat(navigator.awaitNextScreen()).isEqualTo(ChatScreen())
             }
         }
 

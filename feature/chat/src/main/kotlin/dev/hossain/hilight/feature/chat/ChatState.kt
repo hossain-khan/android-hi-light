@@ -7,6 +7,17 @@ import dev.hossain.hilight.core.model.ChatSegment
 import dev.hossain.hilight.core.model.ChatThreadSummary
 
 /**
+ * Code context pre-attached when launching AI Chat from Snippet Detail, Editor, or Gist Detail.
+ */
+data class AttachedCodeContext(
+    val title: String?,
+    val code: String,
+    val language: String?,
+    val lineCount: Int,
+    val isTruncated: Boolean = false,
+)
+
+/**
  * UI representation of a chat message.
  */
 data class ChatUiMessage(
@@ -24,6 +35,8 @@ data class ChatState(
     val activeThreadId: String? = null,
     val activeThreadTitle: String? = null,
     val isActiveThreadPinned: Boolean = false,
+    val canNavigateBack: Boolean = false,
+    val attachedContext: AttachedCodeContext? = null,
     val threads: List<ChatThreadSummary> = emptyList(),
     val threadSearchQuery: String = "",
     val isHistorySheetVisible: Boolean = false,
@@ -56,6 +69,15 @@ sealed interface ChatEvent : CircuitUiEvent {
     data object StopStreaming : ChatEvent
 
     data object StartNewChat : ChatEvent
+
+    data object NavigateBack : ChatEvent
+
+    data object DismissAttachedContext : ChatEvent
+
+    data class QuickActionClicked(
+        val actionLabel: String,
+        val prompt: String,
+    ) : ChatEvent
 
     data class SelectThread(
         val threadId: String,

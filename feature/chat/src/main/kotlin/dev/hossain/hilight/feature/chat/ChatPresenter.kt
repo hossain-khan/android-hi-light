@@ -35,9 +35,12 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import java.util.UUID
 
+private const val MAX_CONTEXT_CODE_CHARS = 12_000
+
 @CircuitInject(ChatScreen::class, AppScope::class)
 @Composable
 fun ChatPresenter(
+    screen: ChatScreen,
     navigator: Navigator,
     chatRepository: ChatRepository,
     snippetRepository: SnippetRepository,
@@ -77,7 +80,8 @@ fun ChatPresenter(
     // Launches on a fresh New Chat (null) while surviving rotation via rememberSaveable.
     var activeThreadId by rememberSaveable { mutableStateOf<String?>(null) }
     var currentInput by rememberSaveable { mutableStateOf("") }
-    var selectedLanguage by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectedLanguage by rememberSaveable(screen) { mutableStateOf(screen.initialLanguage) }
+    var contextDismissed by rememberSaveable(screen) { mutableStateOf(false) }
     var threadSearchQuery by rememberSaveable { mutableStateOf("") }
     var isHistorySheetVisible by rememberSaveable { mutableStateOf(false) }
 
@@ -116,6 +120,24 @@ fun ChatPresenter(
             selectedLanguage = thread.language
         }
     }
+
+    val attachedContext =
+        remember(screen, contextDismissed, activeThreadId, persistedMessages.size) {
+            val rawCode = screen.initialCode
+            if (contextDismissed || rawCode.isNullOrBlank() || activeThreadId != null || persistedMessages.isNotEmpty()) {
+                null
+            } else {
+                val isTruncated = rawCode.length > MAX_CONTEXT_CODE_CHARS
+                val boundedCode = if (isTruncated) rawCode.take(MAX_CONTEXT_CODE_CHARS) else rawCode
+                AttachedCodeContext(
+                    title = screen.initialTitle?.takeIf { it.isNotBlank() },
+                    code = boundedCode,
+                    language = screen.initialLanguage?.takeIf { it.isNotBlank() },
+                    lineCount = rawCode.lines().size,
+                    isTruncated = isTruncated,
+                )
+            }
+        }
 
     // Memoize Markdown segmentation for persisted messages so streaming tokens do not re-parse history.
     val persistedUiMessages =
@@ -178,9 +200,29 @@ fun ChatPresenter(
     fun startStreamingPrompt(
         prompt: String,
         languageOverride: String? = null,
+        threadTitleOverride: String? = null,
     ) {
         val trimmedPrompt = prompt.trim()
         if (trimmedPrompt.isEmpty() || isStreaming) return
+
+        val ctx = attachedContext
+        val effectivePrompt =
+            if (ctx != null) {
+                val langFence = ctx.language.orEmpty()
+                val header = ctx.title?.let { "Context (`$it`):" } ?: "Context:"
+                "$trimmedPrompt\n\n$header\n```$langFence\n${ctx.code}\n```"
+            } else {
+                trimmedPrompt
+            }
+
+        val derivedTitle =
+            threadTitleOverride
+                ?: ctx?.title?.let { deriveThreadTitle("$trimmedPrompt: $it") }
+                ?: deriveThreadTitle(trimmedPrompt)
+
+        if (ctx != null) {
+            contextDismissed = true
+        }
 
         val lang = languageOverride ?: selectedLanguage
         val priorHistory = persistedMessages.filter { it.content.isNotBlank() }
@@ -188,7 +230,7 @@ fun ChatPresenter(
             ChatMessage(
                 id = UUID.randomUUID().toString(),
                 role = ChatRole.USER,
-                content = trimmedPrompt,
+                content = effectivePrompt,
             )
         val assistantId = UUID.randomUUID().toString()
 
@@ -202,7 +244,7 @@ fun ChatPresenter(
                     activeThreadId
                         ?: chatRepository
                             .createThread(
-                                title = deriveThreadTitle(trimmedPrompt),
+                                title = derivedTitle,
                                 language = lang,
                             ).id
                             .also { activeThreadId = it }
@@ -224,7 +266,7 @@ fun ChatPresenter(
 
                 chatRepository
                     .sendPrompt(
-                        prompt = trimmedPrompt,
+                        prompt = effectivePrompt,
                         language = lang,
                         conversationHistory = priorHistory,
                         sessionId = threadId,
@@ -269,6 +311,8 @@ fun ChatPresenter(
         activeThreadId = activeThreadId,
         activeThreadTitle = activeThread?.title,
         isActiveThreadPinned = activeThread?.isPinned == true,
+        canNavigateBack = !screen.initialCode.isNullOrBlank(),
+        attachedContext = attachedContext,
         threads = threads,
         threadSearchQuery = threadSearchQuery,
         isHistorySheetVisible = isHistorySheetVisible,
@@ -308,14 +352,36 @@ fun ChatPresenter(
             ChatEvent.StartNewChat -> {
                 stopActiveStreamAndPersistPartial()
                 activeThreadId = null
+                contextDismissed = true
                 errorMessage = null
                 isHistorySheetVisible = false
+            }
+
+            ChatEvent.NavigateBack -> {
+                stopActiveStreamAndPersistPartial()
+                navigator.pop()
+            }
+
+            ChatEvent.DismissAttachedContext -> {
+                contextDismissed = true
+            }
+
+            is ChatEvent.QuickActionClicked -> {
+                val ctx = attachedContext
+                val titleOverride =
+                    ctx?.title?.let { deriveThreadTitle("${event.actionLabel}: $it") }
+                        ?: deriveThreadTitle(event.actionLabel)
+                startStreamingPrompt(
+                    prompt = event.prompt,
+                    threadTitleOverride = titleOverride,
+                )
             }
 
             is ChatEvent.SelectThread -> {
                 if (event.threadId != activeThreadId) {
                     stopActiveStreamAndPersistPartial()
                     activeThreadId = event.threadId
+                    contextDismissed = true
                     errorMessage = null
                 }
                 isHistorySheetVisible = false

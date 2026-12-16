@@ -172,6 +172,13 @@ fun SnippetDetailContent(
                 },
                 actions = {
                     if (snippet != null) {
+                        IconButton(onClick = { state.eventSink(SnippetDetailEvent.AskAi) }) {
+                            Icon(
+                                painter = painterResource(DesignR.drawable.chatbot_24dp),
+                                contentDescription = "Ask AI about snippet",
+                                tint = MaterialTheme.colorScheme.primary,
+                            )
+                        }
                         IconButton(onClick = { state.eventSink(SnippetDetailEvent.ToggleSaved) }) {
                             Icon(
                                 painter =

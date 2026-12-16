@@ -199,15 +199,15 @@ class MainActivity
                                                 label = { Text("Snippets") },
                                             )
                                             item(
-                                                selected = currentDestination == ChatScreen,
+                                                selected = currentDestination is ChatScreen,
                                                 onClick = {
-                                                    if (currentDestination != ChatScreen) {
+                                                    if (currentDestination !is ChatScreen) {
                                                         navigator.resetRoot(
-                                                            ChatScreen,
+                                                            ChatScreen(),
                                                             Navigator.StateOptions.SaveAndRestore,
                                                         )
                                                     } else if (navStack.size > 1) {
-                                                        navigator.resetRoot(ChatScreen)
+                                                        navigator.resetRoot(ChatScreen())
                                                     }
                                                 },
                                                 icon = {

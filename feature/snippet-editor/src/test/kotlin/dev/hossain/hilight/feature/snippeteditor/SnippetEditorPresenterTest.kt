@@ -11,6 +11,7 @@ import dev.hossain.hilight.core.model.PlaygroundExecutionResult
 import dev.hossain.hilight.core.model.PlaygroundSettings
 import dev.hossain.hilight.core.model.Snippet
 import dev.hossain.hilight.core.model.Tag
+import dev.hossain.hilight.core.screens.ChatScreen
 import dev.hossain.hilight.core.screens.SnippetEditorScreen
 import dev.hossain.hilight.core.testing.FakePlaygroundRepository
 import dev.hossain.hilight.core.testing.FakeSettingsRepository
@@ -286,6 +287,36 @@ class SnippetEditorPresenterTest {
 
                 initial.eventSink(SnippetEditorEvent.NavigateBack)
                 navigator.awaitPop()
+            }
+        }
+
+    @Test
+    fun ask_ai_with_code_navigates_to_chat_screen_with_context() =
+        runTest {
+            val navigator = FakeNavigator(SnippetEditorScreen())
+            val snippetRepo = FakeSnippetRepository()
+            val presenter =
+                createPresenter(
+                    screen = SnippetEditorScreen(),
+                    navigator = navigator,
+                    snippetRepository = snippetRepo,
+                    settingsRepository = settingsRepository,
+                )
+
+            presenterTestOf({ presenter.present() }) {
+                val initial = awaitItem()
+                initial.eventSink(SnippetEditorEvent.TitleChanged("My Snippet"))
+                awaitItem()
+                initial.eventSink(SnippetEditorEvent.LanguageSelected("kotlin"))
+                awaitItem()
+                initial.eventSink(SnippetEditorEvent.CodeChanged("fun hello() = Unit"))
+                val withCode = awaitItem()
+
+                withCode.eventSink(SnippetEditorEvent.AskAi)
+                val next = navigator.awaitNextScreen() as ChatScreen
+                assertEquals("fun hello() = Unit", next.initialCode)
+                assertEquals("kotlin", next.initialLanguage)
+                assertEquals("My Snippet", next.initialTitle)
             }
         }
 

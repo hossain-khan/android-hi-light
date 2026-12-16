@@ -73,13 +73,22 @@ data class SnippetEditorScreen(
 /**
  * Navigation destination for the interactive AI coding assistant chat screen.
  *
- * Provides live token streaming via OpenRouter, markdown rendering, syntax-highlighted code blocks,
- * and one-tap saving of assistant-generated snippets directly into the notebook.
+ * Provides live token streaming, markdown rendering, syntax-highlighted code blocks,
+ * persistent Room threads, and optional pre-attached code context from Snippets or Gists.
  *
  * Owned and rendered by `:feature:chat`.
+ *
+ * @property initialCode Optional source code pre-attached from Snippet Detail, Editor, or Gist Detail.
+ * @property initialLanguage Optional programming language identifier for the attached code.
+ * @property initialTitle Optional title or filename for the attached code context.
  */
 @Parcelize
-data object ChatScreen : Screen, Parcelable
+data class ChatScreen(
+    val initialCode: String? = null,
+    val initialLanguage: String? = null,
+    val initialTitle: String? = null,
+) : Screen,
+    Parcelable
 
 /**
  * Navigation destination for the interactive `compose-highlight` feature showcase.

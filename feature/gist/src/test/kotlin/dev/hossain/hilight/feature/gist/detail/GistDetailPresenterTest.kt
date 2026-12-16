@@ -6,6 +6,7 @@ import com.slack.circuit.test.presenterTestOf
 import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.model.Gist
 import dev.hossain.hilight.core.model.GistFile
+import dev.hossain.hilight.core.screens.ChatScreen
 import dev.hossain.hilight.core.screens.GistDetailScreen
 import dev.hossain.hilight.core.screens.GistEditorScreen
 import dev.hossain.hilight.core.testing.FakeGistRepository
@@ -157,6 +158,25 @@ class GistDetailPresenterTest {
                 state.eventSink(GistDetailEvent.NavigateBack)
 
                 navigator.awaitPop()
+            }
+        }
+
+    @Test
+    fun `clicking ask ai navigates to ChatScreen with active file context`() =
+        runTest {
+            val repository = FakeGistRepository(initialGists = listOf(sampleGist))
+            val settingsRepository = FakeSettingsRepository()
+            val navigator = FakeNavigator(root = GistDetailScreen("gist-123"))
+
+            presenterTestOf({ GistDetailPresenter(GistDetailScreen("gist-123"), navigator, repository, settingsRepository) }) {
+                awaitItem()
+                val state = awaitItem()
+                state.eventSink(GistDetailEvent.AskAiClicked)
+
+                val nextScreen = navigator.awaitNextScreen() as ChatScreen
+                val firstFile = sampleGist.files.first()
+                assertThat(nextScreen.initialCode).isEqualTo(firstFile.content)
+                assertThat(nextScreen.initialTitle).isEqualTo(firstFile.filename)
             }
         }
 

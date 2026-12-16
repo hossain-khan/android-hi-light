@@ -30,6 +30,8 @@ sealed interface GistDetailEvent : CircuitUiEvent {
 
     data object EditGistClicked : GistDetailEvent
 
+    data object AskAiClicked : GistDetailEvent
+
     data object DeleteGistClicked : GistDetailEvent
 
     data object NavigateBack : GistDetailEvent

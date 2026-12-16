@@ -57,6 +57,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -77,6 +78,7 @@ import dev.zacsweers.metro.AppScope
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import dev.hossain.hilight.core.designsystem.R as DesignR
 
 @OptIn(ExperimentalMaterial3Api::class)
 @CircuitInject(GistDetailScreen::class, AppScope::class)
@@ -111,6 +113,20 @@ fun GistDetailUi(
                     }
                 },
                 actions = {
+                    val activeFile =
+                        state.gist?.let { gist ->
+                            gist.files.getOrNull(state.selectedFileIndex) ?: gist.files.firstOrNull()
+                        }
+                    if (activeFile != null && activeFile.content.isNotBlank()) {
+                        IconButton(onClick = { state.eventSink(GistDetailEvent.AskAiClicked) }) {
+                            Icon(
+                                painter = painterResource(DesignR.drawable.chatbot_24dp),
+                                contentDescription = "Ask AI about file",
+                                tint = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                    }
+
                     state.gist?.htmlUrl?.let { url ->
                         IconButton(onClick = { uriHandler.openUri(url) }) {
                             Icon(

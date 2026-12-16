@@ -369,7 +369,7 @@ class SnippetListPresenterTest {
                 awaitItem() // initial
                 val state = awaitItem() // populated
                 state.eventSink(SnippetListEvent.AskAiAssistantClicked)
-                assertThat(navigator.awaitNextScreen()).isEqualTo(ChatScreen)
+                assertThat(navigator.awaitNextScreen()).isEqualTo(ChatScreen())
             }
         }
 

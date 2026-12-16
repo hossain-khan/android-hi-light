@@ -24,6 +24,7 @@ import dev.hossain.hilight.core.model.Snippet
 import dev.hossain.hilight.core.model.SnippetDraft
 import dev.hossain.hilight.core.model.SnippetSource
 import dev.hossain.hilight.core.model.Tag
+import dev.hossain.hilight.core.screens.ChatScreen
 import dev.hossain.hilight.core.screens.SnippetEditorScreen
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Assisted
@@ -255,6 +256,18 @@ class SnippetEditorPresenter(
                                 }
                                 navigator.pop()
                             }
+                        }
+                    }
+
+                    SnippetEditorEvent.AskAi -> {
+                        if (code.isNotBlank()) {
+                            navigator.goTo(
+                                ChatScreen(
+                                    initialCode = code,
+                                    initialLanguage = language.ifBlank { null },
+                                    initialTitle = title.trim().ifBlank { null },
+                                ),
+                            )
                         }
                     }
 
