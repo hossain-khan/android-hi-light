@@ -1,5 +1,6 @@
 package dev.hossain.hilight.feature.chat
 
+import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -33,6 +34,7 @@ import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -65,6 +67,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -120,6 +123,20 @@ fun ChatContent(
 
     var renameTarget by remember { mutableStateOf<Pair<String, String>?>(null) }
     var deleteTarget by remember { mutableStateOf<Pair<String, String>?>(null) }
+
+    val context = LocalContext.current
+    LaunchedEffect(state.shareMarkdownPayload) {
+        val payload = state.shareMarkdownPayload ?: return@LaunchedEffect
+        val (title, markdown) = payload
+        val sendIntent =
+            Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_SUBJECT, title)
+                putExtra(Intent.EXTRA_TEXT, markdown)
+            }
+        context.startActivity(Intent.createChooser(sendIntent, "Share conversation"))
+        state.eventSink(ChatEvent.DismissShareMarkdown)
+    }
 
     val onRequestRenameSummary: (ChatThreadSummary) -> Unit = { summary ->
         renameTarget = summary.thread.id to summary.thread.title
@@ -434,6 +451,20 @@ private fun ChatMainPane(
                                                     isPinned = !state.isActiveThreadPinned,
                                                 ),
                                             )
+                                        },
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text("Share as Markdown") },
+                                        leadingIcon = {
+                                            Icon(
+                                                imageVector = Icons.Default.Share,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(20.dp),
+                                            )
+                                        },
+                                        onClick = {
+                                            threadMenuExpanded = false
+                                            state.eventSink(ChatEvent.ShareActiveThread)
                                         },
                                     )
                                     DropdownMenuItem(

@@ -20,10 +20,12 @@ import dev.hossain.hilight.core.model.ChatProvider
 import dev.hossain.hilight.core.model.ChatRole
 import dev.hossain.hilight.core.model.ChatSegment
 import dev.hossain.hilight.core.model.ChatSettings
+import dev.hossain.hilight.core.model.DEFAULT_CHAT_THREAD_TITLE
 import dev.hossain.hilight.core.model.MarkdownStreamSegmenter
 import dev.hossain.hilight.core.model.SnippetDraft
 import dev.hossain.hilight.core.model.SnippetSource
 import dev.hossain.hilight.core.model.deriveThreadTitle
+import dev.hossain.hilight.core.model.formatThreadAsMarkdown
 import dev.hossain.hilight.core.model.snippetFingerprint
 import dev.hossain.hilight.core.screens.AiTutorSettingsScreen
 import dev.hossain.hilight.core.screens.ChatScreen
@@ -90,6 +92,7 @@ fun ChatPresenter(
     var streamingThreadId by remember { mutableStateOf<String?>(null) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var snackbarMessage by remember { mutableStateOf<String?>(null) }
+    var shareMarkdownPayload by remember { mutableStateOf<Pair<String, String>?>(null) }
     var activeJob by remember { mutableStateOf<Job?>(null) }
 
     val threadsFlow =
@@ -316,6 +319,7 @@ fun ChatPresenter(
         threads = threads,
         threadSearchQuery = threadSearchQuery,
         isHistorySheetVisible = isHistorySheetVisible,
+        shareMarkdownPayload = shareMarkdownPayload,
         messages = combinedMessages,
         currentInput = currentInput,
         selectedLanguage = selectedLanguage,
@@ -427,6 +431,50 @@ fun ChatPresenter(
 
             ChatEvent.CloseHistorySheet -> {
                 isHistorySheetVisible = false
+            }
+
+            ChatEvent.ShareActiveThread -> {
+                val msgs = persistedMessages
+                if (msgs.isNotEmpty()) {
+                    val title = activeThread?.title ?: DEFAULT_CHAT_THREAD_TITLE
+                    val lang = activeThread?.language ?: selectedLanguage
+                    val markdown = formatThreadAsMarkdown(title = title, language = lang, messages = msgs)
+                    shareMarkdownPayload = title to markdown
+                }
+            }
+
+            ChatEvent.DismissShareMarkdown -> {
+                shareMarkdownPayload = null
+            }
+
+            ChatEvent.ClearUnpinnedHistory -> {
+                if (activeThread?.isPinned != true) {
+                    activeJob?.cancel()
+                    activeJob = null
+                    isStreaming = false
+                    streamingMessage = null
+                    streamingThreadId = null
+                    activeThreadId = null
+                    errorMessage = null
+                }
+                coroutineScope.launch {
+                    chatRepository.deleteUnpinnedThreads()
+                    snackbarMessage = "Unpinned conversations cleared"
+                }
+            }
+
+            ChatEvent.ClearAllHistory -> {
+                activeJob?.cancel()
+                activeJob = null
+                isStreaming = false
+                streamingMessage = null
+                streamingThreadId = null
+                activeThreadId = null
+                errorMessage = null
+                coroutineScope.launch {
+                    chatRepository.deleteAllThreads()
+                    snackbarMessage = "All conversations cleared"
+                }
             }
 
             ChatEvent.DismissError -> {

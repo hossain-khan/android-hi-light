@@ -53,3 +53,32 @@ fun deriveThreadTitle(
 }
 
 const val DEFAULT_CHAT_THREAD_TITLE = "New Conversation"
+
+/**
+ * Formats a persisted conversation thread and its [messages] as a portable Markdown document.
+ */
+fun formatThreadAsMarkdown(
+    title: String,
+    language: String?,
+    messages: List<ChatMessage>,
+): String =
+    buildString {
+        appendLine("# ${title.ifBlank { DEFAULT_CHAT_THREAD_TITLE }}")
+        language?.takeIf { it.isNotBlank() }?.let { lang ->
+            appendLine()
+            appendLine("> Language: `$lang`")
+        }
+        messages.forEach { message ->
+            appendLine()
+            appendLine("---")
+            appendLine()
+            val speaker =
+                when (message.role) {
+                    ChatRole.USER -> "You"
+                    ChatRole.ASSISTANT -> "Assistant"
+                }
+            appendLine("## $speaker")
+            appendLine()
+            appendLine(message.content.trim())
+        }
+    }.trimEnd() + "\n"

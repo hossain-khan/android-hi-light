@@ -28,4 +28,35 @@ class ChatThreadTest {
         assertThat(result.length).isAtMost(30)
         assertThat(result).endsWith("...")
     }
+
+    @Test
+    fun formatThreadAsMarkdown_includesTitleLanguageAndAlternatingMessages() {
+        val markdown =
+            formatThreadAsMarkdown(
+                title = "Kotlin Flows",
+                language = "kotlin",
+                messages =
+                    listOf(
+                        ChatMessage("1", ChatRole.USER, "How do I create a Flow?"),
+                        ChatMessage("2", ChatRole.ASSISTANT, "Use `flow`:\n```kotlin\nflow { emit(1) }\n```"),
+                    ),
+            )
+
+        assertThat(markdown).contains("# Kotlin Flows")
+        assertThat(markdown).contains("> Language: `kotlin`")
+        assertThat(markdown).contains("## You\n\nHow do I create a Flow?")
+        assertThat(markdown).contains("## Assistant\n\nUse `flow`:\n```kotlin\nflow { emit(1) }\n```")
+    }
+
+    @Test
+    fun formatThreadAsMarkdown_omitsLanguageWhenNull() {
+        val markdown =
+            formatThreadAsMarkdown(
+                title = "General Question",
+                language = null,
+                messages = emptyList(),
+            )
+
+        assertThat(markdown).isEqualTo("# General Question\n")
+    }
 }

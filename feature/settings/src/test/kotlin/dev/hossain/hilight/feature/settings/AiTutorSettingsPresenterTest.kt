@@ -6,9 +6,11 @@ import com.slack.circuit.test.presenterTestOf
 import dev.hossain.hilight.core.model.AiModelInfo
 import dev.hossain.hilight.core.model.ChatProvider
 import dev.hossain.hilight.core.model.ChatSettings
+import dev.hossain.hilight.core.model.ChatThread
 import dev.hossain.hilight.core.model.ProviderAccountInfo
 import dev.hossain.hilight.core.screens.AiTutorSettingsScreen
 import dev.hossain.hilight.core.screens.ChatScreen
+import dev.hossain.hilight.core.testing.FakeChatRepository
 import dev.hossain.hilight.core.testing.FakeSettingsRepository
 import dev.hossain.hilight.feature.settings.aitutor.AiTutorSettingsEvent
 import dev.hossain.hilight.feature.settings.aitutor.AiTutorSettingsPresenter
@@ -22,7 +24,7 @@ class AiTutorSettingsPresenterTest {
             val repository = FakeSettingsRepository()
             val navigator = FakeNavigator(root = AiTutorSettingsScreen)
 
-            presenterTestOf({ AiTutorSettingsPresenter(navigator, repository) }) {
+            presenterTestOf({ AiTutorSettingsPresenter(navigator, repository, FakeChatRepository()) }) {
                 val initial = awaitItem()
                 initial.eventSink(AiTutorSettingsEvent.NavigateBack)
 
@@ -36,7 +38,7 @@ class AiTutorSettingsPresenterTest {
             val repository = FakeSettingsRepository()
             val navigator = FakeNavigator(root = AiTutorSettingsScreen)
 
-            presenterTestOf({ AiTutorSettingsPresenter(navigator, repository) }) {
+            presenterTestOf({ AiTutorSettingsPresenter(navigator, repository, FakeChatRepository()) }) {
                 val initial = awaitItem()
                 initial.eventSink(AiTutorSettingsEvent.OpenChat)
 
@@ -50,7 +52,7 @@ class AiTutorSettingsPresenterTest {
             val repository = FakeSettingsRepository()
             val navigator = FakeNavigator(root = AiTutorSettingsScreen)
 
-            presenterTestOf({ AiTutorSettingsPresenter(navigator, repository) }) {
+            presenterTestOf({ AiTutorSettingsPresenter(navigator, repository, FakeChatRepository()) }) {
                 val initial = awaitItem()
                 assertThat(initial.chatSettings.provider).isEqualTo(ChatProvider.CLOUDFLARE_DEMO)
 
@@ -67,7 +69,7 @@ class AiTutorSettingsPresenterTest {
             val repository = FakeSettingsRepository()
             val navigator = FakeNavigator(root = AiTutorSettingsScreen)
 
-            presenterTestOf({ AiTutorSettingsPresenter(navigator, repository) }) {
+            presenterTestOf({ AiTutorSettingsPresenter(navigator, repository, FakeChatRepository()) }) {
                 val initial = awaitItem()
 
                 initial.eventSink(AiTutorSettingsEvent.SetProvider(ChatProvider.OPENCODE_BYOK))
@@ -86,7 +88,7 @@ class AiTutorSettingsPresenterTest {
             val repository = FakeSettingsRepository()
             val navigator = FakeNavigator(root = AiTutorSettingsScreen)
 
-            presenterTestOf({ AiTutorSettingsPresenter(navigator, repository) }) {
+            presenterTestOf({ AiTutorSettingsPresenter(navigator, repository, FakeChatRepository()) }) {
                 val initial = awaitItem()
 
                 initial.eventSink(AiTutorSettingsEvent.SetApiKey("test-key-123"))
@@ -109,7 +111,7 @@ class AiTutorSettingsPresenterTest {
             val repository = FakeSettingsRepository()
             val navigator = FakeNavigator(root = AiTutorSettingsScreen)
 
-            presenterTestOf({ AiTutorSettingsPresenter(navigator, repository) }) {
+            presenterTestOf({ AiTutorSettingsPresenter(navigator, repository, FakeChatRepository()) }) {
                 val initial = awaitItem()
                 initial.eventSink(AiTutorSettingsEvent.FetchModels)
 
@@ -153,7 +155,7 @@ class AiTutorSettingsPresenterTest {
 
             val navigator = FakeNavigator(root = AiTutorSettingsScreen)
 
-            presenterTestOf({ AiTutorSettingsPresenter(navigator, repository) }) {
+            presenterTestOf({ AiTutorSettingsPresenter(navigator, repository, FakeChatRepository()) }) {
                 val initial = awaitItem()
                 initial.eventSink(AiTutorSettingsEvent.FetchModels)
 
@@ -174,7 +176,7 @@ class AiTutorSettingsPresenterTest {
             val repository = FakeSettingsRepository()
             val navigator = FakeNavigator(root = AiTutorSettingsScreen)
 
-            presenterTestOf({ AiTutorSettingsPresenter(navigator, repository) }) {
+            presenterTestOf({ AiTutorSettingsPresenter(navigator, repository, FakeChatRepository()) }) {
                 val initial = awaitItem()
                 initial.eventSink(AiTutorSettingsEvent.SelectModel("deepseek/deepseek-chat"))
 
@@ -189,7 +191,7 @@ class AiTutorSettingsPresenterTest {
             val repository = FakeSettingsRepository()
             val navigator = FakeNavigator(root = AiTutorSettingsScreen)
 
-            presenterTestOf({ AiTutorSettingsPresenter(navigator, repository) }) {
+            presenterTestOf({ AiTutorSettingsPresenter(navigator, repository, FakeChatRepository()) }) {
                 val initial = awaitItem()
                 initial.eventSink(AiTutorSettingsEvent.TestConnection)
 
@@ -199,6 +201,39 @@ class AiTutorSettingsPresenterTest {
                 }
 
                 assertThat(state.successMessage).contains("ready to use")
+            }
+        }
+
+    @Test
+    fun `clear unpinned and clear all history update thread counts`() =
+        runTest {
+            val repository = FakeSettingsRepository()
+            val chatRepository =
+                FakeChatRepository().apply {
+                    seedThread(ChatThread(id = "pinned", title = "Pinned", isPinned = true))
+                    seedThread(ChatThread(id = "unpinned", title = "Unpinned", isPinned = false))
+                }
+            val navigator = FakeNavigator(root = AiTutorSettingsScreen)
+
+            presenterTestOf({ AiTutorSettingsPresenter(navigator, repository, chatRepository) }) {
+                var state = awaitItem()
+                while (state.savedThreadCount != 2) {
+                    state = awaitItem()
+                }
+                assertThat(state.unpinnedThreadCount).isEqualTo(1)
+
+                state.eventSink(AiTutorSettingsEvent.ClearUnpinnedHistory)
+                while (state.savedThreadCount != 1) {
+                    state = awaitItem()
+                }
+                assertThat(state.unpinnedThreadCount).isEqualTo(0)
+
+                state.eventSink(AiTutorSettingsEvent.ClearAllHistory)
+                while (state.savedThreadCount != 0) {
+                    state = awaitItem()
+                }
+                assertThat(state.successMessage).isEqualTo("All chat history cleared.")
+                cancelAndIgnoreRemainingEvents()
             }
         }
 }

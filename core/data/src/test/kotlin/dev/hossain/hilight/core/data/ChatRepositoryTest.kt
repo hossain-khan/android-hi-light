@@ -317,6 +317,23 @@ class ChatRepositoryTest {
             repository.deleteThread(thread.id)
             assertThat(repository.observeThreads().first()).isEmpty()
         }
+
+    @Test
+    fun deleteUnpinnedThreads_preservesPinnedAndDeleteAllClearsEverything() =
+        runTest(testDispatcher) {
+            val pinned = repository.createThread(title = "Pinned", language = "kotlin")
+            repository.setThreadPinned(pinned.id, true)
+            repository.createThread(title = "Unpinned 1", language = "rust")
+            repository.createThread(title = "Unpinned 2", language = "go")
+
+            repository.deleteUnpinnedThreads()
+            val afterUnpinnedClear = repository.observeThreads().first()
+            assertThat(afterUnpinnedClear).hasSize(1)
+            assertThat(afterUnpinnedClear.first().thread.id).isEqualTo(pinned.id)
+
+            repository.deleteAllThreads()
+            assertThat(repository.observeThreads().first()).isEmpty()
+        }
 }
 
 private class InMemoryChatDao : ChatDao {
@@ -412,6 +429,17 @@ private class InMemoryChatDao : ChatDao {
         threads.update { it - threadId }
         messages.update { it - threadId }
         return if (existed) 1 else 0
+    }
+
+    override suspend fun deleteUnpinnedThreads(): Int {
+        val toRemove =
+            threads.value.values
+                .filterNot { it.isPinned }
+                .map { it.id }
+                .toSet()
+        threads.update { it - toRemove }
+        messages.update { it - toRemove }
+        return toRemove.size
     }
 
     override suspend fun deleteAllThreads(): Int {

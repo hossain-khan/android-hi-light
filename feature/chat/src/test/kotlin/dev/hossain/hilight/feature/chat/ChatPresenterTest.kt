@@ -471,4 +471,94 @@ class ChatPresenterTest {
                 navigator.awaitPop()
             }
         }
+
+    @Test
+    fun shareActiveThread_formatsMarkdownAndClearsOnDismiss() =
+        runTest {
+            val navigator = FakeNavigator(root = ChatScreen())
+            val chatRepo =
+                fakeChatRepo().apply {
+                    seedThread(
+                        thread = ChatThread(id = "t-share", title = "Kotlin Flow", language = "kotlin"),
+                        messages =
+                            listOf(
+                                ChatMessage("m1", ChatRole.USER, "How does Flow work?"),
+                                ChatMessage("m2", ChatRole.ASSISTANT, "Flows emit sequentially."),
+                            ),
+                    )
+                }
+            val snippetRepo = FakeSnippetRepository()
+
+            presenterTestOf({ ChatPresenter(ChatScreen(), navigator, chatRepo, snippetRepo, settingsRepo) }) {
+                var state = awaitItem()
+                while (state.threads.isEmpty()) {
+                    state = awaitItem()
+                }
+                state.eventSink(ChatEvent.SelectThread("t-share"))
+                while (state.messages.size < 2) {
+                    state = awaitItem()
+                }
+
+                state.eventSink(ChatEvent.ShareActiveThread)
+                while (state.shareMarkdownPayload == null) {
+                    state = awaitItem()
+                }
+                val payload = requireNotNull(state.shareMarkdownPayload)
+                assertThat(payload.first).isEqualTo("Kotlin Flow")
+                assertThat(payload.second).contains("# Kotlin Flow")
+                assertThat(payload.second).contains("## You\n\nHow does Flow work?")
+                assertThat(payload.second).contains("## Assistant\n\nFlows emit sequentially.")
+
+                state.eventSink(ChatEvent.DismissShareMarkdown)
+                val dismissed = awaitItem()
+                assertThat(dismissed.shareMarkdownPayload).isNull()
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun clearUnpinnedAndClearAllHistory_manageThreadsAndActiveSelection() =
+        runTest {
+            val navigator = FakeNavigator(root = ChatScreen())
+            val chatRepo =
+                fakeChatRepo().apply {
+                    seedThread(
+                        thread = ChatThread(id = "t-pin", title = "Pinned", isPinned = true),
+                        messages = listOf(ChatMessage("m1", ChatRole.USER, "Keep me")),
+                    )
+                    seedThread(
+                        thread = ChatThread(id = "t-unpin", title = "Unpinned", isPinned = false),
+                        messages = listOf(ChatMessage("m2", ChatRole.USER, "Delete me")),
+                    )
+                }
+            val snippetRepo = FakeSnippetRepository()
+
+            presenterTestOf({ ChatPresenter(ChatScreen(), navigator, chatRepo, snippetRepo, settingsRepo) }) {
+                var state = awaitItem()
+                while (state.threads.size < 2) {
+                    state = awaitItem()
+                }
+                state.eventSink(ChatEvent.SelectThread("t-unpin"))
+                while (state.activeThreadId != "t-unpin") {
+                    state = awaitItem()
+                }
+
+                state.eventSink(ChatEvent.ClearUnpinnedHistory)
+                while (state.threads.size != 1 || state.activeThreadId != null) {
+                    state = awaitItem()
+                }
+                assertThat(
+                    state.threads
+                        .first()
+                        .thread.id,
+                ).isEqualTo("t-pin")
+
+                state.eventSink(ChatEvent.ClearAllHistory)
+                while (state.threads.isNotEmpty()) {
+                    state = awaitItem()
+                }
+                assertThat(state.threads).isEmpty()
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
 }

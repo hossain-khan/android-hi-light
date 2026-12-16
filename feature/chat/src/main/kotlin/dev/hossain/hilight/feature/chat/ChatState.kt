@@ -40,6 +40,7 @@ data class ChatState(
     val threads: List<ChatThreadSummary> = emptyList(),
     val threadSearchQuery: String = "",
     val isHistorySheetVisible: Boolean = false,
+    val shareMarkdownPayload: Pair<String, String>? = null,
     val messages: List<ChatUiMessage>,
     val currentInput: String,
     val selectedLanguage: String?,
@@ -104,6 +105,14 @@ sealed interface ChatEvent : CircuitUiEvent {
     data object OpenHistorySheet : ChatEvent
 
     data object CloseHistorySheet : ChatEvent
+
+    data object ShareActiveThread : ChatEvent
+
+    data object DismissShareMarkdown : ChatEvent
+
+    data object ClearUnpinnedHistory : ChatEvent
+
+    data object ClearAllHistory : ChatEvent
 
     data object DismissError : ChatEvent
 
