@@ -64,6 +64,8 @@ sealed interface SnippetEditorEvent : CircuitUiEvent {
 
     data object SaveSnippet : SnippetEditorEvent
 
+    data object AskAi : SnippetEditorEvent
+
     data object NavigateBack : SnippetEditorEvent
 
     data object DismissDiscardDialog : SnippetEditorEvent

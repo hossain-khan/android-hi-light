@@ -47,5 +47,7 @@ sealed interface SnippetDetailEvent : CircuitUiEvent {
 
     data object ExportToGist : SnippetDetailEvent
 
+    data object AskAi : SnippetDetailEvent
+
     data object NavigateBack : SnippetDetailEvent
 }

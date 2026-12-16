@@ -12,7 +12,7 @@ import dev.hossain.hilight.core.screens.SnippetListScreen
 val TOP_LEVEL_SCREENS: Set<Screen> =
     setOf(
         SnippetListScreen,
-        ChatScreen,
+        ChatScreen(),
         GistListScreen,
     )
 
@@ -36,6 +36,7 @@ fun shouldShowNavigationSuite(
 ): Boolean {
     if (isImeVisible) return false
     if (stackSize > 1) return false
+    if (topScreen is ChatScreen && topScreen.initialCode != null) return false
     return topScreen in TOP_LEVEL_SCREENS
 }
 

@@ -244,7 +244,7 @@ fun SnippetListPresenter(
                 }
 
                 is SnippetListEvent.AskAiAssistantClicked -> {
-                    navigator.goTo(ChatScreen)
+                    navigator.goTo(ChatScreen())
                 }
 
                 is SnippetListEvent.OpenShowcaseClicked -> {

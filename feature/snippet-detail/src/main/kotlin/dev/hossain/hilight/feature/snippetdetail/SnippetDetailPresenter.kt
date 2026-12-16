@@ -20,6 +20,7 @@ import dev.hossain.hilight.core.model.PlaygroundAttributions
 import dev.hossain.hilight.core.model.PlaygroundExecutionResult
 import dev.hossain.hilight.core.model.PlaygroundSettings
 import dev.hossain.hilight.core.model.SnippetNotificationMessages
+import dev.hossain.hilight.core.screens.ChatScreen
 import dev.hossain.hilight.core.screens.GistEditorScreen
 import dev.hossain.hilight.core.screens.SnippetDetailScreen
 import dev.hossain.hilight.core.screens.SnippetEditorScreen
@@ -174,6 +175,18 @@ class SnippetDetailPresenter(
 
                     SnippetDetailEvent.ExportToGist -> {
                         navigator.goTo(GistEditorScreen(initialSnippetId = screen.id))
+                    }
+
+                    SnippetDetailEvent.AskAi -> {
+                        snippet?.let { current ->
+                            navigator.goTo(
+                                ChatScreen(
+                                    initialCode = current.code,
+                                    initialLanguage = current.language ?: current.detectedLanguage,
+                                    initialTitle = current.title,
+                                ),
+                            )
+                        }
                     }
 
                     SnippetDetailEvent.RequestDelete -> {

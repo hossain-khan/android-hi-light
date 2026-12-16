@@ -25,7 +25,7 @@ class NavigationSuiteHelperTest {
         assertTrue(shouldShowNavigationSuite(SnippetListScreen, stackSize = 1, isImeVisible = false))
 
         // ChatScreen at root with no IME
-        assertTrue(shouldShowNavigationSuite(ChatScreen, stackSize = 1, isImeVisible = false))
+        assertTrue(shouldShowNavigationSuite(ChatScreen(), stackSize = 1, isImeVisible = false))
 
         // GistListScreen at root with no IME
         assertTrue(shouldShowNavigationSuite(GistListScreen, stackSize = 1, isImeVisible = false))
@@ -35,7 +35,7 @@ class NavigationSuiteHelperTest {
     fun shouldShowNavigationSuite_returnsFalse_whenImeIsVisible() {
         // Even top-level screens hide navigation suite when software keyboard is open
         assertFalse(shouldShowNavigationSuite(SnippetListScreen, stackSize = 1, isImeVisible = true))
-        assertFalse(shouldShowNavigationSuite(ChatScreen, stackSize = 1, isImeVisible = true))
+        assertFalse(shouldShowNavigationSuite(ChatScreen(), stackSize = 1, isImeVisible = true))
         assertFalse(shouldShowNavigationSuite(GistListScreen, stackSize = 1, isImeVisible = true))
     }
 
@@ -52,6 +52,7 @@ class NavigationSuiteHelperTest {
                 GistDetailScreen("test-gist-id"),
                 GistEditorScreen(),
                 GitHubAuthScreen,
+                ChatScreen(initialCode = "fun main() {}", initialLanguage = "kotlin", initialTitle = "Sample"),
             )
 
         for (screen in secondaryScreens) {
@@ -72,7 +73,7 @@ class NavigationSuiteHelperTest {
     @Test
     fun shouldShowNavigationSuite_returnsFalse_forTopLevelScreensWhenPushedDeepInStack() {
         // In the rare event a top-level screen is pushed on top of another screen (stackSize > 1)
-        assertFalse(shouldShowNavigationSuite(ChatScreen, stackSize = 2, isImeVisible = false))
+        assertFalse(shouldShowNavigationSuite(ChatScreen(), stackSize = 2, isImeVisible = false))
         assertFalse(shouldShowNavigationSuite(SnippetListScreen, stackSize = 3, isImeVisible = false))
     }
 
@@ -118,7 +119,7 @@ class NavigationSuiteHelperTest {
 
         val result =
             calculateNavigationSuiteType(
-                topScreen = ChatScreen,
+                topScreen = ChatScreen(),
                 stackSize = 1,
                 isImeVisible = true,
                 adaptiveLayoutType = adaptiveType,

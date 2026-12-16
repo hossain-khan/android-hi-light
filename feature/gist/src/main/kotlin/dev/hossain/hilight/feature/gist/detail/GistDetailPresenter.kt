@@ -15,6 +15,7 @@ import com.slack.circuit.runtime.Navigator
 import dev.hossain.hilight.core.data.GistRepository
 import dev.hossain.hilight.core.data.SettingsRepository
 import dev.hossain.hilight.core.model.AppearanceSettings
+import dev.hossain.hilight.core.screens.ChatScreen
 import dev.hossain.hilight.core.screens.GistDetailScreen
 import dev.hossain.hilight.core.screens.GistEditorScreen
 import dev.zacsweers.metro.AppScope
@@ -98,6 +99,23 @@ fun GistDetailPresenter(
 
             is GistDetailEvent.EditGistClicked -> {
                 navigator.goTo(GistEditorScreen(gistId = screen.gistId))
+            }
+
+            is GistDetailEvent.AskAiClicked -> {
+                val currentGist = gist ?: return@GistDetailState
+                val activeFile =
+                    currentGist.files.getOrNull(selectedFileIndex)
+                        ?: currentGist.files.firstOrNull()
+                        ?: return@GistDetailState
+                if (activeFile.content.isNotBlank()) {
+                    navigator.goTo(
+                        ChatScreen(
+                            initialCode = activeFile.content,
+                            initialLanguage = activeFile.language?.lowercase(),
+                            initialTitle = activeFile.filename,
+                        ),
+                    )
+                }
             }
 
             is GistDetailEvent.DeleteGistClicked -> {

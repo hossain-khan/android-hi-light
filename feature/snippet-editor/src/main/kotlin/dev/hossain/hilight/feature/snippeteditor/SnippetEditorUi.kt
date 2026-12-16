@@ -169,6 +169,18 @@ fun SnippetEditorContent(
                     }
                 },
                 actions = {
+                    if (state.code.isNotBlank()) {
+                        IconButton(
+                            onClick = { state.eventSink(SnippetEditorEvent.AskAi) },
+                            enabled = !state.isSaving,
+                        ) {
+                            Icon(
+                                painter = painterResource(DesignSystemR.drawable.chatbot_24dp),
+                                contentDescription = "Ask AI about snippet",
+                                tint = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                    }
                     if (state.isPlaygroundSupported && state.code.isNotBlank()) {
                         IconButton(
                             onClick = { state.eventSink(SnippetEditorEvent.RunCode()) },

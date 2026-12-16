@@ -130,7 +130,7 @@ fun AiTutorSettingsPresenter(
                 }
 
                 AiTutorSettingsEvent.OpenChat -> {
-                    navigator.goTo(ChatScreen)
+                    navigator.goTo(ChatScreen())
                 }
 
                 is AiTutorSettingsEvent.SetProvider -> {

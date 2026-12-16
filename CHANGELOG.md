@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **"Ask AI" Entry Point from Snippets & Gists ([#165](https://github.com/hossain-khan/android-hi-light/issues/165))**:
+  - Added 1-tap **Ask AI** actions in Snippet Detail, Snippet Editor, and Gist Detail (active file tab) that launch AI Chat with the code, language, and title pre-attached.
+  - Added `AttachedCodeContextCard` (with collapsible code preview and dismiss button) and 1-tap contextual quick actions (*Explain this code*, *Find bugs & edge cases*, *Optimize & refactor*, *Write unit tests*, *Convert language*) that create persisted Room threads automatically.
 - **Persistent AI Chat History & Multiple Threads ([#163](https://github.com/hossain-khan/android-hi-light/issues/163))**:
   - Upgraded `HiLightDatabase` to version 3 with `MIGRATION_2_3`, `chat_threads` and `chat_messages` tables (cascade delete), and `ChatDao`.
   - Added automatic persistence of AI conversations with hybrid in-memory streaming overlay (preserving partial output on stop/error), lazy thread creation, auto-derived thread titles, 20-message LLM context windowing, and deterministic 50-thread pruning for unpinned conversations.

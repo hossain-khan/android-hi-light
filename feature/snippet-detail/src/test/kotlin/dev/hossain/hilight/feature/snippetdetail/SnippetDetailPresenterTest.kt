@@ -14,6 +14,7 @@ import dev.hossain.hilight.core.model.PlaygroundSettings
 import dev.hossain.hilight.core.model.Snippet
 import dev.hossain.hilight.core.model.SnippetNotificationMessages
 import dev.hossain.hilight.core.model.Tag
+import dev.hossain.hilight.core.screens.ChatScreen
 import dev.hossain.hilight.core.screens.GistEditorScreen
 import dev.hossain.hilight.core.screens.SnippetDetailScreen
 import dev.hossain.hilight.core.screens.SnippetEditorScreen
@@ -222,6 +223,24 @@ class SnippetDetailPresenterTest {
 
                 loaded.eventSink(SnippetDetailEvent.NavigateBack)
                 navigator.awaitPop()
+            }
+        }
+
+    @Test
+    fun presenter_askAi_navigatesToChatScreenWithSnippetContext() =
+        runTest {
+            val navigator = FakeNavigator(SnippetDetailScreen(42L))
+            val presenter = createPresenter(navigator = navigator)
+
+            presenterTestOf({ presenter.present() }) {
+                awaitItem()
+                val loaded = awaitItem()
+
+                loaded.eventSink(SnippetDetailEvent.AskAi)
+                val nextScreen = navigator.awaitNextScreen() as ChatScreen
+                assertEquals(testSnippet.code, nextScreen.initialCode)
+                assertEquals(testSnippet.language, nextScreen.initialLanguage)
+                assertEquals(testSnippet.title, nextScreen.initialTitle)
             }
         }
 

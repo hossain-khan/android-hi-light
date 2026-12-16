@@ -28,6 +28,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
@@ -318,7 +319,16 @@ private fun ChatMainPane(
             Column(modifier = Modifier.fillMaxWidth()) {
                 TopAppBar(
                     navigationIcon = {
-                        if (showHistoryButton) {
+                        if (state.canNavigateBack) {
+                            IconButton(
+                                onClick = { state.eventSink(ChatEvent.NavigateBack) },
+                            ) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                    contentDescription = "Navigate back",
+                                )
+                            }
+                        } else if (showHistoryButton) {
                             IconButton(
                                 onClick = { state.eventSink(ChatEvent.OpenHistorySheet) },
                             ) {
@@ -358,6 +368,17 @@ private fun ChatMainPane(
                         }
                     },
                     actions = {
+                        if (state.canNavigateBack && showHistoryButton) {
+                            IconButton(
+                                onClick = { state.eventSink(ChatEvent.OpenHistorySheet) },
+                            ) {
+                                Icon(
+                                    painter = painterResource(DesignR.drawable.history_24dp),
+                                    contentDescription = "Conversation History",
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
                         if (state.activeThreadId != null || state.messages.isNotEmpty()) {
                             IconButton(
                                 onClick = { state.eventSink(ChatEvent.StartNewChat) },
@@ -506,6 +527,11 @@ private fun ChatMainPane(
                 if (state.messages.isEmpty()) {
                     EmptyStateView(
                         selectedLanguage = state.selectedLanguage,
+                        attachedContext = state.attachedContext,
+                        onDismissContext = { state.eventSink(ChatEvent.DismissAttachedContext) },
+                        onQuickActionClicked = { label, prompt ->
+                            state.eventSink(ChatEvent.QuickActionClicked(label, prompt))
+                        },
                         onSuggestionClicked = { prompt, lang ->
                             state.eventSink(ChatEvent.SuggestionClicked(prompt, lang))
                         },
