@@ -24,10 +24,58 @@ class ChatContentBackHandlerTest {
     val composeTestRule = createAndroidComposeRule<ComponentActivity>()
 
     @Test
-    fun pressingBack_withActiveMessages_triggersClearConversation() {
+    fun pressingBack_whileStreaming_triggersStopStreamingOnly() {
         val receivedEvents = mutableListOf<ChatEvent>()
         val state =
             ChatState(
+                activeThreadId = "thread-1",
+                activeThreadTitle = "Write code",
+                messages =
+                    listOf(
+                        ChatUiMessage(
+                            id = "1",
+                            isUser = true,
+                            rawText = "Write code",
+                            segments = listOf(ChatSegment.Prose("Write code")),
+                        ),
+                    ),
+                currentInput = "",
+                selectedLanguage = null,
+                isStreaming = true,
+                errorMessage = null,
+                snackbarMessage = null,
+                appearanceSettings = AppearanceSettings.Default,
+                eventSink = { event -> receivedEvents.add(event) },
+            )
+
+        composeTestRule.setContent {
+            HiLightTheme {
+                HiLightHighlightProvider(appearanceSettings = AppearanceSettings.Default) {
+                    ChatContent(state = state)
+                }
+            }
+        }
+
+        composeTestRule.activity.onBackPressedDispatcher.onBackPressed()
+
+        assertTrue(
+            "Expected StopStreaming event when back is pressed while streaming",
+            receivedEvents.contains(ChatEvent.StopStreaming),
+        )
+        assertEquals(
+            "Expected only StopStreaming (non-destructive back handling)",
+            1,
+            receivedEvents.size,
+        )
+    }
+
+    @Test
+    fun pressingBack_whenIdleWithMessages_doesNotDestroyConversation() {
+        val receivedEvents = mutableListOf<ChatEvent>()
+        val state =
+            ChatState(
+                activeThreadId = "thread-1",
+                activeThreadTitle = "Hello AI",
                 messages =
                     listOf(
                         ChatUiMessage(
@@ -62,83 +110,8 @@ class ChatContentBackHandlerTest {
 
         composeTestRule.activity.onBackPressedDispatcher.onBackPressed()
 
-        assertTrue(
-            "Expected ClearConversation event when pressing back with active messages",
-            receivedEvents.contains(ChatEvent.ClearConversation),
-        )
-    }
-
-    @Test
-    fun pressingBack_whileStreaming_triggersStopStreamingAndClearConversation() {
-        val receivedEvents = mutableListOf<ChatEvent>()
-        val state =
-            ChatState(
-                messages =
-                    listOf(
-                        ChatUiMessage(
-                            id = "1",
-                            isUser = true,
-                            rawText = "Write code",
-                            segments = listOf(ChatSegment.Prose("Write code")),
-                        ),
-                    ),
-                currentInput = "",
-                selectedLanguage = null,
-                isStreaming = true,
-                errorMessage = null,
-                snackbarMessage = null,
-                appearanceSettings = AppearanceSettings.Default,
-                eventSink = { event -> receivedEvents.add(event) },
-            )
-
-        composeTestRule.setContent {
-            HiLightTheme {
-                HiLightHighlightProvider(appearanceSettings = AppearanceSettings.Default) {
-                    ChatContent(state = state)
-                }
-            }
-        }
-
-        composeTestRule.activity.onBackPressedDispatcher.onBackPressed()
-
-        assertTrue(
-            "Expected StopStreaming event when back is pressed while streaming",
-            receivedEvents.contains(ChatEvent.StopStreaming),
-        )
-        assertTrue(
-            "Expected ClearConversation event when back is pressed while streaming",
-            receivedEvents.contains(ChatEvent.ClearConversation),
-        )
-    }
-
-    @Test
-    fun pressingBack_whenMessagesEmpty_doesNotTriggerClearConversation() {
-        val receivedEvents = mutableListOf<ChatEvent>()
-        val state =
-            ChatState(
-                messages = emptyList(),
-                currentInput = "",
-                selectedLanguage = null,
-                isStreaming = false,
-                errorMessage = null,
-                snackbarMessage = null,
-                appearanceSettings = AppearanceSettings.Default,
-                eventSink = { event -> receivedEvents.add(event) },
-            )
-
-        composeTestRule.setContent {
-            HiLightTheme {
-                HiLightHighlightProvider(appearanceSettings = AppearanceSettings.Default) {
-                    ChatContent(state = state)
-                }
-            }
-        }
-
-        // BackHandler is disabled, so calling onBackPressedDispatcher should not add ClearConversation
-        composeTestRule.activity.onBackPressedDispatcher.onBackPressed()
-
         assertEquals(
-            "Expected no events when pressing back on empty chat landing page",
+            "Expected no destructive events when pressing back while idle",
             0,
             receivedEvents.size,
         )

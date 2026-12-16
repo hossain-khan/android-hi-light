@@ -99,6 +99,10 @@
   - **Cloudflare AI Tutor Proxy**: Built-in default endpoint.
   - **OpenRouter**: Full dynamic model discovery (`/v1/models`) and selection.
   - **OpenCode**: Custom base URL and model configuration.
+- **Persistent Chat History & Multiple Threads (Room v3)**:
+  - Automatically persists conversations in SQLite (`chat_threads` and `chat_messages` with cascade delete) using a hybrid streaming overlay so SSE token streaming never contends with SQLite writes.
+  - Launches on a fresh New Chat with Conversation History 1 tap away via a Material 3 `ModalBottomSheet` on phones and a permanent left sidebar on expanded tablets (`>= 840dp`).
+  - Supports searching threads by title or message content, Pin/Unpin, Rename, Delete with confirmation, deterministic 50-thread pruning for unpinned threads, and 20-message context windowing for long threads.
 
 ---
 

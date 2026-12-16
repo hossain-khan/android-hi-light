@@ -4,6 +4,7 @@ import com.slack.circuit.runtime.CircuitUiEvent
 import com.slack.circuit.runtime.CircuitUiState
 import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.model.ChatSegment
+import dev.hossain.hilight.core.model.ChatThreadSummary
 
 /**
  * UI representation of a chat message.
@@ -20,6 +21,12 @@ data class ChatUiMessage(
  * State for the Chat screen.
  */
 data class ChatState(
+    val activeThreadId: String? = null,
+    val activeThreadTitle: String? = null,
+    val isActiveThreadPinned: Boolean = false,
+    val threads: List<ChatThreadSummary> = emptyList(),
+    val threadSearchQuery: String = "",
+    val isHistorySheetVisible: Boolean = false,
     val messages: List<ChatUiMessage>,
     val currentInput: String,
     val selectedLanguage: String?,
@@ -48,7 +55,33 @@ sealed interface ChatEvent : CircuitUiEvent {
 
     data object StopStreaming : ChatEvent
 
-    data object ClearConversation : ChatEvent
+    data object StartNewChat : ChatEvent
+
+    data class SelectThread(
+        val threadId: String,
+    ) : ChatEvent
+
+    data class RenameThread(
+        val threadId: String,
+        val newTitle: String,
+    ) : ChatEvent
+
+    data class TogglePinThread(
+        val threadId: String,
+        val isPinned: Boolean,
+    ) : ChatEvent
+
+    data class DeleteThread(
+        val threadId: String,
+    ) : ChatEvent
+
+    data class UpdateThreadSearchQuery(
+        val query: String,
+    ) : ChatEvent
+
+    data object OpenHistorySheet : ChatEvent
+
+    data object CloseHistorySheet : ChatEvent
 
     data object DismissError : ChatEvent
 

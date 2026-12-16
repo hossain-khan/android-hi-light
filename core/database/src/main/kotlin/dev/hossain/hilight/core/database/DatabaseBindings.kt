@@ -25,8 +25,10 @@ object DatabaseBindings {
                 application,
                 HiLightDatabase::class.java,
                 "hilight.db",
-            ).addMigrations(HiLightDatabase.MIGRATION_1_2)
-            .build()
+            ).addMigrations(
+                HiLightDatabase.MIGRATION_1_2,
+                HiLightDatabase.MIGRATION_2_3,
+            ).build()
 
     /**
      * Provides the [SnippetDao] instance from the [database].
@@ -39,4 +41,10 @@ object DatabaseBindings {
      */
     @Provides
     fun provideGistDao(database: HiLightDatabase): GistDao = database.gistDao()
+
+    /**
+     * Provides the [ChatDao] instance from the [database].
+     */
+    @Provides
+    fun provideChatDao(database: HiLightDatabase): ChatDao = database.chatDao()
 }

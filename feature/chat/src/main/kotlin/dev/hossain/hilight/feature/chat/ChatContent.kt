@@ -2,13 +2,10 @@ package dev.hossain.hilight.feature.chat
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -17,60 +14,45 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.VerticalDivider
+import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -86,24 +68,24 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.window.core.layout.WindowSizeClass
 import com.slack.circuit.codegen.annotations.CircuitInject
 import dev.hossain.hilight.core.designsystem.component.HiLightComposeDefaults
-import dev.hossain.hilight.core.designsystem.component.TopicEmblem
 import dev.hossain.hilight.core.designsystem.component.ambientRadialScrim
 import dev.hossain.hilight.core.designsystem.component.languageThemeColor
 import dev.hossain.hilight.core.designsystem.theme.DevicePreviews
 import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
 import dev.hossain.hilight.core.designsystem.theme.ThemePreviews
 import dev.hossain.hilight.core.export.SnippetExportBottomSheet
-import dev.hossain.hilight.core.highlight.ui.StreamingMarkdown
-import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.model.ChatSegment
+import dev.hossain.hilight.core.model.ChatThreadSummary
 import dev.hossain.hilight.core.model.snippetFingerprint
 import dev.hossain.hilight.core.screens.ChatScreen
 import dev.zacsweers.metro.AppScope
 import kotlinx.coroutines.launch
+import dev.hossain.hilight.core.designsystem.R as DesignR
 
 private val SUPPORTED_LANGUAGES =
     listOf(
@@ -118,19 +100,137 @@ private val SUPPORTED_LANGUAGES =
     )
 
 @CircuitInject(ChatScreen::class, AppScope::class)
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(
+    ExperimentalMaterial3Api::class,
+    ExperimentalMaterial3ExpressiveApi::class,
+    ExperimentalMaterial3AdaptiveApi::class,
+)
 @Composable
 fun ChatContent(
     state: ChatState,
     modifier: Modifier = Modifier,
 ) {
-    BackHandler(enabled = state.messages.isNotEmpty() || state.isStreaming) {
-        if (state.isStreaming) {
-            state.eventSink(ChatEvent.StopStreaming)
-        }
-        state.eventSink(ChatEvent.ClearConversation)
+    // Non-destructive back handling: stop active generation (preserving partial text) instead of wiping history.
+    BackHandler(enabled = state.isStreaming) {
+        state.eventSink(ChatEvent.StopStreaming)
     }
 
+    val windowSizeClass = currentWindowAdaptiveInfoV2().windowSizeClass
+    val isExpanded = windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND)
+
+    var renameTarget by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var deleteTarget by remember { mutableStateOf<Pair<String, String>?>(null) }
+
+    val onRequestRenameSummary: (ChatThreadSummary) -> Unit = { summary ->
+        renameTarget = summary.thread.id to summary.thread.title
+    }
+    val onRequestDeleteSummary: (ChatThreadSummary) -> Unit = { summary ->
+        deleteTarget = summary.thread.id to summary.thread.title
+    }
+
+    if (isExpanded) {
+        Row(modifier = modifier.fillMaxSize()) {
+            Surface(
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                modifier = Modifier.width(320.dp).fillMaxHeight(),
+            ) {
+                ThreadHistoryContent(
+                    threads = state.threads,
+                    activeThreadId = state.activeThreadId,
+                    searchQuery = state.threadSearchQuery,
+                    onSearchQueryChange = { state.eventSink(ChatEvent.UpdateThreadSearchQuery(it)) },
+                    onNewChat = { state.eventSink(ChatEvent.StartNewChat) },
+                    onSelectThread = { state.eventSink(ChatEvent.SelectThread(it)) },
+                    onTogglePin = { summary ->
+                        state.eventSink(ChatEvent.TogglePinThread(summary.thread.id, !summary.thread.isPinned))
+                    },
+                    onRequestRename = onRequestRenameSummary,
+                    onRequestDelete = onRequestDeleteSummary,
+                    modifier = Modifier.fillMaxSize().statusBarsPadding().padding(top = 12.dp),
+                )
+            }
+            VerticalDivider(
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
+            )
+            ChatMainPane(
+                state = state,
+                showHistoryButton = false,
+                onRequestRenameActive = {
+                    val id = state.activeThreadId ?: return@ChatMainPane
+                    renameTarget = id to (state.activeThreadTitle ?: "Conversation")
+                },
+                onRequestDeleteActive = {
+                    val id = state.activeThreadId ?: return@ChatMainPane
+                    deleteTarget = id to (state.activeThreadTitle ?: "Conversation")
+                },
+                modifier = Modifier.weight(1f).fillMaxHeight(),
+            )
+        }
+    } else {
+        ChatMainPane(
+            state = state,
+            showHistoryButton = true,
+            onRequestRenameActive = {
+                val id = state.activeThreadId ?: return@ChatMainPane
+                renameTarget = id to (state.activeThreadTitle ?: "Conversation")
+            },
+            onRequestDeleteActive = {
+                val id = state.activeThreadId ?: return@ChatMainPane
+                deleteTarget = id to (state.activeThreadTitle ?: "Conversation")
+            },
+            modifier = modifier.fillMaxSize(),
+        )
+
+        if (state.isHistorySheetVisible) {
+            ThreadHistoryBottomSheet(
+                threads = state.threads,
+                activeThreadId = state.activeThreadId,
+                searchQuery = state.threadSearchQuery,
+                onSearchQueryChange = { state.eventSink(ChatEvent.UpdateThreadSearchQuery(it)) },
+                onNewChat = { state.eventSink(ChatEvent.StartNewChat) },
+                onSelectThread = { state.eventSink(ChatEvent.SelectThread(it)) },
+                onTogglePin = { summary ->
+                    state.eventSink(ChatEvent.TogglePinThread(summary.thread.id, !summary.thread.isPinned))
+                },
+                onRequestRename = onRequestRenameSummary,
+                onRequestDelete = onRequestDeleteSummary,
+                onDismissRequest = { state.eventSink(ChatEvent.CloseHistorySheet) },
+            )
+        }
+    }
+
+    renameTarget?.let { (threadId, currentTitle) ->
+        RenameThreadDialog(
+            initialTitle = currentTitle,
+            onConfirm = { newTitle ->
+                state.eventSink(ChatEvent.RenameThread(threadId, newTitle))
+                renameTarget = null
+            },
+            onDismiss = { renameTarget = null },
+        )
+    }
+
+    deleteTarget?.let { (threadId, title) ->
+        DeleteThreadDialog(
+            threadTitle = title,
+            onConfirm = {
+                state.eventSink(ChatEvent.DeleteThread(threadId))
+                deleteTarget = null
+            },
+            onDismiss = { deleteTarget = null },
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun ChatMainPane(
+    state: ChatState,
+    showHistoryButton: Boolean,
+    onRequestRenameActive: () -> Unit,
+    onRequestDeleteActive: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val listState = rememberLazyListState()
     val isDragged by listState.interactionSource.collectIsDraggedAsState()
     var userScrolledUp by remember { mutableStateOf(false) }
@@ -139,8 +239,6 @@ fun ChatContent(
 
     // Each assistant message is rendered as one item per segment (see buildChatItems), so the
     // last list index is derived from the flattened items, not from state.messages.size.
-    // NOTE: A single assistant message produces multiple rows (prose + code blocks). Scrolling
-    // to messages.size - 1 would only scroll to the start of the response instead of the bottom.
     val chatItems = remember(state.messages) { buildChatItems(state.messages) }
     val lastItemIndex = chatItems.lastIndex.coerceAtLeast(0)
 
@@ -157,9 +255,13 @@ fun ChatContent(
 
             val viewportBottom = layoutInfo.viewportEndOffset - layoutInfo.afterContentPadding
             val itemBottom = lastVisibleItem.offset + lastVisibleItem.size
-            // True if the item's bottom edge is within or at the bottom edge of the viewport
             itemBottom <= viewportBottom + 48
         }
+    }
+
+    // Reset scroll follow state when switching threads
+    LaunchedEffect(state.activeThreadId) {
+        userScrolledUp = false
     }
 
     // Detach from follow mode immediately when user manually drags the list
@@ -189,6 +291,7 @@ fun ChatContent(
 
     val snackbarHostState = remember { SnackbarHostState() }
     var exportSegment by remember { mutableStateOf<Pair<String, String?>?>(null) }
+    var threadMenuExpanded by remember { mutableStateOf(false) }
 
     LaunchedEffect(state.snackbarMessage) {
         state.snackbarMessage?.let {
@@ -202,7 +305,6 @@ fun ChatContent(
     LaunchedEffect(state.messages.size, lastItemLength) {
         if (chatItems.isNotEmpty() && !userScrolledUp && !isDragged) {
             if (state.isStreaming) {
-                // Instant scroll anchors the bottom edge without launching jittery animations on each token
                 listState.scrollToItem(lastItemIndex, scrollOffset = 100_000)
             } else {
                 listState.animateScrollToItem(lastItemIndex, scrollOffset = 100_000)
@@ -216,6 +318,19 @@ fun ChatContent(
         topBar = {
             Column(modifier = Modifier.fillMaxWidth()) {
                 TopAppBar(
+                    navigationIcon = {
+                        if (showHistoryButton) {
+                            IconButton(
+                                onClick = { state.eventSink(ChatEvent.OpenHistorySheet) },
+                            ) {
+                                Icon(
+                                    painter = painterResource(DesignR.drawable.view_list_24dp),
+                                    contentDescription = "Conversation History",
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                    },
                     title = {
                         Column(
                             modifier =
@@ -228,31 +343,108 @@ fun ChatContent(
                                     }.padding(horizontal = 4.dp, vertical = 2.dp),
                         ) {
                             Text(
-                                text = "AI Code Assistant",
-                                style = MaterialTheme.typography.titleLarge,
+                                text = state.activeThreadTitle ?: "AI Code Assistant",
+                                style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
                             Text(
                                 text = state.providerSubtitle,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
                         }
                     },
                     actions = {
+                        if (state.activeThreadId != null || state.messages.isNotEmpty()) {
+                            IconButton(
+                                onClick = { state.eventSink(ChatEvent.StartNewChat) },
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Add,
+                                    contentDescription = "New Chat",
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
                         LanguageSelectorChip(
                             currentLanguage = state.selectedLanguage,
                             onLanguageSelected = { state.eventSink(ChatEvent.SelectLanguage(it)) },
                         )
-                        if (state.messages.isNotEmpty()) {
-                            IconButton(
-                                onClick = { state.eventSink(ChatEvent.ClearConversation) },
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Delete,
-                                    contentDescription = "Clear Conversation",
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
+                        if (state.activeThreadId != null) {
+                            Box {
+                                IconButton(onClick = { threadMenuExpanded = true }) {
+                                    Icon(
+                                        imageVector = Icons.Default.MoreVert,
+                                        contentDescription = "Thread Options",
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                DropdownMenu(
+                                    expanded = threadMenuExpanded,
+                                    onDismissRequest = { threadMenuExpanded = false },
+                                ) {
+                                    DropdownMenuItem(
+                                        text = {
+                                            Text(if (state.isActiveThreadPinned) "Unpin" else "Pin")
+                                        },
+                                        leadingIcon = {
+                                            Icon(
+                                                painter =
+                                                    painterResource(
+                                                        if (state.isActiveThreadPinned) {
+                                                            DesignR.drawable.bookmark_24dp
+                                                        } else {
+                                                            DesignR.drawable.bookmark_border_24dp
+                                                        },
+                                                    ),
+                                                contentDescription = null,
+                                                modifier = Modifier.size(20.dp),
+                                            )
+                                        },
+                                        onClick = {
+                                            threadMenuExpanded = false
+                                            state.eventSink(
+                                                ChatEvent.TogglePinThread(
+                                                    threadId = state.activeThreadId,
+                                                    isPinned = !state.isActiveThreadPinned,
+                                                ),
+                                            )
+                                        },
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text("Rename") },
+                                        leadingIcon = {
+                                            Icon(
+                                                imageVector = Icons.Default.Edit,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(20.dp),
+                                            )
+                                        },
+                                        onClick = {
+                                            threadMenuExpanded = false
+                                            onRequestRenameActive()
+                                        },
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text("Delete", color = MaterialTheme.colorScheme.error) },
+                                        leadingIcon = {
+                                            Icon(
+                                                imageVector = Icons.Default.Delete,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.error,
+                                                modifier = Modifier.size(20.dp),
+                                            )
+                                        },
+                                        onClick = {
+                                            threadMenuExpanded = false
+                                            onRequestDeleteActive()
+                                        },
+                                    )
+                                }
                             }
                         }
                     },
@@ -400,7 +592,7 @@ fun ChatContent(
         SnippetExportBottomSheet(
             code = code,
             language = lang ?: "kotlin",
-            title = "AI Snippet",
+            title = state.activeThreadTitle ?: "AI Snippet",
             appearanceSettings = state.appearanceSettings,
             onDismissRequest = { exportSegment = null },
         )
@@ -453,12 +645,6 @@ private fun LanguageSelectorChip(
 
 /**
  * A single row rendered by the chat [LazyColumn].
- *
- * An assistant response is intentionally split into one item **per segment** (prose vs. code)
- * rather than rendered as a single item. A whole response can be far taller than the viewport,
- * and Compose stops delivering touch events to interactive children (the code-block
- * Save/Edit/Export buttons) buried deep inside an over-tall layout node - leaving them visible
- * but unresponsive. Keeping every code block in its own small item avoids that.
  */
 private sealed interface ChatListItem {
     val key: String
@@ -497,8 +683,6 @@ private fun buildChatItems(messages: List<ChatUiMessage>): List<ChatListItem> =
                     add(ChatListItem.Thinking(message.id))
                 }
 
-                // Fallback: when segments have not been parsed yet (e.g. before MarkdownStreamSegmenter
-                // emits the first fence or in tests/previews), emit rawText as prose so text remains visible.
                 message.segments.isEmpty() -> {
                     if (message.rawText.isNotBlank()) {
                         add(ChatListItem.AssistantSegmentItem(message.id, 0, ChatSegment.Prose(message.rawText)))
@@ -541,6 +725,8 @@ private fun ChatContentConversationPreview() {
         ChatContent(
             state =
                 ChatState(
+                    activeThreadId = "thread-1",
+                    activeThreadTitle = "Kotlin Hello World",
                     messages =
                         listOf(
                             ChatUiMessage(
