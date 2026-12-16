@@ -49,6 +49,19 @@ class ChatSettingsRepositoryTest {
                 val settings = awaitItem()
                 assertThat(settings.provider).isEqualTo(ChatProvider.CLOUDFLARE_DEMO)
                 assertThat(settings.apiKey).isEmpty()
+                assertThat(settings.autoTitleAndTagging).isTrue()
+            }
+        }
+
+    @Test
+    fun setAutoTitleAndTagging_persistsUpdatedFlag() =
+        testScope.runTest {
+            repository.settings.test {
+                assertThat(awaitItem().autoTitleAndTagging).isTrue()
+
+                repository.setAutoTitleAndTagging(false)
+
+                assertThat(awaitItem().autoTitleAndTagging).isFalse()
             }
         }
 

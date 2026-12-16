@@ -2,6 +2,7 @@ package dev.hossain.hilight.core.datastore
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
@@ -29,6 +30,7 @@ class ChatSettingsRepositoryImpl(
         val CHAT_API_KEY = stringPreferencesKey("chat_api_key")
         val CHAT_CUSTOM_MODEL = stringPreferencesKey("chat_custom_model")
         val CHAT_CUSTOM_ENDPOINT = stringPreferencesKey("chat_custom_endpoint")
+        val CHAT_AUTO_TITLE_AND_TAGGING = booleanPreferencesKey("chat_auto_title_and_tagging")
         val CHAT_CREDENTIALS_REVISION = intPreferencesKey("chat_credentials_revision")
     }
 
@@ -63,12 +65,15 @@ class ChatSettingsRepositoryImpl(
 
                 val customModel = prefs[Keys.CHAT_CUSTOM_MODEL] ?: ChatSettings.Default.customModel
                 val customEndpoint = prefs[Keys.CHAT_CUSTOM_ENDPOINT] ?: ChatSettings.Default.customEndpointUrl
+                val autoTitleAndTagging =
+                    prefs[Keys.CHAT_AUTO_TITLE_AND_TAGGING] ?: ChatSettings.Default.autoTitleAndTagging
 
                 ChatSettings(
                     provider = provider,
                     apiKey = apiKey,
                     customModel = customModel,
                     customEndpointUrl = customEndpoint,
+                    autoTitleAndTagging = autoTitleAndTagging,
                 )
             }
 
@@ -103,6 +108,12 @@ class ChatSettingsRepositoryImpl(
         }
     }
 
+    override suspend fun setAutoTitleAndTagging(enabled: Boolean) {
+        dataStore.edit { prefs ->
+            prefs[Keys.CHAT_AUTO_TITLE_AND_TAGGING] = enabled
+        }
+    }
+
     override suspend fun updateSettings(settings: ChatSettings) {
         if (settings.apiKey.isBlank()) {
             secureCredentialStore.remove(CredentialKey.CHAT_API_KEY)
@@ -116,6 +127,7 @@ class ChatSettingsRepositoryImpl(
             prefs[Keys.CHAT_CREDENTIALS_REVISION] = currentRev + 1
             prefs[Keys.CHAT_CUSTOM_MODEL] = settings.customModel
             prefs[Keys.CHAT_CUSTOM_ENDPOINT] = settings.customEndpointUrl
+            prefs[Keys.CHAT_AUTO_TITLE_AND_TAGGING] = settings.autoTitleAndTagging
         }
     }
 }

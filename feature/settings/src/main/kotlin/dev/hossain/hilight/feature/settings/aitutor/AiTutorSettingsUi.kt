@@ -52,6 +52,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -272,6 +273,23 @@ fun AiTutorSettingsUi(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 4.dp),
+            )
+
+            HorizontalDivider(
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
+            )
+
+            Text(
+                text = "Saved Snippets",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary,
+            )
+
+            AutoTitleAndTaggingCard(
+                enabled = state.chatSettings.autoTitleAndTagging,
+                isCloudflareProvider = state.chatSettings.provider == ChatProvider.CLOUDFLARE_DEMO,
+                onCheckedChange = { state.eventSink(AiTutorSettingsEvent.SetAutoTitleAndTagging(it)) },
             )
 
             HorizontalDivider(
@@ -646,6 +664,60 @@ private fun ProviderSelectionCard(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun AutoTitleAndTaggingCard(
+    enabled: Boolean,
+    isCloudflareProvider: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        colors =
+            CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            ),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
+    ) {
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(
+                    text = "Auto-title & tag saved snippets",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text =
+                        if (isCloudflareProvider) {
+                            "Automatically generates a descriptive title and topic tags in the background " +
+                                "using Cloudflare Workers AI when saving code from AI Chat."
+                        } else {
+                            "Only runs when Cloudflare Workers AI is selected so your BYOK API tokens are never spent."
+                        },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Switch(
+                checked = enabled,
+                onCheckedChange = onCheckedChange,
+            )
         }
     }
 }

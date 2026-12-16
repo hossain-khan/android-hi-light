@@ -52,6 +52,10 @@ class ChatRepositoryTest {
                 settingsFlow.value = settingsFlow.value.copy(customEndpointUrl = url)
             }
 
+            override suspend fun setAutoTitleAndTagging(enabled: Boolean) {
+                settingsFlow.value = settingsFlow.value.copy(autoTitleAndTagging = enabled)
+            }
+
             override suspend fun updateSettings(settings: ChatSettings) {
                 settingsFlow.value = settings
             }

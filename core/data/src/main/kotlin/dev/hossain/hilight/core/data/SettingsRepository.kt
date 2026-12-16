@@ -46,6 +46,8 @@ interface SettingsRepository {
 
     suspend fun setChatCustomEndpoint(endpoint: String)
 
+    suspend fun setChatAutoTitleAndTagging(enabled: Boolean)
+
     suspend fun updateChatSettings(settings: ChatSettings)
 
     suspend fun fetchAvailableModels(
@@ -120,6 +122,10 @@ class SettingsRepositoryImpl(
 
     override suspend fun setChatCustomEndpoint(endpoint: String) {
         chatSettingsRepository.setCustomEndpointUrl(endpoint)
+    }
+
+    override suspend fun setChatAutoTitleAndTagging(enabled: Boolean) {
+        chatSettingsRepository.setAutoTitleAndTagging(enabled)
     }
 
     override suspend fun updateChatSettings(settings: ChatSettings) {

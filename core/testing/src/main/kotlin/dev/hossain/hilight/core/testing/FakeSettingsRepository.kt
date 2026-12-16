@@ -74,6 +74,10 @@ class FakeSettingsRepository(
         _chatSettings.value = _chatSettings.value.copy(customEndpointUrl = endpoint)
     }
 
+    override suspend fun setChatAutoTitleAndTagging(enabled: Boolean) {
+        _chatSettings.value = _chatSettings.value.copy(autoTitleAndTagging = enabled)
+    }
+
     override suspend fun updateChatSettings(settings: ChatSettings) {
         _chatSettings.value = settings
     }

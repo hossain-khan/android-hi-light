@@ -31,6 +31,10 @@ sealed interface AiTutorSettingsEvent : CircuitUiEvent {
         val endpoint: String,
     ) : AiTutorSettingsEvent
 
+    data class SetAutoTitleAndTagging(
+        val enabled: Boolean,
+    ) : AiTutorSettingsEvent
+
     data object FetchModels : AiTutorSettingsEvent
 
     data class SelectModel(

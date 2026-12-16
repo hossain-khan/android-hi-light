@@ -12,6 +12,7 @@ data class ChatSettings(
     val apiKey: String = "",
     val customModel: String = DEFAULT_OPENROUTER_MODEL,
     val customEndpointUrl: String = "",
+    val autoTitleAndTagging: Boolean = true,
 ) {
     companion object {
         const val DEFAULT_CLOUDFLARE_URL = "https://hossain.dev/api/ai-code-chat"

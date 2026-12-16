@@ -14,6 +14,7 @@ import com.slack.circuit.runtime.Navigator
 import dev.hossain.hilight.core.data.ChatRepository
 import dev.hossain.hilight.core.data.PlaygroundRepository
 import dev.hossain.hilight.core.data.SettingsRepository
+import dev.hossain.hilight.core.data.SnippetMetadataEnricher
 import dev.hossain.hilight.core.data.SnippetRepository
 import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.core.model.ChatMessage
@@ -39,6 +40,7 @@ import dev.hossain.hilight.core.screens.SnippetEditorScreen
 import dev.zacsweers.metro.AppScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -54,6 +56,7 @@ fun ChatPresenter(
     snippetRepository: SnippetRepository,
     settingsRepository: SettingsRepository,
     playgroundRepository: PlaygroundRepository,
+    snippetMetadataEnricher: SnippetMetadataEnricher,
 ): ChatState {
     val coroutineScope = rememberCoroutineScope()
     val chatSettings by chatRepository.chatSettings.collectAsState(initial = ChatSettings.Default)
@@ -536,17 +539,30 @@ fun ChatPresenter(
                         val langName = event.language ?: selectedLanguage ?: "kotlin"
                         val lines = event.code.lines().filter { it.isNotBlank() }
                         val title = lines.firstOrNull()?.trim()?.take(40) ?: "$langName Snippet"
-                        snippetRepository.saveSnippet(
-                            draft =
-                                SnippetDraft(
-                                    code = event.code,
-                                    title = title,
-                                    language = langName,
-                                    source = SnippetSource.CHAT,
-                                ),
-                            tags = listOf("ai-chat", langName),
-                            isSaved = true,
-                        )
+                        val snippetId =
+                            snippetRepository.saveSnippet(
+                                draft =
+                                    SnippetDraft(
+                                        code = event.code,
+                                        title = title,
+                                        language = langName,
+                                        source = SnippetSource.CHAT,
+                                    ),
+                                tags = listOf("ai-chat", langName),
+                                isSaved = true,
+                            )
+                        // Only generate AI title and tags in the background when using the included
+                        // Cloudflare Workers AI provider. Skip non-Cloudflare / BYOK providers so we
+                        // never waste users' paid API tokens just to create a title and tags.
+                        val currentChatSettings = chatRepository.chatSettings.first()
+                        if (currentChatSettings.autoTitleAndTagging &&
+                            currentChatSettings.provider == ChatProvider.CLOUDFLARE_DEMO
+                        ) {
+                            snippetMetadataEnricher.scheduleEnrichment(
+                                snippetId = snippetId,
+                                initialTitle = title,
+                            )
+                        }
                         snackbarMessage = "Saved to Notebook"
                     }
                 }

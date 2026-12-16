@@ -166,6 +166,10 @@ class SettingsRepositoryTest {
             state.value = state.value.copy(customEndpointUrl = url)
         }
 
+        override suspend fun setAutoTitleAndTagging(enabled: Boolean) {
+            state.value = state.value.copy(autoTitleAndTagging = enabled)
+        }
+
         override suspend fun updateSettings(settings: ChatSettings) {
             state.value = settings
         }
