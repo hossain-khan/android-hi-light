@@ -90,7 +90,7 @@
 - **Interactive Code Block Action Bar**:
   - **Content-Addressable Save/Unsave**: Computes normalized code fingerprints (`snippetFingerprint(code)`) to detect if generated code is already saved in the database.
   - Renders a green/primary checkmark with "Saved" when preserved, allowing instant toggle to save or remove snippets directly from the chat feed.
-  - One-tap "Open in Editor", "Copy", and "Export Image".
+  - One-tap "Open in Editor", "Copy", "Export Image", and opt-in **"Run in Playground"** (strictly gated to enabled Playground settings and supported languages, with `main()` entry-point validation, "Make runnable with AI", and "Fix with AI" error recovery).
 - **Intelligent Auto-Scroll with Instant User Takeover**:
   - Follows active token generation to the true bottom edge of tall messages.
   - User dragging/scrolling immediately disengages auto-follow so earlier text can be read without scroll fighting.

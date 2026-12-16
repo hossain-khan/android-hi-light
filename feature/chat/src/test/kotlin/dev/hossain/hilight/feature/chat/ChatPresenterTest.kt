@@ -8,11 +8,15 @@ import dev.hossain.hilight.core.model.ChatMessage
 import dev.hossain.hilight.core.model.ChatRole
 import dev.hossain.hilight.core.model.ChatSegment
 import dev.hossain.hilight.core.model.ChatThread
+import dev.hossain.hilight.core.model.PlaygroundExecutionResult
+import dev.hossain.hilight.core.model.PlaygroundSettings
+import dev.hossain.hilight.core.model.RunnabilityStatus
 import dev.hossain.hilight.core.model.snippetFingerprint
 import dev.hossain.hilight.core.screens.AiTutorSettingsScreen
 import dev.hossain.hilight.core.screens.ChatScreen
 import dev.hossain.hilight.core.screens.SnippetEditorScreen
 import dev.hossain.hilight.core.testing.FakeChatRepository
+import dev.hossain.hilight.core.testing.FakePlaygroundRepository
 import dev.hossain.hilight.core.testing.FakeSettingsRepository
 import dev.hossain.hilight.core.testing.FakeSnippetRepository
 import kotlinx.coroutines.flow.flow
@@ -50,7 +54,7 @@ class ChatPresenterTest {
             val chatRepo = fakeChatRepo()
             val snippetRepo = FakeSnippetRepository()
 
-            presenterTestOf({ ChatPresenter(ChatScreen(), navigator, chatRepo, snippetRepo, settingsRepo) }) {
+            presenterTestOf({ ChatPresenter(ChatScreen(), navigator, chatRepo, snippetRepo, settingsRepo, FakePlaygroundRepository()) }) {
                 val state = awaitItem()
                 assertThat(state.activeThreadId).isNull()
                 assertThat(state.activeThreadTitle).isNull()
@@ -69,7 +73,7 @@ class ChatPresenterTest {
             val chatRepo = fakeChatRepo()
             val snippetRepo = FakeSnippetRepository()
 
-            presenterTestOf({ ChatPresenter(ChatScreen(), navigator, chatRepo, snippetRepo, settingsRepo) }) {
+            presenterTestOf({ ChatPresenter(ChatScreen(), navigator, chatRepo, snippetRepo, settingsRepo, FakePlaygroundRepository()) }) {
                 val initial = awaitItem()
                 initial.eventSink(ChatEvent.UpdateInput("What is a Flow?"))
 
@@ -85,7 +89,7 @@ class ChatPresenterTest {
             val chatRepo = fakeChatRepo()
             val snippetRepo = FakeSnippetRepository()
 
-            presenterTestOf({ ChatPresenter(ChatScreen(), navigator, chatRepo, snippetRepo, settingsRepo) }) {
+            presenterTestOf({ ChatPresenter(ChatScreen(), navigator, chatRepo, snippetRepo, settingsRepo, FakePlaygroundRepository()) }) {
                 val initial = awaitItem()
                 initial.eventSink(ChatEvent.SelectLanguage("rust"))
 
@@ -109,7 +113,7 @@ class ChatPresenterTest {
                 )
             val snippetRepo = FakeSnippetRepository()
 
-            presenterTestOf({ ChatPresenter(ChatScreen(), navigator, chatRepo, snippetRepo, settingsRepo) }) {
+            presenterTestOf({ ChatPresenter(ChatScreen(), navigator, chatRepo, snippetRepo, settingsRepo, FakePlaygroundRepository()) }) {
                 val initial = awaitItem()
                 initial.eventSink(ChatEvent.UpdateInput("Give me code"))
 
@@ -147,7 +151,7 @@ class ChatPresenterTest {
             val chatRepo = fakeChatRepo()
             val snippetRepo = FakeSnippetRepository()
 
-            presenterTestOf({ ChatPresenter(ChatScreen(), navigator, chatRepo, snippetRepo, settingsRepo) }) {
+            presenterTestOf({ ChatPresenter(ChatScreen(), navigator, chatRepo, snippetRepo, settingsRepo, FakePlaygroundRepository()) }) {
                 val initial = awaitItem()
                 initial.eventSink(ChatEvent.UpdateInput("Question"))
                 val updated = awaitItem()
@@ -201,7 +205,7 @@ class ChatPresenterTest {
                 }
             val snippetRepo = FakeSnippetRepository()
 
-            presenterTestOf({ ChatPresenter(ChatScreen(), navigator, chatRepo, snippetRepo, settingsRepo) }) {
+            presenterTestOf({ ChatPresenter(ChatScreen(), navigator, chatRepo, snippetRepo, settingsRepo, FakePlaygroundRepository()) }) {
                 var state = awaitItem()
                 while (state.threads.isEmpty()) {
                     state = awaitItem()
@@ -237,7 +241,7 @@ class ChatPresenterTest {
                 }
             val snippetRepo = FakeSnippetRepository()
 
-            presenterTestOf({ ChatPresenter(ChatScreen(), navigator, chatRepo, snippetRepo, settingsRepo) }) {
+            presenterTestOf({ ChatPresenter(ChatScreen(), navigator, chatRepo, snippetRepo, settingsRepo, FakePlaygroundRepository()) }) {
                 var state = awaitItem()
                 while (state.threads.isEmpty()) {
                     state = awaitItem()
@@ -275,7 +279,7 @@ class ChatPresenterTest {
             val chatRepo = fakeChatRepo()
             val snippetRepo = FakeSnippetRepository()
 
-            presenterTestOf({ ChatPresenter(ChatScreen(), navigator, chatRepo, snippetRepo, settingsRepo) }) {
+            presenterTestOf({ ChatPresenter(ChatScreen(), navigator, chatRepo, snippetRepo, settingsRepo, FakePlaygroundRepository()) }) {
                 val initial = awaitItem()
                 initial.eventSink(ChatEvent.SaveToNotebook("val x = 42", "kotlin"))
 
@@ -295,7 +299,7 @@ class ChatPresenterTest {
             val chatRepo = fakeChatRepo()
             val snippetRepo = FakeSnippetRepository()
 
-            presenterTestOf({ ChatPresenter(ChatScreen(), navigator, chatRepo, snippetRepo, settingsRepo) }) {
+            presenterTestOf({ ChatPresenter(ChatScreen(), navigator, chatRepo, snippetRepo, settingsRepo, FakePlaygroundRepository()) }) {
                 val initial = awaitItem()
                 initial.eventSink(ChatEvent.SaveToNotebook("val x = 42", "kotlin"))
 
@@ -324,7 +328,7 @@ class ChatPresenterTest {
             val chatRepo = fakeChatRepo()
             val snippetRepo = FakeSnippetRepository()
 
-            presenterTestOf({ ChatPresenter(ChatScreen(), navigator, chatRepo, snippetRepo, settingsRepo) }) {
+            presenterTestOf({ ChatPresenter(ChatScreen(), navigator, chatRepo, snippetRepo, settingsRepo, FakePlaygroundRepository()) }) {
                 val initial = awaitItem()
                 initial.eventSink(ChatEvent.OpenInEditor("fun hello() {}"))
 
@@ -344,7 +348,7 @@ class ChatPresenterTest {
                 )
             val snippetRepo = FakeSnippetRepository()
 
-            presenterTestOf({ ChatPresenter(ChatScreen(), navigator, chatRepo, snippetRepo, settingsRepo) }) {
+            presenterTestOf({ ChatPresenter(ChatScreen(), navigator, chatRepo, snippetRepo, settingsRepo, FakePlaygroundRepository()) }) {
                 val initial = awaitItem()
                 initial.eventSink(ChatEvent.UpdateInput("Fail prompt"))
                 val typing = awaitItem()
@@ -368,7 +372,7 @@ class ChatPresenterTest {
             val chatRepo = fakeChatRepo()
             val snippetRepo = FakeSnippetRepository()
 
-            presenterTestOf({ ChatPresenter(ChatScreen(), navigator, chatRepo, snippetRepo, settingsRepo) }) {
+            presenterTestOf({ ChatPresenter(ChatScreen(), navigator, chatRepo, snippetRepo, settingsRepo, FakePlaygroundRepository()) }) {
                 val state = awaitItem()
                 assertThat(state.appearanceSettings).isEqualTo(AppearanceSettings.Default)
 
@@ -388,7 +392,7 @@ class ChatPresenterTest {
             val chatRepo = fakeChatRepo()
             val snippetRepo = FakeSnippetRepository()
 
-            presenterTestOf({ ChatPresenter(ChatScreen(), navigator, chatRepo, snippetRepo, settingsRepo) }) {
+            presenterTestOf({ ChatPresenter(ChatScreen(), navigator, chatRepo, snippetRepo, settingsRepo, FakePlaygroundRepository()) }) {
                 val initial = awaitItem()
                 initial.eventSink(ChatEvent.OpenAiTutorSettings)
 
@@ -409,7 +413,7 @@ class ChatPresenterTest {
             val chatRepo = fakeChatRepo()
             val snippetRepo = FakeSnippetRepository()
 
-            presenterTestOf({ ChatPresenter(screen, navigator, chatRepo, snippetRepo, settingsRepo) }) {
+            presenterTestOf({ ChatPresenter(screen, navigator, chatRepo, snippetRepo, settingsRepo, FakePlaygroundRepository()) }) {
                 val state = awaitItem()
                 assertThat(state.canNavigateBack).isTrue()
                 assertThat(state.selectedLanguage).isEqualTo("kotlin")
@@ -436,7 +440,7 @@ class ChatPresenterTest {
             val chatRepo = fakeChatRepo()
             val snippetRepo = FakeSnippetRepository()
 
-            presenterTestOf({ ChatPresenter(screen, navigator, chatRepo, snippetRepo, settingsRepo) }) {
+            presenterTestOf({ ChatPresenter(screen, navigator, chatRepo, snippetRepo, settingsRepo, FakePlaygroundRepository()) }) {
                 val initial = awaitItem()
                 initial.eventSink(
                     ChatEvent.QuickActionClicked(
@@ -465,7 +469,7 @@ class ChatPresenterTest {
             val chatRepo = fakeChatRepo()
             val snippetRepo = FakeSnippetRepository()
 
-            presenterTestOf({ ChatPresenter(screen, navigator, chatRepo, snippetRepo, settingsRepo) }) {
+            presenterTestOf({ ChatPresenter(screen, navigator, chatRepo, snippetRepo, settingsRepo, FakePlaygroundRepository()) }) {
                 val initial = awaitItem()
                 initial.eventSink(ChatEvent.NavigateBack)
                 navigator.awaitPop()
@@ -489,7 +493,7 @@ class ChatPresenterTest {
                 }
             val snippetRepo = FakeSnippetRepository()
 
-            presenterTestOf({ ChatPresenter(ChatScreen(), navigator, chatRepo, snippetRepo, settingsRepo) }) {
+            presenterTestOf({ ChatPresenter(ChatScreen(), navigator, chatRepo, snippetRepo, settingsRepo, FakePlaygroundRepository()) }) {
                 var state = awaitItem()
                 while (state.threads.isEmpty()) {
                     state = awaitItem()
@@ -533,7 +537,7 @@ class ChatPresenterTest {
                 }
             val snippetRepo = FakeSnippetRepository()
 
-            presenterTestOf({ ChatPresenter(ChatScreen(), navigator, chatRepo, snippetRepo, settingsRepo) }) {
+            presenterTestOf({ ChatPresenter(ChatScreen(), navigator, chatRepo, snippetRepo, settingsRepo, FakePlaygroundRepository()) }) {
                 var state = awaitItem()
                 while (state.threads.size < 2) {
                     state = awaitItem()
@@ -558,6 +562,93 @@ class ChatPresenterTest {
                     state = awaitItem()
                 }
                 assertThat(state.threads).isEmpty()
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun runCodeBlock_missingMainEntryPoint_triggersRunnabilityDialogAndMakeRunnable() =
+        runTest {
+            val navigator = FakeNavigator(root = ChatScreen())
+            val chatRepo = fakeChatRepo()
+            val snippetRepo = FakeSnippetRepository()
+            val playgroundRepo =
+                FakePlaygroundRepository(
+                    initialSettings = PlaygroundSettings(isEnabled = true, hasAcceptedDisclaimer = true),
+                )
+
+            presenterTestOf({
+                ChatPresenter(ChatScreen(), navigator, chatRepo, snippetRepo, settingsRepo, playgroundRepo)
+            }) {
+                var state = awaitItem()
+                while (!state.isPlaygroundEnabled) {
+                    state = awaitItem()
+                }
+
+                // Unsupported language should be ignored
+                state.eventSink(ChatEvent.RunCodeBlock("{\"a\":1}", "json"))
+                expectNoEvents()
+
+                // Missing main() in Rust should surface runnability warning dialog
+                state.eventSink(ChatEvent.RunCodeBlock("let x = 1;", "rust"))
+                val warningState = awaitItem()
+                assertThat(warningState.runnabilityPromptTarget?.result?.status)
+                    .isEqualTo(RunnabilityStatus.MISSING_ENTRY_POINT)
+
+                warningState.eventSink(ChatEvent.AskAiToMakeRunnable("let x = 1;", "rust"))
+                var followUpState = awaitItem()
+                while (followUpState.messages.size < 2 || followUpState.isStreaming || followUpState.messages.any { it.isStreaming }) {
+                    followUpState = awaitItem()
+                }
+                assertThat(followUpState.runnabilityPromptTarget).isNull()
+                assertThat(chatRepo.lastPrompt).contains("main")
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun runCodeBlock_executesRunnableCodeAndSupportsFixWithAi() =
+        runTest {
+            val navigator = FakeNavigator(root = ChatScreen())
+            val chatRepo = fakeChatRepo()
+            val snippetRepo = FakeSnippetRepository()
+            val playgroundRepo =
+                FakePlaygroundRepository(
+                    initialSettings = PlaygroundSettings(isEnabled = true, hasAcceptedDisclaimer = true),
+                ).apply {
+                    executionResult = PlaygroundExecutionResult.CompilationError(diagnostic = "unresolved reference: foo")
+                }
+
+            presenterTestOf({
+                ChatPresenter(ChatScreen(), navigator, chatRepo, snippetRepo, settingsRepo, playgroundRepo)
+            }) {
+                var state = awaitItem()
+                while (!state.isPlaygroundEnabled) {
+                    state = awaitItem()
+                }
+
+                state.eventSink(ChatEvent.RunCodeBlock("fun main() { foo() }", "kotlin"))
+                var resultState = awaitItem()
+                while (resultState.activePlaygroundExecution?.result == null) {
+                    resultState = awaitItem()
+                }
+                val exec = requireNotNull(resultState.activePlaygroundExecution)
+                assertThat(exec.result)
+                    .isInstanceOf(PlaygroundExecutionResult.CompilationError::class.java)
+
+                resultState.eventSink(
+                    ChatEvent.AskAiToFixError(
+                        code = "fun main() { foo() }",
+                        language = "kotlin",
+                        diagnostic = "unresolved reference: foo",
+                    ),
+                )
+                var fixedState = awaitItem()
+                while (fixedState.messages.size < 2 || fixedState.isStreaming || fixedState.messages.any { it.isStreaming }) {
+                    fixedState = awaitItem()
+                }
+                assertThat(fixedState.activePlaygroundExecution).isNull()
+                assertThat(chatRepo.lastPrompt).contains("unresolved reference: foo")
                 cancelAndIgnoreRemainingEvents()
             }
         }
