@@ -123,7 +123,6 @@ fun ChatContent(
 
     var renameTarget by remember { mutableStateOf<Pair<String, String>?>(null) }
     var deleteTarget by remember { mutableStateOf<Pair<String, String>?>(null) }
-    var showClearHistoryDialog by remember { mutableStateOf(false) }
 
     val context = LocalContext.current
     LaunchedEffect(state.shareMarkdownPayload) {
@@ -164,7 +163,6 @@ fun ChatContent(
                     },
                     onRequestRename = onRequestRenameSummary,
                     onRequestDelete = onRequestDeleteSummary,
-                    onRequestClearHistory = { showClearHistoryDialog = true },
                     modifier = Modifier.fillMaxSize().statusBarsPadding().padding(top = 12.dp),
                 )
             }
@@ -213,7 +211,6 @@ fun ChatContent(
                 },
                 onRequestRename = onRequestRenameSummary,
                 onRequestDelete = onRequestDeleteSummary,
-                onRequestClearHistory = { showClearHistoryDialog = true },
                 onDismissRequest = { state.eventSink(ChatEvent.CloseHistorySheet) },
             )
         }
@@ -238,24 +235,6 @@ fun ChatContent(
                 deleteTarget = null
             },
             onDismiss = { deleteTarget = null },
-        )
-    }
-
-    if (showClearHistoryDialog) {
-        val totalCount = state.threads.size
-        val unpinnedCount = state.threads.count { !it.thread.isPinned }
-        ClearChatHistoryDialog(
-            totalCount = totalCount,
-            unpinnedCount = unpinnedCount,
-            onClearUnpinned = {
-                showClearHistoryDialog = false
-                state.eventSink(ChatEvent.ClearUnpinnedHistory)
-            },
-            onClearAll = {
-                showClearHistoryDialog = false
-                state.eventSink(ChatEvent.ClearAllHistory)
-            },
-            onDismiss = { showClearHistoryDialog = false },
         )
     }
 }

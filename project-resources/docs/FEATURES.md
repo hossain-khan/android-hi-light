@@ -102,7 +102,7 @@
 - **Persistent Chat History & Multiple Threads (Room v3)**:
   - Automatically persists conversations in SQLite (`chat_threads` and `chat_messages` with cascade delete) using a hybrid streaming overlay so SSE token streaming never contends with SQLite writes.
   - Launches on a fresh New Chat with Conversation History 1 tap away via a Material 3 `ModalBottomSheet` on phones and a permanent left sidebar on expanded tablets (`>= 840dp`).
-  - Supports searching threads by title or message content, Pin/Unpin, Rename, Delete with confirmation, **Share as Markdown** via Android's native share sheet, **Clear History** (unpinned-only or all) from Conversations or AI Tutor Settings, deterministic 50-thread pruning for unpinned threads, and 20-message context windowing for long threads.
+  - Supports searching threads by title or message content, Pin/Unpin, Rename, Delete with confirmation, **Share as Markdown** via Android's native share sheet, **Clear History** (unpinned-only or all) from AI Tutor Settings, deterministic 50-thread pruning for unpinned threads, and 20-message context windowing for long threads.
 - **Contextual "Ask AI" from Snippets & Gists**:
   - 1-tap **Ask AI** entry points from Snippet Detail, Snippet Editor, and Gist Detail pre-attach code context with collapsible preview and quick actions (*Explain this code*, *Find bugs & edge cases*, *Optimize & refactor*, *Write unit tests*, *Convert language*) into a new persisted chat thread.
 
