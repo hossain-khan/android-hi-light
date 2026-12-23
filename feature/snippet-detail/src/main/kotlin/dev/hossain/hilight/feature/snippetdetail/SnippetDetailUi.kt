@@ -93,6 +93,26 @@ import java.util.Date
 import java.util.Locale
 import dev.hossain.hilight.core.designsystem.R as DesignR
 
+internal fun resolveErrorLineConfig(
+    executionResult: PlaygroundExecutionResult?,
+    lineCount: Int,
+): LineConfig {
+    val compilationError = executionResult as? PlaygroundExecutionResult.CompilationError ?: return LineConfig.Default
+    val errorLines =
+        PlaygroundDiagnosticParser.extractErrorLines(
+            diagnostic = compilationError.diagnostic,
+            maxLine = lineCount,
+        )
+    return if (errorLines.isNotEmpty()) {
+        LineConfig.highlighted(
+            lines = errorLines,
+            decoration = LineDecoration.Error,
+        )
+    } else {
+        LineConfig.Default
+    }
+}
+
 @CircuitInject(SnippetDetailScreen::class, AppScope::class)
 @Composable
 fun SnippetDetail(
@@ -426,25 +446,11 @@ fun SnippetDetailContent(
                         val actionButtonContainerSize: Dp = 32.dp
                         val actionButtonIconSize: Dp = 20.dp
                         val errorLineConfig =
-                            remember(state.executionResult, lineCount) {
-                                val compilationError = state.executionResult as? PlaygroundExecutionResult.CompilationError
-                                val errorLines =
-                                    if (compilationError != null) {
-                                        PlaygroundDiagnosticParser.extractErrorLines(
-                                            diagnostic = compilationError.diagnostic,
-                                            maxLine = lineCount,
-                                        )
-                                    } else {
-                                        emptySet()
-                                    }
-                                if (errorLines.isNotEmpty()) {
-                                    LineConfig.highlighted(
-                                        lines = errorLines,
-                                        decoration = LineDecoration.Error,
-                                    )
-                                } else {
-                                    LineConfig.Default
-                                }
+                            remember(state.executionResult, snippet.code) {
+                                resolveErrorLineConfig(
+                                    executionResult = state.executionResult,
+                                    lineCount = lineCount,
+                                )
                             }
                         CodeBlock(
                             code = snippet.code,

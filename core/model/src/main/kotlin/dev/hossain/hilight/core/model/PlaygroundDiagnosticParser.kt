@@ -7,7 +7,7 @@ package dev.hossain.hilight.core.model
 object PlaygroundDiagnosticParser {
     private val FILE_COLON_LINE_REGEX = Regex("""\b\S+\.(?:kt|kts|java|rs|go|ts|tsx|js|swift):(\d+)(?::\d+)?\b""")
     private val TS_PAREN_LINE_REGEX = Regex("""\b\S+\.(?:ts|tsx|js)\((\d+),\d+\)""")
-    private val PYTHON_LINE_REGEX = Regex("""\bline\s+(\d+)\b""", RegexOption.IGNORE_CASE)
+    private val PYTHON_LINE_REGEX = Regex("""File\s+"[^"]+",\s+line\s+(\d+)""")
 
     /**
      * Parses distinct, sorted 1-indexed line numbers from [diagnostic].

@@ -57,6 +57,22 @@ class PlaygroundDiagnosticParserTest {
     }
 
     @Test
+    fun `extracts java and swift compiler error lines`() {
+        val javaError = "Main.java:12: error: ';' expected"
+        val swiftError = "main.swift:7:9: error: cannot find 'value' in scope"
+
+        assertThat(PlaygroundDiagnosticParser.extractErrorLines(javaError)).containsExactly(12)
+        assertThat(PlaygroundDiagnosticParser.extractErrorLines(swiftError)).containsExactly(7)
+    }
+
+    @Test
+    fun `ignores bare line references in prose diagnostics`() {
+        val proseDiagnostic = "Compilation failed: see documentation note on line 42 for details"
+
+        assertThat(PlaygroundDiagnosticParser.extractErrorLines(proseDiagnostic)).isEmpty()
+    }
+
+    @Test
     fun `returns empty set for blank or non-line diagnostics`() {
         assertThat(PlaygroundDiagnosticParser.extractErrorLines("")).isEmpty()
         assertThat(PlaygroundDiagnosticParser.extractErrorLines("Network timeout")).isEmpty()
