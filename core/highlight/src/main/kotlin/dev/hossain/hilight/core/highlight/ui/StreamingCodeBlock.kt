@@ -73,6 +73,10 @@ import kotlinx.coroutines.launch
  * 1. Debounced/throttled live syntax highlighting as tokens stream in.
  * 2. Integration with [AppearanceSettings].
  * 3. Degraded mode fallback if highlight engine fails.
+ *
+ * @param lineConfig Optional line windowing (`lineRange`), `startLine` offset, and per-line decorations.
+ *   Applied on the engine-rendered path; degraded mode renders full source without decorations.
+ * @param gutterContent Optional per-line gutter slot receiving [GutterLineInfo] on the engine-rendered path.
  */
 @OptIn(
     ExperimentalMaterial3ExpressiveApi::class,

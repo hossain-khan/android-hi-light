@@ -19,7 +19,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
@@ -28,21 +27,22 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.hossain.highlight.ui.LineConfig
 import dev.hossain.highlight.ui.LineDecoration
+import dev.hossain.hilight.core.designsystem.theme.DiagnosticWarningDark
+import dev.hossain.hilight.core.designsystem.theme.DiagnosticWarningLight
+import dev.hossain.hilight.core.designsystem.theme.DiffAddedDark
+import dev.hossain.hilight.core.designsystem.theme.DiffAddedLight
+import dev.hossain.hilight.core.designsystem.theme.DiffRemovedDark
+import dev.hossain.hilight.core.designsystem.theme.DiffRemovedLight
 import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
 import dev.hossain.hilight.core.designsystem.theme.ThemePreviews
+import dev.hossain.hilight.core.highlight.ComposeHighlightInfo
 import dev.hossain.hilight.core.highlight.theme.HiLightThemeRegistry
 import dev.hossain.hilight.core.highlight.ui.CodeBlock
+import dev.hossain.hilight.core.highlight.ui.isDarkSurface
 import dev.hossain.hilight.core.model.AppearanceSettings
 import dev.hossain.hilight.feature.showcase.model.ShowcaseSamples
 
-// High-contrast diff and diagnostic gutter marker colors keyed to the code block surface
-// (derived independently of app light/dark theme because users can pick a dark code theme in light mode).
-private val DiffAddedDark = Color(0xFF3FB950)
-private val DiffAddedLight = Color(0xFF1A7F37)
-private val DiffRemovedDark = Color(0xFFF85149)
-private val DiffRemovedLight = Color(0xFFCF222E)
-private val DiagnosticWarningDark = Color(0xFFE3B341)
-private val DiagnosticWarningLight = Color(0xFF9A6700)
+private val WINDOWED_HIGHLIGHTED_LINES = setOf(11, 13, 14)
 
 private val WINDOWED_SAMPLE_CODE =
     """
@@ -101,18 +101,20 @@ internal fun LineHighlightSection(
             state.appearanceSettings.copy(showLineNumbers = true)
         }
 
+    val isCodeSurfaceDark =
+        remember(state.activeHighlightTheme) {
+            state.activeHighlightTheme.backgroundColor
+                .takeIf { it != Color.Unspecified }
+                ?.isDarkSurface()
+                ?: true
+        }
+
     val windowedConfig =
         remember(state.isLineRangeCropped) {
-            if (state.isLineRangeCropped) {
-                LineConfig.highlighted(
-                    lineRange = 6..17,
-                    lines = setOf(11, 13, 14),
-                )
-            } else {
-                LineConfig.highlighted(
-                    lines = setOf(11, 13, 14),
-                )
-            }
+            LineConfig.highlighted(
+                lineRange = if (state.isLineRangeCropped) 6..17 else null,
+                lines = WINDOWED_HIGHLIGHTED_LINES,
+            )
         }
 
     val diffConfig =
@@ -160,7 +162,7 @@ internal fun LineHighlightSection(
         ) {
             Column(modifier = Modifier.padding(12.dp)) {
                 Text(
-                    text = "New in compose-highlight 0.42.0",
+                    text = "New in compose-highlight ${ComposeHighlightInfo.VERSION}",
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface,
@@ -231,14 +233,36 @@ internal fun LineHighlightSection(
             highlightTheme = state.activeHighlightTheme,
             lineConfig = diffConfig,
             gutterContent = { info ->
-                val isCodeSurfaceDark = LocalContentColor.current.luminance() > 0.5f
-                val (symbol, symbolColor) =
+                val (symbol, symbolColor, diffLabel) =
                     when (info.decoration) {
-                        LineDecoration.Added -> "+" to if (isCodeSurfaceDark) DiffAddedDark else DiffAddedLight
-                        LineDecoration.Removed -> "-" to if (isCodeSurfaceDark) DiffRemovedDark else DiffRemovedLight
-                        else -> " " to Color.Transparent
+                        LineDecoration.Added -> {
+                            Triple(
+                                "+",
+                                if (isCodeSurfaceDark) DiffAddedDark else DiffAddedLight,
+                                "Added",
+                            )
+                        }
+
+                        LineDecoration.Removed -> {
+                            Triple(
+                                "-",
+                                if (isCodeSurfaceDark) DiffRemovedDark else DiffRemovedLight,
+                                "Removed",
+                            )
+                        }
+
+                        else -> {
+                            Triple(" ", Color.Transparent, null)
+                        }
+                    }
+                val diffDescription =
+                    if (diffLabel != null) {
+                        "$diffLabel on line ${info.lineNumber}"
+                    } else {
+                        "Line ${info.lineNumber}"
                     }
                 Row(
+                    modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = diffDescription },
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
@@ -274,7 +298,6 @@ internal fun LineHighlightSection(
             highlightTheme = state.activeHighlightTheme,
             lineConfig = diagnosticsConfig,
             gutterContent = { info ->
-                val isCodeSurfaceDark = LocalContentColor.current.luminance() > 0.5f
                 val (markerSymbol, markerColor, severityLabel) =
                     when (info.decoration) {
                         LineDecoration.Error -> {

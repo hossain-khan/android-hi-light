@@ -84,6 +84,10 @@ import kotlinx.coroutines.launch
  * @param prebuiltHighlight Optional pre-highlighted [AnnotatedString] used for screenshot tests and pre-computed highlights.
  * @param isDegradedOverride Forces degraded mode presentation (used for tests).
  * @param isLoadingOverride Forces loading state presentation (used for tests).
+ * @param isAutoDetected Shows the auto-detected badge next to the language chip when true.
+ * @param lineConfig Optional line windowing (`lineRange`), `startLine` offset, and per-line [LineDecoration] tints.
+ *   Applied on the engine-rendered path; `prebuiltHighlight` and degraded mode render full source without decorations.
+ * @param gutterContent Optional per-line gutter slot receiving [GutterLineInfo] on the engine-rendered path.
  * @param onCopyClick Optional callback when code is copied. If null, copies to clipboard automatically.
  * @param onLanguageClick Optional callback when the language header chip is tapped.
  * @param onHighlightComplete Optional callback reporting engine highlight duration and token count.
