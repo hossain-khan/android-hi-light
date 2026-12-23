@@ -72,4 +72,6 @@ data class ExportConfig(
     val showWindowControls: Boolean = true,
     val showTitle: Boolean = true,
     val showLanguage: Boolean = true,
+    val lineRange: IntRange? = null,
+    val highlightedLines: Set<Int> = emptySet(),
 )

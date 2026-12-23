@@ -32,6 +32,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.hossain.highlight.ui.LineConfig
+import dev.hossain.highlight.ui.LineDecoration
 import dev.hossain.hilight.core.designsystem.component.LanguageChip
 import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
 import dev.hossain.hilight.core.designsystem.theme.MonospaceCodeStyle
@@ -64,7 +66,7 @@ private val DOT_GREEN = Color(0xFF27C93F)
  *
  * ### The Natural Width Solution
  * This function calculates the unconstrained natural width of the card by:
- * 1. Finding the longest line in the snippet.
+ * 1. Finding the longest line among the lines visible under `config.lineRange`.
  * 2. Measuring its exact text width via Compose's [androidx.compose.ui.text.TextMeasurer].
  * 3. Providing a deterministic monospace font metric fallback (`fontSize * 0.62f * charCount`)
  *    for headless environments (like Robolectric unit tests) where native font rendering engines
@@ -79,7 +81,8 @@ private val DOT_GREEN = Color(0xFF27C93F)
  *    excessive memory allocation or `OutOfMemoryError` on corrupted or minified one-line files).
  *
  * @param code The snippet source code.
- * @param config Configuration specifying padding and line numbers.
+ * @param config Configuration specifying padding, line numbers, and optional `lineRange` crop
+ *   (cropped lines drive the measured width and the clamped gutter digit count).
  * @param minWidth Minimum fallback width (default: 360.dp).
  * @param maxWidth Upper safety bound to prevent memory exhaustion on extreme inputs (default: 1200.dp).
  */
@@ -98,8 +101,9 @@ fun rememberExportCardWidth(
             MonospaceCodeStyle.copy(fontSize = fontSize)
         }
 
-    return remember(code, config.showLineNumbers, config.paddingDp, density) {
-        val lines = code.lines()
+    return remember(code, config.lineRange, config.showLineNumbers, config.paddingDp, density) {
+        val visibleCode = visibleCodeForWidth(code = code, lineRange = config.lineRange)
+        val lines = visibleCode.lines()
         val longestLine = lines.maxByOrNull { it.length } ?: ""
         val measuredWidthDp =
             with(density) {
@@ -115,7 +119,7 @@ fun rememberExportCardWidth(
         val estimatedTextWidthDp = (longestLine.length * charWidthDp.value).dp
         val textWidthDp = maxOf(measuredWidthDp, estimatedTextWidthDp)
 
-        val lineCount = lines.size
+        val lineCount = config.lineRange?.last?.coerceAtMost(code.count { it == '\n' } + 1) ?: lines.size
         val digits = lineCount.toString().length.coerceAtLeast(2)
         val lineNumberGutterDp =
             if (config.showLineNumbers) {
@@ -166,6 +170,19 @@ fun ExportableSnippetCard(
                 fontSize = 13,
                 softWrap = false,
             )
+        }
+
+    val lineConfig =
+        remember(config.lineRange, config.highlightedLines) {
+            if (config.lineRange == null && config.highlightedLines.isEmpty()) {
+                LineConfig.Default
+            } else {
+                LineConfig.highlighted(
+                    lines = config.highlightedLines,
+                    lineRange = config.lineRange,
+                    decoration = LineDecoration.Highlight,
+                )
+            }
         }
 
     val showContainer = config.showTitleBar
@@ -278,6 +295,7 @@ fun ExportableSnippetCard(
                             },
                         showLanguage = config.showLanguage,
                         showCopyButton = false,
+                        lineConfig = lineConfig,
                     )
                 }
             }
@@ -298,6 +316,7 @@ fun ExportableSnippetCard(
                     shape = cardShape,
                     showLanguage = config.showLanguage,
                     showCopyButton = false,
+                    lineConfig = lineConfig,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }

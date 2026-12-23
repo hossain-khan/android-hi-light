@@ -1,6 +1,7 @@
 package dev.hossain.hilight.core.export
 
 import android.widget.Toast
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -30,6 +32,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -52,12 +55,62 @@ import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import dev.hossain.hilight.core.highlight.provider.LocalAppearanceSettings
 import dev.hossain.hilight.core.highlight.theme.HiLightThemeRegistry
 import dev.hossain.hilight.core.model.AppearanceSettings
 import kotlinx.coroutines.launch
 import dev.hossain.hilight.core.designsystem.R as DesignSystemR
+
+@Composable
+private fun LineFocusControls(
+    startLineInput: String,
+    endLineInput: String,
+    highlightLinesInput: String,
+    totalLines: Int,
+    onStartLineChange: (String) -> Unit,
+    onEndLineChange: (String) -> Unit,
+    onHighlightLinesChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            OutlinedTextField(
+                value = startLineInput,
+                onValueChange = onStartLineChange,
+                label = { Text("Start line") },
+                placeholder = { Text("1") },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.weight(1f),
+            )
+            OutlinedTextField(
+                value = endLineInput,
+                onValueChange = onEndLineChange,
+                label = { Text("End line") },
+                placeholder = { Text(totalLines.toString()) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.weight(1f),
+            )
+        }
+        OutlinedTextField(
+            value = highlightLinesInput,
+            onValueChange = onHighlightLinesChange,
+            label = { Text("Highlight lines") },
+            placeholder = { Text("e.g. 3, 5-7") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
 
 /**
  * Modal bottom sheet presenting a live preview of the styled snippet image card
@@ -79,6 +132,12 @@ fun SnippetExportBottomSheet(
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     val graphicsLayer = rememberGraphicsLayer()
+
+    val totalLines = remember(code) { code.lines().size.coerceAtLeast(1) }
+    var showLineControls by remember { mutableStateOf(false) }
+    var startLineInput by remember { mutableStateOf("") }
+    var endLineInput by remember { mutableStateOf("") }
+    var highlightLinesInput by remember { mutableStateOf("") }
 
     var config by remember {
         mutableStateOf(
@@ -276,6 +335,22 @@ fun SnippetExportBottomSheet(
                             onClick = { config = config.copy(showLanguage = !config.showLanguage) },
                             label = { Text("Language") },
                         )
+                        if (totalLines > 1) {
+                            FilterChip(
+                                selected = showLineControls,
+                                onClick = {
+                                    val nextVisible = !showLineControls
+                                    showLineControls = nextVisible
+                                    if (!nextVisible) {
+                                        startLineInput = ""
+                                        endLineInput = ""
+                                        highlightLinesInput = ""
+                                        config = config.copy(lineRange = null, highlightedLines = emptySet())
+                                    }
+                                },
+                                label = { Text("Focus Lines") },
+                            )
+                        }
                         if (config.showTitleBar) {
                             FilterChip(
                                 selected = config.showWindowControls,
@@ -284,6 +359,41 @@ fun SnippetExportBottomSheet(
                             )
                         }
                     }
+                }
+
+                // Customization: Line Range Crop & Focus Highlighting
+                AnimatedVisibility(visible = showLineControls && totalLines > 1) {
+                    LineFocusControls(
+                        startLineInput = startLineInput,
+                        endLineInput = endLineInput,
+                        highlightLinesInput = highlightLinesInput,
+                        totalLines = totalLines,
+                        onStartLineChange = { value ->
+                            if (value.all(Char::isDigit)) {
+                                startLineInput = value
+                                config =
+                                    config.copy(
+                                        lineRange = parseLineRange(value, endLineInput, totalLines),
+                                    )
+                            }
+                        },
+                        onEndLineChange = { value ->
+                            if (value.all(Char::isDigit)) {
+                                endLineInput = value
+                                config =
+                                    config.copy(
+                                        lineRange = parseLineRange(startLineInput, value, totalLines),
+                                    )
+                            }
+                        },
+                        onHighlightLinesChange = { value ->
+                            highlightLinesInput = value
+                            config =
+                                config.copy(
+                                    highlightedLines = parseLineSelection(value, totalLines),
+                                )
+                        },
+                    )
                 }
 
                 Spacer(Modifier.height(8.dp))

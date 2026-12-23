@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Export Line Range & Focus Highlighting (`:core:export`)**:
+  - Added optional `lineRange` and `highlightedLines` support to `ExportConfig` and `ExportableSnippetCard`, passing `LineConfig` to `CodeBlock` and calculating natural export width from the cropped lines.
+  - Added a **Focus Lines** chip in `SnippetExportBottomSheet` (shown for multi-line snippets) with Start/End line range inputs and Highlight lines expression parsing (e.g. `3, 5-7`).
 - **Playground Compiler Error Line Highlighting**:
   - Added `PlaygroundDiagnosticParser` in `:core:model` to extract 1-indexed source line numbers from Kotlin, Java, Rust, Go, Python, TypeScript, and Swift compiler/runtime diagnostics.
   - Wired `LineConfig.highlighted(..., decoration = LineDecoration.Error)` into `SnippetDetailUi` so failing lines are highlighted directly in the snippet code block after a Playground compilation error.
