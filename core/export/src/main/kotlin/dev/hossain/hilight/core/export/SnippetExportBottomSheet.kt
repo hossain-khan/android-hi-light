@@ -1,6 +1,7 @@
 package dev.hossain.hilight.core.export
 
 import android.widget.Toast
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -30,6 +32,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -52,6 +55,7 @@ import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import dev.hossain.hilight.core.highlight.provider.LocalAppearanceSettings
 import dev.hossain.hilight.core.highlight.theme.HiLightThemeRegistry
@@ -79,6 +83,12 @@ fun SnippetExportBottomSheet(
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     val graphicsLayer = rememberGraphicsLayer()
+
+    val totalLines = remember(code) { code.lines().size.coerceAtLeast(1) }
+    var showLineControls by remember { mutableStateOf(false) }
+    var startLineInput by remember { mutableStateOf("") }
+    var endLineInput by remember { mutableStateOf("") }
+    var highlightLinesInput by remember { mutableStateOf("") }
 
     var config by remember {
         mutableStateOf(
@@ -276,6 +286,22 @@ fun SnippetExportBottomSheet(
                             onClick = { config = config.copy(showLanguage = !config.showLanguage) },
                             label = { Text("Language") },
                         )
+                        if (totalLines > 1) {
+                            FilterChip(
+                                selected = showLineControls,
+                                onClick = {
+                                    val nextVisible = !showLineControls
+                                    showLineControls = nextVisible
+                                    if (!nextVisible) {
+                                        startLineInput = ""
+                                        endLineInput = ""
+                                        highlightLinesInput = ""
+                                        config = config.copy(lineRange = null, highlightedLines = emptySet())
+                                    }
+                                },
+                                label = { Text("Focus Lines") },
+                            )
+                        }
                         if (config.showTitleBar) {
                             FilterChip(
                                 selected = config.showWindowControls,
@@ -283,6 +309,63 @@ fun SnippetExportBottomSheet(
                                 label = { Text("Window Dots") },
                             )
                         }
+                    }
+                }
+
+                // Customization: Line Range Crop & Focus Highlighting
+                AnimatedVisibility(visible = showLineControls && totalLines > 1) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            OutlinedTextField(
+                                value = startLineInput,
+                                onValueChange = { value ->
+                                    val filtered = value.filter(Char::isDigit)
+                                    startLineInput = filtered
+                                    config =
+                                        config.copy(
+                                            lineRange = parseLineRange(filtered, endLineInput, totalLines),
+                                        )
+                                },
+                                label = { Text("Start line") },
+                                placeholder = { Text("1") },
+                                singleLine = true,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                modifier = Modifier.weight(1f),
+                            )
+                            OutlinedTextField(
+                                value = endLineInput,
+                                onValueChange = { value ->
+                                    val filtered = value.filter(Char::isDigit)
+                                    endLineInput = filtered
+                                    config =
+                                        config.copy(
+                                            lineRange = parseLineRange(startLineInput, filtered, totalLines),
+                                        )
+                                },
+                                label = { Text("End line") },
+                                placeholder = { Text(totalLines.toString()) },
+                                singleLine = true,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                        OutlinedTextField(
+                            value = highlightLinesInput,
+                            onValueChange = { value ->
+                                highlightLinesInput = value
+                                config =
+                                    config.copy(
+                                        highlightedLines = parseLineSelection(value, totalLines),
+                                    )
+                            },
+                            label = { Text("Highlight lines") },
+                            placeholder = { Text("e.g. 3, 5-7") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
                     }
                 }
 

@@ -32,6 +32,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.hossain.highlight.ui.LineConfig
+import dev.hossain.highlight.ui.LineDecoration
 import dev.hossain.hilight.core.designsystem.component.LanguageChip
 import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
 import dev.hossain.hilight.core.designsystem.theme.MonospaceCodeStyle
@@ -98,8 +100,9 @@ fun rememberExportCardWidth(
             MonospaceCodeStyle.copy(fontSize = fontSize)
         }
 
-    return remember(code, config.showLineNumbers, config.paddingDp, density) {
-        val lines = code.lines()
+    return remember(code, config.lineRange, config.showLineNumbers, config.paddingDp, density) {
+        val visibleCode = visibleCodeForWidth(code = code, lineRange = config.lineRange)
+        val lines = visibleCode.lines()
         val longestLine = lines.maxByOrNull { it.length } ?: ""
         val measuredWidthDp =
             with(density) {
@@ -115,7 +118,7 @@ fun rememberExportCardWidth(
         val estimatedTextWidthDp = (longestLine.length * charWidthDp.value).dp
         val textWidthDp = maxOf(measuredWidthDp, estimatedTextWidthDp)
 
-        val lineCount = lines.size
+        val lineCount = config.lineRange?.last ?: lines.size
         val digits = lineCount.toString().length.coerceAtLeast(2)
         val lineNumberGutterDp =
             if (config.showLineNumbers) {
@@ -166,6 +169,19 @@ fun ExportableSnippetCard(
                 fontSize = 13,
                 softWrap = false,
             )
+        }
+
+    val lineConfig =
+        remember(config.lineRange, config.highlightedLines) {
+            if (config.lineRange == null && config.highlightedLines.isEmpty()) {
+                LineConfig.Default
+            } else {
+                LineConfig.highlighted(
+                    lines = config.highlightedLines,
+                    lineRange = config.lineRange,
+                    decoration = LineDecoration.Highlight,
+                )
+            }
         }
 
     val showContainer = config.showTitleBar
@@ -278,6 +294,7 @@ fun ExportableSnippetCard(
                             },
                         showLanguage = config.showLanguage,
                         showCopyButton = false,
+                        lineConfig = lineConfig,
                     )
                 }
             }
@@ -298,6 +315,7 @@ fun ExportableSnippetCard(
                     shape = cardShape,
                     showLanguage = config.showLanguage,
                     showCopyButton = false,
+                    lineConfig = lineConfig,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
