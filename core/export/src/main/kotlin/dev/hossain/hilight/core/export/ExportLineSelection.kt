@@ -37,7 +37,7 @@ internal fun parseLineSelection(
             }
         }
     }
-    return result
+    return result.toSet()
 }
 
 /**
@@ -85,9 +85,8 @@ internal fun visibleCodeForWidth(
     code: String,
     lineRange: IntRange?,
 ): String {
-    if (lineRange == null) return code
+    if (lineRange == null || code.isEmpty()) return code
     val lines = code.lines()
-    if (lines.isEmpty()) return code
     val startIdx = (lineRange.first - 1).coerceIn(0, lines.lastIndex)
     val endIdx = (lineRange.last - 1).coerceIn(startIdx, lines.lastIndex)
     return lines.subList(startIdx, endIdx + 1).joinToString("\n")

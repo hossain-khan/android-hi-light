@@ -70,4 +70,38 @@ class ExportCardWidthTest {
             )
         }
     }
+
+    @Test
+    fun lineRange_excludingLongestLine_narrowsCardWidth() {
+        val code =
+            """
+            val short1 = 1
+            val short2 = 2
+            val veryLongLineOutsideTheCroppedRange = "this line is much longer than the first two lines combined"
+            """.trimIndent()
+        val fullConfig = ExportConfig(paddingDp = 24, showLineNumbers = true)
+        val croppedConfig = ExportConfig(paddingDp = 24, showLineNumbers = true, lineRange = 1..2)
+
+        composeTestRule.setContent {
+            val fullWidth = rememberExportCardWidth(code = code, config = fullConfig, minWidth = 200.dp)
+            val croppedWidth = rememberExportCardWidth(code = code, config = croppedConfig, minWidth = 200.dp)
+            assertTrue(
+                "Cropped width ($croppedWidth) should be narrower than full width ($fullWidth)",
+                croppedWidth < fullWidth,
+            )
+        }
+    }
+
+    @Test
+    fun lineRange_pastEndOfSnippet_isClampedForGutterWidth() {
+        val code = "val a = 1\nval b = 2\nval c = 3"
+        val normalConfig = ExportConfig(paddingDp = 24, showLineNumbers = true, lineRange = 1..3)
+        val oversizedConfig = ExportConfig(paddingDp = 24, showLineNumbers = true, lineRange = 1..999)
+
+        composeTestRule.setContent {
+            val normalWidth = rememberExportCardWidth(code = code, config = normalConfig, minWidth = 200.dp)
+            val oversizedWidth = rememberExportCardWidth(code = code, config = oversizedConfig, minWidth = 200.dp)
+            assertEquals(normalWidth, oversizedWidth)
+        }
+    }
 }
