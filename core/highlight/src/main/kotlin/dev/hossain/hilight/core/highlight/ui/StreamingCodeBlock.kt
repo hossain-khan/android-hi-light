@@ -52,6 +52,7 @@ import dev.hossain.highlight.engine.HighlightResult
 import dev.hossain.highlight.engine.HighlightTheme
 import dev.hossain.highlight.ui.CodeBlockStyle
 import dev.hossain.highlight.ui.ExperimentalHighlightApi
+import dev.hossain.highlight.ui.LineNumberStyle
 import dev.hossain.highlight.ui.LocalHighlightTheme
 import dev.hossain.highlight.ui.StreamingSyntaxHighlightedCode
 import dev.hossain.highlight.ui.StreamingSyntaxHighlightedCodeDefaults
@@ -119,13 +120,14 @@ fun StreamingCodeBlock(
         }
 
     val style =
-        remember(effectiveTextStyle, containerShape) {
+        remember(effectiveTextStyle, containerShape, showLineNumbers) {
             CodeBlockStyle(
                 shape = containerShape,
                 padding = PaddingValues(16.dp),
                 headerPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                 textStyle = effectiveTextStyle,
                 fallbackBackgroundColor = Color.Transparent,
+                lineNumbers = if (showLineNumbers) LineNumberStyle.Default else null,
             )
         }
 
@@ -237,7 +239,7 @@ fun StreamingCodeBlock(
                                 Text(
                                     text = lineNumbers,
                                     style = effectiveTextStyle.copy(color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)),
-                                    modifier = Modifier.width(style.lineNumberWidth),
+                                    modifier = Modifier.width(style.lineNumbers?.width ?: LineNumberStyle.Default.width),
                                     textAlign = TextAlign.End,
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
@@ -271,7 +273,6 @@ fun StreamingCodeBlock(
             modifier = modifier.fillMaxWidth(),
             theme = activeTheme,
             style = style,
-            showLineNumbers = showLineNumbers,
             debounceMs = debounceMs,
             triggerOnNewline = triggerOnNewline,
             minThrottleMs = minThrottleMs,
@@ -291,7 +292,6 @@ fun StreamingCodeBlock(
             modifier = modifier.fillMaxWidth(),
             theme = activeTheme,
             style = style,
-            showLineNumbers = showLineNumbers,
             debounceMs = debounceMs,
             triggerOnNewline = triggerOnNewline,
             minThrottleMs = minThrottleMs,

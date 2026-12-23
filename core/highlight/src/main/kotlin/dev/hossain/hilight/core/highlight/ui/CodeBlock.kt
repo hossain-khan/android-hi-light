@@ -55,6 +55,7 @@ import dev.hossain.highlight.engine.HighlightException
 import dev.hossain.highlight.engine.HighlightResult
 import dev.hossain.highlight.engine.HighlightTheme
 import dev.hossain.highlight.ui.CodeBlockStyle
+import dev.hossain.highlight.ui.LineNumberStyle
 import dev.hossain.highlight.ui.LocalHighlightTheme
 import dev.hossain.highlight.ui.SyntaxHighlightedCode
 import dev.hossain.highlight.ui.SyntaxHighlightedCodeDefaults
@@ -135,13 +136,14 @@ fun CodeBlock(
         }
 
     val style =
-        remember(effectiveTextStyle, containerShape) {
+        remember(effectiveTextStyle, containerShape, showLineNumbers) {
             CodeBlockStyle(
                 shape = containerShape,
                 padding = PaddingValues(16.dp),
                 headerPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                 textStyle = effectiveTextStyle,
                 fallbackBackgroundColor = Color.Transparent,
+                lineNumbers = if (showLineNumbers) LineNumberStyle.Default else null,
             )
         }
 
@@ -338,7 +340,7 @@ fun CodeBlock(
                                 Text(
                                     text = lineNumbers,
                                     style = effectiveTextStyle.copy(color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)),
-                                    modifier = Modifier.width(style.lineNumberWidth),
+                                    modifier = Modifier.width(style.lineNumbers?.width ?: LineNumberStyle.Default.width),
                                     textAlign = TextAlign.End,
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
@@ -389,7 +391,6 @@ fun CodeBlock(
             modifier = modifier.fillMaxWidth(),
             theme = highlightTheme ?: LocalHighlightTheme.current,
             style = style,
-            showLineNumbers = showLineNumbers,
             scrollState = scrollState,
             header = header,
             onCopyClick = onCopyClick,
@@ -406,7 +407,6 @@ fun CodeBlock(
             modifier = modifier.fillMaxWidth(),
             theme = highlightTheme ?: LocalHighlightTheme.current,
             style = style,
-            showLineNumbers = showLineNumbers,
             scrollState = scrollState,
             header = null,
             onCopyClick = onCopyClick,
@@ -423,7 +423,6 @@ fun CodeBlock(
             modifier = modifier.fillMaxWidth(),
             theme = highlightTheme ?: LocalHighlightTheme.current,
             style = style,
-            showLineNumbers = showLineNumbers,
             scrollState = scrollState,
             languageLabel = languageLabel,
             actions = effectiveActions,
@@ -502,7 +501,7 @@ private fun StaticCodeBlock(
                             Text(
                                 text = lineNumbers,
                                 style = style.textStyle.copy(color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)),
-                                modifier = Modifier.width(style.lineNumberWidth),
+                                modifier = Modifier.width(style.lineNumbers?.width ?: LineNumberStyle.Default.width),
                                 textAlign = TextAlign.End,
                             )
                             Spacer(modifier = Modifier.width(8.dp))
