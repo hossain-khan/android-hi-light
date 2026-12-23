@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Updated Dependencies to Latest Stable Versions**:
+  - Upgraded `composeHighlight` to `0.42.0`, `activityCompose` to `1.13.1`, `coreKtx` to `1.20.0`, `ksp` to `2.3.16`, `kotlinter` to `6.0.0` (ktlint `2.0.0`), `roborazzi` to `1.83.0`, and Gradle Wrapper to `9.9.4`.
+  - Migrated `CodeBlock`, `StreamingCodeBlock`, and showcase API recipes from removed `showLineNumbers` / `CodeBlockStyle.lineNumberWidth` APIs to `CodeBlockStyle.lineNumbers: LineNumberStyle?`.
+
 ## [0.28.0] - 2026-12-16
 
 ### Added

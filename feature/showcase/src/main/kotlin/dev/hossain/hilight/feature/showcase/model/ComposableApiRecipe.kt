@@ -67,6 +67,8 @@ object ComposableApiRecipes {
                     // implementation("$GRADLE_DEPENDENCY_COORDINATE")
 
                     import androidx.compose.runtime.Composable
+                    import dev.hossain.highlight.ui.CodeBlockStyle
+                    import dev.hossain.highlight.ui.LineNumberStyle
                     import dev.hossain.highlight.ui.SyntaxHighlightedCode
                     import dev.hossain.highlight.ui.SyntaxHighlightedCodeDefaults
                     import dev.hossain.highlight.ui.rememberDraculaDarkTheme
@@ -79,7 +81,7 @@ object ComposableApiRecipes {
                             ""${'"'}.trimIndent(),
                             language = "kotlin",
                             theme = rememberDraculaDarkTheme(),
-                            showLineNumbers = true,
+                            style = CodeBlockStyle(lineNumbers = LineNumberStyle.Default),
                             actions = { onCopy ->
                                 SyntaxHighlightedCodeDefaults.CopyButton(onClick = onCopy)
                             }
@@ -91,8 +93,7 @@ object ComposableApiRecipes {
                         "code" to "Raw source code string to highlight and render.",
                         "language" to "Target language identifier (e.g. \"kotlin\", \"python\", \"rust\").",
                         "theme" to "Active theme from remember*Theme() or LocalHighlightTheme.current.",
-                        "style" to "Visual style (CodeBlockStyle) - shape, padding, typography, line-number gutter.",
-                        "showLineNumbers" to "Enables the gutter numbered line column.",
+                        "style" to "Visual style (CodeBlockStyle) - shape, padding, typography, and lineNumbers (LineNumberStyle?).",
                         "scrollState" to "Hoisted ScrollState for horizontal scrolling (defaults to rememberScrollState()).",
                         "languageLabel" to "Custom composable slot for the language badge, or null to hide.",
                         "actions" to "Trailing action buttons slot with RowScope and pre-wired onCopy lambda, or null to hide.",
@@ -122,7 +123,9 @@ object ComposableApiRecipes {
                     // implementation("$GRADLE_DEPENDENCY_COORDINATE")
 
                     import androidx.compose.runtime.Composable
+                    import dev.hossain.highlight.ui.CodeBlockStyle
                     import dev.hossain.highlight.ui.ExperimentalHighlightApi
+                    import dev.hossain.highlight.ui.LineNumberStyle
                     import dev.hossain.highlight.ui.StreamingSyntaxHighlightedCode
                     import dev.hossain.highlight.ui.StreamingSyntaxHighlightedCodeDefaults
                     import dev.hossain.highlight.ui.rememberTomorrowNightTheme
@@ -134,7 +137,7 @@ object ComposableApiRecipes {
                             code = streamedText,
                             language = "python",
                             theme = rememberTomorrowNightTheme(),
-                            showLineNumbers = true,
+                            style = CodeBlockStyle(lineNumbers = LineNumberStyle.Default),
                             debounceMs = StreamingSyntaxHighlightedCodeDefaults.DEBOUNCE_MS, // 200 ms idle debounce
                             minThrottleMs = StreamingSyntaxHighlightedCodeDefaults.MIN_THROTTLE_MS // 150 ms throttle
                         )
@@ -145,8 +148,8 @@ object ComposableApiRecipes {
                         "code" to "Accumulated streaming source code string (grows dynamically as tokens arrive).",
                         "language" to "Target language identifier for syntax coloring.",
                         "theme" to "Active HighlightTheme (defaults to LocalHighlightTheme.current).",
-                        "style" to "Visual style configuration (CodeBlockStyle) for layout, shape, and padding.",
-                        "showLineNumbers" to "Enables the gutter numbered line column.",
+                        "style" to
+                            "Visual style configuration (CodeBlockStyle) for layout, shape, padding, and lineNumbers (LineNumberStyle?).",
                         "debounceMs" to "Delay (ms) after last token before triggering idle highlighting (defaults to 200 ms).",
                         "triggerOnNewline" to "Progressively styles completed lines as newlines arrive (defaults to true).",
                         "minThrottleMs" to "Minimum interval (ms) between consecutive newline highlight runs (defaults to 150 ms).",
