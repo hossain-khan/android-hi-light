@@ -115,6 +115,34 @@ class ShowcaseScreenshotTest {
     }
 
     @Test
+    fun showcase_lines_dark() {
+        val state =
+            ShowcaseState(
+                selectedSection = ShowcaseSection.LINES,
+                availableThemes = HiLightThemeRegistry.themes,
+                selectedThemeId = "tomorrow-night",
+                activeHighlightTheme = HiLightThemeRegistry.resolveOrDefault("tomorrow-night", isDark = true),
+                availableSamples = ShowcaseSamples.allSamples,
+                selectedSample = ShowcaseSamples.kotlinSample,
+                appearanceSettings = AppearanceSettings.Default,
+                streamingCode = "",
+                isStreamingActive = false,
+                isLineRangeCropped = true,
+                eventSink = {},
+            )
+
+        composeTestRule.setContent {
+            HiLightTheme(darkTheme = true, dynamicColor = false) {
+                HiLightHighlightProvider(appearanceSettings = AppearanceSettings.Default, darkTheme = true) {
+                    ShowcaseContent(state = state)
+                }
+            }
+        }
+
+        composeTestRule.onRoot().captureRoboImage()
+    }
+
+    @Test
     fun showcase_api_recipes_sheet_dark() {
         val state =
             ShowcaseState(
