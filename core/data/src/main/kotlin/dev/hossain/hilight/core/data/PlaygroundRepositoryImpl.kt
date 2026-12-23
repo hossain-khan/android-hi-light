@@ -1,5 +1,6 @@
 package dev.hossain.hilight.core.data
 
+import android.annotation.SuppressLint
 import android.app.Application
 import android.content.Context
 import android.net.ConnectivityManager
@@ -254,6 +255,7 @@ class PlaygroundRepositoryImpl(
             }
         }
 
+    @SuppressLint("MissingPermission")
     private fun checkSystemNetworkOnline(): Boolean {
         val cm = application.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return true
         return try {
