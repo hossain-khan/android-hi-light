@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Playground Compiler Error Line Highlighting**:
+  - Added `PlaygroundDiagnosticParser` in `:core:model` to extract 1-indexed source line numbers from Kotlin, Java, Rust, Go, Python, TypeScript, and Swift compiler/runtime diagnostics.
+  - Wired `LineConfig.highlighted(..., decoration = LineDecoration.Error)` into `SnippetDetailUi` so failing lines are highlighted directly in the snippet code block after a Playground compilation error.
+  - Added `showcase_lines_dark` Roborazzi screenshot baseline for the **Lines** Showcase tab.
 - **Lines & Diff Showcase Tab (`compose-highlight 0.42.0`)**:
   - Exposed `lineConfig: LineConfig` and `gutterContent: (@Composable (GutterLineInfo) -> Unit)?` on `CodeBlock` and `StreamingCodeBlock` in `:core:highlight`.
   - Added a **Lines** tab (`LineHighlightSection`) in Showcase demonstrating `lineRange` windowing (with interactive crop toggle), `startLine` offset with `LineDecoration.Added` / `LineDecoration.Removed`, custom `gutterContent` diff markers (`+`/`-`), and diagnostic markers (`Error` / `Warning`) with accessibility semantics.

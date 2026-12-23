@@ -63,6 +63,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.slack.circuit.codegen.annotations.CircuitInject
+import dev.hossain.highlight.ui.LineConfig
+import dev.hossain.highlight.ui.LineDecoration
 import dev.hossain.highlight.ui.SyntaxHighlightedCodeDefaults
 import dev.hossain.hilight.core.designsystem.component.ExpressiveEmptyState
 import dev.hossain.hilight.core.designsystem.component.HiLightComposeDefaults
@@ -79,6 +81,8 @@ import dev.hossain.hilight.core.designsystem.theme.HiLightTheme
 import dev.hossain.hilight.core.designsystem.theme.ThemePreviews
 import dev.hossain.hilight.core.export.SnippetExportBottomSheet
 import dev.hossain.hilight.core.highlight.ui.CodeBlock
+import dev.hossain.hilight.core.model.PlaygroundDiagnosticParser
+import dev.hossain.hilight.core.model.PlaygroundExecutionResult
 import dev.hossain.hilight.core.model.Snippet
 import dev.hossain.hilight.core.model.SnippetSource
 import dev.hossain.hilight.core.model.Tag
@@ -421,11 +425,33 @@ fun SnippetDetailContent(
                         // Main Code Block UI container
                         val actionButtonContainerSize: Dp = 32.dp
                         val actionButtonIconSize: Dp = 20.dp
+                        val errorLineConfig =
+                            remember(state.executionResult, lineCount) {
+                                val compilationError = state.executionResult as? PlaygroundExecutionResult.CompilationError
+                                val errorLines =
+                                    if (compilationError != null) {
+                                        PlaygroundDiagnosticParser.extractErrorLines(
+                                            diagnostic = compilationError.diagnostic,
+                                            maxLine = lineCount,
+                                        )
+                                    } else {
+                                        emptySet()
+                                    }
+                                if (errorLines.isNotEmpty()) {
+                                    LineConfig.highlighted(
+                                        lines = errorLines,
+                                        decoration = LineDecoration.Error,
+                                    )
+                                } else {
+                                    LineConfig.Default
+                                }
+                            }
                         CodeBlock(
                             code = snippet.code,
                             language = effectiveLanguage,
                             appearanceSettings = state.appearanceSettings,
                             isAutoDetected = isAutoDetected,
+                            lineConfig = errorLineConfig,
                             actions = { onCopy ->
                                 if (state.isPlaygroundSupported) {
                                     IconButton(
