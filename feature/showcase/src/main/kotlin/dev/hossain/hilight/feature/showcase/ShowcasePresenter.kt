@@ -47,6 +47,7 @@ fun ShowcasePresenter(
     var streamingProgressIndex by remember { mutableIntStateOf(0) }
     var isStreamingActive by remember { mutableStateOf(false) }
     var streamingSpeed by remember { mutableFloatStateOf(1.0f) }
+    var isLineRangeCropped by remember { mutableStateOf(true) }
 
     var parseDurationMs by remember { mutableStateOf<Long?>(null) }
     var userMessage by remember { mutableStateOf<String?>(null) }
@@ -95,6 +96,7 @@ fun ShowcasePresenter(
         streamingCode = currentStreamingCode,
         isStreamingActive = isStreamingActive,
         streamingSpeedMultiplier = streamingSpeed,
+        isLineRangeCropped = isLineRangeCropped,
         parseDurationMs = parseDurationMs,
         isEngineWarmed = true,
         isApiRecipesSheetVisible = isApiRecipesSheetVisible,
@@ -134,6 +136,10 @@ fun ShowcasePresenter(
 
                 is ShowcaseEvent.SetStreamingSpeed -> {
                     streamingSpeed = event.multiplier
+                }
+
+                ShowcaseEvent.ToggleLineRangeCrop -> {
+                    isLineRangeCropped = !isLineRangeCropped
                 }
 
                 is ShowcaseEvent.RecordHighlightMetrics -> {

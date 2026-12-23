@@ -271,4 +271,29 @@ class ShowcasePresenterTest {
                 assertThat(cleared.userMessage).isNull()
             }
         }
+
+    @Test
+    fun `switching to lines section and toggling line range crop updates state`() =
+        runTest {
+            val navigator = FakeNavigator(root = ShowcaseScreen)
+            val snippetRepo = FakeSnippetRepository()
+            val settingsRepo = FakeSettingsRepository()
+
+            presenterTestOf({ ShowcasePresenter(navigator, snippetRepo, settingsRepo) }) {
+                val initial = awaitItem()
+                assertThat(initial.isLineRangeCropped).isTrue()
+
+                initial.eventSink(ShowcaseEvent.SelectSection(ShowcaseSection.LINES))
+                val linesState = awaitItem()
+                assertThat(linesState.selectedSection).isEqualTo(ShowcaseSection.LINES)
+
+                linesState.eventSink(ShowcaseEvent.ToggleLineRangeCrop)
+                val uncropped = awaitItem()
+                assertThat(uncropped.isLineRangeCropped).isFalse()
+
+                uncropped.eventSink(ShowcaseEvent.ToggleLineRangeCrop)
+                val recropped = awaitItem()
+                assertThat(recropped.isLineRangeCropped).isTrue()
+            }
+        }
 }

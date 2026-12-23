@@ -55,6 +55,8 @@ import dev.hossain.highlight.engine.HighlightException
 import dev.hossain.highlight.engine.HighlightResult
 import dev.hossain.highlight.engine.HighlightTheme
 import dev.hossain.highlight.ui.CodeBlockStyle
+import dev.hossain.highlight.ui.GutterLineInfo
+import dev.hossain.highlight.ui.LineConfig
 import dev.hossain.highlight.ui.LineNumberStyle
 import dev.hossain.highlight.ui.LocalHighlightTheme
 import dev.hossain.highlight.ui.SyntaxHighlightedCode
@@ -102,6 +104,8 @@ fun CodeBlock(
     showLanguage: Boolean = true,
     showCopyButton: Boolean = true,
     isAutoDetected: Boolean = false,
+    lineConfig: LineConfig = LineConfig.Default,
+    gutterContent: (@Composable (GutterLineInfo) -> Unit)? = null,
     actions: (@Composable RowScope.(onCopy: () -> Unit) -> Unit)? = null,
     header: (@Composable (onCopy: () -> Unit) -> Unit)? = null,
     onCopyClick: ((String) -> Unit)? = null,
@@ -391,6 +395,8 @@ fun CodeBlock(
             modifier = modifier.fillMaxWidth(),
             theme = highlightTheme ?: LocalHighlightTheme.current,
             style = style,
+            lineConfig = lineConfig,
+            gutterContent = gutterContent,
             scrollState = scrollState,
             header = header,
             onCopyClick = onCopyClick,
@@ -407,6 +413,8 @@ fun CodeBlock(
             modifier = modifier.fillMaxWidth(),
             theme = highlightTheme ?: LocalHighlightTheme.current,
             style = style,
+            lineConfig = lineConfig,
+            gutterContent = gutterContent,
             scrollState = scrollState,
             header = null,
             onCopyClick = onCopyClick,
@@ -423,6 +431,8 @@ fun CodeBlock(
             modifier = modifier.fillMaxWidth(),
             theme = highlightTheme ?: LocalHighlightTheme.current,
             style = style,
+            lineConfig = lineConfig,
+            gutterContent = gutterContent,
             scrollState = scrollState,
             languageLabel = languageLabel,
             actions = effectiveActions,

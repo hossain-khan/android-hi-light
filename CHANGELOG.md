@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Lines & Diff Showcase Tab (`compose-highlight 0.42.0`)**:
+  - Exposed `lineConfig: LineConfig` and `gutterContent: (@Composable (GutterLineInfo) -> Unit)?` on `CodeBlock` and `StreamingCodeBlock` in `:core:highlight`.
+  - Added a **Lines** tab (`LineHighlightSection`) in Showcase demonstrating `lineRange` windowing (with interactive crop toggle), `startLine` offset with `LineDecoration.Added` / `LineDecoration.Removed`, custom `gutterContent` diff markers (`+`/`-`), and diagnostic markers (`Error` / `Warning`) with accessibility semantics.
+  - Updated API Recipes sheet documentation for `lineConfig` and `gutterContent`.
+
 ### Changed
 - **Updated Dependencies to Latest Stable Versions**:
   - Upgraded `composeHighlight` to `0.42.0`, `activityCompose` to `1.13.1`, `coreKtx` to `1.20.0`, `ksp` to `2.3.16`, `kotlinter` to `6.0.0` (ktlint `2.0.0`), `roborazzi` to `1.83.0`, and Gradle Wrapper to `9.9.4`.

@@ -52,6 +52,8 @@ import dev.hossain.highlight.engine.HighlightResult
 import dev.hossain.highlight.engine.HighlightTheme
 import dev.hossain.highlight.ui.CodeBlockStyle
 import dev.hossain.highlight.ui.ExperimentalHighlightApi
+import dev.hossain.highlight.ui.GutterLineInfo
+import dev.hossain.highlight.ui.LineConfig
 import dev.hossain.highlight.ui.LineNumberStyle
 import dev.hossain.highlight.ui.LocalHighlightTheme
 import dev.hossain.highlight.ui.StreamingSyntaxHighlightedCode
@@ -87,6 +89,8 @@ fun StreamingCodeBlock(
     triggerOnNewline: Boolean = true,
     minThrottleMs: Long = StreamingSyntaxHighlightedCodeDefaults.MIN_THROTTLE_MS,
     isDegradedOverride: Boolean = false,
+    lineConfig: LineConfig = LineConfig.Default,
+    gutterContent: (@Composable (GutterLineInfo) -> Unit)? = null,
     actions: (@Composable RowScope.(onCopy: () -> Unit) -> Unit)? = null,
     header: (@Composable (onCopy: () -> Unit) -> Unit)? = null,
     onCopyClick: ((String) -> Unit)? = null,
@@ -273,6 +277,8 @@ fun StreamingCodeBlock(
             modifier = modifier.fillMaxWidth(),
             theme = activeTheme,
             style = style,
+            lineConfig = lineConfig,
+            gutterContent = gutterContent,
             debounceMs = debounceMs,
             triggerOnNewline = triggerOnNewline,
             minThrottleMs = minThrottleMs,
@@ -292,6 +298,8 @@ fun StreamingCodeBlock(
             modifier = modifier.fillMaxWidth(),
             theme = activeTheme,
             style = style,
+            lineConfig = lineConfig,
+            gutterContent = gutterContent,
             debounceMs = debounceMs,
             triggerOnNewline = triggerOnNewline,
             minThrottleMs = minThrottleMs,
