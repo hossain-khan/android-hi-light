@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.29.0] - 2026-12-23
+
 ### Added
 - **Export Line Range & Focus Highlighting (`:core:export`)**:
   - Added optional `lineRange` and `highlightedLines` support to `ExportConfig` and `ExportableSnippetCard`, passing `LineConfig` to `CodeBlock` and calculating natural export width from the cropped lines.
@@ -24,6 +26,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Updated Dependencies to Latest Stable Versions**:
   - Upgraded `composeHighlight` to `0.42.0`, `activityCompose` to `1.13.1`, `coreKtx` to `1.20.0`, `ksp` to `2.3.16`, `kotlinter` to `6.0.0` (ktlint `2.0.0`), `roborazzi` to `1.83.0`, and Gradle Wrapper to `9.9.4`.
   - Migrated `CodeBlock`, `StreamingCodeBlock`, and showcase API recipes from removed `showLineNumbers` / `CodeBlockStyle.lineNumberWidth` APIs to `CodeBlockStyle.lineNumbers: LineNumberStyle?`.
+
+### Fixed
+- **CI Lint Failure in `:core:data`**:
+  - Suppressed `MissingPermission` lint on `checkSystemNetworkOnline()` in `PlaygroundRepositoryImpl` to align static analysis with the repository's `INTERNET`-only permission policy and existing `SecurityException` fail-open guard ([#183](https://github.com/hossain-khan/android-hi-light/pull/183)).
 
 ## [0.28.0] - 2026-12-16
 
