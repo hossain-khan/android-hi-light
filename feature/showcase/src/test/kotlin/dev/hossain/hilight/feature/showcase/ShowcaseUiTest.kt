@@ -57,6 +57,9 @@ class ShowcaseUiTest {
         composeTestRule.onNodeWithText("Languages").performClick()
         assertThat(capturedEvents).contains(ShowcaseEvent.SelectSection(ShowcaseSection.LANGUAGES))
 
+        composeTestRule.onNodeWithText("Lines").performClick()
+        assertThat(capturedEvents).contains(ShowcaseEvent.SelectSection(ShowcaseSection.LINES))
+
         composeTestRule.onNodeWithText("Streaming").performClick()
         assertThat(capturedEvents).contains(ShowcaseEvent.SelectSection(ShowcaseSection.STREAMING))
     }
@@ -93,5 +96,26 @@ class ShowcaseUiTest {
 
         composeTestRule.onNodeWithContentDescription("Navigate back").performClick()
         assertThat(capturedEvents).contains(ShowcaseEvent.NavigateUp)
+    }
+
+    @Test
+    fun clickingCropChipInLinesSection_dispatchesToggleLineRangeCropEvent() {
+        val capturedEvents = mutableListOf<ShowcaseEvent>()
+        val state =
+            createDefaultState(eventSink = { capturedEvents.add(it) }).copy(
+                selectedSection = ShowcaseSection.LINES,
+                isLineRangeCropped = true,
+            )
+
+        composeTestRule.setContent {
+            HiLightTheme(darkTheme = false, dynamicColor = false) {
+                HiLightHighlightProvider(appearanceSettings = AppearanceSettings.Default, darkTheme = false) {
+                    ShowcaseContent(state = state)
+                }
+            }
+        }
+
+        composeTestRule.onNodeWithText("Crop 6..17").performClick()
+        assertThat(capturedEvents).contains(ShowcaseEvent.ToggleLineRangeCrop)
     }
 }

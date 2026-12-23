@@ -94,6 +94,8 @@ object ComposableApiRecipes {
                         "language" to "Target language identifier (e.g. \"kotlin\", \"python\", \"rust\").",
                         "theme" to "Active theme from remember*Theme() or LocalHighlightTheme.current.",
                         "style" to "Visual style (CodeBlockStyle) - shape, padding, typography, and lineNumbers (LineNumberStyle?).",
+                        "lineConfig" to "Line range windowing (lineRange), startLine offset, and per-line LineDecoration tints.",
+                        "gutterContent" to "Optional per-line composable slot receiving GutterLineInfo for custom gutter markers.",
                         "scrollState" to "Hoisted ScrollState for horizontal scrolling (defaults to rememberScrollState()).",
                         "languageLabel" to "Custom composable slot for the language badge, or null to hide.",
                         "actions" to "Trailing action buttons slot with RowScope and pre-wired onCopy lambda, or null to hide.",
@@ -150,6 +152,8 @@ object ComposableApiRecipes {
                         "theme" to "Active HighlightTheme (defaults to LocalHighlightTheme.current).",
                         "style" to
                             "Visual style configuration (CodeBlockStyle) for layout, shape, padding, and lineNumbers (LineNumberStyle?).",
+                        "lineConfig" to "Line range windowing (lineRange), startLine offset, and per-line LineDecoration tints.",
+                        "gutterContent" to "Optional per-line composable slot receiving GutterLineInfo for custom gutter markers.",
                         "debounceMs" to "Delay (ms) after last token before triggering idle highlighting (defaults to 200 ms).",
                         "triggerOnNewline" to "Progressively styles completed lines as newlines arrive (defaults to true).",
                         "minThrottleMs" to "Minimum interval (ms) between consecutive newline highlight runs (defaults to 150 ms).",

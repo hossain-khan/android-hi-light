@@ -55,6 +55,8 @@ import dev.hossain.highlight.engine.HighlightException
 import dev.hossain.highlight.engine.HighlightResult
 import dev.hossain.highlight.engine.HighlightTheme
 import dev.hossain.highlight.ui.CodeBlockStyle
+import dev.hossain.highlight.ui.GutterLineInfo
+import dev.hossain.highlight.ui.LineConfig
 import dev.hossain.highlight.ui.LineNumberStyle
 import dev.hossain.highlight.ui.LocalHighlightTheme
 import dev.hossain.highlight.ui.SyntaxHighlightedCode
@@ -82,6 +84,10 @@ import kotlinx.coroutines.launch
  * @param prebuiltHighlight Optional pre-highlighted [AnnotatedString] used for screenshot tests and pre-computed highlights.
  * @param isDegradedOverride Forces degraded mode presentation (used for tests).
  * @param isLoadingOverride Forces loading state presentation (used for tests).
+ * @param isAutoDetected Shows the auto-detected badge next to the language chip when true.
+ * @param lineConfig Optional line windowing (`lineRange`), `startLine` offset, and per-line [LineDecoration] tints.
+ *   Applied on the engine-rendered path; `prebuiltHighlight` and degraded mode render full source without decorations.
+ * @param gutterContent Optional per-line gutter slot receiving [GutterLineInfo] on the engine-rendered path.
  * @param onCopyClick Optional callback when code is copied. If null, copies to clipboard automatically.
  * @param onLanguageClick Optional callback when the language header chip is tapped.
  * @param onHighlightComplete Optional callback reporting engine highlight duration and token count.
@@ -102,6 +108,8 @@ fun CodeBlock(
     showLanguage: Boolean = true,
     showCopyButton: Boolean = true,
     isAutoDetected: Boolean = false,
+    lineConfig: LineConfig = LineConfig.Default,
+    gutterContent: (@Composable (GutterLineInfo) -> Unit)? = null,
     actions: (@Composable RowScope.(onCopy: () -> Unit) -> Unit)? = null,
     header: (@Composable (onCopy: () -> Unit) -> Unit)? = null,
     onCopyClick: ((String) -> Unit)? = null,
@@ -391,6 +399,8 @@ fun CodeBlock(
             modifier = modifier.fillMaxWidth(),
             theme = highlightTheme ?: LocalHighlightTheme.current,
             style = style,
+            lineConfig = lineConfig,
+            gutterContent = gutterContent,
             scrollState = scrollState,
             header = header,
             onCopyClick = onCopyClick,
@@ -407,6 +417,8 @@ fun CodeBlock(
             modifier = modifier.fillMaxWidth(),
             theme = highlightTheme ?: LocalHighlightTheme.current,
             style = style,
+            lineConfig = lineConfig,
+            gutterContent = gutterContent,
             scrollState = scrollState,
             header = null,
             onCopyClick = onCopyClick,
@@ -423,6 +435,8 @@ fun CodeBlock(
             modifier = modifier.fillMaxWidth(),
             theme = highlightTheme ?: LocalHighlightTheme.current,
             style = style,
+            lineConfig = lineConfig,
+            gutterContent = gutterContent,
             scrollState = scrollState,
             languageLabel = languageLabel,
             actions = effectiveActions,

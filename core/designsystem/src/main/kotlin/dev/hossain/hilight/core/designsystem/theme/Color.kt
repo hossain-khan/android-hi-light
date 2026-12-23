@@ -62,6 +62,15 @@ val SurfaceContainerHighestLight = Color(0xFFE4E1EB)
 val OutlineLight = Color(0xFF777685)
 val OutlineVariantLight = Color(0xFFC7C5D5)
 
+// High-contrast diff and diagnostic gutter marker tokens keyed to the code block surface
+// (independent of app light/dark theme because users can pair a dark code theme with light mode).
+val DiffAddedDark = Color(0xFF3FB950)
+val DiffAddedLight = Color(0xFF1A7F37)
+val DiffRemovedDark = Color(0xFFF85149)
+val DiffRemovedLight = Color(0xFFCF222E)
+val DiagnosticWarningDark = Color(0xFFE3B341)
+val DiagnosticWarningLight = Color(0xFF9A6700)
+
 val HiLightDarkColorScheme =
     darkColorScheme(
         primary = PrimaryDark,

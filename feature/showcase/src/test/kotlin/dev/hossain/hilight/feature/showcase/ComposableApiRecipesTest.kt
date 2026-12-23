@@ -48,7 +48,22 @@ class ComposableApiRecipesTest {
         val params = codeRecipe.keyParameters.toMap()
 
         assertThat(params).containsKey("style")
+        assertThat(params).containsKey("lineConfig")
+        assertThat(params).containsKey("gutterContent")
         assertThat(params).containsKey("placeholder")
         assertThat(params).containsKey("onCopyClick")
+    }
+
+    @Test
+    fun `streaming recipe parameters include lineConfig and gutterContent`() {
+        val streamingRecipe =
+            ComposableApiRecipes.getRecipe(
+                ComposableRecipeId.STREAMING_SYNTAX_HIGHLIGHTED_CODE,
+            )
+        val params = streamingRecipe.keyParameters.toMap()
+
+        assertThat(params).containsKey("style")
+        assertThat(params).containsKey("lineConfig")
+        assertThat(params).containsKey("gutterContent")
     }
 }

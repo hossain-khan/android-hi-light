@@ -15,6 +15,7 @@ enum class ShowcaseSection(
 ) {
     THEMES("Themes"),
     LANGUAGES("Languages"),
+    LINES("Lines"),
     STREAMING("Streaming"),
 }
 
@@ -29,6 +30,7 @@ data class ShowcaseState(
     val streamingCode: String,
     val isStreamingActive: Boolean,
     val streamingSpeedMultiplier: Float = 1.0f,
+    val isLineRangeCropped: Boolean = true,
     val parseDurationMs: Long? = null,
     val isEngineWarmed: Boolean = true,
     val isApiRecipesSheetVisible: Boolean = false,
@@ -61,6 +63,8 @@ sealed interface ShowcaseEvent : CircuitUiEvent {
     data class SetStreamingSpeed(
         val multiplier: Float,
     ) : ShowcaseEvent
+
+    data object ToggleLineRangeCrop : ShowcaseEvent
 
     data class RecordHighlightMetrics(
         val durationMs: Long,

@@ -183,6 +183,7 @@ fun ShowcaseContent(
             when (state.selectedSection) {
                 ShowcaseSection.THEMES -> MaterialTheme.colorScheme.primary
                 ShowcaseSection.LANGUAGES -> MaterialTheme.colorScheme.secondary
+                ShowcaseSection.LINES -> MaterialTheme.colorScheme.primaryContainer
                 ShowcaseSection.STREAMING -> MaterialTheme.colorScheme.tertiary
             }
         val sectionGlow by animateColorAsState(
@@ -243,6 +244,12 @@ fun ShowcaseContent(
 
                             ShowcaseSection.LANGUAGES -> {
                                 LanguageMatrixSection(
+                                    state = state,
+                                )
+                            }
+
+                            ShowcaseSection.LINES -> {
+                                LineHighlightSection(
                                     state = state,
                                 )
                             }
