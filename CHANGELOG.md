@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.30.0] - 2026-12-29
+
 ### Changed
 - **Full-Screen AI Provider Configuration (`:core:screens`, `:feature:settings`)**:
   - Added dedicated `AiProviderConfigScreen` drill-down screen with provider-specific overview, API key / endpoint setup, model discovery, connection validation, and explicit **Use Provider** activation CTA.
