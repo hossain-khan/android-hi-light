@@ -97,7 +97,7 @@ internal fun ByokConfigCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "$providerName API Key",
+                    text = "API Key",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface,
@@ -119,7 +119,7 @@ internal fun ByokConfigCard(
                 showApiKey = showApiKey,
                 onToggleShowApiKey = { showApiKey = !showApiKey },
                 showClearButton = true,
-                supportingText = "Stored encrypted on-device in DataStore",
+                supportingText = "Encrypted and stored locally on this device",
                 modifier = Modifier.fillMaxWidth(),
             )
 
@@ -212,6 +212,13 @@ internal fun ByokConfigCard(
                         Spacer(modifier = Modifier.width(8.dp))
                         Text("Discover Supported Models")
                     }
+                }
+                if (chatSettings.apiKey.isBlank()) {
+                    Text(
+                        text = "Enter an API key above to browse available models.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
 
@@ -475,18 +482,29 @@ private fun ApiKeySecureTextField(
                 TextObfuscationMode.RevealLastTyped
             },
         trailingIcon = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(end = 4.dp),
+            ) {
                 if (showClearButton && fieldState.text.isNotEmpty()) {
                     IconButton(
                         onClick = {
                             fieldState.clearText()
                             onApiKeyChange("")
                         },
+                        modifier = Modifier.size(36.dp),
                     ) {
-                        Icon(Icons.Default.Close, contentDescription = "Clear API key")
+                        Icon(
+                            imageVector = Icons.Default.Close,
+                            contentDescription = "Clear API key",
+                            modifier = Modifier.size(18.dp),
+                        )
                     }
                 }
-                TextButton(onClick = onToggleShowApiKey) {
+                TextButton(
+                    onClick = onToggleShowApiKey,
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                ) {
                     Text(
                         text = if (showApiKey) "Hide" else "Show",
                         style = MaterialTheme.typography.labelSmall,

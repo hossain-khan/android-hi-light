@@ -126,13 +126,29 @@ data object OssLicensesScreen : Screen, Parcelable
 /**
  * Navigation destination for the dedicated AI Coding Tutor (BYOK) configuration screen.
  *
- * Allows configuring AI chat providers (Cloudflare AI, OpenRouter, OpenCode, Custom endpoint),
- * securely saving API keys, discovering supported models, and validating provider accounts.
+ * Displays available AI chat providers (Cloudflare AI, OpenRouter, OpenCode, Custom endpoint)
+ * with status badges, saved snippet settings, and chat history management.
  *
  * Owned and rendered by `:feature:settings`.
  */
 @Parcelize
 data object AiTutorSettingsScreen : Screen, Parcelable
+
+/**
+ * Navigation destination for configuring a specific AI coding tutor provider in full screen.
+ *
+ * Displays provider-specific overview, API key / endpoint configuration, model discovery,
+ * and connection validation with a clear action to activate the provider.
+ *
+ * Owned and rendered by `:feature:settings`.
+ *
+ * @property providerName The `ChatProvider.name` identifier of the provider to configure.
+ */
+@Parcelize
+data class AiProviderConfigScreen(
+    val providerName: String,
+) : Screen,
+    Parcelable
 
 /**
  * Navigation destination for Code Playground execution settings, FTUE disclaimer,
