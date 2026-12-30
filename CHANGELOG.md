@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Full-Screen AI Provider Configuration (`:core:screens`, `:feature:settings`)**:
+  - Added dedicated `AiProviderConfigScreen` drill-down screen with provider-specific overview, API key / endpoint setup, model discovery, connection validation, and explicit **Use Provider** activation CTA.
+  - Updated `AiTutorSettingsUi` provider cards to display status badges (`ACTIVE`, `READY`, `NEEDS SETUP`) and trailing chevrons instead of rendering configuration forms far below the fold.
+  - Polished `ByokConfigCard` and `AiTutorSettingsUi` copy: removed duplicate `"OpenRouter API Key"` heading, added helper text explaining why **Discover Supported Models** requires an API key, replaced `"DataStore"` / `"SQLite"` jargon with plain local-storage wording, and tightened trailing clear/`Show` controls inside the API key field.
+
 ### Fixed
 - **Showcase Layout Wrapping & Clipping (`:feature:showcase`)**:
   - Switched the Showcase section tabs from fixed `PrimaryTabRow` to `PrimaryScrollableTabRow` with single-line tab text (`maxLines = 1`, `softWrap = false`, `overflow = TextOverflow.Ellipsis`) so labels like **Languages** and **Streaming** no longer wrap mid-word on narrower screens or larger font scales.

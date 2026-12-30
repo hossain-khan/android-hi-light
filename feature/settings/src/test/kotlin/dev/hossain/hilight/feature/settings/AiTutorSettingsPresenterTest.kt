@@ -8,6 +8,7 @@ import dev.hossain.hilight.core.model.ChatProvider
 import dev.hossain.hilight.core.model.ChatSettings
 import dev.hossain.hilight.core.model.ChatThread
 import dev.hossain.hilight.core.model.ProviderAccountInfo
+import dev.hossain.hilight.core.screens.AiProviderConfigScreen
 import dev.hossain.hilight.core.screens.AiTutorSettingsScreen
 import dev.hossain.hilight.core.screens.ChatScreen
 import dev.hossain.hilight.core.testing.FakeChatRepository
@@ -29,6 +30,20 @@ class AiTutorSettingsPresenterTest {
                 initial.eventSink(AiTutorSettingsEvent.NavigateBack)
 
                 navigator.awaitPop()
+            }
+        }
+
+    @Test
+    fun `open provider config navigates to AiProviderConfigScreen`() =
+        runTest {
+            val repository = FakeSettingsRepository()
+            val navigator = FakeNavigator(root = AiTutorSettingsScreen)
+
+            presenterTestOf({ AiTutorSettingsPresenter(navigator, repository, FakeChatRepository()) }) {
+                val initial = awaitItem()
+                initial.eventSink(AiTutorSettingsEvent.OpenProviderConfig(ChatProvider.OPENROUTER_BYOK))
+
+                assertThat(navigator.awaitNextScreen()).isEqualTo(AiProviderConfigScreen(ChatProvider.OPENROUTER_BYOK.name))
             }
         }
 

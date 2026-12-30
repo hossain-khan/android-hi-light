@@ -15,6 +15,7 @@ import dev.hossain.hilight.core.model.AiModelInfo
 import dev.hossain.hilight.core.model.ChatProvider
 import dev.hossain.hilight.core.model.ChatSettings
 import dev.hossain.hilight.core.model.ProviderAccountInfo
+import dev.hossain.hilight.core.screens.AiProviderConfigScreen
 import dev.hossain.hilight.core.screens.AiTutorSettingsScreen
 import dev.hossain.hilight.core.screens.ChatScreen
 import dev.zacsweers.metro.AppScope
@@ -136,6 +137,10 @@ fun AiTutorSettingsPresenter(
 
                 AiTutorSettingsEvent.OpenChat -> {
                     navigator.goTo(ChatScreen())
+                }
+
+                is AiTutorSettingsEvent.OpenProviderConfig -> {
+                    navigator.goTo(AiProviderConfigScreen(event.provider.name))
                 }
 
                 is AiTutorSettingsEvent.SetProvider -> {

@@ -26,6 +26,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
@@ -89,8 +90,6 @@ fun AiTutorSettingsUi(
     state: AiTutorSettingsState,
     modifier: Modifier = Modifier,
 ) {
-    val uriHandler = LocalUriHandler.current
-    var showModelPickerBottomSheet by rememberSaveable { mutableStateOf(false) }
     var showClearHistoryDialog by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
@@ -156,123 +155,64 @@ fun AiTutorSettingsUi(
                     title = "Cloudflare Workers AI",
                     subtitle = "Built-in demo powered by Cloudflare Workers AI. Free to use with no configuration needed.",
                     badges = listOf("FREE", "ZERO SETUP"),
+                    statusLabel =
+                        if (state.chatSettings.provider == ChatProvider.CLOUDFLARE_DEMO) {
+                            "ACTIVE"
+                        } else {
+                            "READY"
+                        },
                     isSelected = state.chatSettings.provider == ChatProvider.CLOUDFLARE_DEMO,
-                    onClick = { state.eventSink(AiTutorSettingsEvent.SetProvider(ChatProvider.CLOUDFLARE_DEMO)) },
+                    onClick = { state.eventSink(AiTutorSettingsEvent.OpenProviderConfig(ChatProvider.CLOUDFLARE_DEMO)) },
                 )
 
                 ProviderSelectionCard(
                     title = "OpenRouter",
                     subtitle = "Access hundreds of models from multiple providers with a single API key.",
                     badges = listOf("BYOK", "500+ MODELS"),
+                    statusLabel =
+                        when {
+                            state.chatSettings.provider == ChatProvider.OPENROUTER_BYOK -> "ACTIVE"
+                            ChatProvider.OPENROUTER_BYOK.isConfigured(state.chatSettings) -> "READY"
+                            else -> "NEEDS SETUP"
+                        },
                     isSelected = state.chatSettings.provider == ChatProvider.OPENROUTER_BYOK,
-                    onClick = { state.eventSink(AiTutorSettingsEvent.SetProvider(ChatProvider.OPENROUTER_BYOK)) },
+                    onClick = { state.eventSink(AiTutorSettingsEvent.OpenProviderConfig(ChatProvider.OPENROUTER_BYOK)) },
                 )
 
                 ProviderSelectionCard(
                     title = "OpenCode",
                     subtitle = "Code-focused platform with a curated set of models. Bring your own API key.",
                     badges = listOf("BYOK"),
+                    statusLabel =
+                        when {
+                            state.chatSettings.provider == ChatProvider.OPENCODE_BYOK -> "ACTIVE"
+                            ChatProvider.OPENCODE_BYOK.isConfigured(state.chatSettings) -> "READY"
+                            else -> "NEEDS SETUP"
+                        },
                     isSelected = state.chatSettings.provider == ChatProvider.OPENCODE_BYOK,
-                    onClick = { state.eventSink(AiTutorSettingsEvent.SetProvider(ChatProvider.OPENCODE_BYOK)) },
+                    onClick = { state.eventSink(AiTutorSettingsEvent.OpenProviderConfig(ChatProvider.OPENCODE_BYOK)) },
                 )
 
                 ProviderSelectionCard(
                     title = "Custom OpenAI Endpoint",
                     subtitle = "Connect to local Ollama, LM Studio, vLLM, or self-hosted OpenAI-compatible proxy.",
                     badges = listOf("LOCAL", "SELF-HOSTED"),
+                    statusLabel =
+                        when {
+                            state.chatSettings.provider == ChatProvider.CUSTOM -> "ACTIVE"
+                            ChatProvider.CUSTOM.isConfigured(state.chatSettings) -> "READY"
+                            else -> "NEEDS SETUP"
+                        },
                     isSelected = state.chatSettings.provider == ChatProvider.CUSTOM,
-                    onClick = { state.eventSink(AiTutorSettingsEvent.SetProvider(ChatProvider.CUSTOM)) },
+                    onClick = { state.eventSink(AiTutorSettingsEvent.OpenProviderConfig(ChatProvider.CUSTOM)) },
                 )
             }
 
-            // Contextual Configuration for Selected Provider
+            // Hint explaining drill-down behavior
             Text(
-                text = "Configuration",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary,
-            )
-
-            Crossfade(
-                targetState = state.chatSettings.provider,
-                modifier = Modifier.animateContentSize(),
-                label = "ProviderConfigCrossfade",
-            ) { provider ->
-                when (provider) {
-                    ChatProvider.CLOUDFLARE_DEMO -> {
-                        CloudflareConfigCard(
-                            onOpenChat = { state.eventSink(AiTutorSettingsEvent.OpenChat) },
-                        )
-                    }
-
-                    ChatProvider.OPENROUTER_BYOK -> {
-                        ByokConfigCard(
-                            providerName = "OpenRouter",
-                            providerWebsite = "https://openrouter.ai/keys",
-                            keyPlaceholder = "sk-or-v1-...",
-                            keyPrefix = "sk-or-",
-                            chatSettings = state.chatSettings,
-                            availableModels = state.availableModels,
-                            isLoadingModels = state.isLoadingModels,
-                            isValidatingKey = state.isValidatingKey,
-                            accountInfo = state.accountInfo,
-                            defaultModel = ChatSettings.DEFAULT_OPENROUTER_MODEL,
-                            popularModels =
-                                listOf(
-                                    "thinkingmachines/inkling-small:free" to "Inkling-Small (Free)",
-                                    "anthropic/claude-sonnet-4-5" to "Claude Sonnet 4.5",
-                                    "deepseek/deepseek-r1" to "DeepSeek R1",
-                                    "qwen/qwen-2.5-72b-instruct" to "Qwen 2.5 72B",
-                                    "moonshotai/kimi-k2" to "Kimi K2",
-                                ),
-                            endpointPlaceholder = ChatSettings.DEFAULT_OPENROUTER_URL,
-                            onOpenModelPicker = { showModelPickerBottomSheet = true },
-                            eventSink = state.eventSink,
-                            onOpenUrl = { uriHandler.openUri(it) },
-                        )
-                    }
-
-                    ChatProvider.OPENCODE_BYOK -> {
-                        ByokConfigCard(
-                            providerName = "OpenCode",
-                            providerWebsite = "https://opencode.ai",
-                            keyPlaceholder = "opencode-...",
-                            keyPrefix = "opencode-",
-                            chatSettings = state.chatSettings,
-                            availableModels = state.availableModels,
-                            isLoadingModels = state.isLoadingModels,
-                            isValidatingKey = state.isValidatingKey,
-                            accountInfo = state.accountInfo,
-                            defaultModel = ChatSettings.DEFAULT_OPENCODE_MODEL,
-                            popularModels =
-                                listOf(
-                                    "moonshotai/kimi-k2" to "Kimi K2",
-                                    "deepseek/deepseek-r1" to "DeepSeek R1",
-                                    "qwen/qwen-2.5-72b-instruct" to "Qwen 2.5 72B",
-                                ),
-                            endpointPlaceholder = ChatSettings.DEFAULT_OPENCODE_URL,
-                            onOpenModelPicker = { showModelPickerBottomSheet = true },
-                            eventSink = state.eventSink,
-                            onOpenUrl = { uriHandler.openUri(it) },
-                        )
-                    }
-
-                    ChatProvider.CUSTOM -> {
-                        CustomEndpointConfigCard(
-                            chatSettings = state.chatSettings,
-                            isValidating = state.isValidatingKey,
-                            eventSink = state.eventSink,
-                        )
-                    }
-                }
-            }
-
-            // Auto-save confirmation
-            Text(
-                text = "✓ Settings are securely saved automatically on device.",
+                text = "Tap any provider above to view details, configure API keys or endpoints, and activate it.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 4.dp),
             )
 
             HorizontalDivider(
@@ -356,18 +296,6 @@ fun AiTutorSettingsUi(
             },
         )
     }
-
-    if (showModelPickerBottomSheet) {
-        ModelSelectionBottomSheet(
-            provider = state.chatSettings.provider,
-            models = state.availableModels,
-            selectedModelId = state.chatSettings.customModel,
-            onModelSelected = { modelId ->
-                state.eventSink(AiTutorSettingsEvent.SelectModel(modelId))
-            },
-            onDismiss = { showModelPickerBottomSheet = false },
-        )
-    }
 }
 
 @Composable
@@ -410,7 +338,7 @@ private fun ChatHistoryManagementCard(
                 Text(
                     text =
                         if (pinnedCount > 0) {
-                            "$pinnedCount pinned • Stored locally in SQLite"
+                            "$pinnedCount pinned • Stored locally on your device"
                         } else {
                             "Stored locally on your device"
                         },
@@ -492,7 +420,7 @@ private fun HeroIntroCard(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun FeedbackBanner(
+internal fun FeedbackBanner(
     message: String,
     isError: Boolean,
     onDismiss: () -> Unit,
@@ -554,6 +482,7 @@ private fun ProviderSelectionCard(
     title: String,
     subtitle: String,
     badges: List<String>,
+    statusLabel: String,
     isSelected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -583,7 +512,7 @@ private fun ProviderSelectionCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            // Radio-like selection dot
+            // Selection status dot
             Surface(
                 shape = CircleShape,
                 color =
@@ -604,7 +533,7 @@ private fun ProviderSelectionCard(
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = Icons.Default.Check,
-                            contentDescription = "Selected",
+                            contentDescription = "Active provider",
                             tint = MaterialTheme.colorScheme.onPrimary,
                             modifier = Modifier.size(14.dp),
                         )
@@ -617,6 +546,7 @@ private fun ProviderSelectionCard(
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Row(
+                    modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
@@ -625,7 +555,32 @@ private fun ProviderSelectionCard(
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.weight(1f),
                     )
+                    Surface(
+                        shape = RoundedCornerShape(4.dp),
+                        color =
+                            when (statusLabel) {
+                                "ACTIVE" -> MaterialTheme.colorScheme.primaryContainer
+                                "READY" -> MaterialTheme.colorScheme.secondaryContainer
+                                else -> MaterialTheme.colorScheme.surfaceContainerHigh
+                            },
+                    ) {
+                        Text(
+                            text = statusLabel,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color =
+                                when (statusLabel) {
+                                    "ACTIVE" -> MaterialTheme.colorScheme.onPrimaryContainer
+                                    "READY" -> MaterialTheme.colorScheme.onSecondaryContainer
+                                    else -> MaterialTheme.colorScheme.onSurfaceVariant
+                                },
+                            maxLines = 1,
+                            softWrap = false,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                        )
+                    }
                 }
 
                 Text(
@@ -664,6 +619,12 @@ private fun ProviderSelectionCard(
                     }
                 }
             }
+
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = "Configure $title",
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
@@ -723,7 +684,7 @@ private fun AutoTitleAndTaggingCard(
 }
 
 @Composable
-private fun CloudflareConfigCard(
+internal fun CloudflareConfigCard(
     onOpenChat: () -> Unit,
     modifier: Modifier = Modifier,
 ) {

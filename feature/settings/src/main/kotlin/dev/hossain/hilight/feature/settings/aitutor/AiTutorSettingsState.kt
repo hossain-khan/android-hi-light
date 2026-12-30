@@ -15,6 +15,10 @@ sealed interface AiTutorSettingsEvent : CircuitUiEvent {
 
     data object OpenChat : AiTutorSettingsEvent
 
+    data class OpenProviderConfig(
+        val provider: ChatProvider,
+    ) : AiTutorSettingsEvent
+
     data class SetProvider(
         val provider: ChatProvider,
     ) : AiTutorSettingsEvent
