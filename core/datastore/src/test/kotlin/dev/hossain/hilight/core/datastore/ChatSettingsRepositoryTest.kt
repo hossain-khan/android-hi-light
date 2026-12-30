@@ -74,11 +74,14 @@ class ChatSettingsRepositoryTest {
                 repository.setApiKey("sk-ai-secret-key-12345")
 
                 val updated = awaitItem()
-                assertThat(updated.apiKey).isEqualTo("sk-ai-secret-key-12345")
+                // Active provider defaults to CLOUDFLARE_DEMO, so legacy setApiKey targets OpenRouter
+                assertThat(updated.apiKeyFor(ChatProvider.OPENROUTER_BYOK)).isEqualTo("sk-ai-secret-key-12345")
+                assertThat(updated.apiKeyFor(ChatProvider.OPENCODE_BYOK)).isEmpty()
 
-                // Verify secret is in SecureCredentialStore
-                assertThat(secureCredentialStore.read(CredentialKey.CHAT_API_KEY))
+                // Verify secret is in SecureCredentialStore under per-provider key
+                assertThat(secureCredentialStore.read(CredentialKey.CHAT_API_KEY_OPENROUTER))
                     .isEqualTo("sk-ai-secret-key-12345")
+                assertThat(secureCredentialStore.read(CredentialKey.CHAT_API_KEY)).isNull()
 
                 // Verify secret is NOT stored in DataStore
                 val rawPrefs = dataStore.data.first()
@@ -88,10 +91,29 @@ class ChatSettingsRepositoryTest {
         }
 
     @Test
+    fun setProviderApiKey_keepsKeysIsolatedPerProvider() =
+        testScope.runTest {
+            repository.setProvider(ChatProvider.OPENROUTER_BYOK)
+            repository.setProviderApiKey(ChatProvider.OPENROUTER_BYOK, "sk-or-key")
+            repository.setProviderApiKey(ChatProvider.OPENCODE_BYOK, "opencode-key")
+
+            val openRouterSettings = repository.settings.first()
+            assertThat(openRouterSettings.apiKey).isEqualTo("sk-or-key")
+            assertThat(openRouterSettings.apiKeyFor(ChatProvider.OPENROUTER_BYOK)).isEqualTo("sk-or-key")
+            assertThat(openRouterSettings.apiKeyFor(ChatProvider.OPENCODE_BYOK)).isEqualTo("opencode-key")
+            assertThat(openRouterSettings.apiKeyFor(ChatProvider.CUSTOM)).isEmpty()
+
+            repository.setProvider(ChatProvider.OPENCODE_BYOK)
+            val openCodeSettings = repository.settings.first()
+            assertThat(openCodeSettings.apiKey).isEqualTo("opencode-key")
+        }
+
+    @Test
     fun setApiKey_blank_removesFromSecureStore() =
         testScope.runTest {
+            repository.setProvider(ChatProvider.OPENROUTER_BYOK)
             repository.setApiKey("sk-valid-key")
-            assertThat(secureCredentialStore.read(CredentialKey.CHAT_API_KEY)).isEqualTo("sk-valid-key")
+            assertThat(secureCredentialStore.read(CredentialKey.CHAT_API_KEY_OPENROUTER)).isEqualTo("sk-valid-key")
 
             repository.settings.test {
                 assertThat(awaitItem().apiKey).isEqualTo("sk-valid-key")
@@ -100,7 +122,7 @@ class ChatSettingsRepositoryTest {
 
                 val updated = awaitItem()
                 assertThat(updated.apiKey).isEmpty()
-                assertThat(secureCredentialStore.read(CredentialKey.CHAT_API_KEY)).isNull()
+                assertThat(secureCredentialStore.read(CredentialKey.CHAT_API_KEY_OPENROUTER)).isNull()
             }
         }
 
@@ -126,8 +148,9 @@ class ChatSettingsRepositoryTest {
                 assertThat(updated.customModel).isEqualTo("anthropic/claude-3-opus")
                 assertThat(updated.customEndpointUrl).isEqualTo("https://openrouter.ai/api/v1")
 
-                // Verify secret in secure store
-                assertThat(secureCredentialStore.read(CredentialKey.CHAT_API_KEY)).isEqualTo("sk-or-secret-token")
+                // Verify secret in per-provider secure store key
+                assertThat(secureCredentialStore.read(CredentialKey.CHAT_API_KEY_OPENROUTER)).isEqualTo("sk-or-secret-token")
+                assertThat(secureCredentialStore.read(CredentialKey.CHAT_API_KEY)).isNull()
 
                 // Verify secret NOT in DataStore, but non-sensitive settings ARE in DataStore
                 val rawPrefs = dataStore.data.first()
@@ -169,9 +192,10 @@ class ChatSettingsRepositoryTest {
                 assertThat(migratedSettings.provider).isEqualTo(ChatProvider.CUSTOM)
                 assertThat(migratedSettings.apiKey).isEqualTo("sk-legacy-plaintext-key")
 
-                // Verify key was moved to SecureCredentialStore
-                assertThat(secureCredentialStore.read(CredentialKey.CHAT_API_KEY))
+                // Verify key was moved to per-provider SecureCredentialStore key and legacy key cleared
+                assertThat(secureCredentialStore.read(CredentialKey.CHAT_API_KEY_CUSTOM))
                     .isEqualTo("sk-legacy-plaintext-key")
+                assertThat(secureCredentialStore.read(CredentialKey.CHAT_API_KEY)).isNull()
 
                 // Verify plaintext key was deleted from DataStore
                 val rawPrefs = dataStore.data.first()

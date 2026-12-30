@@ -187,6 +187,7 @@ fun AiProviderConfigUi(
                         providerWebsite = "https://openrouter.ai/keys",
                         keyPlaceholder = "sk-or-v1-...",
                         keyPrefix = "sk-or-",
+                        apiKey = state.chatSettings.apiKeyFor(ChatProvider.OPENROUTER_BYOK),
                         chatSettings = state.chatSettings,
                         availableModels = state.availableModels,
                         isLoadingModels = state.isLoadingModels,
@@ -214,6 +215,7 @@ fun AiProviderConfigUi(
                         providerWebsite = "https://opencode.ai",
                         keyPlaceholder = "opencode-...",
                         keyPrefix = "opencode-",
+                        apiKey = state.chatSettings.apiKeyFor(ChatProvider.OPENCODE_BYOK),
                         chatSettings = state.chatSettings,
                         availableModels = state.availableModels,
                         isLoadingModels = state.isLoadingModels,
@@ -235,6 +237,7 @@ fun AiProviderConfigUi(
 
                 ChatProvider.CUSTOM -> {
                     CustomEndpointConfigCard(
+                        apiKey = state.chatSettings.apiKeyFor(ChatProvider.CUSTOM),
                         chatSettings = state.chatSettings,
                         isValidating = state.isValidatingKey,
                         eventSink = bridgedEventSink,

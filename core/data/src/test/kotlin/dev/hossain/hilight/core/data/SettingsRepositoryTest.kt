@@ -158,6 +158,23 @@ class SettingsRepositoryTest {
             state.value = state.value.copy(apiKey = apiKey)
         }
 
+        override suspend fun setProviderApiKey(
+            provider: ChatProvider,
+            apiKey: String,
+        ) {
+            val updatedKeys = state.value.providerApiKeys.toMutableMap()
+            if (apiKey.isBlank()) {
+                updatedKeys.remove(provider)
+            } else {
+                updatedKeys[provider] = apiKey
+            }
+            state.value =
+                state.value.copy(
+                    providerApiKeys = updatedKeys,
+                    apiKey = if (state.value.provider == provider) apiKey else state.value.apiKey,
+                )
+        }
+
         override suspend fun setCustomModel(model: String) {
             state.value = state.value.copy(customModel = model)
         }

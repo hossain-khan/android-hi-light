@@ -42,6 +42,11 @@ interface SettingsRepository {
 
     suspend fun setChatApiKey(apiKey: String)
 
+    suspend fun setChatProviderApiKey(
+        provider: ChatProvider,
+        apiKey: String,
+    )
+
     suspend fun setChatCustomModel(model: String)
 
     suspend fun setChatCustomEndpoint(endpoint: String)
@@ -114,6 +119,13 @@ class SettingsRepositoryImpl(
 
     override suspend fun setChatApiKey(apiKey: String) {
         chatSettingsRepository.setApiKey(apiKey)
+    }
+
+    override suspend fun setChatProviderApiKey(
+        provider: ChatProvider,
+        apiKey: String,
+    ) {
+        chatSettingsRepository.setProviderApiKey(provider, apiKey)
     }
 
     override suspend fun setChatCustomModel(model: String) {

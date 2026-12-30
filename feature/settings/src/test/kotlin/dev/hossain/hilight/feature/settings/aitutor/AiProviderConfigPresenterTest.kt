@@ -115,4 +115,35 @@ class AiProviderConfigPresenterTest {
                 cancelAndIgnoreRemainingEvents()
             }
         }
+
+    @Test
+    fun `setting api key only updates that provider key`() =
+        runTest {
+            val repository =
+                FakeSettingsRepository(
+                    initialChatSettings =
+                        ChatSettings(
+                            provider = ChatProvider.OPENROUTER_BYOK,
+                            providerApiKeys = mapOf(ChatProvider.OPENROUTER_BYOK to "sk-or-key"),
+                            apiKey = "sk-or-key",
+                        ),
+                )
+            val screen = AiProviderConfigScreen(ChatProvider.OPENCODE_BYOK.name)
+            val navigator = FakeNavigator(root = screen)
+
+            presenterTestOf({ AiProviderConfigPresenter(screen, navigator, repository) }) {
+                var initial = awaitItem()
+                while (initial.chatSettings.apiKeyFor(ChatProvider.OPENROUTER_BYOK) != "sk-or-key") {
+                    initial = awaitItem()
+                }
+                assertThat(initial.chatSettings.apiKeyFor(ChatProvider.OPENROUTER_BYOK)).isEqualTo("sk-or-key")
+                assertThat(initial.chatSettings.apiKeyFor(ChatProvider.OPENCODE_BYOK)).isEmpty()
+
+                initial.eventSink(AiProviderConfigEvent.SetApiKey("opencode-key"))
+                val updated = awaitItem()
+                assertThat(updated.chatSettings.apiKeyFor(ChatProvider.OPENROUTER_BYOK)).isEqualTo("sk-or-key")
+                assertThat(updated.chatSettings.apiKeyFor(ChatProvider.OPENCODE_BYOK)).isEqualTo("opencode-key")
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
 }

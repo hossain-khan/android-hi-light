@@ -73,6 +73,7 @@ internal fun ByokConfigCard(
     eventSink: (AiTutorSettingsEvent) -> Unit,
     onOpenUrl: (String) -> Unit,
     modifier: Modifier = Modifier,
+    apiKey: String = chatSettings.apiKey,
 ) {
     var showApiKey by remember(providerName) { mutableStateOf(false) }
     var showAdvanced by remember(providerName) { mutableStateOf(chatSettings.customEndpointUrl.isNotBlank()) }
@@ -112,7 +113,7 @@ internal fun ByokConfigCard(
 
             // API Key Input Field
             ApiKeySecureTextField(
-                apiKey = chatSettings.apiKey,
+                apiKey = apiKey,
                 onApiKeyChange = { eventSink(AiTutorSettingsEvent.SetApiKey(it)) },
                 label = "$providerName API Key",
                 placeholder = keyPlaceholder,
@@ -193,7 +194,7 @@ internal fun ByokConfigCard(
             } else {
                 OutlinedButton(
                     onClick = { eventSink(AiTutorSettingsEvent.FetchModels) },
-                    enabled = chatSettings.apiKey.isNotBlank() && !isLoadingModels,
+                    enabled = apiKey.isNotBlank() && !isLoadingModels,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     if (isLoadingModels) {
@@ -213,7 +214,7 @@ internal fun ByokConfigCard(
                         Text("Discover Supported Models")
                     }
                 }
-                if (chatSettings.apiKey.isBlank()) {
+                if (apiKey.isBlank()) {
                     Text(
                         text = "Enter an API key above to browse available models.",
                         style = MaterialTheme.typography.bodySmall,
@@ -290,7 +291,7 @@ internal fun ByokConfigCard(
             // Test Connection Button
             Button(
                 onClick = { eventSink(AiTutorSettingsEvent.TestConnection) },
-                enabled = chatSettings.apiKey.isNotBlank() && !isValidatingKey,
+                enabled = apiKey.isNotBlank() && !isValidatingKey,
                 modifier = Modifier.fillMaxWidth(),
                 colors =
                     ButtonDefaults.buttonColors(
@@ -318,6 +319,7 @@ internal fun CustomEndpointConfigCard(
     isValidating: Boolean,
     eventSink: (AiTutorSettingsEvent) -> Unit,
     modifier: Modifier = Modifier,
+    apiKey: String = chatSettings.apiKey,
 ) {
     var showApiKey by remember { mutableStateOf(false) }
 
@@ -376,7 +378,7 @@ internal fun CustomEndpointConfigCard(
             )
 
             ApiKeySecureTextField(
-                apiKey = chatSettings.apiKey,
+                apiKey = apiKey,
                 onApiKeyChange = { eventSink(AiTutorSettingsEvent.SetApiKey(it)) },
                 label = "API Key / Bearer Token (Optional)",
                 placeholder = "Optional authorization token",

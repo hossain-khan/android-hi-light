@@ -44,6 +44,23 @@ class ChatRepositoryTest {
                 settingsFlow.value = settingsFlow.value.copy(apiKey = apiKey)
             }
 
+            override suspend fun setProviderApiKey(
+                provider: ChatProvider,
+                apiKey: String,
+            ) {
+                val updatedKeys = settingsFlow.value.providerApiKeys.toMutableMap()
+                if (apiKey.isBlank()) {
+                    updatedKeys.remove(provider)
+                } else {
+                    updatedKeys[provider] = apiKey
+                }
+                settingsFlow.value =
+                    settingsFlow.value.copy(
+                        providerApiKeys = updatedKeys,
+                        apiKey = if (settingsFlow.value.provider == provider) apiKey else settingsFlow.value.apiKey,
+                    )
+            }
+
             override suspend fun setCustomModel(model: String) {
                 settingsFlow.value = settingsFlow.value.copy(customModel = model)
             }
