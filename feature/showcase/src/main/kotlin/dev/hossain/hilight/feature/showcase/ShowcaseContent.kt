@@ -42,7 +42,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -154,10 +154,11 @@ fun ShowcaseContent(
                                 containerColor = MaterialTheme.colorScheme.surfaceContainer,
                             ),
                     )
-                    PrimaryTabRow(
+                    PrimaryScrollableTabRow(
                         selectedTabIndex = state.selectedSection.ordinal,
                         containerColor = MaterialTheme.colorScheme.surfaceContainer,
                         contentColor = MaterialTheme.colorScheme.primary,
+                        edgePadding = 16.dp,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         ShowcaseSection.entries.forEach { section ->
@@ -169,6 +170,9 @@ fun ShowcaseContent(
                                         text = section.label,
                                         style = MaterialTheme.typography.titleSmall,
                                         fontWeight = if (state.selectedSection == section) FontWeight.Bold else FontWeight.Normal,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        overflow = TextOverflow.Ellipsis,
                                     )
                                 },
                             )
