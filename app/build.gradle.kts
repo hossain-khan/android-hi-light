@@ -12,8 +12,8 @@ android {
 
     defaultConfig {
         applicationId = "dev.hossain.codesnippet"
-        versionCode = 36
-        versionName = "0.30.0"
+        versionCode = 37
+        versionName = "0.30.1"
     }
 
     buildFeatures {

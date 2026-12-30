@@ -1,6 +1,6 @@
 # Snippet - Current Feature Tour & Inventory
 
-> **Version:** `0.30.0` (Current Release)  
+> **Version:** `0.30.1` (Current Release)  
 > **Last Verified:** December 2026  
 > This document details the **actual implemented and shipped features** currently present in the Snippet codebase.
 
