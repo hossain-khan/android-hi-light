@@ -11,6 +11,11 @@ interface ChatSettingsRepository {
 
     suspend fun setApiKey(apiKey: String)
 
+    suspend fun setProviderApiKey(
+        provider: ChatProvider,
+        apiKey: String,
+    )
+
     suspend fun setCustomModel(model: String)
 
     suspend fun setCustomEndpointUrl(url: String)

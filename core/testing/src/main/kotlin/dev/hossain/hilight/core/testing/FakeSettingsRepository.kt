@@ -59,11 +59,41 @@ class FakeSettingsRepository(
     }
 
     override suspend fun setChatProvider(provider: ChatProvider) {
-        _chatSettings.value = _chatSettings.value.copy(provider = provider)
+        val current = _chatSettings.value
+        _chatSettings.value =
+            current.copy(
+                provider = provider,
+                apiKey = current.apiKeyFor(provider),
+            )
     }
 
     override suspend fun setChatApiKey(apiKey: String) {
-        _chatSettings.value = _chatSettings.value.copy(apiKey = apiKey)
+        val current = _chatSettings.value
+        val target =
+            if (current.provider == ChatProvider.CLOUDFLARE_DEMO) {
+                ChatProvider.OPENROUTER_BYOK
+            } else {
+                current.provider
+            }
+        setChatProviderApiKey(target, apiKey)
+    }
+
+    override suspend fun setChatProviderApiKey(
+        provider: ChatProvider,
+        apiKey: String,
+    ) {
+        val current = _chatSettings.value
+        val updatedKeys = current.providerApiKeys.toMutableMap()
+        if (apiKey.isBlank()) {
+            updatedKeys.remove(provider)
+        } else {
+            updatedKeys[provider] = apiKey
+        }
+        _chatSettings.value =
+            current.copy(
+                providerApiKeys = updatedKeys,
+                apiKey = if (current.provider == provider) apiKey else current.apiKey,
+            )
     }
 
     override suspend fun setChatCustomModel(model: String) {

@@ -108,7 +108,7 @@ class AiTutorSettingsPresenterTest {
 
                 initial.eventSink(AiTutorSettingsEvent.SetApiKey("test-key-123"))
                 val afterApiKey = awaitItem()
-                assertThat(afterApiKey.chatSettings.apiKey).isEqualTo("test-key-123")
+                assertThat(afterApiKey.chatSettings.apiKeyFor(ChatProvider.OPENROUTER_BYOK)).isEqualTo("test-key-123")
 
                 afterApiKey.eventSink(AiTutorSettingsEvent.SetCustomModel("my-custom-model"))
                 val afterModel = awaitItem()

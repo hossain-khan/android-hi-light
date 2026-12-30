@@ -38,7 +38,7 @@ fun AiProviderConfigPresenter(
     var successMessage by remember(provider) { mutableStateOf<String?>(null) }
 
     fun loadModels() {
-        val apiKey = chatSettings.apiKey
+        val apiKey = chatSettings.apiKeyFor(provider)
         if (apiKey.isBlank()) {
             errorMessage = "Please enter an API key first"
             return
@@ -70,7 +70,7 @@ fun AiProviderConfigPresenter(
     }
 
     fun testConnection() {
-        val apiKey = chatSettings.apiKey
+        val apiKey = chatSettings.apiKeyFor(provider)
         coroutineScope.launch {
             isValidatingKey = true
             errorMessage = null
@@ -163,7 +163,7 @@ fun AiProviderConfigPresenter(
                 is AiProviderConfigEvent.SetApiKey -> {
                     errorMessage = null
                     coroutineScope.launch {
-                        settingsRepository.setChatApiKey(event.apiKey)
+                        settingsRepository.setChatProviderApiKey(provider, event.apiKey)
                     }
                 }
 

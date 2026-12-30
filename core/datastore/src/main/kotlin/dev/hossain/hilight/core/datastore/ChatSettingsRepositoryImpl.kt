@@ -15,6 +15,7 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import java.io.IOException
 
@@ -48,20 +49,53 @@ class ChatSettingsRepositoryImpl(
                         prefs[Keys.CHAT_PROVIDER]?.let { ChatProvider.valueOf(it) }
                     }.getOrNull() ?: ChatSettings.Default.provider
 
-                val legacyApiKey = prefs[Keys.CHAT_API_KEY]
-                val apiKey: String =
-                    if (!legacyApiKey.isNullOrBlank()) {
+                val legacyPrefApiKey = prefs[Keys.CHAT_API_KEY]
+                val legacyStoredApiKey = secureCredentialStore.read(CredentialKey.CHAT_API_KEY)
+                val legacyApiKey = legacyPrefApiKey?.takeIf { it.isNotBlank() } ?: legacyStoredApiKey?.takeIf { it.isNotBlank() }
+
+                val migrationTargetProvider =
+                    if (provider == ChatProvider.CLOUDFLARE_DEMO) {
+                        ChatProvider.OPENROUTER_BYOK
+                    } else {
+                        provider
+                    }
+                val migrationTargetKey =
+                    CredentialKey.forChatProvider(migrationTargetProvider) ?: CredentialKey.CHAT_API_KEY_OPENROUTER
+
+                val migratedFallback: Pair<ChatProvider, String>? =
+                    if (legacyApiKey != null) {
                         runCatching {
-                            secureCredentialStore.write(CredentialKey.CHAT_API_KEY, legacyApiKey)
-                            dataStore.edit { it.remove(Keys.CHAT_API_KEY) }
-                            legacyApiKey
+                            if (secureCredentialStore.read(migrationTargetKey).isNullOrBlank()) {
+                                secureCredentialStore.write(migrationTargetKey, legacyApiKey)
+                            }
+                            secureCredentialStore.remove(CredentialKey.CHAT_API_KEY)
+                            if (legacyPrefApiKey != null) {
+                                dataStore.edit { it.remove(Keys.CHAT_API_KEY) }
+                            }
+                            null
                         }.getOrElse {
-                            // Migration failure leaves the old value intact
-                            legacyApiKey
+                            // Migration failure leaves the old value intact and keeps it usable
+                            migrationTargetProvider to legacyApiKey
                         }
                     } else {
-                        secureCredentialStore.read(CredentialKey.CHAT_API_KEY) ?: ChatSettings.Default.apiKey
+                        null
                     }
+
+                val providerApiKeys =
+                    buildMap {
+                        ChatProvider.entries.forEach { chatProvider ->
+                            val key = CredentialKey.forChatProvider(chatProvider) ?: return@forEach
+                            val value = secureCredentialStore.read(key)
+                            if (!value.isNullOrBlank()) {
+                                put(chatProvider, value)
+                            }
+                        }
+                        if (migratedFallback != null && !containsKey(migratedFallback.first)) {
+                            put(migratedFallback.first, migratedFallback.second)
+                        }
+                    }
+
+                val activeApiKey = providerApiKeys[provider].orEmpty()
 
                 val customModel = prefs[Keys.CHAT_CUSTOM_MODEL] ?: ChatSettings.Default.customModel
                 val customEndpoint = prefs[Keys.CHAT_CUSTOM_ENDPOINT] ?: ChatSettings.Default.customEndpointUrl
@@ -70,7 +104,8 @@ class ChatSettingsRepositoryImpl(
 
                 ChatSettings(
                     provider = provider,
-                    apiKey = apiKey,
+                    apiKey = activeApiKey,
+                    providerApiKeys = providerApiKeys,
                     customModel = customModel,
                     customEndpointUrl = customEndpoint,
                     autoTitleAndTagging = autoTitleAndTagging,
@@ -84,11 +119,31 @@ class ChatSettingsRepositoryImpl(
     }
 
     override suspend fun setApiKey(apiKey: String) {
+        val prefs = dataStore.data.first()
+        val activeProvider =
+            runCatching {
+                prefs[Keys.CHAT_PROVIDER]?.let { ChatProvider.valueOf(it) }
+            }.getOrNull() ?: ChatSettings.Default.provider
+        val targetProvider =
+            if (activeProvider == ChatProvider.CLOUDFLARE_DEMO) {
+                ChatProvider.OPENROUTER_BYOK
+            } else {
+                activeProvider
+            }
+        setProviderApiKey(targetProvider, apiKey)
+    }
+
+    override suspend fun setProviderApiKey(
+        provider: ChatProvider,
+        apiKey: String,
+    ) {
+        val credentialKey = CredentialKey.forChatProvider(provider) ?: return
         if (apiKey.isBlank()) {
-            secureCredentialStore.remove(CredentialKey.CHAT_API_KEY)
+            secureCredentialStore.remove(credentialKey)
         } else {
-            secureCredentialStore.write(CredentialKey.CHAT_API_KEY, apiKey)
+            secureCredentialStore.write(credentialKey, apiKey)
         }
+        secureCredentialStore.remove(CredentialKey.CHAT_API_KEY)
         dataStore.edit { prefs ->
             prefs.remove(Keys.CHAT_API_KEY)
             val currentRev = prefs[Keys.CHAT_CREDENTIALS_REVISION] ?: 0
@@ -115,11 +170,24 @@ class ChatSettingsRepositoryImpl(
     }
 
     override suspend fun updateSettings(settings: ChatSettings) {
-        if (settings.apiKey.isBlank()) {
-            secureCredentialStore.remove(CredentialKey.CHAT_API_KEY)
-        } else {
-            secureCredentialStore.write(CredentialKey.CHAT_API_KEY, settings.apiKey)
+        val updatedKeys = settings.providerApiKeys.toMutableMap()
+        if (settings.provider != ChatProvider.CLOUDFLARE_DEMO) {
+            if (settings.apiKey.isBlank() && !settings.providerApiKeys.containsKey(settings.provider)) {
+                updatedKeys.remove(settings.provider)
+            } else if (settings.apiKey.isNotBlank() && !settings.providerApiKeys.containsKey(settings.provider)) {
+                updatedKeys[settings.provider] = settings.apiKey
+            }
         }
+        ChatProvider.entries.forEach { chatProvider ->
+            val key = CredentialKey.forChatProvider(chatProvider) ?: return@forEach
+            val value = updatedKeys[chatProvider].orEmpty()
+            if (value.isBlank()) {
+                secureCredentialStore.remove(key)
+            } else {
+                secureCredentialStore.write(key, value)
+            }
+        }
+        secureCredentialStore.remove(CredentialKey.CHAT_API_KEY)
         dataStore.edit { prefs ->
             prefs[Keys.CHAT_PROVIDER] = settings.provider.name
             prefs.remove(Keys.CHAT_API_KEY)

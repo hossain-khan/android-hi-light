@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Added dedicated `AiProviderConfigScreen` drill-down screen with provider-specific overview, API key / endpoint setup, model discovery, connection validation, and explicit **Use Provider** activation CTA.
   - Updated `AiTutorSettingsUi` provider cards to display status badges (`ACTIVE`, `READY`, `NEEDS SETUP`) and trailing chevrons instead of rendering configuration forms far below the fold.
   - Polished `ByokConfigCard` and `AiTutorSettingsUi` copy: removed duplicate `"OpenRouter API Key"` heading, added helper text explaining why **Discover Supported Models** requires an API key, replaced `"DataStore"` / `"SQLite"` jargon with plain local-storage wording, and tightened trailing clear/`Show` controls inside the API key field.
+  - Stored AI provider API keys per provider (`CHAT_API_KEY_OPENROUTER`, `CHAT_API_KEY_OPENCODE`, `CHAT_API_KEY_CUSTOM`) in `SecureCredentialStore` with automatic migration from the legacy single `CHAT_API_KEY`, so each provider independently reports `READY` vs. `NEEDS SETUP`.
 
 ### Fixed
 - **Showcase Layout Wrapping & Clipping (`:feature:showcase`)**:

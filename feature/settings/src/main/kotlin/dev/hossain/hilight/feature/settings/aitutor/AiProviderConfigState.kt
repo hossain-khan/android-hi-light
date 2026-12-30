@@ -69,7 +69,7 @@ internal fun ChatProvider.displayName(): String =
 internal fun ChatProvider.isConfigured(chatSettings: ChatSettings): Boolean =
     when (this) {
         ChatProvider.CLOUDFLARE_DEMO -> true
-        ChatProvider.OPENROUTER_BYOK, ChatProvider.OPENCODE_BYOK -> chatSettings.apiKey.isNotBlank()
+        ChatProvider.OPENROUTER_BYOK, ChatProvider.OPENCODE_BYOK -> chatSettings.apiKeyFor(this).isNotBlank()
         ChatProvider.CUSTOM -> chatSettings.customEndpointUrl.isNotBlank()
     }
 
