@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Compact Snippet Card Layout (`:core:designsystem`, `:feature:snippet-list`)**:
+  - Moved the language indicator (color dot + uppercase label), source badge (`AI`), and `Recent` badge into the metadata line below the title so titles align on a crisp vertical axis and get full card width without premature truncation.
+  - Increased the bookmark `IconButton` touch target from `28.dp` to `48.dp` to meet Material 3 accessibility guidelines.
+
 ## [0.30.0] - 2026-12-29
 
 ### Changed

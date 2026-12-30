@@ -1,8 +1,10 @@
 package dev.hossain.hilight.core.designsystem.component
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -11,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -21,7 +24,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -69,27 +74,57 @@ fun SnippetCompactCard(
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
         val glowColor = languageThemeColor(language, MaterialTheme.colorScheme)
+        val endPadding = if (onSaveClick != null) 4.dp else 14.dp
         Row(
             modifier =
                 Modifier
                     .fillMaxWidth()
                     .ambientRadialScrim(color = glowColor)
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                    .padding(start = 14.dp, end = endPadding, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (language.isNotBlank()) {
-                LanguageChip(language = language)
-                Spacer(modifier = Modifier.width(12.dp))
-            }
-
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.Center,
             ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+
+                Spacer(modifier = Modifier.height(4.dp))
+
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
+                    if (language.isNotBlank()) {
+                        Box(
+                            modifier =
+                                Modifier
+                                    .size(6.dp)
+                                    .clip(CircleShape)
+                                    .background(glowColor),
+                        )
+                        Text(
+                            text = language.uppercase(),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            softWrap = false,
+                        )
+                        Text(
+                            text = "·",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.outline,
+                        )
+                    }
                     if (!sourceLabel.isNullOrBlank()) {
                         Surface(
                             shape = MaterialTheme.shapes.extraSmall,
@@ -100,7 +135,9 @@ fun SnippetCompactCard(
                                 text = sourceLabel,
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Medium,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp),
+                                maxLines = 1,
+                                softWrap = false,
+                                modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
                             )
                         }
                     }
@@ -108,25 +145,11 @@ fun SnippetCompactCard(
                         RecentBadge(onClick = onRecentClick)
                     }
                     Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(2.dp))
-
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Text(
                         text = updatedAtFormatted,
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        softWrap = false,
                     )
                     if (tags.isNotEmpty()) {
                         Text(
@@ -146,10 +169,10 @@ fun SnippetCompactCard(
             }
 
             if (onSaveClick != null) {
-                Spacer(modifier = Modifier.width(8.dp))
+                Spacer(modifier = Modifier.width(4.dp))
                 IconButton(
                     onClick = onSaveClick,
-                    modifier = Modifier.size(28.dp),
+                    modifier = Modifier.size(48.dp),
                 ) {
                     Icon(
                         painter =
@@ -158,7 +181,7 @@ fun SnippetCompactCard(
                             ),
                         contentDescription = if (isSaved) "Saved in notebook" else "Save to notebook (keep permanently)",
                         tint = if (isSaved) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(18.dp),
+                        modifier = Modifier.size(20.dp),
                     )
                 }
             }
@@ -176,12 +199,12 @@ private fun SnippetCompactCardPreview() {
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 SnippetCompactCard(
-                    title = "compose highlight",
-                    language = "kotlin",
-                    updatedAtFormatted = "2h ago",
-                    tags = listOf("android", "compose"),
+                    title = "Exhaustiveness Check in Discriminated Unions",
+                    language = "typescript",
+                    updatedAtFormatted = "1d ago",
+                    tags = listOf("ai-chat", "typescript"),
                     isSaved = true,
-                    sourceLabel = "Web",
+                    sourceLabel = "AI",
                     onSaveClick = {},
                     onClick = {},
                 )
