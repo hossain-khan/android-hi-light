@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Showcase Layout Wrapping & Clipping (`:feature:showcase`)**:
+  - Switched the Showcase section tabs from fixed `PrimaryTabRow` to `PrimaryScrollableTabRow` with single-line tab text (`maxLines = 1`, `softWrap = false`, `overflow = TextOverflow.Ellipsis`) so labels like **Languages** and **Streaming** no longer wrap mid-word on narrower screens or larger font scales.
+  - Added `Modifier.weight(1f)` and single-line ellipsis on the `dev.hossain:compose-highlight` header text and `maxLines = 1` / `softWrap = false` on the version badge in `ShowcaseHeroCard` so the version pill is never crushed or clipped.
+  - Replaced the horizontally scrolling feature badge `Row` in `ShowcaseHeroCard` with a `FlowRow` so badges wrap cleanly instead of clipping at the right edge.
+
 ## [0.29.0] - 2026-12-23
 
 ### Added
